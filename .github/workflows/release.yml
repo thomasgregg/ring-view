@@ -3,12 +3,15 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  release:
+    types: [published, edited]
 
 permissions:
   contents: write
 
 jobs:
   release:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -32,6 +35,21 @@ jobs:
       - name: Publish bundle
         uses: softprops/action-gh-release@v3
         with:
+          name: ${{ github.ref_name }}
           files: dist/ring-view.js
           body_path: release-notes.md
           prerelease: ${{ contains(github.ref_name, '-') }}
+
+  normalize-release-title:
+    if: github.event_name == 'release' && startsWith(github.event.release.tag_name, 'v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Match the release title to its tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TITLE: ${{ github.event.release.name }}
+        run: |
+          if [[ "$RELEASE_TITLE" != "$RELEASE_TAG" ]]; then
+            gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG"
+          fi
