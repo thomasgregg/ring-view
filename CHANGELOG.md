@@ -4,6 +4,20 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.12.11] - 2026-12-01
+
+### Fixed
+
+- Keep the dashboard card height stable while switching camera modes and
+  entering or leaving dashboard edit mode. Automatic sizing adjusts when the
+  active video reports a different shape.
+
+### Documentation
+
+- Explain why Home Assistant's Ring integration can report a stale or missing
+  event clip with 24/7 recording enabled, and how to play available Ring-MQTT
+  clips alongside official Ring Live and talkback.
+
 ## [0.12.10] - 2026-11-21
 
 ### Fixed

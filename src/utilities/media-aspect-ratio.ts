@@ -2,6 +2,7 @@ export const MEDIA_ASPECT_RATIO_EVENT = "ring-view-media-aspect-ratio";
 
 export interface MediaAspectRatioDetail {
   aspectRatio?: number;
+  mediaKind?: "image" | "video";
 }
 
 const RATIO_EPSILON = 0.001;
@@ -39,9 +40,10 @@ export function aspectRatiosMatch(
 
 export function mediaAspectRatioEvent(
   aspectRatio?: number,
+  mediaKind?: MediaAspectRatioDetail["mediaKind"],
 ): CustomEvent<MediaAspectRatioDetail> {
   return new CustomEvent<MediaAspectRatioDetail>(MEDIA_ASPECT_RATIO_EVENT, {
-    detail: { aspectRatio },
+    detail: { aspectRatio, mediaKind },
     bubbles: true,
     composed: true,
   });

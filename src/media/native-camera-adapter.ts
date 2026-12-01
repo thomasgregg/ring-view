@@ -82,7 +82,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
   private eventRoot?: ShadowRoot;
   private mediaObserver?: MutationObserver;
   private observedMedia = new Set<HTMLImageElement | HTMLVideoElement>();
-  private lastAspectRatio?: number;
+  private lastAspectRatio?: { ratio: number; kind: "image" | "video" };
   private handledStreamEvents = new WeakSet<Event>();
   private ready = false;
 
@@ -333,14 +333,16 @@ export class RingViewNativeCameraAdapter extends LitElement {
     media: HTMLImageElement | HTMLVideoElement,
   ): void {
     const aspectRatio = aspectRatioFromMedia(media);
+    const kind = media instanceof HTMLVideoElement ? "video" : "image";
     if (
       aspectRatio === undefined
-      || aspectRatiosMatch(this.lastAspectRatio, aspectRatio)
+      || (this.lastAspectRatio?.kind === kind
+        && aspectRatiosMatch(this.lastAspectRatio.ratio, aspectRatio))
     ) {
       return;
     }
-    this.lastAspectRatio = aspectRatio;
-    this.dispatchEvent(mediaAspectRatioEvent(aspectRatio));
+    this.lastAspectRatio = { ratio: aspectRatio, kind };
+    this.dispatchEvent(mediaAspectRatioEvent(aspectRatio, kind));
   }
 
   private handleReady = (): void => {

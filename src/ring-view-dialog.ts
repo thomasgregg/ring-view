@@ -194,7 +194,7 @@ export class RingViewDialog extends LitElement {
   @state() private autoAspectRatio?: number;
 
   private lifecycle = new StreamLifecycle();
-  private autoAspectRatioSource?: "poster" | "media";
+  private autoAspectRatioSource?: "poster" | "media" | "held";
   private opener?: HTMLElement;
   private returnUrl?: string;
   private ringAlertTimer?: number;
@@ -288,6 +288,7 @@ export class RingViewDialog extends LitElement {
     config: NormalizedConfig;
     mode: CameraMode;
     start: DashboardStart;
+    aspectRatio?: number;
     ringingUntil?: number;
   }): void {
     if (!this.hass) return;
@@ -298,7 +299,7 @@ export class RingViewDialog extends LitElement {
     if (this.open) this.finishClose(false, false);
     this.inline = true;
     this.config = params.config;
-    this.resetAutoAspectRatio(true);
+    this.resetAutoAspectRatio(params.aspectRatio);
     this.mode = params.start === "live"
       ? "live"
       : params.start === "last_recording"
@@ -1274,6 +1275,7 @@ export class RingViewDialog extends LitElement {
   private renderMedia(): TemplateResult {
     const entity = this.activeEntity();
     const entityId = this.activeEntityId();
+    const session = this.session;
     const unavailable = entityIsUnavailable(entity);
     const canRender =
       !unavailable &&
@@ -1321,7 +1323,8 @@ export class RingViewDialog extends LitElement {
       <div
         class="media-frame"
         role="tabpanel"
-        @ring-view-media-aspect-ratio=${this.handlePlayerAspectRatio}
+        @ring-view-media-aspect-ratio=${(event: CustomEvent<MediaAspectRatioDetail>) =>
+          this.handlePlayerAspectRatio(event, session)}
         aria-labelledby=${
           this.mode === "live" ? "ring-view-tab-live" : "ring-view-tab-recording"
         }
@@ -1421,8 +1424,8 @@ export class RingViewDialog extends LitElement {
                 .controls=${true}
                 tabindex="0"
                 @canplay=${this.handleRecordingCanPlay}
-                @loadedmetadata=${this.handleRecordingDimensions}
-                @resize=${this.handleRecordingDimensions}
+                @loadedmetadata=${(event: Event) => this.handleRecordingDimensions(event, session)}
+                @resize=${(event: Event) => this.handleRecordingDimensions(event, session)}
                 @error=${this.handleRecordingVideoError}
                 @play=${this.handleRecordingPlay}
                 @ratechange=${this.handleRecordingRateChange}
@@ -1658,7 +1661,7 @@ export class RingViewDialog extends LitElement {
     this.lifecycle.dispose();
     this.releaseInlineLive();
     this.automaticLiveRetry = true;
-    this.resetAutoAspectRatio(true);
+    this.resetAutoAspectRatio(this.inline ? this.autoAspectRatio : undefined);
     this.mode = mode;
     saveMode(this.config, mode);
     this.liveMuted = this.inline
@@ -1820,21 +1823,24 @@ export class RingViewDialog extends LitElement {
     this.loadedPoster = undefined;
   };
 
-  private handleRecordingDimensions = (event: Event): void => {
+  private handleRecordingDimensions(event: Event, session: number): void {
     if (
       !(event.currentTarget instanceof HTMLVideoElement)
+      || session !== this.lifecycle.current()
       || this.mode !== "last_recording"
       || event.currentTarget !== this.renderRoot.querySelector(".video-fallback")
     ) {
       return;
     }
     this.applyAutoAspectRatio(aspectRatioFromMedia(event.currentTarget), "media");
-  };
+  }
 
-  private handlePlayerAspectRatio = (
+  private handlePlayerAspectRatio(
     event: CustomEvent<MediaAspectRatioDetail>,
-  ): void => {
+    session: number,
+  ): void {
     event.stopPropagation();
+    if (session !== this.lifecycle.current()) return;
     const target = event.composedPath()[0];
     const currentPlayer = this.renderRoot.querySelector(
       "ring-view-native-camera-adapter, ring-view-ring-webrtc-player",
@@ -1854,8 +1860,9 @@ export class RingViewDialog extends LitElement {
     ) {
       return;
     }
-    this.applyAutoAspectRatio(event.detail.aspectRatio, "media");
-  };
+    const source = this.inline && event.detail.mediaKind === "image" ? "poster" : "media";
+    this.applyAutoAspectRatio(event.detail.aspectRatio, source);
+  }
 
   private applyAutoAspectRatio(
     aspectRatio: number | undefined,
@@ -1864,7 +1871,8 @@ export class RingViewDialog extends LitElement {
     if (
       this.config?.aspect_ratio !== "auto"
       || aspectRatio === undefined
-      || (source === "poster" && this.autoAspectRatioSource === "media")
+      || (source === "poster" && this.autoAspectRatioSource !== undefined
+        && this.autoAspectRatioSource !== "poster")
     ) {
       return;
     }
@@ -1874,12 +1882,9 @@ export class RingViewDialog extends LitElement {
     if (this.inline) this.dispatchEvent(mediaAspectRatioEvent(aspectRatio));
   }
 
-  private resetAutoAspectRatio(notifyInline = false): void {
-    this.autoAspectRatio = undefined;
-    this.autoAspectRatioSource = undefined;
-    if (notifyInline && this.inline) {
-      this.dispatchEvent(mediaAspectRatioEvent());
-    }
+  private resetAutoAspectRatio(heldRatio?: number): void {
+    this.autoAspectRatio = heldRatio;
+    this.autoAspectRatioSource = heldRatio === undefined ? undefined : "held";
   }
 
   private async refreshRingMqttRecording(

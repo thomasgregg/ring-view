@@ -54,7 +54,7 @@ remain the same whichever entities you select.
 
 | Ring View feature | Official Ring integration | Ring-MQTT | Our recommendation |
 | --- | --- | --- | --- |
-| **Last recording** | ✅ Select the **Last recording** camera. Home Assistant follows the newest Ring history event automatically, but [some cameras using 24/7 recording can remain on an old clip](https://github.com/home-assistant/core/issues/176299). | ✅ Select **Event Select**. Automatic mode uses the configured Last activity source to choose slot 1 from the newest Ding, Motion, Person, or on-demand category; manual mode preserves a chosen historical event. Ring View also requests the matching **(Transcoded)** option when needed. | Start with the official camera. Use Event Select when the official camera is stale or missing, or when manual history selection is useful. |
+| **Last recording** | ✅ Select the **Last recording** camera. On some devices, [24/7 recording can leave Home Assistant without a playable clip](#24-7-recording-and-event-playback). | ✅ Select **Event Select**. Automatic mode uses the configured Last activity source to choose slot 1 from the newest Ding, Motion, Person, or on-demand category; manual mode preserves a chosen historical event. Ring View also requests the matching **(Transcoded)** option when needed. | Start with the official camera. Use Event Select when the official camera is stale or missing, or when manual history selection is useful. |
 | **Live video** | ✅ Select the **Live view** camera. It works directly and is the only source that supports Ring View talkback. A [known upstream cleanup problem](docs/backend-patch.md) can affect repeated Live sessions on some systems. | ✅ Works after a one-time Home Assistant camera setup using Ring-MQTT's Live stream. It provides video and audio from the doorbell, but not talkback. | Use the official Live view camera, especially when you want **Hold to talk**. |
 | **Two-way audio** | ✅ **Hold to talk** is supported. | ❌ Ring-MQTT's Live stream has no microphone return path. This is a source limitation, not a Ring View setting or bug. | Use the official Live view camera. |
 | **Doorbell alert inside the card** | ✅ Works through the Ring Ding event while its realtime listener is healthy. Upstream failures can leave that listener stopped ([#526](https://github.com/python-ring-doorbell/python-ring-doorbell/issues/526), [#537](https://github.com/python-ring-doorbell/python-ring-doorbell/issues/537)). | ✅ Works through the Ding binary sensor. | Prefer the Ring-MQTT Ding sensor for reliability today. |
@@ -110,6 +110,25 @@ integration's Live talkback path. You can still choose only official Ring or
 only Ring-MQTT when that better matches your installation. See the
 [provider guide](docs/compatibility.md#official-ring-and-ring-mqtt-sources) for
 the detailed source mapping and limitations.
+
+### 24/7 recording and event playback
+
+Ring's continuous timeline is available in the Ring app. Home Assistant's
+official **Last recording** camera relies on an event with a playable clip. On
+some cameras in 24/7 mode, the newest history entry can be a timeline marker
+without ready video. Home Assistant can then leave the previous clip selected
+while its link expires. A newer event can also appear as ready before Home
+Assistant has a usable playback URL. Ring View plays the media URL exposed by
+the selected Home Assistant entity. This behavior is tracked in the upstream
+[Home Assistant Ring issue #176299](https://github.com/home-assistant/core/issues/176299).
+
+To keep 24/7 recording enabled and play available event clips in Home Assistant,
+use Ring-MQTT **Event Select** for **Last recording**, and keep the official Ring
+**Live view** camera for Live and **Hold to talk**. In **Selected event (manual)**
+mode, choose a slot such as **Ding 1**, or **Ding 1 (Transcoded)** if the direct
+clip buffers or fails to play. Ring-MQTT can provide a doorbell-press clip while
+reporting **Recording Not Found** for a motion event. Use the Ring app's
+timeline to review motion or continuous footage when an event clip is missing.
 
 ## Get started
 

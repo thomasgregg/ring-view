@@ -2007,7 +2007,56 @@ test("automatic shape follows real image dimensions and keeps an explicit loadin
   expect((await mediaFrame.boundingBox())?.height).toBeLessThanOrEqual(868);
 });
 
-test("keeps an automatic interactive shape through camera token rotation only", async ({
+test("keeps the fit-to-content card height during a Live and Recording switch", async ({
+  page,
+}) => {
+  await page.goto("/demo/?dashboard=interactive&dashboard_start=live&aspect=auto");
+  const card = page.locator("ring-view");
+  await card.evaluate((element) => element.setAttribute("layout", "grid"));
+  await expect(card).toHaveAttribute("intrinsic-grid-height", "");
+
+  const shell = card.locator(".inline-shell");
+  const stream = card.locator("ring-view-native-camera-adapter ha-camera-stream");
+  const reportVideoDimensions = (width: number, height: number) =>
+    stream.evaluate((element, dimensions) => {
+      const video = document.createElement("video");
+      Object.defineProperties(video, {
+        videoWidth: { value: dimensions.width },
+        videoHeight: { value: dimensions.height },
+      });
+      element.shadowRoot!.append(video);
+    }, { width, height });
+  const renderedRatio = () => shell.evaluate((element) => {
+    const { width, height } = element.getBoundingClientRect();
+    return width / height;
+  });
+
+  await reportVideoDimensions(1080, 1080);
+  await expect.poll(renderedRatio).toBeCloseTo(1);
+
+  const recording = card.getByRole("tab", { name: "Last recording" });
+  await recording.click();
+  await expect(recording).toHaveAttribute("aria-selected", "true");
+  expect(await renderedRatio()).toBeCloseTo(1);
+  await stream.evaluate(async (element) => {
+    const image = new Image();
+    image.src = "/demo/camera-preview.svg";
+    await image.decode();
+    element.shadowRoot!.append(image);
+    await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  });
+  expect(await renderedRatio()).toBeCloseTo(1);
+  await reportVideoDimensions(720, 720);
+  await expect.poll(renderedRatio).toBeCloseTo(1);
+
+  await recording.press("ArrowRight");
+  await expect(card.getByRole("tab", { name: "Live" })).toHaveAttribute("aria-selected", "true");
+  expect(await renderedRatio()).toBeCloseTo(1);
+  await reportVideoDimensions(1440, 1080);
+  await expect.poll(renderedRatio).toBeCloseTo(4 / 3);
+});
+
+test("keeps an automatic interactive shape through passive preview URL changes", async ({
   page,
 }) => {
   await page.goto(
@@ -2114,7 +2163,7 @@ test("keeps an automatic interactive shape through camera token rotation only", 
     await card.updateComplete;
   });
   await expect.poll(() => ratio(dialog)).toBe("1");
-  await expect.poll(() => ratio(shell)).toBe("16 / 9");
+  await expect.poll(() => ratio(shell)).toBe("1");
 });
 
 test("uses Home Assistant's German locale throughout the card and viewer", async ({

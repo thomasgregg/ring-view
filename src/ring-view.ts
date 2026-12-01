@@ -79,6 +79,7 @@ export class RingView extends LitElement {
   @state() private previewFailed = false;
   @state() private lastPoster?: string;
   @state() private autoAspectRatio?: number;
+  @state() private inlineAspectRatio?: number;
   @state() private ringAlertVisible = false;
   private lastFallbackPoster?: string;
   private activePreviewEntityId?: string;
@@ -151,6 +152,13 @@ export class RingView extends LitElement {
       || (next.grid_options?.rows === undefined && next.aspect_ratio === "auto");
     if (next.aspect_ratio !== this.config?.aspect_ratio) {
       this.autoAspectRatio = undefined;
+    }
+    if (
+      next.aspect_ratio !== this.config?.aspect_ratio
+      || next.recording_entity !== this.config?.recording_entity
+      || next.live_entity !== this.config?.live_entity
+    ) {
+      this.inlineAspectRatio = undefined;
     }
     if (
       next.recording_entity !== this.config?.recording_entity
@@ -325,16 +333,20 @@ export class RingView extends LitElement {
     const openingMode = this.ringAlertVisible ? "live" : loadMode(this.config);
     const pickerPreview = this.isInCardPicker();
     const safePreview = pickerPreview || this.preview;
+    const interactive = this.config.dashboard_behavior === "interactive";
     const unavailable = pickerPreview ? false : entityIsUnavailable(previewEntity);
+    const aspectRatio = interactive && !pickerPreview
+      ? this.inlineAspectRatio ?? (safePreview ? this.autoAspectRatio : undefined)
+      : this.autoAspectRatio;
     const style = {
       "--ring-view-aspect-ratio": aspectRatioCss(
         this.config.aspect_ratio,
-        this.autoAspectRatio,
+        aspectRatio,
       ),
       "--ring-view-fit-mode": this.config.fit_mode,
     };
 
-    if (this.config.dashboard_behavior === "interactive" && !safePreview) {
+    if (interactive && !safePreview) {
       return html`
         <ha-card class="interactive">
           <div class="inline-shell" style=${styleMap(style)}>
@@ -499,6 +511,7 @@ export class RingView extends LitElement {
       config: this.config,
       mode: loadMode(this.config),
       start: this.config.dashboard_start,
+      aspectRatio: this.inlineAspectRatio,
       ringingUntil: this.ringAlertVisible
         ? this.lastRingAlertAt + RING_ALERT_DURATION_MS
         : undefined,
@@ -612,13 +625,16 @@ export class RingView extends LitElement {
   private handleInlineAspectRatio = (
     event: CustomEvent<MediaAspectRatioDetail>,
   ): void => {
+    const { aspectRatio } = event.detail;
     if (
-      event.currentTarget
-      !== this.renderRoot.querySelector("ring-view-dialog[inline]")
+      this.config?.aspect_ratio !== "auto"
+      || event.currentTarget !== this.renderRoot.querySelector("ring-view-dialog[inline]")
+      || aspectRatio === undefined
+      || aspectRatiosMatch(this.inlineAspectRatio, aspectRatio)
     ) {
       return;
     }
-    this.applyAutoAspectRatio(event.detail.aspectRatio);
+    this.inlineAspectRatio = aspectRatio;
   };
 
   private readPreviewAspectRatio(): void {
