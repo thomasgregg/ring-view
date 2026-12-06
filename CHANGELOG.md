@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.13.0-beta.2] - 2026-12-06
+
+### Fixed
+
+- Moving keyboard focus away from **Hold to talk** stops transmission immediately and cancels pending microphone permission for that hold.
+- When Space and Enter overlap, the key that started the hold controls its release. Both fixes apply to the Home Assistant and Ring View talkback providers.
+
 ## [0.13.0-beta.1] - 2026-12-06
 
 ### Native Home Assistant talkback

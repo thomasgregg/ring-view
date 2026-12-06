@@ -205,6 +205,42 @@ describe("native Hold to talk in the viewer", () => {
     expect(TestCameraStream.active).toBe(1);
   });
 
+  it.each(["pending", "transmitting"])("stops a %s keyboard hold when focus moves within the viewer", async phase => {
+    const { dialog, button, player, press, release } = await openNative();
+    button.focus();
+    press();
+    if (phase === "transmitting") player.completePermission();
+    const close = dialog.shadowRoot!.querySelector<HTMLButtonElement>(".close")!;
+    close.focus();
+    expect(dialog.shadowRoot!.activeElement).toBe(close);
+    expect(player.microphoneState).toBe("off");
+    close.dispatchEvent(new KeyboardEvent("keyup", { key: " ", bubbles: true }));
+    player.completePermission();
+    expect(player.microphoneState).toBe("off");
+    expect(player.stops).toBe(1);
+    button.focus();
+    press();
+    player.completePermission();
+    expect(player.microphoneState).toBe("on");
+    release();
+  });
+
+  it.each([
+    [" ", "Space", "Enter", "Enter"],
+    ["Enter", "Enter", " ", "Space"],
+    ["Enter", "Enter", "Enter", "NumpadEnter"],
+  ])("holds the mic for %s (%s) while %s (%s) is tapped", async (key, code, otherKey, otherCode) => {
+    const { button, player } = await openNative();
+    button.dispatchEvent(new KeyboardEvent("keydown", { key, code }));
+    player.completePermission();
+    button.dispatchEvent(new KeyboardEvent("keydown", { key: otherKey, code: otherCode }));
+    button.dispatchEvent(new KeyboardEvent("keyup", { key: otherKey, code: otherCode }));
+    expect(player.microphoneState).toBe("on");
+    button.dispatchEvent(new KeyboardEvent("keyup", { key, code }));
+    expect(player.microphoneState).toBe("off");
+    expect([player.starts, player.stops]).toEqual([1, 1]);
+  });
+
   it("ignores an old permission grant during a second press and permits a fresh grant", async () => {
     const { player, press, release } = await openNative();
     press();

@@ -212,7 +212,7 @@ export class RingViewDialog extends LitElement {
   private recoveryConnection?: HomeAssistant["connection"];
   private pageUnloading = false;
   private talkPointerId?: number;
-  private talkKeyboardPressed = false;
+  private talkKey?: string;
   private doorPointerId?: number;
   private doorKeyboardPressed = false;
   private doorHoldTimer?: number;
@@ -823,6 +823,7 @@ export class RingViewDialog extends LitElement {
                   @lostpointercapture=${this.handleTalkPointerEnd}
                   @keydown=${this.handleTalkKeyDown}
                   @keyup=${this.handleTalkKeyUp}
+                  @blur=${this.handleTalkButtonBlur}
                 >
                   ${this.icon(this.talkbackTalking ? mdiMicrophone : mdiMicrophoneOff)}
                   ${showActionButtonLabels
@@ -1071,7 +1072,7 @@ export class RingViewDialog extends LitElement {
 
   private cancelTalkPress(): void {
     this.talkPointerId = undefined;
-    this.talkKeyboardPressed = false;
+    this.talkKey = undefined;
     this.talkbackPlayer()?.stopTalking();
   }
 
@@ -1080,7 +1081,7 @@ export class RingViewDialog extends LitElement {
       event.button !== 0
       || !event.isPrimary
       || this.talkPointerId !== undefined
-      || this.talkKeyboardPressed
+      || this.talkKey !== undefined
       || !this.talkbackReady
     ) {
       return;
@@ -1101,22 +1102,25 @@ export class RingViewDialog extends LitElement {
     if (
       ![" ", "Enter"].includes(event.key)
       || event.repeat
-      || this.talkKeyboardPressed
+      || this.talkKey !== undefined
       || this.talkPointerId !== undefined
       || !this.talkbackReady
     ) {
       return;
     }
     event.preventDefault();
-    this.talkKeyboardPressed = true;
+    this.talkKey = event.code || event.key;
     this.talkbackPlayer()?.startTalking();
   };
 
   private handleTalkKeyUp = (event: KeyboardEvent): void => {
-    if (![" ", "Enter"].includes(event.key) || !this.talkKeyboardPressed) return;
+    if (this.talkKey !== (event.code || event.key)) return;
     event.preventDefault();
-    this.talkKeyboardPressed = false;
-    this.talkbackPlayer()?.stopTalking();
+    this.cancelTalkPress();
+  };
+
+  private handleTalkButtonBlur = (): void => {
+    if (this.talkKey !== undefined) this.cancelTalkPress();
   };
 
   private handleDoorPointerDown = (event: PointerEvent): void => {

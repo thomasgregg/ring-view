@@ -94,3 +94,25 @@ test("native keyboard hold ends on focus loss and stays off after returning to R
   await expect(button).toHaveCount(0);
   await expect(mic).toHaveCount(0);
 });
+
+test("tabbing away cancels a pending keyboard hold, and a fresh hold belongs to its starting key", async ({ page }) => {
+  const { button, mic } = await openNativeLive(page);
+  await button.focus();
+  await page.keyboard.down("Space");
+  await expect(button).toHaveAccessibleName("Requesting microphone");
+  await page.keyboard.press("Tab");
+  await expect(button).not.toBeFocused();
+  await expect(mic).toHaveJSProperty("microphoneState", "off");
+  await page.keyboard.up("Space");
+  await mic.dispatchEvent("test-grant");
+  await expect(mic).toHaveJSProperty("microphoneState", "off");
+
+  await button.focus();
+  await page.keyboard.down("Enter");
+  await mic.dispatchEvent("test-grant");
+  await page.keyboard.press("Space");
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.up("Enter");
+  await expect(mic).toHaveJSProperty("microphoneState", "off");
+  await expect(mic).toHaveJSProperty("stops", 2);
+});
