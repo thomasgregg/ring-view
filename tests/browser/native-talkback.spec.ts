@@ -9,12 +9,10 @@ async function openNativeLive(page: Page) {
     const card = element as RingView;
     const hass = card.hass!;
     const original = hass.callWS.bind(hass);
-    card.hass = {
-      ...hass,
-      callWS: <T>(message: Record<string, unknown>) => message.type === "camera/capabilities"
-        ? Promise.resolve({ two_way_audio: true, frontend_stream_types: ["web_rtc"] } as T)
-        : original<T>(message),
-    };
+    // The demo dialog manager and dashboard share this HA instance.
+    hass.callWS = <T>(message: Record<string, unknown>) => message.type === "camera/capabilities"
+      ? Promise.resolve({ two_way_audio: true, frontend_stream_types: ["web_rtc"] } as T)
+      : original<T>(message);
     const stream = customElements.get("ha-camera-stream")!;
     const notify = (el: EventTarget, type: string, detail: object) =>
       el.dispatchEvent(new CustomEvent(type, { detail, bubbles: true, composed: true }));
