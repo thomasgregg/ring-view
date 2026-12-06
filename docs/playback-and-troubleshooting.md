@@ -34,8 +34,7 @@ uses its direct `recordingUrl`. Ring View refreshes an absent, nearly expired,
 or once-failed URL by re-selecting the current event and waiting for an explicit
 entity update; it never passes a select entity to the camera renderer. Normal
 Live uses Home Assistant's camera renderer and its WebRTC/HLS/MJPEG selection.
-Enabling supported two-way audio uses Ring View's single-session WebRTC player
-for Live instead.
+The Talkback provider setting selects native audio or Ring View’s WebRTC player.
 
 Home Assistant's application-level dialog manager owns the viewer and its
 history entry, independently of responsive dashboard card rearrangements.
@@ -44,22 +43,17 @@ Hidden tabs suspend native playback and immediately stop active talkback.
 
 ## Listen and Hold to talk
 
-Enable **Fullscreen viewer → Two-way audio** in the visual editor. The live
-entity must be the official Ring `live_view` camera, not an RTSP entity from
-Ring-MQTT or Generic Camera. Ring-MQTT can still supply the optional dashboard
-snapshot alongside the official live entity.
+Enable **Fullscreen viewer → Two-way audio**. Use **Automatic** or select
+a provider to compare results on the same camera. For official Ring native
+audio, enable the Two-way audio Labs preview on HA 2026.12 or newer. The
+existing Ring View provider works with official Ring Live on older releases.
 
-Live video and incoming audio connect without opening the microphone.
-**Hold to talk** appears once playback and the connection are ready. Pressing
-it requests microphone permission when needed and adds the track to the
-existing session. Audio is transmitted only while you hold the button.
-
-If the permission prompt interrupts the first hold, release and hold again
-after granting access. Closing, reconnecting, or leaving the page releases the
-microphone; recovery never restores a held talk button.
-
-An unsupported live camera produces an editor warning and uses Home
-Assistant's normal player without **Hold to talk**.
+Live starts without requesting the microphone. Hold the button, wait for
+**Release**, then speak. The first native activation can briefly reconnect
+video. If the permission dialog interrupted the hold, release and press again
+after granting access. HLS or MJPEG can still show video but cannot carry
+speech back. Check the button label for the stream or permission issue.
+[Provider settings and beta limitations](configuration.md#talkback-provider)
 
 ### “Microphone access requires HTTPS”
 

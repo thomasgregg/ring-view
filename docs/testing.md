@@ -97,7 +97,7 @@ Verify each item on current stable Home Assistant and, where practical, the prev
    and native Play control available without silently muting it.
 9. No authenticated URL or token appears in browser logs or Lovelace storage.
 10. With two-way audio enabled, Live connects once with incoming audio and no microphone prompt.
-11. Holding **Hold to talk** requests permission when needed, sends audio only while held, and does not interrupt or replace the video session.
+11. Holding **Hold to talk** requests permission when needed, sends audio only while held, and preserves the video session with the Ring View provider. HA native can reconnect on the first press.
 12. Releasing, cancelling the press, switching apps, or hiding the page immediately mutes the microphone.
 13. A configured doorbell event shows the in-card alert without opening a new live session.
 14. A configured Ring-MQTT snapshot uses its `timestamp`, falls back when unavailable, and never adds a third viewer tab.
@@ -193,3 +193,31 @@ python tests/notification_timestamp_test.py
 
 Both suites run in the Validate workflow. Template tests do not replace checking
 notifications against an actual Home Assistant installation.
+
+## Native talkback beta
+
+Use a second person at the doorbell or a second device at the camera speaker.
+Use the same Live entity, phone, network and speaker volume for both provider
+runs. In the card editor enable **Two-way audio**. Select **Home Assistant**
+for the first run and **Ring View** for the comparison. Use **Automatic** for
+the selection tests. Record the HA Core/frontend version, Ring model, client
+and version, HTTPS or HTTP, Labs state and selected provider.
+
+| Case | Steps | Expected result |
+| --- | --- | --- |
+| Native baseline | On HA 2026.12+, enable the Labs preview. Check Start talking in the camera’s built-in More info dialog. End that session, open Ring View over HTTPS. | Live opens with incoming sound according to the mute setting. Opening the viewer alone never prompts for or activates the mic. |
+| First word and repeated holds | Grant permission. Hold until the button indicates transmission, say “one, two, three”, release and say “four”. Repeat three times with each provider. | Visitor hears one through three and cannot hear four. Note any missing word, time to active and visible picture interruption. A first native reconnect is expected. |
+| Permission interrupted | Reset browser mic permission. Press, release while the prompt is open, then allow. Wait five seconds without touching the button. Press again. | Visitor hears nothing following the delayed grant. Only a fresh hold can transmit. |
+| Denial and unavailable mic | Deny permission, then separately try a missing or busy input. | Video continues. Permission denial is indicated. The card does not try the other provider or prompt twice. After correcting the input/permission, reopen Live. |
+| Active hold interrupted | While speaking, release outside the button, cancel a touch, switch apps, close Live, or switch to Recording. Repeat with a permission request pending. | Speech stops. Returning or granting permission later never resumes a previous hold. No mic control appears over a recording. |
+| Keyboard and repeated input | Focus Talk, hold Space, keep it down through key repeats, release. Repeat with Enter. Press a second pointer during an active hold. | One activation per hold. The button exposes its actual transmitting state. The second input does not take ownership. |
+| Offline and rotation | While speaking, disconnect HA, navigate away, and rotate the phone. Reopen or resume the viewer. | A removed or disconnected player releases its mic. A restored session starts with the mic off and needs a fresh hold. |
+| Detection boundaries | Disable Labs and reopen with Automatic on official Ring. Repeat with HA 2026.7–2026.11, with Home Assistant forced, and with one-way Ring-MQTT RTSP. | Automatic retains Ring View talkback on official Ring. Forced native shows unavailability. One-way RTSP keeps video without a working microphone. Enabling Labs is picked up on the next session. |
+| Transport change | Use an HA camera that advertises two-way audio but plays over HLS, or simulate WebRTC → HLS in the automated test. | Native Talk is disabled. Active/pending transmission stops. Incoming audio alone never enables the control. |
+| Clients and isolation | Repeat desktop Chromium and iPhone Companion over HTTPS, in fullscreen and interactive dashboard. Check two cards for different cameras. Repeat Companion using an HTTP internal URL. | The intended camera hears the hold. Exiting a view releases its mic. Over HTTP this beta shows the HTTPS requirement even if More info can talk through the app’s separate bridge. |
+| Regression controls | Turn off two-way audio. Open Recording, Live, dashboard preview and editor. Test door access separately if configured. | No talkback capability probe or microphone prompt from the passive preview, recording, or disabled feature. Existing video, stills and door controls keep working. |
+
+Automated coverage lives in `tests/unit/native-talkback.test.ts` and
+`tests/browser/native-talkback.spec.ts`. Both simulate HA camera events and
+permissions. The physical checks above establish first-word delivery, audible
+cut-off and real device timing that a simulated player cannot measure.

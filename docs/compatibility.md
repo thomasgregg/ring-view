@@ -2,9 +2,7 @@
 
 ## Supported Home Assistant versions
 
-The release target is Home Assistant 2026.9 and the previous two monthly
-releases where practical. Ring View declares Home Assistant 2026.7.0 as its
-minimum.
+Ring View declares Home Assistant 2026.7.0 as its minimum. Native Ring talkback is available in Home Assistant 2026.12 with the Two-way audio Labs preview enabled.
 
 ## Official Ring and Ring-MQTT sources
 
@@ -48,12 +46,10 @@ attributes, or normal Home Assistant camera playback. Renamed entities remain
 supported through registry `device_id`, `unique_id`, and original-name data;
 ambiguous companion controls are not guessed.
 
-Two-way audio is the one deliberate provider limitation. The official Ring
-Live view camera exposes the WebRTC signaling path needed to add a browser
-microphone track. Ring-MQTT exposes a one-way RTSP gateway and no equivalent
-microphone return path, so Ring View cannot implement talkback for it. The
-editor remains unchanged and displays a capability warning if two-way audio is
-enabled with a different Live camera.
+Automatic talkback checks the HA frontend and the selected camera’s capabilities.
+Native audio needs an active WebRTC stream. An official Ring Live camera can
+also use Ring View’s own player. Ring-MQTT’s one-way RTSP gateway can supply
+Live video but lacks a microphone return path. See [Talkback provider](configuration.md#talkback-provider).
 
 Ring-MQTT also requires its [documented one-time Home Assistant camera setup](https://github.com/tsightler/ring-mqtt/wiki/Video-Streaming#home-assistant-generic-camera-configuration)
 for the RTSP path; that setup is outside the card. The included notification
@@ -87,7 +83,7 @@ The implementation currently expects `ha-camera-stream` to expose these properti
 - `aspectRatio`
 - `fitMode`
 
-These assumptions live only in `src/media/native-camera-adapter.ts`. The adapter checks for the custom element, asks `loadCardHelpers().importMoreInfoControl("camera")` to load it when needed, waits for definition, and reports a compatibility failure instead of leaving a spinner indefinitely. When two-way audio is enabled, Live instead uses Ring View's single-session WebRTC player so a microphone track can be added without reconnecting the video.
+These assumptions live only in `src/media/native-camera-adapter.ts`. The adapter checks for the custom element, asks `loadCardHelpers().importMoreInfoControl("camera")` to load it when needed, waits for definition, and reports a compatibility failure instead of leaving a spinner indefinitely. Native Hold to talk additionally uses the frontend’s microphone toggle, microphone state, camera capability and active-stream events. Ring View’s own player prepares its microphone sender at initial negotiation.
 
 ## Why use an internal component?
 

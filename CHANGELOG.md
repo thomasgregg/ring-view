@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.13.0-beta.1] - 2026-12-06
+
+### Native Home Assistant talkback
+
+- Use the integrated Hold to talk control with supported Home Assistant Live cameras. Official Ring native talkback requires HA 2026.12 and the Two-way audio Labs preview.
+- Choose Automatic, Home Assistant or Ring View in the editor. Existing configurations with two-way audio enabled use Automatic. The Ring View provider continues to support older official Ring installations.
+- Native capture stops on release or cancellation. The first native press can briefly reconnect video. Use HTTPS in the browser or Companion app for this beta.
+- Compare first-word audibility and press/release behavior using the [beta test cases](https://github.com/thomasgregg/ring-view/blob/v0.13.0-beta.1/docs/testing.md#native-talkback-beta).
+
 ## [0.12.11] - 2026-12-01
 
 ### Fixed

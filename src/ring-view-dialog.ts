@@ -37,12 +37,14 @@ import "./media/ring-webrtc-player";
 import type {
   NativeAdapterFailure,
   NativeMediaCapabilities,
+  NativeTalkbackState,
+  RingViewNativeCameraAdapter,
 } from "./media/native-camera-adapter";
 import type {
-  RingTalkbackState,
   RingWebRtcStatus,
   RingViewRingWebRtcPlayer,
 } from "./media/ring-webrtc-player";
+import { resolveTalkbackProvider, type ActiveTalkback } from "./media/talkback-provider";
 import { posterUrl } from "./media/poster-provider";
 import { renderModeIcon } from "./mode-icon";
 import { dialogStyles } from "./styles";
@@ -65,7 +67,6 @@ import {
   entityIsUnavailable,
   friendlyName,
   supportsLockOpen,
-  supportsRingTalkback,
 } from "./utilities/entity-validation";
 import { saveMode } from "./utilities/mode-storage";
 import {
@@ -183,6 +184,8 @@ export class RingViewDialog extends LitElement {
   @state() private recordingFailureDetail?: string;
   @state() private retryCount = 0;
   @state() private statusAnnouncement = "";
+  @state() private activeTalkback: ActiveTalkback | "detecting" = "none";
+  @state() private talkbackReason?: TranslationKey;
   @state() private talkbackReady = false;
   @state() private talkbackRequesting = false;
   @state() private talkbackTalking = false;
@@ -772,7 +775,9 @@ export class RingViewDialog extends LitElement {
     const contactUnknown = doorContactState === "unknown";
     const contactUnknownLabel = localize(this.hass, "door.contact_unknown");
     const showActionButtonLabels = this.config?.show_action_button_labels ?? true;
-    const talkAriaLabel = this.talkbackRequesting
+    const talkAriaLabel = this.talkbackReason
+      ? localize(this.hass, this.talkbackReason)
+      : this.talkbackRequesting
       ? localize(this.hass, "talkback.requesting_microphone")
       : this.talkbackTalking
         ? localize(this.hass, "talkback.release_to_stop")
@@ -902,8 +907,7 @@ export class RingViewDialog extends LitElement {
     return Boolean(
       this.mode === "live"
       && this.config?.two_way_audio
-      && this.hass
-      && supportsRingTalkback(this.hass, this.config.live_entity)
+      && (this.activeTalkback === "ring_view" || this.activeTalkback === "home_assistant")
       && ["pending", "ready", "playback-blocked"].includes(this.mediaStatus),
     );
   }
@@ -1041,32 +1045,34 @@ export class RingViewDialog extends LitElement {
   }
 
   private handleTalkbackState = (
-    event: CustomEvent<RingTalkbackState>,
+    event: CustomEvent<NativeTalkbackState>,
   ): void => {
     if (
       event.currentTarget
-      !== this.renderRoot.querySelector("ring-view-ring-webrtc-player")
+      !== this.talkbackPlayer()
     ) {
       return;
     }
     if (!event.detail.ready) {
-      this.cancelTalkPress(event.currentTarget as RingViewRingWebRtcPlayer);
+      this.cancelTalkPress();
     }
+    this.talkbackReason = event.detail.reason;
     this.talkbackReady = event.detail.ready;
     this.talkbackRequesting = event.detail.requesting;
     this.talkbackTalking = event.detail.talking;
   };
 
-  private talkbackPlayer(): RingViewRingWebRtcPlayer | null {
+  private talkbackPlayer(): RingViewRingWebRtcPlayer | RingViewNativeCameraAdapter | null {
+    if (this.activeTalkback === "home_assistant") {
+      return this.shadowRoot?.querySelector("ring-view-native-camera-adapter") ?? null;
+    }
     return this.shadowRoot?.querySelector("ring-view-ring-webrtc-player") ?? null;
   }
 
-  private cancelTalkPress(
-    player: RingViewRingWebRtcPlayer | null = this.talkbackPlayer(),
-  ): void {
+  private cancelTalkPress(): void {
     this.talkPointerId = undefined;
     this.talkKeyboardPressed = false;
-    player?.stopTalking();
+    this.talkbackPlayer()?.stopTalking();
   }
 
   private handleTalkPointerDown = (event: PointerEvent): void => {
@@ -1074,6 +1080,7 @@ export class RingViewDialog extends LitElement {
       event.button !== 0
       || !event.isPrimary
       || this.talkPointerId !== undefined
+      || this.talkKeyboardPressed
       || !this.talkbackReady
     ) {
       return;
@@ -1095,6 +1102,7 @@ export class RingViewDialog extends LitElement {
       ![" ", "Enter"].includes(event.key)
       || event.repeat
       || this.talkKeyboardPressed
+      || this.talkPointerId !== undefined
       || !this.talkbackReady
     ) {
       return;
@@ -1307,12 +1315,12 @@ export class RingViewDialog extends LitElement {
     );
     const useNativeMedia = renderActiveMedia
       && !useRecordingVideo
-      && !recordingSelect;
+      && !recordingSelect
+      && this.activeTalkback !== "detecting";
     const useTalkbackPlayer = Boolean(
       canRender
       && this.mode === "live"
-      && this.config!.two_way_audio
-      && supportsRingTalkback(this.hass!, entityId),
+      && this.activeTalkback === "ring_view",
     );
     const waitingForInitialStart = Boolean(
       (this.inline && !this.inlineStarted)
@@ -1389,6 +1397,10 @@ export class RingViewDialog extends LitElement {
                       <ring-view-native-camera-adapter
                         class=${this.mediaStatus === "pending" ? "pending" : ""}
                         .stateObj=${entity}
+                        .connection=${this.hass?.connection}
+                        @native-live-resume=${this.handleLiveResumeRequired}
+                        .nativeTalkback=${this.activeTalkback === "home_assistant"}
+                        @ring-talkback-state=${this.handleTalkbackState}
                         .controls=${true}
                         .muted=${this.mode === "live" ? this.liveMuted : this.recordingMuted}
                         .allowExoPlayer=${true}
@@ -1736,10 +1748,32 @@ export class RingViewDialog extends LitElement {
     this.recordingFailureDetail = undefined;
     this.mediaStatus = "pending";
     this.session = this.lifecycle.next();
+    this.talkbackReason = undefined;
+    this.talkbackReady = false;
+    this.talkbackTalking = false;
+    this.talkbackRequesting = false;
+    if (this.mode === "live" && this.config?.two_way_audio && this.hass) {
+      this.activeTalkback = "detecting";
+      void this.selectTalkback(this.session, this.config, this.hass);
+    } else {
+      this.activeTalkback = "none";
+    }
     this.lifecycle.scheduleTimeout(
       () => this.failMedia(),
       LIVE_TIMEOUT_SECONDS * 1_000,
     );
+  }
+
+  private async selectTalkback(session: number, config: NormalizedConfig, hass: HomeAssistant): Promise<void> {
+    const provider = await resolveTalkbackProvider(hass, config.live_entity, config.talkback_provider);
+    if (!this.open || this.lifecycle.current() !== session || this.config !== config
+      || this.mode !== "live" || this.suspended) return;
+    this.activeTalkback = provider;
+    if (provider === "none" && config.talkback_provider !== "auto") {
+      const key = config.talkback_provider === "home_assistant"
+        ? "talkback.native_unavailable" : "warning.talkback_unsupported";
+      this.setViewerFeedback("session", localize(this.hass, key), "status");
+    }
   }
 
   private resetMediaAttempt(): void {
@@ -2572,7 +2606,10 @@ export class RingViewDialog extends LitElement {
       this.updateInlineActivity();
       return;
     }
-    if (document.hidden) this.cancelDoorHold();
+    if (document.hidden) {
+      this.cancelDoorHold();
+      this.cancelTalkPress();
+    }
     if (this.automaticLiveRecovery === "waiting") {
       this.tryAutomaticLiveResume();
       return;
@@ -2582,14 +2619,7 @@ export class RingViewDialog extends LitElement {
       return;
     }
     if (this.mediaStatus === "awaiting-resume") return;
-    if (this.mode === "live" && this.config?.two_way_audio) {
-      if (document.hidden) {
-        this.renderRoot
-          .querySelector<RingViewRingWebRtcPlayer>("ring-view-ring-webrtc-player")
-          ?.stopTalking();
-      }
-      return;
-    }
+    if (this.mode === "live" && this.activeTalkback === "ring_view") return;
     if (document.hidden) {
       this.cancelRecordingPreparation(true);
       this.lifecycle.dispose();

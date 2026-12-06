@@ -41,7 +41,8 @@ Every Ring View setting is available through Home Assistant's visual card config
 | `dashboard_start` | Yes — Dashboard card, interactive only | `on_demand` | `on_demand`, `last_recording`, `live` | Waits for a tap, starts the recording, or starts Live when an interactive card becomes visible. |
 | `dashboard_recording_muted` | Yes — Dashboard card, interactive only | `true` | `true`, `false` | Starts recordings inside the dashboard muted. This is recommended for reliable autoplay on phones and wall tablets. |
 | `dashboard_live_muted` | Yes — Dashboard card, interactive only | `true` | `true`, `false` | Controls audio when Live starts inside the dashboard. Muted is recommended for tablets and autoplay. |
-| `two_way_audio` | Yes — Fullscreen viewer | `false` | `true`, `false` | Uses one direct WebRTC session for live video, listening, and push-to-talk when `live_entity` is an official Ring `live_view` camera. |
+| `talkback_provider` | With two-way audio enabled | `auto` | `auto`, `home_assistant`, `ring_view` | Selects how the microphone reaches the Live camera. |
+| `two_way_audio` | Yes — Fullscreen viewer | `false` | `true`, `false` | Enables Hold to talk in Live when a supported provider is available. |
 | `doorbell_entity` | Yes — Doorbell features | Not set | `event.*` or `binary_sensor.*` entity ID | Displays a temporary ring alert when an official Ring event reports `ring`, or when a Ring-MQTT Ding sensor changes from `off` to `on`. |
 | `door_entity` | Yes — Door access | Not set | `lock.*` entity ID | Enables door access for the selected Home Assistant lock. |
 | `door_contact_entity` | Yes — Door access | Not set | `binary_sensor.*` entity ID | Optionally makes the icon reflect the physical door state. An open contact replaces and disables the door action until the door closes. |
@@ -294,8 +295,8 @@ camera and never expose Talk or door actions.
 | **Show control in** | Whether the door action appears only in Live or also over recordings. | Whether it appears on the dashboard. |
 | **Door control location** | Fullscreen only, or dashboard and fullscreen. | Whether Talk is supported. |
 
-Talk is always Live-only and requires **Enable two-way audio** plus the official
-Ring Live view camera. If Talk and door access are both available, they appear
+Talk is always Live-only and requires **Enable two-way audio** plus a Live camera
+with a supported talkback provider. If Talk and door access are both available, they appear
 next to each other as independent, fully rounded controls. If either is
 unavailable, the remaining action stays centered on its own.
 
@@ -469,8 +470,34 @@ then uses the same Live tab and Home Assistant player as it does for an
 official Ring Live view camera. Do not enable camera stream preloading: opening
 Ring View already starts the stream on demand.
 
-For **two-way audio**, `live_entity` must be the official Ring `live_view` camera. A Ring-MQTT or Generic Camera RTSP entity does not expose the microphone return path Ring View needs. Ring-MQTT can still supply the optional `snapshot_entity` alongside the official Ring live camera.
+### Talkback provider
 
-The editor warns when two-way audio is selected for an unsupported live camera. The viewer then uses Home Assistant's normal player without **Hold to talk**.
+Enable **Fullscreen viewer → Two-way audio** and select a provider.
+
+| Setting | What happens when Live opens |
+| --- | --- |
+| **Automatic** (`auto`) | Checks the selected camera’s native two-way audio capability and the loaded HA player. When both support it, Home Assistant handles the mic. Otherwise Ring View uses its existing WebRTC player for an official Ring streaming camera. Other cameras continue with video only. |
+| **Home Assistant** (`home_assistant`) | Uses HA’s native player. If native talkback is unavailable, the viewer explains why and keeps Live video available. |
+| **Ring View** (`ring_view`) | Uses the existing Ring player on an official Ring Live camera. This prepares the audio return path when Live opens. |
+
+Official Ring native audio requires HA 2026.12 or newer and **Settings → System
+→ Labs → Two-way audio** while the feature is in preview. Recording, snapshots
+and incoming audio have independent settings. A Ring-MQTT RTSP feed alone has
+no microphone return path.
+
+Both providers use the same **Hold to talk** button. HA may briefly reconnect
+video the first time you speak. Watch the button turn active before speaking.
+Releasing it stops native microphone capture. Ring View’s provider mutes its
+track between holds. A denied permission or a fallback to HLS keeps the current
+player. Open Live again after changing permissions or Labs settings.
+
+This beta supports the browser microphone over HTTPS, including HTTPS inside
+Companion. HA’s built-in camera dialog has a separate Companion microphone
+bridge for local HTTP. Use HTTPS to talk from this card.
+
+```yaml
+two_way_audio: true
+talkback_provider: auto
+```
 
 [Playback and troubleshooting](playback-and-troubleshooting.md) · [Doorbell notifications](notifications.md)

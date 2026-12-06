@@ -13,6 +13,7 @@ export type DoorControlVisibility = "live_only" | "all_views";
 export type DoorControlLocation = "viewer_only" | "dashboard_and_viewer";
 export type DashboardBehavior = "open_viewer" | "interactive";
 export type DashboardStart = "on_demand" | "last_recording" | "live";
+export type TalkbackProvider = "auto" | "home_assistant" | "ring_view";
 export type RecordingSelection = "newest" | "selected";
 
 export interface HassEntity {
@@ -94,6 +95,7 @@ export interface RingViewConfig {
   recording_muted?: boolean;
   live_muted?: boolean;
   two_way_audio?: boolean;
+  talkback_provider?: TalkbackProvider;
   doorbell_entity?: string;
   door_entity?: string;
   door_contact_entity?: string;

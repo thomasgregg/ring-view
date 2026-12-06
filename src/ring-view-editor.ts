@@ -287,6 +287,14 @@ function configSchema(
         { name: "recording_muted", selector: { boolean: {} } },
         { name: "live_muted", selector: { boolean: {} } },
         { name: "two_way_audio", selector: { boolean: {} } },
+        ...(config.two_way_audio ? [{
+          name: "talkback_provider",
+          selector: { select: { mode: "dropdown", options: [
+            { value: "auto", label: localize(hass, "editor.talkback_auto") },
+            { value: "home_assistant", label: "Home Assistant" },
+            { value: "ring_view", label: "Ring View" },
+          ] } },
+        }] : []),
       ],
     },
     {
@@ -442,6 +450,7 @@ const LABELS: Record<string, TranslationKey> = {
   live_muted: "editor.live_muted",
   doorbell_features: "editor.doorbell_features",
   two_way_audio: "editor.two_way_audio",
+  talkback_provider: "editor.talkback_provider",
   doorbell_entity: "editor.doorbell_entity",
   door_access: "editor.door_access",
   door_entity: "editor.door_entity",

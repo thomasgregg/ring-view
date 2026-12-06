@@ -1,4 +1,9 @@
 {
+  "talkback.webrtc_required": "Talk requires an active WebRTC stream.",
+  "talkback.native_unavailable": "Native talkback unavailable. Check the Live camera and the Two-way audio Labs setting.",
+  "config.talkback_provider": "Select auto, home_assistant or ring_view for talkback_provider.",
+  "editor.talkback_provider": "Talkback provider",
+  "editor.talkback_auto": "Automatic",
   "common.camera": "Camera",
   "common.close": "Close",
   "common.last_recording": "Last recording",
@@ -67,7 +72,7 @@
   "editor.helper_autoplay_recording": "Turn off to wait for a tap on the camera image before loading the recording.",
   "editor.helper_recording_muted": "Leave off to start with sound. Browser autoplay rules may still require a tap.",
   "editor.helper_live_muted": "Leave off to start with sound. Browser autoplay rules may still require a tap.",
-  "editor.helper_two_way_audio": "Requires the official Ring Live view camera and uses one WebRTC session for video, listening, and push-to-talk.",
+  "editor.helper_two_way_audio": "Automatic uses Home Assistant when the Live camera supports native talkback. Ring View provides push-to-talk for official Ring Live cameras on older installations.",
   "editor.helper_doorbell_entity": "Choose an official Ring doorbell event or a Ring-MQTT binary Ding sensor. Shows an incoming-ring alert without starting or replacing the camera stream.",
   "editor.helper_door_entity": "Choose a Home Assistant lock to add a door action. Leave empty to disable door access.",
   "editor.helper_door_contact_entity": "Shows the physical door state: closed, open, or unknown. An open door changes the action to a non-interactive Door open status.",

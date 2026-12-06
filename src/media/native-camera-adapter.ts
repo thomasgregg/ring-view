@@ -1,11 +1,24 @@
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import type { HassEntity } from "../types";
+import { keyed } from "lit/directives/keyed.js";
+import type { HassEntity, HomeAssistant } from "../types";
 import {
   aspectRatioFromMedia,
   aspectRatiosMatch,
   mediaAspectRatioEvent,
 } from "../utilities/media-aspect-ratio";
+
+import type { TranslationKey } from "../localize";
+import type { RingTalkbackState } from "./ring-webrtc-player";
+
+type MicrophoneState = "off" | "connecting" | "on" | "denied";
+interface NativeMicrophone extends HTMLElement {
+  readonly microphoneState: MicrophoneState;
+  toggleMicrophone(): Promise<void>;
+}
+export interface NativeTalkbackState extends RingTalkbackState {
+  reason?: TranslationKey;
+}
 
 export type NativeAdapterFailure = "component-unavailable";
 export interface NativeMediaCapabilities {
@@ -77,6 +90,17 @@ export class RingViewNativeCameraAdapter extends LitElement {
   @property({ type: Boolean, attribute: "passive-surface" })
   public passiveSurface = false;
 
+  @property({ type: Boolean }) public nativeTalkback = false;
+  @property({ attribute: false }) public connection?: HomeAssistant["connection"];
+  private watchedConnection?: HomeAssistant["connection"];
+  @state() private streamGeneration = 0;
+  private streamType?: string;
+  private microphone?: NativeMicrophone;
+  private holding = false;
+  private nativeCapability = true;
+  private micError?: TranslationKey;
+  private releaseGeneration = 0;
+
   @state() private nativeAvailable = Boolean(customElements.get(NATIVE_TAG));
   private eventHost?: HTMLElement;
   private eventRoot?: ShadowRoot;
@@ -92,6 +116,8 @@ export class RingViewNativeCameraAdapter extends LitElement {
   }
 
   public disconnectedCallback(): void {
+    this.stopTalking();
+    this.unwatchConnection();
     this.detachEventListeners();
     this.replaceChildren();
     super.disconnectedCallback();
@@ -99,7 +125,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
 
   protected render() {
     if (!this.nativeAvailable || !this.stateObj) return nothing;
-    return html`
+    return keyed(this.streamGeneration, html`
       <ha-camera-stream
         .stateObj=${this.stateObj}
         .controls=${this.controls}
@@ -107,11 +133,119 @@ export class RingViewNativeCameraAdapter extends LitElement {
         .allowExoPlayer=${this.allowExoPlayer}
         .aspectRatio=${this.aspectRatio}
         .fitMode=${this.fitMode}
+        @camera-capabilities-changed=${this.handleCameraCapabilities}
+        @stream-type-changed=${this.handleStreamType}
+        @microphone-changed=${this.handleMicrophone}
       ></ha-camera-stream>
-    `;
+    `);
   }
 
+  private handleCameraCapabilities = (event: CustomEvent): void => {
+    if (!this.nativeTalkback) return;
+    this.nativeCapability = event.detail?.capabilities?.two_way_audio === true;
+    if (!this.nativeCapability) this.stopTalking();
+    this.reportTalkback();
+  };
+
+  private handleStreamType = (event: CustomEvent): void => {
+    if (!this.nativeTalkback) return;
+    this.streamType = event.detail?.type;
+    if (this.streamType !== "web_rtc") this.stopTalking();
+    this.reportTalkback();
+  };
+
+  private handleMicrophone = (event: CustomEvent<{ state: MicrophoneState }>): void => {
+    if (!this.nativeTalkback) return;
+    // The originating HA WebRTC player owns the track. Use its current state
+    // when stopping: a stale toggle against a replacement player could start it.
+    const source = event.composedPath()[0] as NativeMicrophone;
+    if (typeof source.toggleMicrophone !== "function" || !source.microphoneState) return;
+    if (!this.isConnected || !source.isConnected) return;
+    this.microphone = source;
+    if ((!this.holding || document.hidden) && this.micInUse()) this.stopTalking();
+    this.reportTalkback();
+  };
+
+  private micInUse(): boolean {
+    const state = this.microphone?.microphoneState;
+    return state === "on" || state === "connecting";
+  }
+
+  private talkbackState(): NativeTalkbackState {
+    const state = this.microphone?.microphoneState;
+    let reason = this.micError;
+    if (!window.isSecureContext) reason = "talkback.https_required";
+    else if (!this.nativeCapability) reason = "talkback.native_unavailable";
+    else if (state === "denied") reason = "talkback.permission_denied";
+    else if (this.streamType && this.streamType !== "web_rtc") reason = "talkback.webrtc_required";
+    return {
+      ready: this.ready && this.streamType === "web_rtc" && !reason,
+      requesting: state === "connecting",
+      talking: state === "on" && this.holding,
+      reason,
+    };
+  }
+
+  private reportTalkback(): void {
+    this.dispatchEvent(new CustomEvent("ring-talkback-state", { detail: this.talkbackState() }));
+  }
+
+  public startTalking(): void {
+    if (!this.nativeTalkback || !this.isConnected || document.hidden || this.holding
+      || this.micInUse() || !this.talkbackState().ready) return;
+    const stream = this.renderRoot.querySelector<NativeMicrophone>("ha-camera-stream");
+    if (!stream?.toggleMicrophone) return;
+    this.holding = true;
+    const generation = this.releaseGeneration;
+    this.microphone = undefined;
+    void stream.toggleMicrophone().catch(() => {
+      if (!this.isConnected || generation !== this.releaseGeneration) return;
+      this.micError = "talkback.microphone_busy";
+      this.stopTalking();
+      this.reportTalkback();
+    });
+    // HA emits connecting synchronously, before asking for permission. If the
+    // frontend contract changes, dispose of that player to cancel capture.
+    if (!this.microphone) this.disableNativeMicrophone();
+  }
+
+  private disableNativeMicrophone(): void {
+    this.holding = false;
+    this.microphone = undefined;
+    this.micError = "talkback.native_unavailable";
+    this.streamGeneration++;
+    this.reportTalkback();
+  }
+
+  public stopTalking(): void {
+    this.holding = false;
+    this.releaseGeneration++;
+    if (this.micInUse()) {
+      const owner = this.microphone!;
+      void owner.toggleMicrophone().catch(() => {
+        if (this.isConnected && this.microphone === owner) this.disableNativeMicrophone();
+      });
+    }
+  }
+
+  private unwatchConnection(): void {
+    this.watchedConnection?.removeEventListener?.("disconnected", this.handleDisconnect);
+    this.watchedConnection = undefined;
+  }
+
+  private handleDisconnect = (): void => {
+    this.stopTalking();
+    this.dispatchEvent(new Event("native-live-resume"));
+  };
+
   protected updated(): void {
+    if (this.nativeTalkback && this.connection !== this.watchedConnection) {
+      const replaced = Boolean(this.watchedConnection);
+      this.unwatchConnection();
+      this.watchedConnection = this.connection;
+      this.connection?.addEventListener?.("disconnected", this.handleDisconnect);
+      if (replaced || this.connection?.connected === false) this.handleDisconnect();
+    }
     if (!this.nativeAvailable) return;
     const stream = this.renderRoot.querySelector(NATIVE_TAG) as HTMLElement | null;
     if (!stream) return;
@@ -348,6 +482,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
   private handleReady = (): void => {
     if (this.ready) return;
     this.ready = true;
+    if (this.nativeTalkback) this.reportTalkback();
     this.dispatchEvent(
       new CustomEvent("native-media-ready", { bubbles: true, composed: true }),
     );

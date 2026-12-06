@@ -33,7 +33,7 @@ See what happened, check what is happening, save the moment, and answer the door
 ## What you can do
 
 - **Go from recording to Live in one tap.** Switch views inside the same viewer, with familiar playback and sound controls.
-- **Listen and talk to visitors.** Optional **Hold to talk** adds push-to-talk to the official Ring live camera, using the same connection as the video.
+- **Listen and talk to visitors.** Optional **Hold to talk** uses Home Assistant’s native talkback on supported Live cameras or Ring View’s existing player on official Ring cameras.
 - **Operate the door while you watch.** Door access adds a configurable Home Assistant lock action, with a safe hold gesture, optional physical-door status, and separate Talk and door controls.
 - **Choose a calm or hands-on dashboard.** Keep the lightweight still-image card, or opt into direct Recording, Live, Talk, and door controls for a wall tablet.
 - **Show the freshest view.** Optionally combine the latest recording with a Ring-MQTT snapshot camera for the dashboard preview.
@@ -140,8 +140,8 @@ in Home Assistant.
 
 The core viewer can also use another Home Assistant recording camera when it
 exposes recorded media, and any Live camera that advertises stream support.
-Two-way audio and the optional backend patch remain specific to the official
-Ring Live view camera. [The provider parity guide](docs/compatibility.md#official-ring-and-ring-mqtt-sources)
+Home Assistant can provide native talkback for a compatible Live entity. The
+Ring View talkback provider and optional backend patch target official Ring Live. [The provider parity guide](docs/compatibility.md#official-ring-and-ring-mqtt-sources)
 shows the exact source for every feature.
 
 [![Open Ring View in the Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=thomasgregg&repository=ring-view&category=plugin)
@@ -248,9 +248,13 @@ image.
 
 ### Add Talk or door access
 
-Enable **Fullscreen viewer → Two-way audio** to add **Hold to talk**. This requires
-the official Ring Live view camera, an HTTPS Home Assistant connection and
-microphone permission.
+Enable **Fullscreen viewer → Two-way audio** to add **Hold to talk**. In the
+beta, **Automatic** prefers native Home Assistant audio when the Live camera
+advertises it. For official Ring, enable **Settings → System → Labs → Two-way
+audio** on HA 2026.12 or newer. The existing Ring View player is available on
+older installations, with Labs off, or as an explicit provider choice. Use
+HTTPS for browser and Companion dashboard microphone access in this beta.
+[Provider settings](docs/configuration.md#talkback-provider) · [Beta test cases](docs/testing.md#native-talkback-beta)
 
 Talk and door access sit together as independent, fully rounded controls with
 48-pixel touch targets. Talk becomes red only while audio is being transmitted.

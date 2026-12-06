@@ -88,6 +88,7 @@ export function validateEntities(
     });
   } else if (
     config.two_way_audio
+    && config.talkback_provider === "ring_view"
     && !supportsRingTalkback(hass, config.live_entity)
   ) {
     warnings.push({

@@ -18,6 +18,7 @@ const DEFAULTS = {
   recording_muted: false,
   live_muted: false,
   two_way_audio: false,
+  talkback_provider: "auto",
   door_action: "unlock",
   door_control_visibility: "live_only",
   door_control_location: "viewer_only",
@@ -98,6 +99,10 @@ export function validateConfig(config: RingViewConfig): void {
     throw new Error(localize(undefined, "config.last_activity_entity"));
   }
 
+  if (config.talkback_provider !== undefined
+    && !["auto", "home_assistant", "ring_view"].includes(config.talkback_provider)) {
+    throw new Error(localize(undefined, "config.talkback_provider"));
+  }
   if (config.default_mode && !CAMERA_MODES.has(config.default_mode)) {
     throw new Error(localize(undefined, "config.default_mode"));
   }
@@ -200,6 +205,7 @@ export function normalizeConfig(config: RingViewConfig): NormalizedConfig {
     recording_muted: config.recording_muted ?? DEFAULTS.recording_muted,
     live_muted: config.live_muted ?? DEFAULTS.live_muted,
     two_way_audio: config.two_way_audio ?? DEFAULTS.two_way_audio,
+    talkback_provider: config.talkback_provider ?? DEFAULTS.talkback_provider,
     doorbell_entity: config.doorbell_entity || undefined,
     door_entity: config.door_entity || undefined,
     door_contact_entity: config.door_contact_entity || undefined,
