@@ -472,24 +472,22 @@ Ring View already starts the stream on demand.
 
 ### Talkback provider
 
-Enable **Fullscreen viewer → Two-way audio** and select a provider.
+In the card editor, turn on **Fullscreen viewer → Enable two-way audio** to reveal **Talkback provider**. **Automatic** is the default, including for existing YAML with `two_way_audio: true` and no provider specified. With two-way audio switched off, Live skips provider detection.
 
-| Setting | What happens when Live opens |
+For official Ring native audio, use HA 2026.12 or newer. While the feature is in preview, turn on **Settings → System → Labs → Two-way audio**. Choose the official Ring **Live view** entity as the card’s **Live camera**. Reopen Live after changing Labs so the card checks the camera again. [Open Labs](https://my.home-assistant.io/redirect/labs/) · [Home Assistant’s Ring requirements](https://www.home-assistant.io/integrations/ring/#two-way-audio)
+
+| Talkback provider | When Live starts |
 | --- | --- |
-| **Automatic** (`auto`) | Checks the selected camera’s native two-way audio capability and the loaded HA player. When both support it, Home Assistant handles the mic. Otherwise Ring View uses its existing WebRTC player for an official Ring streaming camera. Other cameras continue with video only. |
-| **Home Assistant** (`home_assistant`) | Uses HA’s native player. If native talkback is unavailable, the viewer explains why and keeps Live video available. |
-| **Ring View** (`ring_view`) | Uses the existing Ring player on an official Ring Live camera. This prepares the audio return path when Live opens. |
+| **Automatic** (`auto`) | Prefers Home Assistant when the frontend has microphone support and the Live camera reports both two-way audio and WebRTC. If the check fails or takes over 2.5 seconds, an official Ring streaming camera uses the Ring View player. Other cameras continue with available playback and no Talk button. |
+| **Home Assistant** (`home_assistant`) | Uses native talkback only. If the initial check fails, the viewer reports **Native talkback unavailable** and offers normal Live playback. Select this provider to verify native audio on a particular camera. |
+| **Ring View** (`ring_view`) | Selects Ring View’s WebRTC player directly for an official Ring streaming camera. It prepares the audio return path when Live opens and works with the Labs preview switched off. |
 
-Official Ring native audio requires HA 2026.12 or newer and **Settings → System
-→ Labs → Two-way audio** while the feature is in preview. Recording, snapshots
-and incoming audio have independent settings. A Ring-MQTT RTSP feed alone has
-no microphone return path.
+The choice depends on the **Live camera**. You can use Ring-MQTT for recordings or snapshots alongside an official Ring Live camera. A one-way Ring-MQTT RTSP feed alone has no microphone return path.
 
 Both providers use the same **Hold to talk** button. HA may briefly reconnect
 video the first time you speak. Watch the button turn active before speaking.
 Releasing it stops native microphone capture. Ring View’s provider mutes its
-track between holds. A denied permission or a fallback to HLS keeps the current
-player. Open Live again after changing permissions or Labs settings.
+track between holds. If permission is denied or native playback switches to HLS or MJPEG, Talk becomes unavailable for that session. Automatic keeps the current player and does not request the microphone a second time through the fallback provider. After correcting permissions, reopen Live.
 
 This beta supports the browser microphone over HTTPS, including HTTPS inside
 Companion. HA’s built-in camera dialog has a separate Companion microphone

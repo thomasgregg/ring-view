@@ -14,7 +14,8 @@ controls, spacing, or status design.
 | Ring View feature | Official Ring source | Ring-MQTT source | User-visible behavior |
 | --- | --- | --- | --- |
 | Last recording | Last recording `camera.*`; Home Assistant follows the newest Ring history event | `select.*` Event Select; Ring View can automatically choose the newest category or preserve a manual selection | Same Last recording tab and video controls. Ring View automatically uses Ring-MQTT's compatible delivery variant where needed. |
-| Live | Live view `camera.*` | Home Assistant Generic Camera or RTSP-to-WebRTC camera configured from Ring-MQTT's `_live` RTSP path | Same Live tab and Home Assistant camera player. Ring-MQTT does not auto-discover this camera entity. |
+| Live | Live view `camera.*` | Home Assistant Generic Camera or RTSP-to-WebRTC camera configured from Ring-MQTT's `_live` RTSP path | Same Live tab. Ring-MQTT requires a separately configured camera entity. |
+| Two-way audio | Official Ring Live view camera | The one-way RTSP feed carries incoming audio only | Automatic prefers native talkback when supported and otherwise uses Ring View’s player for official Ring Live. [Setup and provider selection](configuration.md#talkback-provider) |
 | Dashboard still | Last recording or Live camera image | Ring-MQTT snapshot `camera.*` | Same passive card. A snapshot camera is also the poster for Event Select recordings. |
 | Manual snapshot | Configured snapshot camera, otherwise Live camera | Snapshot camera plus its same-device Take Snapshot button | Same camera action and feedback. Ring View waits for Ring-MQTT's timestamp update before saving. |
 | Doorbell alert | Ding `event.*` | Ding `binary_sensor.*` | Same bell indicator and Open live view action. |

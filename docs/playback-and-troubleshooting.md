@@ -43,10 +43,7 @@ Hidden tabs suspend native playback and immediately stop active talkback.
 
 ## Listen and Hold to talk
 
-Enable **Fullscreen viewer → Two-way audio**. Use **Automatic** or select
-a provider to compare results on the same camera. For official Ring native
-audio, enable the Two-way audio Labs preview on HA 2026.12 or newer. The
-existing Ring View provider works with official Ring Live on older releases.
+To check native audio on an official Ring camera, turn on **Settings → System → Labs → Two-way audio** in HA 2026.12 or newer. Open the **Live view** camera’s built-in more-info dialog and look for **Start talking**. Close that dialog, select **Home Assistant** under the Ring View card’s **Talkback provider**, and open Live over HTTPS. A successful hold now confirms the native path. With **Automatic**, the same button can also use Ring View’s own player. [Open Labs](https://my.home-assistant.io/redirect/labs/) · [Card setup and provider choices](configuration.md#talkback-provider)
 
 Live starts without requesting the microphone. Hold the button, wait for
 **Release**, then speak. The first native activation can briefly reconnect
@@ -97,7 +94,8 @@ an operation result. Configuration warnings stay in the visual editor.
 | --- | --- |
 | Play/Resume over an otherwise connected stream | Browser autoplay policy; on iPhone, check Low Power Mode. Tap once to start playback. For recordings, enable the matching **Start … muted** setting if automatic start matters more than initial sound. |
 | Reconnecting, followed by Retry/error | Check Home Assistant connectivity and Ring Live availability. Repeated failures after session teardown can match the [known backend defect](backend-patch.md). |
-| Hold to talk is unavailable | Wait for playback; confirm the official Ring live entity, HTTPS, and microphone permission. |
+| Live plays but the Talk button is missing | Check **Enable two-way audio** and the **Live camera** entity. With Automatic, an unsupported one-way feed has no Talk button. For official Ring, select its **Live view** camera. |
+| Talk is visible but disabled | Wait for Live to connect and check the button’s status. Native audio needs active WebRTC, HTTPS in this card, and microphone permission. Reopen Live after changing settings. |
 | Snapshot button is missing | Enable it under **Snapshots**, then start Live. It is intentionally hidden in Recording, on the passive dashboard, and while an on-demand card is idle. |
 | Snapshot button is disabled | Confirm that the configured device snapshot camera or Live camera is available and that Home Assistant is connected. |
 | Snapshot cannot be saved | Start with `/media/ring-view`. For Home Assistant Container, mount `/media`. Custom folders may need `allowlist_external_dirs`. The editor can validate the path format, but only Home Assistant can test server write access. |
