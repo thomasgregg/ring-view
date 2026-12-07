@@ -489,8 +489,8 @@ video the first time you speak. Watch the button turn active before speaking.
 Releasing it stops native microphone capture. Ring View’s provider mutes its
 track between holds. If permission is denied or native playback switches to HLS or MJPEG, Talk becomes unavailable for that session. Automatic keeps the current player and does not request the microphone a second time through the fallback provider. After correcting permissions, reopen Live.
 
-This beta supports the browser microphone over HTTPS, including HTTPS inside
-Companion. HA’s built-in camera dialog has a separate Companion microphone
+Open the dashboard over HTTPS to use the microphone in a browser or the
+Companion app. HA’s built-in camera dialog has a separate Companion microphone
 bridge for local HTTP. Use HTTPS to talk from this card.
 
 ```yaml

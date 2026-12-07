@@ -34,7 +34,7 @@ See what happened, check what is happening, save the moment, and answer the door
 ## What you can do
 
 - **Go from recording to Live in one tap.** Switch views inside the same viewer, with familiar playback and sound controls.
-- **Listen and talk to visitors.** The 0.13 beta adds native Home Assistant two-way audio to **Hold to talk**. **Automatic** prefers it on compatible cameras and can use Ring View’s existing player on official Ring Live cameras. [Enable native two-way audio](#enable-native-home-assistant-two-way-audio)
+- **Listen and talk to visitors.** Use **Hold to talk** with Home Assistant’s native two-way audio. **Automatic** prefers it on compatible cameras and can use Ring View’s existing player on official Ring Live cameras. [Enable native two-way audio](#enable-native-home-assistant-two-way-audio)
 - **Operate the door while you watch.** Door access adds a configurable Home Assistant lock action, with a safe hold gesture, optional physical-door status, and separate Talk and door controls.
 - **Choose a calm or hands-on dashboard.** Keep the lightweight still-image card, or opt into direct Recording, Live, Talk, and door controls for a wall tablet.
 - **Show the freshest view.** Optionally combine the latest recording with a Ring-MQTT snapshot camera for the dashboard preview.
@@ -249,7 +249,7 @@ image.
 
 ### Enable native Home Assistant two-way audio
 
-The **Ring View 0.13 beta** can use Home Assistant’s own two-way audio on a compatible Live camera. For the official Ring integration, you need **Home Assistant 2026.12 or newer** and a device that supports talking in the Ring app.
+Ring View can use Home Assistant’s own two-way audio on a compatible Live camera. For the official Ring integration, you need **Home Assistant 2026.12 or newer** and a device that supports talking in the Ring app.
 
 1. While two-way audio is a Labs preview, open **Settings → System → Labs** in Home Assistant and turn on **Two-way audio**. [Open Labs](https://my.home-assistant.io/redirect/labs/)
 2. Edit the Ring View card. Under **Live camera**, select the official Ring **Live view** entity. Expand **Fullscreen viewer**, turn on **Enable two-way audio**, leave **Talkback provider** on **Automatic**, and save.

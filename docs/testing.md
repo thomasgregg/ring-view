@@ -194,7 +194,7 @@ python tests/notification_timestamp_test.py
 Both suites run in the Validate workflow. Template tests do not replace checking
 notifications against an actual Home Assistant installation.
 
-## Native talkback beta
+## Native talkback checks
 
 Use a second person at the doorbell or a second device at the camera speaker.
 Use the same Live entity, phone, network and speaker volume for both provider
@@ -214,7 +214,7 @@ and version, HTTPS or HTTP, Labs state and selected provider.
 | Offline and rotation | While speaking, disconnect HA, navigate away, and rotate the phone. Reopen or resume the viewer. | A removed or disconnected player releases its mic. A restored session starts with the mic off and needs a fresh hold. |
 | Detection boundaries | Disable Labs and reopen with Automatic on official Ring. Repeat with HA 2026.7–2026.11, with Home Assistant forced, and with one-way Ring-MQTT RTSP. | Automatic retains Ring View talkback on official Ring. Forced native shows unavailability. One-way RTSP keeps video without a working microphone. Enabling Labs is picked up on the next session. |
 | Transport change | Use an HA camera that advertises two-way audio but plays over HLS, or simulate WebRTC → HLS in the automated test. | Native Talk is disabled. Active/pending transmission stops. Incoming audio alone never enables the control. |
-| Clients and isolation | Repeat desktop Chromium and iPhone Companion over HTTPS, in fullscreen and interactive dashboard. Check two cards for different cameras. Repeat Companion using an HTTP internal URL. | The intended camera hears the hold. Exiting a view releases its mic. Over HTTP this beta shows the HTTPS requirement even if More info can talk through the app’s separate bridge. |
+| Clients and isolation | Repeat desktop Chromium and iPhone Companion over HTTPS, in fullscreen and interactive dashboard. Check two cards for different cameras. Repeat Companion using an HTTP internal URL. | The intended camera hears the hold. Exiting a view releases its mic. Over HTTP the card shows the HTTPS requirement even if More info can talk through the app’s separate bridge. |
 | Regression controls | Turn off two-way audio. Open Recording, Live, dashboard preview and editor. Test door access separately if configured. | No talkback capability probe or microphone prompt from the passive preview, recording, or disabled feature. Existing video, stills and door controls keep working. |
 
 Automated coverage lives in `tests/unit/native-talkback.test.ts` and

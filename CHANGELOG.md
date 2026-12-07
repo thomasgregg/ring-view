@@ -1,24 +1,19 @@
 # Changelog
 
-All notable changes to this project are documented here.
+This changelog covers stable releases. The [release archive](https://github.com/thomasgregg/ring-view/releases) contains the full release history.
 
 ## [Unreleased]
 
-## [0.13.0-beta.2] - 2026-12-06
+## [0.13.0] - 2026-12-07
 
-### Fixed
+### Native two-way audio
 
-- Moving keyboard focus away from **Hold to talk** stops transmission immediately and cancels pending microphone permission for that hold.
-- When Space and Enter overlap, the key that started the hold controls its release. Both fixes apply to the Home Assistant and Ring View talkback providers.
+- Use Home Assistant’s native two-way audio from **Hold to talk** on compatible Live cameras. For official Ring, use Home Assistant 2026.12 or newer and turn on **Settings → System → Labs → Two-way audio** while the feature is in preview.
+- Enable **Fullscreen viewer → Enable two-way audio** in the card editor. **Automatic** prefers native talkback and uses Ring View’s player for an official Ring Live camera when the native capability check fails. You can also select either provider explicitly. Existing cards with talkback enabled use Automatic.
+- Open the dashboard over HTTPS, including in the Companion app. The first native press can briefly reconnect video. Release the control to stop speaking. Moving keyboard focus away also cancels a hold or pending microphone request.
+- When Space and Enter overlap, the key that started the hold controls its release.
 
-## [0.13.0-beta.1] - 2026-12-06
-
-### Native Home Assistant talkback
-
-- Use the integrated Hold to talk control with supported Home Assistant Live cameras. Official Ring native talkback requires HA 2026.12 and the Two-way audio Labs preview.
-- Choose Automatic, Home Assistant or Ring View in the editor. Existing configurations with two-way audio enabled use Automatic. The Ring View provider continues to support older official Ring installations.
-- Native capture stops on release or cancellation. The first native press can briefly reconnect video. Use HTTPS in the browser or Companion app for this beta.
-- Compare first-word audibility and press/release behavior using the [beta test cases](https://github.com/thomasgregg/ring-view/blob/v0.13.0-beta.1/docs/testing.md#native-talkback-beta).
+[Setup guide](https://github.com/thomasgregg/ring-view/blob/v0.13.0/README.md#enable-native-home-assistant-two-way-audio) · [Provider behavior and requirements](https://github.com/thomasgregg/ring-view/blob/v0.13.0/docs/configuration.md#talkback-provider)
 
 ## [0.12.11] - 2026-12-01
 
@@ -158,21 +153,6 @@ All notable changes to this project are documented here.
   the boundary where a genuine poster resource change must still reset the
   outer card shape.
 
-## [0.12.3-beta.1] - 2026-09-17
-
-### Fixed
-
-- Preserve an interactive card's automatically detected media shape when Home
-  Assistant rotates only the access token in a camera-proxy poster URL. Actual
-  entity, poster path, and other query changes continue to reset automatic
-  sizing normally.
-
-### Tests
-
-- Cover camera-proxy token identity, token-only interactive-card updates, and
-  the boundary where a genuine poster resource change must still reset the
-  outer card shape.
-
 ## [0.12.2] - 2026-09-15
 
 ### Changed
@@ -195,17 +175,6 @@ All notable changes to this project are documented here.
 - Verify separate Talk and door controls, labelled and icon-only presentation,
   narrow-card fallback, hold progress, reduced motion, media shape changes, and
   fixed versus automatic Sections height across desktop and phone layouts.
-
-## [0.12.2-beta.1] - 2026-09-15
-
-### Changed
-
-- Present Talk and door access as separate rounded controls instead of one
-  shared capsule. Labelled actions use independent pills, icon-only actions use
-  independent 48-pixel circles, and narrow dashboard cards collapse labels
-  before the controls can overflow.
-- Use the same fixed-surface, straight-edge door hold animation for labelled
-  and icon-only controls.
 
 ## [0.12.1] - 2026-09-15
 
@@ -247,117 +216,6 @@ All notable changes to this project are documented here.
   automatic grid heights, Ring-MQTT recording selection, icon-only Talk and
   door states, press-and-hold behavior, reduced motion, short cards, narrow
   screens, desktop, phone portrait, and phone landscape layouts.
-
-## [0.12.1-beta.10] - 2026-09-15
-
-### Fixed
-
-- Keep icon-only door hold progress inside the highlighted inner circle from
-  its first frame. The fixed circular surface is now revealed with a straight
-  advancing edge, avoiding both an outside-starting sliver and a growing
-  bubble shape.
-- Preserve complete hold feedback without animation when reduced motion is
-  enabled.
-
-## [0.12.1-beta.9] - 2026-09-15
-
-### Fixed
-
-- Restore the clean, straight advancing edge of the press-and-hold door
-  progress indicator for icon-only controls instead of rounding it into a
-  growing bubble.
-
-## [0.12.1-beta.8] - 2026-09-15
-
-### Added
-
-- Add **Card appearance → Show Talk and door button text**. Turning it off
-  changes Talk and door actions to compact 48-pixel icon buttons in both the
-  interactive dashboard card and fullscreen viewer, while retaining dynamic
-  accessible names, hover descriptions, status icons, and door hold progress.
-
-### Tests
-
-- Cover the default and icon-only configurations, visual-editor placement,
-  Talk and door state changes, unknown door-contact status, press-and-hold
-  operation, short dashboard cards, narrow screens, desktop, phone portrait,
-  and phone landscape layouts.
-
-## [0.12.1-beta.7] - 2026-09-15
-
-### Added
-
-- Add **Newest event (automatic)** for Ring-MQTT Event Select recording
-  sources. Ring View follows the latest activity category and selects its
-  newest Ding, Motion, Person, or On-demand recording while retaining
-  compatible transcoded playback when needed.
-- Add **Selected event (manual)** for users who want Ring View to keep the
-  Event Select entity's chosen recording.
-
-### Fixed
-
-- Refresh a repeated Ring-MQTT category when its activity timestamp changes,
-  and wait for the matching event recording to become ready instead of briefly
-  reusing the previous recording URL.
-
-## [0.12.1-beta.6] - 2026-09-15
-
-### Changed
-
-- Simplify **Automatic (native shape)** to **Automatic** (and **Automatisch** in
-  German) while retaining the same `aspect_ratio: auto` configuration value.
-
-## [0.12.1-beta.5] - 2026-09-15
-
-### Changed
-
-- Make **Automatic (native shape)**, **Fit entire image**, and automatic grid
-  height the defaults whenever those settings are omitted. Explicit image
-  shapes, fitting modes, and fixed row counts continue to take precedence.
-
-## [0.12.1-beta.4] - 2026-09-15
-
-### Changed
-
-- Start newly added cards with Home Assistant's automatic grid height. Existing
-  cards retain any saved fixed row count, so a deliberate three-row layout
-  remains unchanged.
-
-## [0.12.1-beta.3] - 2026-09-15
-
-### Changed
-
-- Put **Automatic (native shape)** first in the image-shape menu, followed by
-  the fixed shapes, and put the non-cropping **Fit entire image** choice first
-  in the renamed **Image fit** menu. All existing values and defaults remain
-  compatible.
-
-## [0.12.1-beta.2] - 2026-09-15
-
-### Fixed
-
-- Let **Automatic (native shape)** determine a Sections-dashboard card's
-  intrinsic height unless the user explicitly configured fixed grid rows. This
-  prevents a correctly detected 16:9 or square image from being letterboxed
-  inside Ring View's former three-row default.
-
-## [0.12.1-beta.1] - 2026-09-15
-
-### Fixed
-
-- Make **Automatic (native shape)** follow the loaded poster, native Home
-  Assistant camera renderer, direct recording video, and Ring WebRTC video.
-  It falls back to a stable 16:9 shell while dimensions are unavailable,
-  requests preview width without manufacturing a height, follows later
-  orientation changes, resets when the source changes, and leaves explicit
-  aspect ratios untouched. Height-limited desktop viewers shrink their width
-  to retain square and portrait media shapes.
-
-### Tests
-
-- Cover square and portrait posters, invalid or changing dimensions, explicit
-  ratio precedence, interactive-card propagation, and metadata from native,
-  direct-video, and Ring WebRTC playback paths.
 
 ## [0.12.0] - 2026-09-14
 
@@ -531,188 +389,6 @@ All notable changes to this project are documented here.
   recording-audio policy, iOS autoplay rejection, per-URL retries, exact
   transcoded-option selection, and direct-URL fallback.
 
-## [0.11.0-beta.5] - 2026-09-13
-
-### Fixed
-
-- Restore a visible glass material to every custom Ring View control surface,
-  including desktop and inline dashboard controls, instead of limiting the
-  neutral lift to portrait fullscreen.
-- Strengthen the adaptive portrait lift where controls sit over black
-  letterboxing while keeping the shared treatment borderless and preserving
-  camera detail beneath controls placed over imagery.
-
-### Tests
-
-- Visually validate fullscreen portrait, fullscreen desktop, and the inline
-  dashboard card, then run all 204 unit tests and 144 desktop/phone browser
-  tests.
-
-## [0.11.0-beta.4] - 2026-09-13
-
-### Changed
-
-- Give Ring View's custom control surfaces a shared glass treatment with
-  backdrop blur and restrained saturation, while leaving all native browser
-  and Home Assistant media-player controls untouched.
-- Add a subtle neutral lift to custom controls in portrait fullscreen so their
-  glass silhouettes remain visible against pure-black letterboxing without
-  washing out controls placed over camera imagery.
-- Center the Recording and Live selector against the full portrait viewport
-  instead of shifting it according to the number of right-side utilities.
-
-### Fixed
-
-- Move the centered mode selector to a dedicated second row only when narrow
-  portrait widths cannot accommodate it beside Snapshot and Close, or beside
-  Bell, Snapshot, and Close, preventing overlap without reducing touch targets.
-- Preserve the glass layer on Close and Enlarge after their responsive
-  positioning rules are applied.
-
-### Tests
-
-- Validate portrait layouts at 320 and 390 pixels, the simultaneous Bell,
-  Snapshot, and Close state, landscape material behavior, exact selector
-  centering, and the complete desktop and phone browser regression suite.
-
-## [0.11.0-beta.3] - 2026-09-13
-
-### Changed
-
-- Separate Bell, Snapshot, and Close or Enlarge into individual circular glass
-  controls instead of combining unrelated actions in one pill. Close and
-  Enlarge remain fixed at the far-right edge while contextual controls appear
-  to their left without shifting the primary navigation action.
-- Add separate **Start recordings muted** controls for the fullscreen viewer
-  and interactive dashboard. Fullscreen recordings keep sound on by default;
-  dashboard recordings start muted by default for reliable automatic playback.
-- Preserve the configured recording-audio preference when a browser rejects
-  autoplay. Ring View now leaves the loaded recording and native Play control
-  available instead of silently retrying with a different mute state.
-
-### Fixed
-
-- Request the matching Ring-MQTT **(Transcoded)** event before playback on
-  iPhone/iPad, and as an automatic fallback when a direct Ring recording fails
-  elsewhere. The selected Ding, Motion, or on-demand event is preserved.
-- Keep Ring View's muted state synchronized when the user changes sound through
-  the browser's native recording controls.
-
-### Tests
-
-- Cover both recording-audio settings, audible-autoplay rejection, Apple-mobile
-  preselection without audio-policy changes, exact transcoded-option matching,
-  desktop-only direct playback, and direct-URL failure fallback.
-
-## [0.11.0-beta.2] - 2026-09-13
-
-### Changed
-
-- Shorten the active Talk label to **Release** while retaining the complete
-  **Release to stop** instruction for screen readers.
-- Group Snapshot with Close in the portrait header instead of leaving Snapshot
-  isolated beside the middle of the camera image.
-- Anchor the Talk and door-access rail eight pixels above the bottom of an
-  interactive dashboard card, including short mobile cards.
-- Give a newly selected or transcoding Ring-MQTT event one complete refresh
-  cycle before showing a recording error.
-
-### Fixed
-
-- Keep a loaded recording and its native Play control available when iOS rejects
-  both autoplay attempts; a browser playback policy is no longer treated as a
-  broken Ring-MQTT URL.
-- Remount each distinct valid Ring-MQTT recording URL once before requesting a
-  refresh, and accept the still-valid URL when Ring-MQTT republishes no change.
-- Prevent compact recording errors from colliding with the camera title and
-  mode controls. Short cards now show a concise title and Retry action while the
-  technical detail remains available in the full viewer and live region.
-- Replace the remaining legacy blue Ring View Resume surface with the shared
-  dark, borderless rounded action style.
-
-### Tests
-
-- Cover iOS autoplay rejection, unchanged Ring-MQTT URL refreshes, per-URL media
-  retries, 184-pixel dashboard cards, concise active Talk copy, portrait utility
-  grouping, compact error geometry, and provider-independent layout.
-
-## [0.11.0-beta.1] - 2026-09-13
-
-### Added
-
-- Add one coherent, low-chrome control language inspired by modern video-player
-  interfaces: borderless translucent rails, circular inset interaction states,
-  consistent icon weight, and restrained semantic colour.
-- Keep an enlarge action at the top right of every interactive dashboard card.
-  It opens the complete Ring View viewer and remains distinct from any native
-  fullscreen action supplied by the browser or Home Assistant media player.
-- Add explicit forced-colour treatment for utility rails, visitor actions,
-  selected modes, door progress, and keyboard focus.
-- Add a compact-height rule that gives a central connection, Ding, or feedback
-  message temporary priority over visitor controls when both cannot fit without
-  colliding.
-
-### Changed
-
-- Standardize custom utility controls at 44 pixels on desktop and 48 pixels on
-  touch layouts. Talk and door access now use stable 48-pixel-high targets in
-  desktop, landscape, portrait, and dashboard modes.
-- Group Recording and Live in one top rail. The selected mode, hover, pressed,
-  and keyboard-focus treatments stay four pixels inside the control instead of
-  changing its outer size.
-- Use a plain 17-pixel red dot for Live without the unrelated white ring that
-  previously made the selected state look like a different control family.
-- Keep portrait camera actions in a compact vertical rail at the right edge,
-  while mode switching stays near the top right and Close stays in the corner.
-  Desktop and landscape retain their established header arrangement.
-- Combine Talk and door access in one borderless visitor rail without a divider,
-  nested outlines, shadow, or default blur. Talk turns red only while audio is
-  being transmitted.
-- Extend the default door confirmation to 1.6 seconds. Its warm progress surface
-  fills from left to right with a rounded starting edge and a straight moving
-  edge, while the target and its contents remain stationary.
-- Present loading as a lightweight spinner and label, actionable recovery as a
-  dark rounded action, and short snapshot, door, and session feedback as one
-  central dark message surface with left-aligned wrapping text.
-- Preserve the browser and Home Assistant media player's own playback, volume,
-  timeline, captions, and fullscreen controls exactly as supplied.
-
-### Fixed
-
-- Prevent snapshot, mode, Talk, and door states from changing the size or outer
-  silhouette of their controls.
-- Prevent the snapshot focus/selected treatment from overflowing the edge of a
-  narrow card or appearing visibly non-circular.
-- Keep long status and translated text inside the camera surface without
-  overlapping header controls, visitor actions, or native playback controls.
-- Restore visitor actions automatically when a short interactive card becomes
-  tall enough or its central message clears.
-- Keep both Talk and door access at equal 48-by-48 icon targets on exceptionally
-  narrow screens where visible labels can no longer fit.
-- Make keyboard focus visible in Windows forced-colour mode, where decorative
-  box shadows may be suppressed by the browser.
-- Cancel a door hold at the final millisecond when the pointer is released or
-  cancelled, and prevent pointer-up after activation from sending a second
-  service call.
-
-### Documentation
-
-- Describe the new custom-control layout, dashboard enlarge action, Talk state,
-  visitor rail, compact-message priority, and 1.6-second door confirmation in
-  the README and configuration, door-access, privacy, and accessibility guides.
-- Explicitly distinguish Ring View's custom controls from the native media
-  controls that the redesign intentionally does not modify.
-
-### Tests
-
-- Pass 195 unit and component tests and 134 browser scenarios across desktop and
-  phone projects.
-- Cover stable rail geometry, dashboard enlarge behavior, selected, hover,
-  pressed, and keyboard states, active Talk colour, progressive door fill,
-  pointer cancellation, compact-height recovery, long feedback text, portrait,
-  landscape, 280-pixel width, reduced motion, forced colours, provider parity,
-  and preservation of native media controls.
-
 ## [0.10.0] - 2026-09-13
 
 ### Added
@@ -781,51 +457,6 @@ All notable changes to this project are documented here.
   reconnect freshness, timestamp normalization, snapshot refresh, Event Select
   playback, signed-URL expiry, cancellation, accessibility, and responsive
   layout behavior.
-
-## [0.10.0-beta.1] - 2026-09-13
-
-### Added
-
-- Support Ring-MQTT Ding and motion binary sensors as last-activity sources,
-  including renamed same-device companions and ISO, Unix-second, and
-  Unix-millisecond timestamps.
-- Refresh Ring-MQTT snapshots through the device's **Take Snapshot** button and
-  wait for an explicit new image timestamp before saving the JPEG.
-- Play Ring-MQTT Event Select recordings directly in the existing **Last
-  recording** view, refreshing missing, expiring, failed, or transcoding URLs
-  through Home Assistant state updates.
-
-### Changed
-
-- Resolve recording, Live, snapshot, doorbell, and activity entities as
-  independent source roles so official Ring, Ring-MQTT, and mixed setups share
-  the same Ring View configuration and interface.
-- Discover renamed same-device Ring-MQTT companion entities from Home
-  Assistant's registry while refusing disabled or ambiguous matches.
-- Keep the visual editor's sections, controls, and preview geometry consistent
-  across official Ring and Ring-MQTT source profiles.
-- Keep two-way audio limited to an official Ring Live camera because Ring-MQTT
-  exposes one-way RTSP without a microphone return path.
-
-### Fixed
-
-- Prevent Ring-MQTT snapshot saves from reporting success while persisting a
-  stale image.
-- Reject non-playable Ring-MQTT recording sentinels and URLs that are too close
-  to expiry, with one bounded refresh attempt after a browser playback failure.
-- Cancel pending snapshot and recording refreshes when the viewer closes,
-  changes mode, becomes hidden, or is suspended.
-
-### Documentation
-
-- Add provider-role mapping, Ring-MQTT Live camera setup, Event Select behavior,
-  snapshot requirements, privacy notes, and troubleshooting guidance.
-
-### Tests
-
-- Pass 187 unit tests and 116 browser tests across desktop and phone projects,
-  including renamed entities, mixed providers, missing registry data,
-  ambiguity, timeouts, cancellation, signed-URL expiry, and layout parity.
 
 ## [0.9.2] - 2026-09-12
 
@@ -899,130 +530,6 @@ All notable changes to this project are documented here.
 
 - Expand unit and browser coverage for snapshot source selection, path safety,
   service failures, status layout, idle view semantics, and responsive controls.
-
-## [0.9.0-beta.7] - 2026-09-12
-
-### Changed
-
-- Route snapshot, door-action, and Ring WebRTC session feedback through one
-  shared centered viewer message instead of separate header, bottom-dock, and
-  player message treatments.
-- Keep the dashboard preview fallback, visual-editor warnings, and ringing
-  alert in their own contexts because they are not viewer operation results.
-- Preserve brief success feedback in the action itself, including the green
-  snapshot icon and green door state, without adding a duplicate message.
-
-### Tests
-
-- Cover centered door failures on phone-sized layouts and common talkback
-  session feedback from the external Ring WebRTC controls.
-- Pass 147 unit tests and 110 browser tests across desktop and phone projects.
-
-## [0.9.0-beta.6] - 2026-09-12
-
-### Changed
-
-- Show snapshot failures in Ring View's existing centered status layer instead
-  of introducing a separate header message style and location.
-- Keep the temporary error state below the persistent header and visitor
-  controls so camera navigation, Talk, and door access remain available.
-
-### Tests
-
-- Cover reuse of the common state card, exact fullscreen centering, and
-  separation from the bottom visitor controls on desktop and phone.
-
-## [0.9.0-beta.5] - 2026-09-12
-
-### Changed
-
-- Use only the brief green icon state for successful snapshots, removing the
-  redundant visible confirmation message while preserving the screen-reader
-  announcement.
-- Keep the compact header message for failures, where explanatory text is
-  necessary.
-
-### Tests
-
-- Cover silent visual success feedback and verify that explanatory error text
-  remains clear of the bottom action dock on desktop and phone.
-
-## [0.9.0-beta.4] - 2026-09-12
-
-### Fixed
-
-- Replace Home Assistant's bottom snapshot notification with compact success
-  or error feedback beside the header icon, preventing it from covering Talk
-  and door controls on iPhone.
-
-### Tests
-
-- Cover local success and error feedback, removal of the global notification,
-  automatic dismissal, and separation from the bottom action dock on desktop
-  and phone.
-
-## [0.9.0-beta.3] - 2026-09-12
-
-### Changed
-
-- Keep the selected Recording or Live view highlighted while an on-demand
-  dashboard card waits for a tap, separating view selection from playback
-  state consistently.
-- Present the editor's primary surfaces first: **Dashboard card** and
-  **Fullscreen viewer**, followed by the optional **Snapshots** feature.
-- Clarify the on-demand helper text in English and German.
-
-### Tests
-
-- Cover idle selected-view semantics, stable mode labels, and the revised
-  editor section order.
-
-## [0.9.0-beta.2] - 2026-09-12
-
-### Changed
-
-- Use the unobstructed camera image as the initial Play surface in both the
-  interactive dashboard card and fullscreen viewer when recording autoplay is
-  disabled, while preserving keyboard access and an accessible label.
-- Document that the mode highlight identifies the selected Recording or Live
-  view rather than the media player's current playback state.
-
-### Tests
-
-- Cover the transparent fullscreen recording start surface and confirm that
-  the former central Play prompt is absent.
-
-## [0.9.0-beta.1] - 2026-09-12
-
-### Added
-
-- Add an optional camera button while Live is active in the interactive
-  dashboard card or fullscreen viewer.
-- Save each requested image through Home Assistant's `camera.snapshot` action,
-  using the configured device snapshot camera when it is available and the
-  official Live camera otherwise.
-- Add a configurable save folder with `/media/ring-view` as the protected,
-  Media-browser-friendly default, plus editor warnings for public and custom
-  locations.
-- Show working, success, and actionable failure feedback without adding a
-  custom backend automation.
-
-### Changed
-
-- Rename the **Viewer behavior** editor section to **Fullscreen viewer**, making
-  its relationship to **Dashboard card** and the scope of its playback options
-  explicit.
-
-### Fixed
-
-- Leave both Recording and Live unselected while an interactive card is using
-  **No, wait for a tap**, then highlight the mode only after the user starts it.
-
-### Tests
-
-- Cover source selection, path validation, timezone-aware filenames, service
-  calls, repeat-click protection, errors, Live-only visibility, idle mode
-  styling, and responsive header spacing.
 
 ## [0.8.1] - 2026-09-12
 
@@ -1129,124 +636,6 @@ All notable changes to this project are documented here.
   minimum card geometry, inline/fullscreen handoff, duplicate Live sessions,
   and desktop and iPhone layouts.
 
-## [0.7.0-beta.8] - 2026-09-11
-
-### Documentation
-
-- Add a compact README contents section linking directly to setup, dashboard
-  behavior, Talk, door access, backend guidance, and notifications.
-
-## [0.7.0-beta.7] - 2026-09-11
-
-### Documentation
-
-- Remove secondary marketing copy that did not help users understand the card.
-- Add current visual-editor screenshots to the setup and configuration guides,
-  with transparent surroundings that preserve the dialog's clean rounded
-  corners on light and dark pages.
-
-## [0.7.0-beta.6] - 2026-09-11
-
-### Documentation
-
-- Simplify the README setup flow around the two dashboard behaviors and three
-  common starting points.
-- Replace the detailed door-access tables in the README with a short explanation
-  of the optional lock action and physical-door contact sensor.
-- Move the detailed setting comparison, common configurations, safety guidance,
-  and complete YAML examples to the configuration and door-access guides.
-
-## [0.7.0-beta.5] - 2026-09-11
-
-### Changed
-
-- Replace the ambiguous inline **Waiting for Live…** door label with the shorter,
-  action-specific **Open when ready** or **Unlock when ready**.
-- Keep a more explicit accessible name explaining that the action becomes
-  available after the live video connects.
-
-### Documentation
-
-- Update the configuration guide to describe the new ready-state labels.
-
-### Tests
-
-- Cover both the visible label and detailed accessible name for Open and Unlock
-  on desktop and iPhone profiles.
-
-## [0.7.0-beta.4] - 2026-09-11
-
-### Fixed
-
-- Keep the inline Live connection status clear of the fixed Talk/door dock at
-  short card heights by using a compact horizontal loading layout with reserved
-  header and control space.
-
-### Documentation
-
-- Reorganize the README around the dashboard modes and commonly confused
-  settings, with a use-case matrix and complete examples for a simple viewer,
-  wall tablet, muted Live monitor, and fullscreen-only door access.
-
-### Tests
-
-- Verify at the minimum card height on both desktop and iPhone profiles that
-  the connection status ends above the visitor-action dock.
-
-## [0.7.0-beta.3] - 2026-09-11
-
-### Changed
-
-- Restore the established fixed Talk/door button sizing after beta feedback;
-  the dock remains responsive through containment and the 44 px touch target.
-
-## [0.7.0-beta.2] - 2026-09-11
-
-### Changed
-
-- Replace the dashboard-door checkbox with a clearer **Door control location**
-  choice: fullscreen viewer only, or dashboard and fullscreen.
-- Scale the inline Talk/door dock fluidly with card width while preserving a
-  44 px minimum touch target and compact icon-only fallback for unusually
-  narrow embeds.
-- Make 12 columns by 3 rows the minimum Sections layout size in both dashboard
-  modes.
-- Keep the on-demand recording image unobstructed and start playback by tapping,
-  clicking, or keyboard-activating the image instead of showing a central Play
-  button.
-
-### Tests
-
-- Cover location validation and editor disclosure, enforced grid minimums,
-  image-surface playback, and responsive action-dock geometry.
-
-## [0.7.0-beta.1] - 2026-09-11
-
-### Added
-
-- Add an opt-in **Control camera in card** dashboard mode with Recording/Live
-  tabs, playback, Talk, optional door access, and an explicit fullscreen button.
-- Add separate dashboard startup choices: wait for a tap, start the last
-  recording, or start Live muted by default.
-- Add a second explicit opt-in before door access is exposed on the dashboard.
-
-### Safety and lifecycle
-
-- Keep all existing cards on the passive **Open fullscreen viewer** behavior by
-  default, and keep edit/configuration previews non-interactive.
-- Require a ready Live picture before enabling a Live-only inline door action.
-- Stop inline media before opening fullscreen, suspend it while hidden, and
-  prevent duplicate inline cards from opening overlapping Live sessions for the
-  same camera.
-- Keep inline failure states intentionally compact: the existing mode tabs
-  replace a duplicate switch button, while unavailable visitor actions hide.
-
-### Tests
-
-- Cover defaults and validation, progressive editor disclosure, on-demand
-  startup, door opt-in/readiness, edit-preview safety, duplicate cards, and
-  inline/fullscreen session handoff on desktop and phone.
-
 ## [0.6.3] - 2026-09-11
 
 ### Fixed
@@ -1301,8 +690,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
-- Promote door access from beta to a stable feature after the `0.6.0` beta
-  series, preserving its opt-in configuration and safety defaults.
+- Release door access with opt-in configuration and safety defaults.
 - Remove the redundant Talk-layout option: Talk and door access merge whenever
   both are available, and the layout collapses automatically otherwise.
 - Expand the README and door-access guide with state/icon and configuration
@@ -1313,80 +701,6 @@ All notable changes to this project are documented here.
 - Cover configuration, lock capabilities, physical contact states, state/icon
   transitions, confirmation, service errors, responsive layout, and Talk/door
   integration in 115 unit and 72 desktop/phone browser tests.
-
-## [0.6.0-beta.4] - 2026-09-11
-
-### Changed
-
-- When a door contact sensor is configured, make the door icon reflect the
-  physical state: closed door while closed, open door while open, and a warning
-  icon when the contact state is unknown. Without a contact sensor, the icon
-  continues to represent the configured door action.
-
-## [0.6.0-beta.3] - 2026-09-11
-
-### Added
-
-- Add an optional **Door contact sensor** to Door access. When the configured
-  binary sensor reports open, the existing door action becomes a clear,
-  disabled **Door open** state until the door closes.
-- Add English and German labels, validation, documentation, and editor guidance
-  for the optional contact sensor.
-
-### Changed
-
-- Keep the configured Unlock or Open action available when the contact is
-  unknown or unavailable, with a subtle **Status unknown** indication. Cards
-  without a contact sensor retain their existing behavior.
-
-### Tests
-
-- Cover optional configuration, open, closed, unknown, unavailable, and live
-  state changes in unit tests and desktop/phone browser tests.
-
-## [0.6.0-beta.2] - 2026-09-11
-
-### Changed
-
-- Remove the redundant **When Talk is available** setting. Ring View now always
-  shows the unified Talk/door dock when Talk is supported and automatically
-  collapses to the door-only pill when Talk is disabled or unsupported.
-
-### Tests
-
-- Verify the simpler editor schema, merged supported-camera layout, and automatic
-  door-only fallback for unsupported cameras.
-
-## [0.6.0-beta.1] - 2026-09-11
-
-### Added
-
-- Add opt-in door access for a Home Assistant `lock.*` entity, with configurable
-  `unlock` or supported `open` actions, Live-only or all-view visibility, and a
-  safe 900 ms hold confirmation enabled by default.
-- Add a unified visitor-action dock: Talk and door access share one glass control
-  with a short divider, while door-only and replace-Talk layouts collapse to a
-  balanced single-action pill.
-- Add a progressively disclosed **Door access** section to the visual editor,
-  lock capability and availability warnings, and English and German feedback.
-- Document the complete beta interaction, configuration, accessibility, safety,
-  and Home Assistant service contract.
-
-### Changed
-
-- Surface Ring talkback state to the parent viewer so Talk can participate in the
-  shared action dock without changing the underlying WebRTC or microphone safety
-  behavior.
-- Mark hyphenated release tags such as `v0.6.0-beta.1` as GitHub prereleases so
-  beta builds are not presented as stable releases.
-- Clarify how to distinguish the official Ring Last recording and Live view
-  entities when their names or entity-ID suffixes are not reliable.
-
-### Tests
-
-- Cover door defaults and validation, lock capabilities, visual-editor disclosure,
-  hold cancellation, single service execution, failure states, visibility, and
-  merged/replacement layouts on desktop and phone.
 
 ## [0.5.11] - 2026-09-07
 
@@ -1697,8 +1011,7 @@ All notable changes to this project are documented here.
   control that requests permission on the first hold.
 - Hide the persistent connected status pill so it does not cover the camera
   timestamp; retain status messages for connection progress and problems.
-- Promote two-way audio and doorbell awareness from the beta card namespace to
-  the standard `custom:ring-view` card and visual editor.
+- Add two-way audio and doorbell awareness to the standard `custom:ring-view` card and visual editor.
 
 ### Documentation
 

@@ -50,7 +50,7 @@ Live starts without requesting the microphone. Hold the button, wait for
 video. If the permission dialog interrupted the hold, release and press again
 after granting access. HLS or MJPEG can still show video but cannot carry
 speech back. Check the button label for the stream or permission issue.
-[Provider settings and beta limitations](configuration.md#talkback-provider)
+[Provider selection and microphone requirements](configuration.md#talkback-provider)
 
 ### “Microphone access requires HTTPS”
 
