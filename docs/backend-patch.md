@@ -26,7 +26,7 @@ Companion Web View reload during rotation. Rotation is a trigger in some
 setups—not the underlying library defect.
 
 The patch guards against that self-await. It does not change media negotiation,
-camera credentials, or the dashboard. Version **0.1.1** deliberately supports
+camera credentials, or the dashboard. Patch version **0.1.6** supports
 only **ring-doorbell 0.9.14** and checks the method signature before patching;
 it will not silently patch an unknown library version.
 
@@ -47,13 +47,13 @@ Keep its release separate from the Ring View card release.
 
 ## Upstream status and retirement
 
-Status checked **7 September 2026**:
+Verified on **7 December 2026** for Home Assistant Core **2026.12.0**.
 
 - The Ring library already has a proposed self-await fix:
   [python-ring-doorbell PR #534](https://github.com/python-ring-doorbell/python-ring-doorbell/pull/534).
 - The error is also reported in
   [issue #554](https://github.com/python-ring-doorbell/python-ring-doorbell/issues/554).
-- Home Assistant's [Ring integration manifest](https://github.com/home-assistant/core/blob/dev/homeassistant/components/ring/manifest.json)
+- Home Assistant's [Ring integration manifest](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/ring/manifest.json)
   still pins `ring-doorbell==0.9.14`.
 
 The intended permanent route is **library fix → library release → Home

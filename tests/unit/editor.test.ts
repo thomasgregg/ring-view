@@ -216,7 +216,7 @@ describe("visual editor", () => {
     expect(editor.shadowRoot?.querySelector("ha-alert")).not.toBeNull();
   });
 
-  it("warns when talkback is enabled for a non-Ring live camera", async () => {
+  it("warns when talkback is forced to Ring View for a non-Ring live camera", async () => {
     const editor = document.createElement("ring-view-editor");
     editor.hass = {
       ...hass,
@@ -229,6 +229,7 @@ describe("visual editor", () => {
       recording_entity: "camera.recording",
       live_entity: "camera.live",
       two_way_audio: true,
+      talkback_provider: "ring_view",
     });
     document.body.append(editor);
     await editor.updateComplete;

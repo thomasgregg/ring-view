@@ -25,6 +25,7 @@ See what happened, check what is happening, save the moment, and answer the door
   - [Configure visually](#configure-visually)
   - [Choose the dashboard card behavior](#choose-how-the-dashboard-card-works)
   - [Save a snapshot](#save-a-snapshot)
+  - [Enable native Home Assistant two-way audio](#enable-native-home-assistant-two-way-audio)
   - [Add Talk or door access](#add-talk-or-door-access)
 - [Built-in Ring integration and optional patch](#built-in-ring-integration-or-the-temporary-patch)
 - [Doorbell notifications](#make-your-doorbell-do-more)
@@ -33,7 +34,7 @@ See what happened, check what is happening, save the moment, and answer the door
 ## What you can do
 
 - **Go from recording to Live in one tap.** Switch views inside the same viewer, with familiar playback and sound controls.
-- **Listen and talk to visitors.** Optional **Hold to talk** adds push-to-talk to the official Ring live camera, using the same connection as the video.
+- **Listen and talk to visitors.** Use **Hold to talk** with Home Assistant’s native two-way audio. **Automatic** prefers it on compatible cameras and can use Ring View’s existing player on official Ring Live cameras. [Enable native two-way audio](#enable-native-home-assistant-two-way-audio)
 - **Operate the door while you watch.** Door access adds a configurable Home Assistant lock action, with a safe hold gesture, optional physical-door status, and separate Talk and door controls.
 - **Choose a calm or hands-on dashboard.** Keep the lightweight still-image card, or opt into direct Recording, Live, Talk, and door controls for a wall tablet.
 - **Show the freshest view.** Optionally combine the latest recording with a Ring-MQTT snapshot camera for the dashboard preview.
@@ -55,8 +56,8 @@ remain the same whichever entities you select.
 | Ring View feature | Official Ring integration | Ring-MQTT | Our recommendation |
 | --- | --- | --- | --- |
 | **Last recording** | ✅ Select the **Last recording** camera. On some devices, [24/7 recording can leave Home Assistant without a playable clip](#247-recording-and-event-playback). | ✅ Select **Event Select**. Automatic mode uses the configured Last activity source to choose slot 1 from the newest Ding, Motion, Person, or on-demand category; manual mode preserves a chosen historical event. Ring View also requests the matching **(Transcoded)** option when needed. | Start with the official camera. Use Event Select when the official camera is stale or missing, or when manual history selection is useful. |
-| **Live video** | ✅ Select the **Live view** camera. It works directly and is the only source that supports Ring View talkback. A [known upstream cleanup problem](docs/backend-patch.md) can affect repeated Live sessions on some systems. | ✅ Works after a one-time Home Assistant camera setup using Ring-MQTT's Live stream. It provides video and audio from the doorbell, but not talkback. | Use the official Live view camera, especially when you want **Hold to talk**. |
-| **Two-way audio** | ✅ **Hold to talk** is supported. | ❌ Ring-MQTT's Live stream has no microphone return path. This is a source limitation, not a Ring View setting or bug. | Use the official Live view camera. |
+| **Live video** | ✅ Select the **Live view** camera. It supports both the native Home Assistant and Ring View talkback providers. A [known upstream cleanup problem](docs/backend-patch.md) can affect repeated Live sessions on some systems. | ✅ Works after a one-time Home Assistant camera setup using Ring-MQTT's Live stream. It provides video and audio from the doorbell, but not talkback. | Use the official Live view camera, especially when you want **Hold to talk**. |
+| **Two-way audio** | ✅ **Automatic** prefers native audio when available. With Labs off, it uses the Ring View player. | ❌ Ring-MQTT's Live stream has no microphone return path. This is a source limitation, not a Ring View setting or bug. | Use the official Live view camera. |
 | **Doorbell alert inside the card** | ✅ Works through the Ring Ding event while its realtime listener is healthy. Upstream failures can leave that listener stopped ([#526](https://github.com/python-ring-doorbell/python-ring-doorbell/issues/526), [#537](https://github.com/python-ring-doorbell/python-ring-doorbell/issues/537)). | ✅ Works through the Ding binary sensor. | Prefer the Ring-MQTT Ding sensor for reliability today. |
 | **Last activity time** | ✅ A Ring event or another Home Assistant timestamp can be used, but a Ring event depends on the same realtime listener. | ✅ Ring-MQTT Ding and motion sensors are supported directly; Ring View chooses the freshest activity time from the device. | Prefer a Ring-MQTT Ding or motion sensor. |
 | **Dashboard image and saved snapshots** | ⚠️ A Ring camera may provide a still image, but the official Live camera does not always expose the current Live frame for saving. | ✅ The snapshot camera provides the dashboard image. For a manual save, Ring View asks **Take Snapshot** for a new image first. | Use the Ring-MQTT snapshot camera for the freshest and most dependable image. |
@@ -140,8 +141,8 @@ in Home Assistant.
 
 The core viewer can also use another Home Assistant recording camera when it
 exposes recorded media, and any Live camera that advertises stream support.
-Two-way audio and the optional backend patch remain specific to the official
-Ring Live view camera. [The provider parity guide](docs/compatibility.md#official-ring-and-ring-mqtt-sources)
+Home Assistant can provide native talkback for a compatible Live entity. The
+Ring View talkback provider and optional backend patch target official Ring Live. [The provider parity guide](docs/compatibility.md#official-ring-and-ring-mqtt-sources)
 shows the exact source for every feature.
 
 [![Open Ring View in the Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=thomasgregg&repository=ring-view&category=plugin)
@@ -246,11 +247,19 @@ image.
 
 [Snapshot source, folder, validation, and privacy details](docs/configuration.md#saving-a-manual-snapshot)
 
-### Add Talk or door access
+### Enable native Home Assistant two-way audio
 
-Enable **Fullscreen viewer → Two-way audio** to add **Hold to talk**. This requires
-the official Ring Live view camera, an HTTPS Home Assistant connection and
-microphone permission.
+Ring View can use Home Assistant’s own two-way audio on a compatible Live camera. For the official Ring integration, you need **Home Assistant 2026.12 or newer** and a device that supports talking in the Ring app.
+
+1. While two-way audio is a Labs preview, open **Settings → System → Labs** in Home Assistant and turn on **Two-way audio**. [Open Labs](https://my.home-assistant.io/redirect/labs/)
+2. Edit the Ring View card. Under **Live camera**, select the official Ring **Live view** entity. Expand **Fullscreen viewer**, turn on **Enable two-way audio**, leave **Talkback provider** on **Automatic**, and save.
+3. Open or reopen **Live** over HTTPS. Hold **Hold to talk** and allow microphone access if prompted. When the button turns red, speak. Release to stop. If granting permission interrupted the hold, press again.
+
+**What Automatic does.** Each time Live starts, the card checks the selected camera and the Home Assistant player. If they support native two-way audio over WebRTC, Home Assistant handles the microphone. If that check fails on an official Ring Live camera, including with Labs off or on HA 2026.7–2026.11, the card uses Ring View’s own player. A one-way Ring-MQTT RTSP feed continues with video and incoming audio where available.
+
+**How to verify native audio.** Both providers show the same Talk button. To test native audio specifically, select **Home Assistant** as the provider and reopen Live. Return to **Automatic** afterward if you want fallback. [Provider settings](docs/configuration.md#talkback-provider) · [Home Assistant’s Ring two-way audio guide](https://www.home-assistant.io/integrations/ring/#two-way-audio)
+
+### Add Talk or door access
 
 Talk and door access sit together as independent, fully rounded controls with
 48-pixel touch targets. Talk becomes red only while audio is being transmitted.

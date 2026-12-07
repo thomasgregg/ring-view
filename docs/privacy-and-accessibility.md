@@ -14,7 +14,7 @@ The card supports keyboard activation, Escape to close, focus trapping and resto
 - It includes no Ring authentication, direct Ring requests, external scripts, remote fonts, telemetry, or analytics.
 - Camera tokens, authenticated URLs, and `video_url` values are never copied into configuration, browser storage, or logs.
 - Microphone access is requested only after the user presses **Hold to talk**.
-  The track remains muted whenever the button is not actively held.
+  Releasing stops the native HA microphone track. The Ring View provider mutes its track between holds and releases it on session teardown.
 - Door access calls only the standard Home Assistant service for the configured
   `lock.*` entity. Ring View stores no lock credentials, access codes, or vendor
   tokens. Home Assistant remains responsible for service authorization.

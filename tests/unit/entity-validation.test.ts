@@ -169,11 +169,12 @@ describe("entity validation", () => {
     expect(snapshotWarning?.message).toContain("Select a device snapshot camera");
   });
 
-  it("warns when two-way audio is enabled for a non-Ring live camera", () => {
+  it("warns when two-way audio is forced to Ring View for a non-Ring live camera", () => {
     const config = normalizeConfig({
       recording_entity: "camera.recording",
       live_entity: "camera.live",
       two_way_audio: true,
+      talkback_provider: "ring_view",
     });
     const baseHass: HomeAssistant = {
       states: {

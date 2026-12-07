@@ -2,16 +2,11 @@
 
 The card does not modify entities or Home Assistant backend state, so rollback affects only the frontend resource and dashboard YAML.
 
-## HACS installation
+## Marketplace or HACS installation
 
-1. Open HACS → Frontend → Ring View.
-2. Choose **Redownload** and select the previously working release.
-3. Refresh Home Assistant with cache bypass, or restart the Companion app.
-4. Confirm the resource still points to `/hacsfiles/ring-view/ring-view.js`.
-
-When rolling back from `v0.7.0`, select `v0.6.3` as the previously working
-release. Version `v0.6.3` simply ignores the four interactive-dashboard options
-if they are still present in YAML. No entity or backend state is changed.
+1. Open **Settings → Marketplace → Installed → Ring View**. From the menu, choose **Install another version**. In older HACS installations, open Ring View under **Frontend** and choose **Redownload**.
+2. Select the previously working release and confirm. To return to the stable version immediately preceding 0.13.0, select **v0.12.11**.
+3. Reload the dashboard when prompted. If another browser or Companion app still displays the old card, refresh that client too.
 
 ## Manual installation
 
