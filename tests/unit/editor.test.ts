@@ -444,6 +444,39 @@ describe("visual editor", () => {
     expect(snapshotField()?.required).toBe(true);
   });
 
+  it("updates French labels, help and selector choices when the language changes", async () => {
+    const editor = document.createElement("ring-view-editor");
+    editor.hass = { ...hass, language: "en" };
+    editor.setConfig({
+      recording_entity: "camera.recording",
+      live_entity: "camera.live",
+    });
+    document.body.append(editor);
+    await editor.updateComplete;
+    const form = editor.shadowRoot!.querySelector("ha-form") as HTMLElement & {
+      schema: ConfigFormSchema[];
+      computeLabel: (schema: ConfigFormSchema) => string;
+      computeHelper: (schema: ConfigFormSchema) => string;
+    };
+    expect(form.computeLabel({ name: "recording_entity" })).toBe("Recording source");
+    editor.hass = { ...hass, language: "fr-CH" };
+    await editor.updateComplete;
+    expect(form.computeLabel({ name: "recording_entity" })).toBe("Source des enregistrements");
+    expect(form.computeLabel({ name: "name" })).toBe("Nom de la caméra (facultatif)");
+    expect(form.computeHelper({ name: "door_hold_to_activate" })).toContain("1,6 seconde");
+    const mode = form.schema.find((field) => field.name === "viewer_behavior")
+      ?.schema?.find((field) => field.name === "default_mode");
+    expect(mode?.selector).toMatchObject({
+      select: {
+        options: [
+          { value: "last_recording", label: "Dernier enregistrement" },
+          { value: "live", label: "Direct" },
+        ],
+      },
+    });
+    editor.remove();
+  });
+
   it("localizes native form labels, help, and options from the Home Assistant language", async () => {
     const editor = document.createElement("ring-view-editor");
     editor.hass = {

@@ -28,7 +28,7 @@ jobs:
       - run: python tests/notification_timestamp_test.py
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:browser -- --project=desktop
-      - run: npm run test:browser -- --project=phone tests/browser/native-talkback.spec.ts
+      - run: npm run test:browser -- --project=phone tests/browser/native-talkback.spec.ts tests/browser/french.spec.ts
       - run: npm run build
       - uses: hacs/action@main
         with:

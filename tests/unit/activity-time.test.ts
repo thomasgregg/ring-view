@@ -21,6 +21,25 @@ describe("last activity timestamps", () => {
     document.body.replaceChildren();
   });
 
+  it.each([
+    [60, "il y a 1 minute"],
+    [300, "il y a 5 minutes"],
+    [7200, "il y a 2 heures"],
+    [86400, "hier"],
+    [259200, "il y a 3 jours"],
+  ] as const)("formats French activity and recording age after %i seconds", (seconds, spoken) => {
+    const ha = { language: "fr-CA" } as HomeAssistant;
+    const now = Date.UTC(2026, 11, 12, 12);
+    const timestamp = now - seconds * 1000;
+    const activity = formatActivityTime(ha, timestamp, now);
+    const recording = formatActivityTime(ha, timestamp, now, true);
+    expect(activity.accessible).toBe(`Dernière activité, ${spoken}`);
+    expect(activity.title).toMatch(/^Dernière activité\s: /);
+    expect(recording.accessible).toBe(`Enregistrement effectué ${spoken}`);
+    expect(recording.relative).toBe(activity.relative.replace("Activité ·", "Enregistré"));
+    if (seconds === 300) expect(activity.relative).toMatch(/^Activité · il y a 5\smin$/);
+  });
+
   it("parses ISO timestamps with UTC, offsets, and Home Assistant local spacing", () => {
     expect(parseTimestampValue("2026-09-12T10:15:30Z")).toBe(
       Date.parse("2026-09-12T10:15:30Z"),

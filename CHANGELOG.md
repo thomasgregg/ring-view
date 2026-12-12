@@ -4,6 +4,15 @@ This changelog covers stable releases. The [release archive](https://github.com/
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-12
+
+### French language support
+
+- Ring View now follows your Home Assistant language in French, including the card, fullscreen viewer, editor, activity and recording times, errors and screen-reader announcements. French regional variants are supported automatically. No configuration change is needed.
+- Added checks for language selection, translated controls, time formatting and missing or mismatched translations.
+
+Merci à @GotierLdl pour les suggestions de traduction dans [#19](https://github.com/thomasgregg/ring-view/issues/19).
+
 ## [0.13.0] - 2026-12-07
 
 ### Native two-way audio

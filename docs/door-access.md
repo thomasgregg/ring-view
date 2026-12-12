@@ -251,7 +251,7 @@ show_action_button_labels: true
 - Live-only and Live-plus-recordings visibility work independently of the opening
   view.
 - Pointer, touch, and keyboard interaction receive equivalent feedback.
-- English and German labels, errors, and announcements are included.
+- English, French and German labels, errors, and announcements are included.
 - Desktop and phone browser tests cover separate labelled and icon-only
   controls, narrow-card label removal, cancellation, service calls, visibility,
   hold progress, and automatic door-only fallback.

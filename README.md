@@ -43,7 +43,7 @@ See what happened, check what is happening, save the moment, and answer the door
 - **Know when someone rings.** A temporary doorbell alert works with official Ring event entities and Ring-MQTT Ding binary sensors. Tap it to open Live.
 - **Take the doorbell beyond the dashboard.** The included notification blueprint works with official Ring and Ring-MQTT, sends a phone alert, then adds a fresh camera preview when it is ready.
 - **Make it yours without YAML.** Choose cameras, opening behavior, layout, and doorbell features in the visual editor.
-- **Use it across your home.** Responsive phone, tablet, and desktop layouts; Home Assistant themes; English and German; keyboard and screen-reader support.
+- **Use it across your home.** Responsive phone, tablet, and desktop layouts; Home Assistant themes; English, French and German; keyboard and screen-reader support.
 
 ## Choose official Ring, Ring-MQTT, or both
 

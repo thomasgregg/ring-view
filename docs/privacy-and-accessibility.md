@@ -4,7 +4,10 @@
 
 ## Themes, languages, and accessibility
 
-Ring View uses Home Assistant theme variables instead of fixed light or dark surfaces, so it follows the active dashboard theme. English and German are included throughout the editor, tooltips, viewer states, warnings, and accessibility announcements. Regional variants such as `de-DE`, `de-AT`, and `de-CH` use German; unsupported languages fall back to English.
+Ring View uses Home Assistant theme variables instead of fixed light or dark surfaces, so it follows the active dashboard theme.
+Ring View follows each user’s Home Assistant language for the card, editor, viewer, activity times, warnings and screen-reader announcements. French (`fr-FR`, `fr-CA`, `fr-CH` and other French variants), German and English are included. Other languages fall back to English. No card setting is required. Camera names remain as you configured them.
+
+The [notification blueprint](notifications.md) has its own language setting for English or German.
 
 The card supports keyboard activation, Escape to close, focus trapping and restoration, screen-reader status messages, visible focus treatment, responsive phone and tablet layouts, and device safe areas.
 

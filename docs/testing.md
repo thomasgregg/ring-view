@@ -28,6 +28,8 @@ npm run test:browser
 npm run build
 ```
 
+Language tests verify that every translation file is registered, has the same keys as English, and preserves placeholders such as `{name}` and `{time}`. To add a language, copy `src/translations/en.json` to the new language code, translate its values, and register it in `src/localize.ts`. Check the editor and viewer with a regional locale, for example `/demo/?lang=fr-CA&activity=1`.
+
 The unit suite covers configuration defaults and validation, manual snapshot
 source selection, paths, timezone-aware filenames and service feedback,
 snapshot timestamp parsing and freshest-preview fallbacks, official and

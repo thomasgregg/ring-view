@@ -1,16 +1,22 @@
 import de from "./translations/de.json";
 import en from "./translations/en.json";
+import fr from "./translations/fr.json";
 import type { HomeAssistant } from "./types";
 
 export type TranslationKey = keyof typeof en;
 export type TranslationValues = Record<string, string | number>;
 type TranslationDictionary = Record<TranslationKey, string>;
-type SupportedLanguage = "de" | "en";
 
-const translations: Record<SupportedLanguage, TranslationDictionary> = {
+const translations = {
   de,
   en,
-};
+  fr,
+} satisfies Record<string, TranslationDictionary>;
+type SupportedLanguage = keyof typeof translations;
+
+function isSupportedLanguage(code: string): code is SupportedLanguage {
+  return Object.hasOwn(translations, code);
+}
 
 function detectedLanguage(hass?: HomeAssistant): string {
   const documentLanguage =
@@ -27,9 +33,8 @@ function detectedLanguage(hass?: HomeAssistant): string {
 }
 
 export function languageCode(hass?: HomeAssistant): SupportedLanguage {
-  return detectedLanguage(hass).trim().toLowerCase().split(/[-_]/)[0] === "de"
-    ? "de"
-    : "en";
+  const [code = ""] = detectedLanguage(hass).trim().toLowerCase().split(/[-_]/);
+  return isSupportedLanguage(code) ? code : "en";
 }
 
 export function localize(
