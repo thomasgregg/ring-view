@@ -2863,7 +2863,9 @@ const cn = G`
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 0 15px;
+    /* Center the icon and verb together. Reserve the same minimum inset
+       for both actions, including longer labels such as Déverrouiller. */
+    padding: 0 8px;
     overflow: hidden;
     border: 0;
     border-radius: 999px;
@@ -3423,7 +3425,6 @@ const cn = G`
   @media (max-width: 340px) {
     .visitor-action {
       gap: 6px;
-      padding-inline: 10px;
       font-size: 13px;
     }
   }
@@ -3666,14 +3667,6 @@ const cn = G`
 
   :host([inline]) .state-layer.with-visitor-controls .spinner {
     flex: 0 0 auto;
-  }
-
-  /* Just above icon-only mode, allow longer verbs such as Sprechen
-     to fit while keeping both controls centered with equal padding. */
-  @container ring-view-inline (width < 334px) {
-    :host([inline]) .visitor-action-dock:not(.icon-only) .visitor-action {
-      padding-inline: 8px;
-    }
   }
 
   @container ring-view-inline (max-width: 319px) {
