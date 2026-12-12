@@ -320,7 +320,8 @@ export class RingViewNativeCameraAdapter extends LitElement {
   }
 
   private prepareReconnectIndicator(root: ShadowRoot): void {
-    if (root.getElementById(RECONNECT_STYLE_ID) || !/\b(?:Chrome|Chromium)\//.test(navigator.userAgent)) return;
+    if (root.getElementById(RECONNECT_STYLE_ID)) return;
+    if (!/\b(?:HeadlessChrome|Chrome|Chromium)\//.test(navigator.userAgent)) return;
     // Chromium paints a 72px loading arc 12px above the video center.
     // Mask that spot on the controls layer only while HA's own spinner is
     // present. Keep the bottom control strip intact even on short videos.

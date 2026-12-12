@@ -3971,7 +3971,7 @@ let R = class extends P {
     }
   }
   prepareReconnectIndicator(e) {
-    if (e.getElementById(Ct) || !/\b(?:Chrome|Chromium)\//.test(navigator.userAgent)) return;
+    if (e.getElementById(Ct) || !/\b(?:HeadlessChrome|Chrome|Chromium)\//.test(navigator.userAgent)) return;
     const t = document.createElement("style");
     t.id = Ct, t.textContent = `
       video#remote-stream[controls]:not(:fullscreen):has(+ .reconnecting > ha-spinner)::-webkit-media-controls {

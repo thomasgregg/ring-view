@@ -277,6 +277,7 @@ test("native WebRTC shows only HA's indicator while reconnecting", async ({ page
   });
   await page.goto("/demo/");
   await page.evaluate(async () => {
+    await customElements.whenDefined("ring-view-native-camera-adapter");
     const adapter = document.createElement("ring-view-native-camera-adapter");
     adapter.stateObj = { entity_id: "camera.test", state: "idle", attributes: {} };
     adapter.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:1000;";
@@ -330,7 +331,8 @@ test("native WebRTC shows only HA's indicator while reconnecting", async ({ page
   try {
     await expect(video).toBeVisible();
     if (browserName === "chromium") {
-      await expect.poll(async () => (await pixels()).dark).toBeGreaterThan(10);
+      await expect(player.locator("#ring-view-webrtc-reconnect")).toHaveCount(1);
+      await expect.poll(async () => (await pixels()).dark, { message: "Chromium loading arc before HA overlay" }).toBeGreaterThan(10);
     }
     await player.evaluate(el => {
       const overlay = document.createElement("div");
@@ -343,6 +345,7 @@ test("native WebRTC shows only HA's indicator while reconnecting", async ({ page
     if (browserName === "chromium") {
       for (let i = 0; i < 3; i++) {
         const sample = await pixels();
+        console.log("Reconnect overlay pixel counts", sample);
         expect(sample.white).toBeGreaterThan(300);
         expect(sample.dark).toBe(0);
       }
@@ -353,7 +356,7 @@ test("native WebRTC shows only HA's indicator while reconnecting", async ({ page
     await expect(video).toHaveJSProperty("controls", true);
     expect(await video.evaluate((el, before) => el === before, original)).toBe(true);
     if (browserName === "chromium") {
-      await expect.poll(async () => (await pixels()).dark).toBeGreaterThan(10);
+      await expect.poll(async () => (await pixels()).dark, { message: "Chromium loading arc after HA overlay" }).toBeGreaterThan(10);
     }
   } finally {
     finish();
