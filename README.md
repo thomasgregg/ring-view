@@ -24,6 +24,8 @@ See what happened, check what is happening, save the moment, and answer the door
 - [Install and get started](#get-started)
   - [Configure visually](#configure-visually)
   - [Choose the dashboard card behavior](#choose-how-the-dashboard-card-works)
+  - [Use picture-in-picture](#picture-in-picture)
+  - [All settings and defaults](docs/configuration.md#configuration-reference)
   - [Save a snapshot](#save-a-snapshot)
   - [Enable native Home Assistant two-way audio](#enable-native-home-assistant-two-way-audio)
   - [Add Talk or door access](#add-talk-or-door-access)
@@ -33,7 +35,8 @@ See what happened, check what is happening, save the moment, and answer the door
 
 ## What you can do
 
-- **Go from recording to Live in one tap.** Switch views inside the same viewer, with familiar playback and sound controls.
+- **Go from recording to Live in one tap.** Switch between Recording and Live without resizing the fullscreen viewer.
+- **Keep watching while you use another dashboard.** Start [picture-in-picture](#picture-in-picture) from the expanded viewer, then select **Return to viewer** on the card.
 - **Listen and talk to visitors.** Press and hold **Talk** with Home Assistant’s native two-way audio. **Automatic** prefers it on compatible cameras and can use Ring View’s existing player on official Ring Live cameras. [Enable native two-way audio](#enable-native-home-assistant-two-way-audio)
 - **Operate the door while you watch.** Door access adds a configurable Home Assistant lock action, with a safe hold gesture, optional physical-door status, and separate Talk and door controls.
 - **Choose a calm or hands-on dashboard.** Keep the lightweight still-image card, or opt into direct Recording, Live, Talk, and door controls for a wall tablet.
@@ -167,7 +170,8 @@ live_entity: camera.front_door_live_view
 
 YAML is optional. The visual editor lets you select the media sources and configure
 dashboard behavior, manual snapshots, Talk, doorbell features, door access and
-appearance.
+appearance. The [configuration table](docs/configuration.md#configuration-reference)
+matches each YAML option to its editor label, default and available values.
 
 #### If you use Ring-MQTT Event Select for recordings
 
@@ -232,16 +236,20 @@ Common starting points:
 
 ### Picture-in-picture
 
-On supported browsers the icon beside **Expand** or **Close** is dimmed while
-**Live** or **Recording** loads. Select it once the video is ready.
+1. Start **Live** or **Last recording** on the interactive card or in fullscreen.
+2. Select the picture-in-picture button beside **Expand** or **Close**. It dims while the video loads and disappears if the player cannot provide a compatible video.
+3. Select **Return to viewer** on the camera card to bring the video back. The expanded viewer minimizes while the video floats. Entering picture-in-picture releases the microphone and cancels an unfinished door hold.
 
-- **Interactive card** — Select the highlighted icon again to return.
-- **Expanded viewer** — The viewer minimizes so you can use the dashboard.
-  Select **Return to viewer** on the camera card to bring back the same video.
+**Switching dashboards?** Start in fullscreen to keep the same session when
+moving between dashboards in one tab. Interactive Live also keeps its session
+when using Home Assistant’s native two-way audio. Other inline WebRTC players
+may reconnect when Home Assistant removes the original card. Reloading the
+page ends playback.
 
-You can scroll or switch tabs while the video floats. Return to Ring View
-for **Talk**, **Open** and **Unlock**. Switching modes or leaving the dashboard
-can end the session. No new settings are required.
+The button is **on by default**. To hide it for this camera, open **Card
+appearance → Show picture-in-picture button** or set `show_pip_button: false`.
+This applies to both the interactive card and fullscreen viewer.
+
 [Compatibility and troubleshooting](docs/playback-and-troubleshooting.md#picture-in-picture)
 
 ### Save a snapshot

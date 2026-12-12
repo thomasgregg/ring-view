@@ -287,6 +287,7 @@ test("reveals the camera name only when enabled and keeps activity nearby", asyn
       "show_name",
       "last_activity_entity",
       "show_action_button_labels",
+      "show_pip_button",
       "",
     ],
     visibleNameFields: [
@@ -294,6 +295,7 @@ test("reveals the camera name only when enabled and keeps activity nearby", asyn
       "name",
       "last_activity_entity",
       "show_action_button_labels",
+      "show_pip_button",
       "",
     ],
     selector: {

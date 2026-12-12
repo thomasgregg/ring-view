@@ -34,7 +34,7 @@ function simulateVideo(video: HTMLVideoElement, width = 640) {
   video.dispatchEvent(new Event("loadedmetadata"));
   return request;
 }
-async function mount(mode: CameraMode = "live", inline = false, width = 640) {
+async function mount(mode: CameraMode = "live", inline = false, width = 640, showPip?: boolean) {
   const dialog = document.createElement("ring-view-dialog");
   dialog.hass = {
     states: {
@@ -44,7 +44,9 @@ async function mount(mode: CameraMode = "live", inline = false, width = 640) {
     hassUrl: (path = "") => path, callWS: async () => ({}) as never,
   };
   document.body.append(dialog);
-  const config = normalizeConfig({ recording_entity: "camera.clip", live_entity: "camera.live" });
+  const config = normalizeConfig({
+    recording_entity: "camera.clip", live_entity: "camera.live", show_pip_button: showPip,
+  });
   if (inline) {
     dialog.showInline({ config, mode, start: mode });
     dialog.setInlineVisible(true);
@@ -85,6 +87,17 @@ afterEach(() => {
 });
 
 for (const mode of ["live", "last_recording"] as const) {
+  it.each([true, false])("hides the PiP button for " + mode + " without reserving space, inline %s", async inline => {
+    const { button, root, video } = await mount(mode, inline, 0, false);
+    expect(button()).toBeNull();
+    simulateVideo(video);
+    await flush();
+    expect(video.isConnected).toBe(true);
+    expect(button()).toBeNull();
+    expect(root.querySelector(".has-pip, .camera-actions")).toBeNull();
+    expect(root.querySelector(inline ? ".expand" : ".close")).toBeTruthy();
+  });
+
   it.each(["scroll", "inline hidden", "viewer hidden"])("retains the same " + mode + " in PiP on %s and disposes on external exit", async trigger => {
     const { dialog, video, button } = await mount(mode, trigger !== "viewer hidden");
     video.currentTime = 18;
@@ -281,6 +294,30 @@ it.each(["live", "last_recording"] as const)("minimizes and restores the same %s
   expect(exit).toHaveBeenCalledOnce();
 });
 
+it("keeps the expanded player through HA navigation and releases it on PiP exit", async () => {
+  const { dialog, button, video, root } = await mount();
+  const poster = root.querySelector<HTMLImageElement>(".poster")!;
+  poster.dispatchEvent(new Event("load"));
+  await flush();
+  expect(poster.style.visibility).toBe("visible");
+  button()!.click();
+  await flush();
+  expect(dialog.closeDialog()).toBe(true);
+  history.replaceState(null, "", "/different-dashboard");
+  window.dispatchEvent(new Event("location-changed"));
+  poster.dispatchEvent(new Event("load"));
+  await flush();
+  expect(poster.style.visibility).toBe("hidden");
+  expect(owner).toBe(video);
+  expect(exit).not.toHaveBeenCalled();
+  expect(TestCameraStream.active).toBe(1);
+  await exit();
+  await flush();
+  expect(location.pathname).toBe("/different-dashboard");
+  expect(dialog.open).toBe(false);
+  expect(TestCameraStream.active).toBe(0);
+});
+
 it.each(["hidden", "navigation", "other dialog"])("does not reopen on PiP exit after %s", async reason => {
   const { dialog, video, button } = await mount();
   button()!.click();
@@ -361,4 +398,19 @@ it("returns through the dialog manager without starting another stream", async (
   dialog.close();
   await vi.waitFor(() => expect(history.state?.dialog).toBeUndefined());
   expect(TestCameraStream.active).toBe(0);
+});
+
+it("immediately replaces inline controls with Return to viewer without unloading the video", async () => {
+  const { root, video, button } = await mount("live", true);
+  button()!.click();
+  await flush();
+  expect(root.querySelector(".dialog")!.hasAttribute("inert")).toBe(true);
+  const back = root.querySelector<HTMLButtonElement>(".picture-return")!;
+  expect(back.textContent).toContain("Return to viewer");
+  back.click();
+  await flush();
+  expect(owner).toBeUndefined();
+  expect(video.isConnected).toBe(true);
+  expect(root.querySelector(".dialog")!.hasAttribute("inert")).toBe(false);
+  expect(root.querySelector(".picture-return")).toBeNull();
 });

@@ -46,6 +46,7 @@ async function checkGeometry(page: Page, snapshot: boolean) {
       const center = new DOMPoint(glyph.x + glyph.width / 2, glyph.y + glyph.height / 2).matrixTransform(matrix);
       const stroke = parseFloat(getComputedStyle(path).strokeWidth);
       return {
+        close: b.matches(".close"),
         dx: Math.abs(center.x - box.x - box.width / 2),
         dy: Math.abs(center.y - box.y - box.height / 2),
         width: glyph.width * matrix.a + (b.matches(".close") ? stroke : 0),
@@ -72,6 +73,10 @@ async function checkGeometry(page: Page, snapshot: boolean) {
   for (const glyph of result.glyphs) {
     expect(glyph.dx).toBeLessThanOrEqual(0.51);
     expect(glyph.dy).toBeLessThanOrEqual(0.51);
+    if (glyph.close) {
+      expect(glyph.width).toBeCloseTo(16, 1);
+      continue;
+    }
     expect(glyph.width).toBeGreaterThanOrEqual(18.9);
     expect(glyph.width).toBeLessThanOrEqual(20.5);
   }
@@ -131,6 +136,10 @@ for (const snapshot of [true, false]) {
     await page.locator(".pip-action").click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.locator(".backdrop")).toHaveCount(0);
+    // aria-hidden alone doesn't stop a poster with visibility:visible painting.
+    const minimized = page.locator("ring-view-dialog[minimized]");
+    await expect(minimized.locator(".poster")).toBeHidden();
+    await expect(minimized).toHaveCSS("opacity", "0");
     await expect.poll(() => page.evaluate(() => Boolean(history.state?.dialog))).toBe(false);
     await expect(page).not.toHaveURL(/ring-view-mode=/);
     await page.getByRole("button", { name: "Return to viewer" }).click();
@@ -141,6 +150,37 @@ for (const snapshot of [true, false]) {
     await expect(page.locator(".pip-action")).toHaveAttribute("aria-pressed","false");
   });
 }
+
+test("keeps the expanded frame stable as Recording and Live report different sizes", async ({page}) => {
+  await page.setViewportSize({ width: 1300, height: 900 });
+  await page.goto("/demo/?dashboard=interactive&aspect=auto&fit=contain&delay=0");
+  await page.locator(".expand").click();
+  const viewer = page.getByRole("dialog");
+  const report = async (aspectRatio: number) => {
+    await viewer.locator("ring-view-native-camera-adapter").evaluate((adapter, ratio) => {
+      adapter.dispatchEvent(new CustomEvent("ring-view-media-aspect-ratio", {
+        detail: { aspectRatio: ratio, mediaKind: "video" }, bubbles: true, composed: true,
+      }));
+    }, aspectRatio);
+  };
+  await report(1);
+  await expect(viewer).toHaveCSS("--ring-view-aspect-ratio", "1");
+  const square = await viewer.boundingBox();
+  expect(square!.width).toBeCloseTo(square!.height, 0);
+  for (const mode of ["live", "recording"]) {
+    await viewer.locator(".mode-button." + mode).click();
+    expect(await viewer.boundingBox()).toEqual(square);
+    await report(mode === "live" ? 16 / 9 : 4 / 3);
+    expect(await viewer.boundingBox()).toEqual(square);
+  }
+  await viewer.locator(".close").click();
+  await page.locator(".expand").click();
+  await report(4 / 3);
+  await expect.poll(async () => {
+    const box = await viewer.boundingBox();
+    return box!.width / box!.height;
+  }).toBeCloseTo(4 / 3, 2);
+});
 
 test("keeps all three buttons in place while connecting", async ({page}) => {
   await page.addInitScript(() => {
@@ -165,7 +205,11 @@ test("keeps all three buttons in place while connecting", async ({page}) => {
   const before = await positions();
   expect(before).toHaveLength(3);
   await installVideo(page);
-  await page.locator("ha-camera-stream").dispatchEvent("load");
+  const stream = page.locator("ha-camera-stream");
+  // A native load may only be the poster. Wait for HA's explicit ready event.
+  await stream.evaluate(host => host.dispatchEvent(new Event("load")));
+  await expect(pip).toBeDisabled();
+  await stream.evaluate(host => host.dispatchEvent(new CustomEvent("load")));
   await expect(pip).toBeEnabled();
   expect(await positions()).toEqual(before);
 });
@@ -189,6 +233,10 @@ test("can return to an expanded stream from an interactive card", async ({page})
 for (const expanded of [true, false]) {
   test("real Chromium PiP returns to the same player, expanded " + expanded, async ({page, browserName}) => {
     test.skip(browserName !== "chromium");
+    // Cover the native video fallback even on browsers with Document PiP.
+    if (!expanded) await page.addInitScript(() => {
+      Object.defineProperty(window, "documentPictureInPicture", { value: undefined });
+    });
     await page.goto(base + (expanded ? "" : inline));
     if (expanded) await page.locator(".preview").click();
     test.skip(!await page.evaluate(() => document.pictureInPictureEnabled), "Browser lacks system PiP");
@@ -214,12 +262,134 @@ for (const expanded of [true, false]) {
     await page.evaluate(() => window.scrollTo(0, 0));
     if (expanded) {
       await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect.poll(() => page.evaluate(() => Boolean(history.state?.dialog))).toBe(false);
+      const card = await page.locator("ring-view").elementHandle();
+      await page.locator("ring-view-dialog[minimized]").evaluate(dialog => {
+        // HA may deliver a delayed close for the dismissed modal as it navigates.
+        (dialog as HTMLElementTagNameMap["ring-view-dialog"]).closeDialog();
+        history.pushState({}, "", "/other-dashboard");
+        window.dispatchEvent(new CustomEvent("location-changed"));
+        document.querySelector("ring-view")!.remove();
+      });
+      await expect(page.locator("ring-view")).toHaveCount(0);
+      await expect(page.locator("ring-view-dialog[minimized] .poster")).toBeHidden();
+      expect(await video!.evaluate(v => v.matches(":picture-in-picture") && v.isConnected
+        && !(v as HTMLVideoElement).paused)).toBe(true);
+      await page.goBack();
+      await card!.evaluate(el => document.querySelector("#card-root")!.append(el));
+      await expect(page.getByRole("button", { name: "Return to viewer" })).toBeVisible();
       await page.evaluate(() => document.exitPictureInPicture());
       await expect(page.getByRole("dialog")).toBeVisible();
     } else {
-      await button.click();
+      await expect(page.getByRole("region")).toHaveCount(0);
+      await page.getByRole("button", { name: "Return to viewer" }).click();
     }
     await expect(button).toHaveAttribute("aria-pressed","false");
     expect(await video!.evaluate(v => v.isConnected)).toBe(true);
   });
 }
+
+test("inline WebRTC keeps its floating window when HA replaces the dashboard", async ({page, browserName}) => {
+  test.skip(browserName !== "chromium");
+  await page.goto(base + "&dashboard=interactive&dashboard_start=on_demand");
+  await page.locator(".mode-button.live").click();
+  const attachStream = async () => {
+    await page.locator("ha-camera-stream").evaluate(async host => {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d")!;
+      const video = document.createElement("video");
+      const timer = setInterval(() => {
+        if (!video.isConnected) return clearInterval(timer);
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }, 50);
+      video.muted = true;
+      video.srcObject = canvas.captureStream(20);
+      host.shadowRoot!.prepend(video);
+      await video.play();
+    });
+  };
+  await attachStream();
+  await page.locator(".pip-action").click();
+  await expect(page.locator(".pip-action")).toHaveAttribute("aria-pressed", "true");
+  const playing = () => page.evaluate(() => {
+    const api = (window as Window & { documentPictureInPicture?: { window?: Window } }).documentPictureInPicture;
+    const video = api?.window?.document.querySelector("video");
+    return !!video && !video.paused && video.currentTime > 0;
+  });
+  await expect.poll(playing).toBe(true);
+  const card = await page.locator("ring-view").elementHandle();
+  await page.evaluate(() => {
+    history.pushState({}, "", "/other-dashboard");
+    window.dispatchEvent(new CustomEvent("location-changed"));
+    document.querySelector("ring-view")!.remove();
+  });
+  await expect(page.locator("ring-view")).toHaveCount(0);
+  await expect(page.locator("ha-camera-stream")).toHaveCount(1);
+  await attachStream();
+  await expect.poll(playing).toBe(true);
+  expect(await page.evaluate(() => window.demoPeakStreams)).toBe(1);
+  await page.goBack();
+  await card!.evaluate(el => document.querySelector("#card-root")!.append(el));
+  await expect(page.locator(".picture-return")).toBeVisible();
+  await expect(page.locator("ha-camera-stream")).toHaveCount(1);
+  await page.locator(".picture-return").click();
+  await expect.poll(playing).toBe(false);
+  await expect(page.locator("body > ring-view-native-camera-adapter")).toHaveCount(0);
+  await expect(page.locator("ring-view ha-camera-stream")).toHaveCount(1);
+});
+
+test("native inline PiP keeps the original WebRTC video through navigation and return", async ({page, browserName}) => {
+  test.skip(browserName !== "chromium");
+  await page.goto(base + "&dashboard=interactive&dashboard_start=on_demand&two_way_audio=1");
+  const card = await page.locator("ring-view").elementHandle();
+  await card!.evaluate(el => {
+    document.body.appendChild(document.createElement("home-assistant")).attachShadow({ mode: "open" });
+    Object.defineProperty(customElements.get("ha-camera-stream")!.prototype, "toggleMicrophone", {
+      value: async () => {},
+    });
+    (el as HTMLElementTagNameMap["ring-view"]).hass!.callWS = async () => ({
+      frontend_stream_types: ["web_rtc"], two_way_audio: true,
+    }) as never;
+  });
+  await page.locator(".mode-button.live").click();
+  const host = page.locator("home-assistant ha-camera-stream");
+  await host.evaluate(async el => {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d")!;
+    const video = document.createElement("video");
+    const interval = setInterval(() => {
+      if (!video.isConnected) return clearInterval(interval);
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }, 50);
+    video.muted = true;
+    video.srcObject = canvas.captureStream(20);
+    el.shadowRoot!.prepend(video);
+    el.dispatchEvent(new CustomEvent("stream-type-changed", { detail: { type: "web_rtc" } }));
+    await video.play();
+  });
+  const source = await host.locator("video").elementHandle();
+  const pip = page.getByRole("button", { name: "Enter picture-in-picture" });
+  const back = page.getByRole("button", { name: "Return to viewer" });
+  await pip.click();
+  await expect(back).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Live" })).toHaveCount(0);
+  await back.click();
+  await expect(pip).toBeVisible();
+  await pip.click();
+  await expect(back).toBeVisible();
+  const time = await source!.evaluate(v => (v as HTMLVideoElement).currentTime);
+  await card!.evaluate(el => {
+    history.pushState({}, "", "/other");
+    el.remove();
+  });
+  await expect.poll(() => source!.evaluate((v, t) =>
+    v.isConnected && v.matches(":picture-in-picture") && (v as HTMLVideoElement).currentTime > t, time)).toBe(true);
+  await page.goBack();
+  await card!.evaluate(el => document.querySelector("#card-root")!.append(el));
+  await back.click();
+  await expect(pip).toBeVisible();
+  expect(await source!.evaluate(v => v.isConnected && !v.matches(":picture-in-picture") && !(v as HTMLVideoElement).paused)).toBe(true);
+  expect(await page.evaluate(() => window.demoPeakStreams)).toBe(1);
+  await page.locator(".mode-button.recording").click();
+  await expect(host).toHaveCount(0);
+});

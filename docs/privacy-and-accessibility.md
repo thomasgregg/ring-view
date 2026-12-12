@@ -35,6 +35,10 @@ The card supports keyboard activation, Escape to close, focus trapping and resto
   Only the video in picture-in-picture can keep playing offscreen. Its picture
   and any enabled audio may be visible or audible outside Home Assistant.
   Entering PiP releases the microphone and cancels an unfinished door hold.
+  When switching dashboards removes an inline WebRTC stream, a supported
+  floating window can reconnect to the same camera for viewing only. Closing
+  the window stops that replacement stream. No microphone or door controls
+  are available in the floating window.
   The minimized viewer releases keyboard focus and leaves the dashboard
   available. Closing PiP in a hidden tab dismisses the expanded viewer.
   Keyboard focus on a header button is indicated by an inset ring.

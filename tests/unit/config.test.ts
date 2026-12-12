@@ -1,7 +1,32 @@
+import { readFileSync } from "node:fs";
+import english from "../../src/translations/en.json";
 import { describe, expect, it } from "vitest";
 import { normalizeConfig, validateConfig } from "../../src/config";
 
 describe("configuration", () => {
+  it("documents every normalized option once with its actual default and editor label", () => {
+    const required = { recording_entity: "camera.recording", live_entity: "camera.live" };
+    const defaults = normalizeConfig(required);
+    const reference = readFileSync("docs/configuration.md", "utf8")
+      .split("### Layout options")[0]!;
+    const rows = reference.split("\n").filter(line => line.startsWith("| `"))
+      .map(line => line.split("|").slice(1, -1).map(cell => cell.trim()));
+    expect(rows.map(row => row[0]).sort()).toEqual(
+      Object.keys(defaults).map(key => "`" + key + "`").sort(),
+    );
+    for (const [option, location, value, accepted] of rows) {
+      const key = option!.slice(1, -1) as keyof typeof defaults;
+      const actual = defaults[key];
+      const expected = key in required ? "Required"
+        : actual === undefined ? "Not set" : "`" + actual + "`";
+      expect(value, key).toBe(expected);
+      if (key !== "type" && key !== "grid_options") {
+        expect(location, key).toContain(english[`editor.${key}`]);
+      }
+      if (typeof actual === "boolean") expect(accepted, key).toBe("`true`, `false`");
+    }
+  });
+
   it("applies the focused defaults to a minimal config", () => {
     const config = normalizeConfig({
       recording_entity: "camera.latest_recording",
@@ -27,6 +52,7 @@ describe("configuration", () => {
       dashboard_live_muted: true,
       show_name: false,
       show_action_button_labels: true,
+      show_pip_button: true,
       preview_source: "last_recording",
       preview_fallback: "last_recording",
       show_snapshot_button: false,

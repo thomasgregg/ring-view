@@ -1,8 +1,12 @@
+import { DashboardPicture, documentPictureFor } from "./dashboard-picture";
+import type { HassEntity, HomeAssistant } from "../types";
+
 /** A single rendered video. HA can prepare its MJPEG video on demand. */
 export interface PictureSource {
   video: HTMLVideoElement;
   request?: () => Promise<void>;
   mjpeg?: boolean;
+  park?: () => boolean;
 }
 
 // The document reports the outer shadow host, which may contain several cards.
@@ -23,6 +27,7 @@ export function supportsPictureInPicture(): boolean {
 }
 
 export class PictureInPicture {
+  private dashboard?: DashboardPicture;
   private source?: PictureSource;
   private operation?: object;
   private entered = false;
@@ -102,7 +107,15 @@ export class PictureInPicture {
     this.changed();
   }
 
-  async toggle(): Promise<void> {
+  handoff(entity: HassEntity, connection: HomeAssistant["connection"], label: string): void {
+    if (this.source && ownsWindow(this.source.video) && this.source.park?.()) {
+      this.reset(false, true);
+      return;
+    }
+    if (this.dashboard?.handoff(entity, connection, label)) this.dashboard = undefined;
+  }
+
+  async toggle(inlineLive = false): Promise<void> {
     this.refresh();
     const source = this.source;
     if (!source || !this.visible || this.busy) return;
@@ -110,9 +123,30 @@ export class PictureInPicture {
     const operation = this.operation = {};
     this.changed();
     try {
-      if (this.active) {
+      const api = inlineLive && !source.park && !source.mjpeg ? documentPictureFor(video) : undefined;
+      if (this.dashboard) {
+        this.dashboard.close();
+      } else if (this.active) {
         await closeWindow(video);
         if (this.operation === operation && !ownsWindow(video)) this.leave();
+      } else if (api) {
+        const popup = await api.requestWindow({
+          width: 360, height: Math.round(360 * video.videoHeight / video.videoWidth),
+        });
+        if (this.operation !== operation || popup.closed || !video.isConnected) {
+          popup.close();
+          return;
+        }
+        try {
+          this.dashboard = new DashboardPicture(popup, video, () => {
+            this.dashboard = undefined;
+            this.leave();
+          });
+          this.enter();
+        } catch (error) {
+          popup.close();
+          throw error;
+        }
       } else {
         // No await before the browser request. It needs the click's user activation.
         if (source.request) await source.request();
@@ -133,7 +167,7 @@ export class PictureInPicture {
     }
   }
 
-  reset(replacingVideo = false): void {
+  reset(replacingVideo = false, parked = false): void {
     const video = this.source?.video;
     if (!video) return;
     this.source = undefined;
@@ -146,8 +180,10 @@ export class PictureInPicture {
     video.removeEventListener("resize", this.refresh);
     video.removeEventListener("emptied", this.refresh);
     video.removeEventListener("error", this.refresh);
-    void closeWindow(video).catch(() => undefined);
+    if (!parked) void closeWindow(video).catch(() => undefined);
     this.end(!replacingVideo);
+    this.dashboard?.close();
+    this.dashboard = undefined;
     this.changed();
   }
 }

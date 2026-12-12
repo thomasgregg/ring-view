@@ -372,15 +372,24 @@ export class RingViewDialog extends LitElement {
   }
 
   public closeDialog(): boolean {
+    // The modal has already been dismissed. HA may still close dialogs
+    // during navigation while the history change is pending.
+    if (this.minimized && this.pip.active) return true;
     this.finishClose();
     return true;
   }
 
   public close(): void {
-    this.closeDialog();
+    this.finishClose();
   }
 
   public disconnectedCallback(): void {
+    if (this.inline && this.mode === "live" && this.pip.active && !this.pageUnloading) {
+      const entity = this.activeEntity();
+      if (entity && !entityIsUnavailable(entity)) {
+        this.pip.handoff(entity, this.hass?.connection, localize(this.hass, "viewer.connecting_live"));
+      }
+    }
     this.finishClose(false, false);
     super.disconnectedCallback();
   }
@@ -391,7 +400,7 @@ export class RingViewDialog extends LitElement {
   }
 
   public returnPicture(): void {
-    if (this.minimized && this.pip.active) void this.pip.toggle();
+    if ((this.inline || this.minimized) && this.pip.active) void this.pip.toggle();
   }
 
   private setMinimized(value: boolean): void {
@@ -469,6 +478,7 @@ export class RingViewDialog extends LitElement {
   };
 
   private shouldShowPictureAction(): boolean {
+    if (!this.config?.show_pip_button) return false;
     if (this.mediaStatus === "ready") return this.pip.visible || this.pip.waitingForVideo;
     return (this.mediaStatus === "pending" || this.mediaStatus === "retrying"
       || this.mediaStatus === "playback-blocked" || this.recordingPreparationActive)
@@ -490,7 +500,7 @@ export class RingViewDialog extends LitElement {
         aria-disabled=${String(waiting || this.pip.busy)}
         @click=${() => {
           this.syncPictureSource();
-          void this.pip.toggle();
+          void this.pip.toggle(this.inline && this.mode === "live");
         }}
       >
         ${this.icon(this.pip.active
@@ -549,6 +559,7 @@ export class RingViewDialog extends LitElement {
         `calc((100dvh - 32px) * ${resolvedAspectRatio})`,
       "--ring-view-fit-mode": this.config.fit_mode,
     };
+    const inlinePicture = this.inline && this.pip.active;
     const showPip = this.shouldShowPictureAction();
     const cameraActionCount = Number(this.ringing || showPip)
       + Number(this.shouldShowSnapshotAction());
@@ -560,8 +571,8 @@ export class RingViewDialog extends LitElement {
       <section
         class="dialog"
         tabindex=${this.inline ? nothing : "-1"}
-        ?inert=${this.minimized}
-        aria-hidden=${this.minimized ? "true" : nothing}
+        ?inert=${this.minimized || inlinePicture}
+        aria-hidden=${this.minimized || inlinePicture ? "true" : nothing}
         style=${styleMap(style)}
         role=${this.inline ? "region" : "dialog"}
         aria-modal=${this.inline || this.minimized ? nothing : "true"}
@@ -632,7 +643,7 @@ export class RingViewDialog extends LitElement {
               >
                 ${this.inline ? this.icon(mdiFullscreen) : html`
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M3.5 3.5L20.5 20.5M20.5 3.5L3.5 20.5"
+                    <path d="M5 5L19 19M19 5L5 19"
                       fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
                   </svg>
                 `}
@@ -646,6 +657,11 @@ export class RingViewDialog extends LitElement {
           ${this.statusAnnouncement}
         </div>
       </section>
+      ${inlinePicture ? html`
+        <button type="button" class="picture-return" @click=${this.returnPicture}>
+          ${this.icon(mdiPictureInPictureBottomRightOutline)}
+          <span>${localize(this.hass, "viewer.pip_return")}</span>
+        </button>` : nothing}
     `;
   }
 
@@ -1455,7 +1471,7 @@ export class RingViewDialog extends LitElement {
       >
         <img
           class="poster"
-          style=${styleMap({ visibility: this.loadedPoster === poster ? "visible" : "hidden" })}
+          style=${styleMap({ visibility: !this.minimized && this.loadedPoster === poster ? "visible" : "hidden" })}
           data-entity-id=${posterEntityId}
           src=${poster}
           alt=""
@@ -1515,6 +1531,7 @@ export class RingViewDialog extends LitElement {
                         .stateObj=${entity}
                         .connection=${this.hass?.connection}
                         @native-live-resume=${this.handleLiveResumeRequired}
+                        .persistentLive=${this.inline && this.mode === "live" && this.activeTalkback === "home_assistant"}
                         .nativeTalkback=${this.activeTalkback === "home_assistant"}
                         @ring-talkback-state=${this.handleTalkbackState}
                         .controls=${true}
@@ -1790,7 +1807,9 @@ export class RingViewDialog extends LitElement {
     this.lifecycle.dispose();
     this.releaseInlineLive();
     this.automaticLiveRetry = true;
-    this.resetAutoAspectRatio(this.inline ? this.autoAspectRatio : undefined);
+    // Keep the expanded frame fixed through the rest of this opening.
+    // A different video shape fits inside it using the configured fit mode.
+    this.resetAutoAspectRatio(this.autoAspectRatio ?? (this.inline ? undefined : 16 / 9));
     this.mode = mode;
     saveMode(this.config, mode);
     this.liveMuted = this.inline
@@ -2022,6 +2041,7 @@ export class RingViewDialog extends LitElement {
     if (
       this.config?.aspect_ratio !== "auto"
       || aspectRatio === undefined
+      || (!this.inline && this.autoAspectRatioSource === "held")
       || (source === "poster" && this.autoAspectRatioSource !== undefined
         && this.autoAspectRatioSource !== "poster")
     ) {

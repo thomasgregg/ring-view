@@ -27,12 +27,27 @@ The tests measure painted icon centers, spacing and loading positions.
 Chromium uses a canvas video and the browser’s PiP API for both layouts
 when available.
 
+In **Card appearance**, disable **Show picture-in-picture button**. Check
+that the button disappears while loading and during playback in both views.
+Turn it back on and confirm that the other buttons stay aligned.
+
 For a device check, use a recording and both Live talkback providers. Enter
 PiP from the interactive card and expanded viewer. Check mute state, scroll
 out of view, switch tabs and return. Confirm the same session continues.
 Check that the expanded viewer disappears, the dashboard responds and
 **Return to viewer** restores the same video. Close PiP with the tab hidden
 and confirm that returning to it leaves the dashboard clear.
+From expanded Live, enter PiP with a loaded poster. Verify that neither the
+poster nor video covers the dashboard. Navigate to another dashboard in
+the same tab. Check for moving video in PiP, then close it there and verify
+that the original dashboard stays closed.
+Repeat from inline Live in Chrome with native two-way audio. Check that the
+card immediately shows **Return to viewer** and hides all visitor controls.
+Switch dashboards and back. Verify that the original video keeps playing,
+its timer advances and no connecting message appears. Select **Return to
+viewer** on an on-demand card and confirm that the same session continues.
+With the Document PiP fallback, expect a reconnect after the card is removed.
+Repeat with a recording in the expanded viewer.
 Exit once from the system window and once from the card. Repeat while a Talk
 permission prompt or door hold is pending. Confirm neither action continues.
 Test a second camera, a stream interruption and leaving the dashboard.
@@ -181,7 +196,9 @@ Verify each item on current stable Home Assistant and, where practical, the prev
     and Sections height on automatic. Confirm portrait, square, and widescreen
     posters and video update the card shape without stretching. Switch between
     Recording and Live when their media shapes differ, rotate a phone, and
-    confirm the shape updates again. Then set an explicit image shape and a
+    confirm the interactive card shape updates again. In the expanded viewer,
+    confirm that switching modes keeps the window dimensions fixed throughout
+    loading and playback. Reopen to measure again. Then set an explicit image shape and a
     fixed row count such as three rows; both choices must remain fixed, with
     Image fit controlling cropping or letterboxing inside the saved slot.
 28. Enable Talk and door access together and test **Show Talk and door button

@@ -45,23 +45,37 @@ Active talkback stops when the tab is hidden.
 ## Picture-in-picture
 
 Start the video, then select **Enter picture-in-picture** beside **Expand**
-or **Close**. On the interactive card, select the highlighted icon to return.
-The expanded viewer minimizes and releases the dashboard. Select **Return to
-viewer** on the card to bring it back. The browser sends the same event for
+or **Close**. The interactive card replaces the video and controls with
+**Return to viewer**. If the expanded viewer was open, it minimizes.
+Select **Return to viewer** to restore the video where you started.
+The browser sends the same event for
 closing PiP and returning to the tab. Ring View restores the expanded viewer
 on the same visible dashboard unless another dialog is open.
-Ring View keeps the same video, sound setting and recording position. The
-browser supplies the floating window’s controls. A doorbell event never opens
-a system window automatically.
+When you start PiP from the expanded viewer, you can switch dashboards within
+the same Home Assistant page. Closing PiP on another dashboard ends playback
+and leaves that dashboard in place.
+In the expanded viewer, Ring View keeps the same video, sound setting and
+recording position. A doorbell event never opens a system window automatically.
+
+**Switching dashboards from inline Live.** With native Home Assistant
+two-way audio in a supported browser tab, the same WebRTC player keeps
+running while you change dashboards. Switch back and select **Return to
+viewer** to watch on the card again. Closing the floating window on another
+dashboard ends the session.
+
+Other inline WebRTC players can use Document Picture-in-Picture. If Home
+Assistant removes the card, the floating window reconnects to the camera.
+It closes if playback does not resume within 30 seconds.
 
 - **Dimmed icon** — The player is connecting. Wait until video is ready.
   An image-only player can lose the icon when loading finishes.
-- **No icon** — Check [player support](compatibility.md#picture-in-picture).
+- **No icon** — Check **Card appearance → Show picture-in-picture button**, then check [player support](compatibility.md#picture-in-picture).
   If your Companion app uses a separate player, try the same dashboard in a browser.
 - **Request rejected** — Check the site’s picture-in-picture permission and
   try again directly from the card. Ordinary playback stays available.
-- **Window closed** — Changing modes, expanding an inline card, replacing a
-  stream, or removing its dashboard view can end PiP. Switching browser tabs
+- **Window closed** — Reloading the page, changing modes or replacing a stream
+  can end playback. For inline recordings, expand the viewer first if you
+  plan to switch dashboards. Switching browser tabs
   keeps the current player mounted. Closing PiP offscreen allows playback
   to suspend again. Restore the card to resume normal viewing.
 - **No visitor buttons** — Return to Ring View to talk or operate the door.

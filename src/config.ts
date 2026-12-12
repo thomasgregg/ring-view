@@ -29,6 +29,7 @@ const DEFAULTS = {
   dashboard_live_muted: true,
   show_name: false,
   show_action_button_labels: true,
+  show_pip_button: true,
   preview_source: "last_recording",
   preview_fallback: "last_recording",
   show_snapshot_button: false,
@@ -226,6 +227,7 @@ export function normalizeConfig(config: RingViewConfig): NormalizedConfig {
     show_name: config.show_name ?? DEFAULTS.show_name,
     show_action_button_labels:
       config.show_action_button_labels ?? DEFAULTS.show_action_button_labels,
+    show_pip_button: config.show_pip_button ?? DEFAULTS.show_pip_button,
     preview_source: config.preview_source ?? DEFAULTS.preview_source,
     preview_fallback: config.preview_fallback ?? DEFAULTS.preview_fallback,
     show_snapshot_button:
