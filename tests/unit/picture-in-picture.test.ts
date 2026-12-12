@@ -34,7 +34,7 @@ function simulateVideo(video: HTMLVideoElement, width = 640) {
   video.dispatchEvent(new Event("loadedmetadata"));
   return request;
 }
-async function mount(mode: CameraMode = "live", inline = false, width = 640) {
+async function mount(mode: CameraMode = "live", inline = false, width = 640, showPip?: boolean) {
   const dialog = document.createElement("ring-view-dialog");
   dialog.hass = {
     states: {
@@ -44,7 +44,9 @@ async function mount(mode: CameraMode = "live", inline = false, width = 640) {
     hassUrl: (path = "") => path, callWS: async () => ({}) as never,
   };
   document.body.append(dialog);
-  const config = normalizeConfig({ recording_entity: "camera.clip", live_entity: "camera.live" });
+  const config = normalizeConfig({
+    recording_entity: "camera.clip", live_entity: "camera.live", show_pip_button: showPip,
+  });
   if (inline) {
     dialog.showInline({ config, mode, start: mode });
     dialog.setInlineVisible(true);
@@ -85,6 +87,17 @@ afterEach(() => {
 });
 
 for (const mode of ["live", "last_recording"] as const) {
+  it.each([true, false])("hides the PiP button for " + mode + " without reserving space, inline %s", async inline => {
+    const { button, root, video } = await mount(mode, inline, 0, false);
+    expect(button()).toBeNull();
+    simulateVideo(video);
+    await flush();
+    expect(video.isConnected).toBe(true);
+    expect(button()).toBeNull();
+    expect(root.querySelector(".has-pip, .camera-actions")).toBeNull();
+    expect(root.querySelector(inline ? ".expand" : ".close")).toBeTruthy();
+  });
+
   it.each(["scroll", "inline hidden", "viewer hidden"])("retains the same " + mode + " in PiP on %s and disposes on external exit", async trigger => {
     const { dialog, video, button } = await mount(mode, trigger !== "viewer hidden");
     video.currentTime = 18;

@@ -27,6 +27,7 @@ describe("configuration", () => {
       dashboard_live_muted: true,
       show_name: false,
       show_action_button_labels: true,
+      show_pip_button: true,
       preview_source: "last_recording",
       preview_fallback: "last_recording",
       show_snapshot_button: false,

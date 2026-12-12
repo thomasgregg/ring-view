@@ -52,6 +52,7 @@ Every Ring View setting is available through Home Assistant's visual card config
 | `door_control_location` | Yes — Door access, interactive only | `viewer_only` | `viewer_only`, `dashboard_and_viewer` | Keeps the door action in fullscreen only, or places it on both the interactive dashboard card and fullscreen viewer. |
 | `show_name` | Yes — Card appearance | `false` | `true`, `false` | Shows the camera name at the top left of both the dashboard card and viewer, and reveals the optional custom-name field. |
 | `show_action_button_labels` | Yes — Card appearance | `true` | `true`, `false` | Shows **Talk**, **Open** or **Unlock** beside the icons. Disable for icon-only controls on the dashboard and in fullscreen. Tooltips and screen readers retain the full instructions, including any required hold. |
+| `show_pip_button` | Yes — Card appearance | `true` | `true`, `false` | Show the picture-in-picture button for Live and recordings on the interactive card and in fullscreen when supported. |
 | `show_snapshot_button` | Yes — Snapshots | `false` | `true`, `false` | Shows one manual snapshot action while Live is active. |
 | `snapshot_directory` | Yes — Snapshots | `/media/ring-view` | Absolute directory path | Folder where manual snapshots are saved by Home Assistant. |
 | `preview_source` | Yes — Dashboard card | `last_recording` | `last_recording`, `live`, `default`, `snapshot`, `newest` | Chooses the entity used for the dashboard still. `default` follows the view that will open; `newest` compares the optional snapshot with the latest recording. |
@@ -127,6 +128,7 @@ door_control_location: viewer_only
 
 show_name: true
 show_action_button_labels: true
+show_pip_button: true
 preview_source: newest
 preview_fallback: last_recording
 aspect_ratio: auto

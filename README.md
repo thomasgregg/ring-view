@@ -234,6 +234,8 @@ Common starting points:
 
 On supported browsers the icon beside **Expand** or **Close** is dimmed while
 **Live** or **Recording** loads. Select it once the video is ready.
+To hide the button in both views, turn off **Card appearance → Show
+picture-in-picture button** or set `show_pip_button: false` in YAML.
 
 The card immediately shows **Return to viewer**. Select it to bring the
 video and its controls back. If you started from the expanded viewer,

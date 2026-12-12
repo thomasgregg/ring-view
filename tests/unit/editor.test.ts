@@ -157,6 +157,7 @@ describe("visual editor", () => {
             name: "Entrance",
             last_activity_entity: "sensor.front_door_last_activity",
             show_action_button_labels: false,
+            show_pip_button: false,
           },
         },
         bubbles: true,
@@ -177,6 +178,7 @@ describe("visual editor", () => {
       last_activity_entity: "sensor.front_door_last_activity",
       show_action_button_labels: false,
       default_mode: "last_recording",
+      show_pip_button: false,
       remember_last_mode: false,
       autoplay_recording: true,
       recording_muted: false,
@@ -518,6 +520,8 @@ describe("visual editor", () => {
     expect(form?.computeLabel?.({ name: "show_action_button_labels" })).toBe(
       "Text auf Sprech- und Türtasten anzeigen",
     );
+    expect(form?.computeLabel?.({ name: "show_pip_button" })).toBe("Bild-in-Bild-Schaltfläche anzeigen");
+    expect(form?.computeHelper?.({ name: "show_pip_button" })).toContain("schwebenden Fenster");
     expect(form?.computeLabel?.({ name: "dashboard_preview" })).toBe(
       "Dashboard-Karte",
     );
@@ -594,6 +598,7 @@ describe("visual editor", () => {
       "show_name",
       "last_activity_entity",
       "show_action_button_labels",
+      "show_pip_button",
       "",
     ]);
     expect(
@@ -700,6 +705,7 @@ describe("visual editor", () => {
       "show_name",
       "last_activity_entity",
       "show_action_button_labels",
+      "show_pip_button",
       "",
     ]);
 
@@ -723,6 +729,7 @@ describe("visual editor", () => {
       "name",
       "last_activity_entity",
       "show_action_button_labels",
+      "show_pip_button",
       "",
     ]);
     const enabledEvent = listener.mock.calls.at(-1)?.[0] as CustomEvent<{
@@ -749,6 +756,7 @@ describe("visual editor", () => {
       "show_name",
       "last_activity_entity",
       "show_action_button_labels",
+      "show_pip_button",
       "",
     ]);
     const disabledEvent = listener.mock.calls.at(-1)?.[0] as CustomEvent<{

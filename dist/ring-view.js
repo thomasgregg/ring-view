@@ -671,6 +671,7 @@ const tr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.show_name": "Kameranamen anzeigen",
   "editor.last_activity_entity": "Zeitstempel der letzten Aktivität",
   "editor.show_action_button_labels": "Text auf Sprech- und Türtasten anzeigen",
+  "editor.show_pip_button": "Bild-in-Bild-Schaltfläche anzeigen",
   "editor.preview_source": "Bildquelle",
   "editor.preview_fallback": "Wenn Aufnahmezeiten nicht vergleichbar sind",
   "editor.aspect_ratio": "Bildformat",
@@ -698,6 +699,7 @@ const tr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.helper_show_name": "Wird oben links auf der Karte und in der Kameraansicht angezeigt.",
   "editor.helper_last_activity_entity": "Leer lassen, um automatisch den aktivierten Ring-Sensor Letzte Aufnahme am Gerät der Aufnahmekamera zu verwenden (ab Home Assistant 2026.10). Eine ausgewählte Quelle hat Vorrang. Aufnahmesensoren zeigen das Aufnahmealter; Zeitstempel, Ereignisse, Helfer und Ring-MQTT-Klingel-/Bewegungsquellen zeigen die Aktivitätszeit. Die Zeit erscheint oben links, bei sichtbarem Kameranamen darunter.",
   "editor.helper_show_action_button_labels": "Deaktivieren, um auf der Dashboard-Karte und in der Vollbildansicht nur Symbole für Sprechen und Tür anzuzeigen. Barrierefreie Bezeichnungen und Status bleiben verfügbar.",
+  "editor.helper_show_pip_button": "In unterstützten Browsern lassen sich Livebilder und Aufnahmen direkt auf der Karte oder im Vollbild in einem schwebenden Fenster öffnen.",
   "editor.helper_preview_source": "Verwendet immer ein Standbild und bindet auf dem Dashboard keinen Livestream ein.",
   "editor.helper_snapshot_entity": "Wähle die von Ring-MQTT oder einer anderen Integration bereitgestellte Schnappschuss-Kamera.",
   "editor.helper_preview_fallback": "Wird verwendet, wenn beide Bilder verfügbar sind, ihre Aufnahmezeiten aber nicht zuverlässig verglichen werden können.",
@@ -910,6 +912,7 @@ const tr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.show_name": "Show camera name",
   "editor.last_activity_entity": "Last activity timestamp",
   "editor.show_action_button_labels": "Show Talk and door button text",
+  "editor.show_pip_button": "Show picture-in-picture button",
   "editor.preview_source": "Image source",
   "editor.preview_fallback": "If capture times cannot be compared",
   "editor.aspect_ratio": "Image shape",
@@ -937,6 +940,7 @@ const tr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.helper_show_name": "Shown at the top left of both the card and viewer.",
   "editor.helper_last_activity_entity": "Leave empty to automatically use the enabled official Ring Last recording sensor on the recording camera’s device (Home Assistant 2026.10+). Select a source to override this. Recording sensors show recording age; timestamp, event, helper and Ring-MQTT Ding/motion sources show activity time. Shows time at the top left, below the camera name when visible.",
   "editor.helper_show_action_button_labels": "Turn off to show icon-only Talk and door buttons in both the dashboard card and fullscreen viewer. Accessible names and status remain available.",
+  "editor.helper_show_pip_button": "Open live video or recordings in a floating window from the card or fullscreen viewer on supported browsers.",
   "editor.helper_preview_source": "Always uses a still image and never mounts a live stream on the dashboard.",
   "editor.helper_snapshot_entity": "Choose the snapshot camera provided by Ring-MQTT or another integration.",
   "editor.helper_preview_fallback": "Used when both images are available but their capture times cannot be reliably compared.",
@@ -1149,6 +1153,7 @@ const tr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.show_name": "Afficher le nom de la caméra",
   "editor.last_activity_entity": "Horodatage de la dernière activité",
   "editor.show_action_button_labels": "Afficher le texte des boutons du micro et de la porte",
+  "editor.show_pip_button": "Afficher le bouton d’image dans l’image",
   "editor.preview_source": "Source de l’image",
   "editor.preview_fallback": "Si les heures de capture ne sont pas comparables",
   "editor.aspect_ratio": "Format de l’image",
@@ -1176,6 +1181,7 @@ const tr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.helper_show_name": "S’affiche en haut à gauche de la carte et de la vue plein écran.",
   "editor.helper_last_activity_entity": "Laissez ce champ vide pour utiliser le capteur « Dernier enregistrement » de l’intégration officielle Ring s’il est activé sur l’appareil de la caméra d’enregistrement (Home Assistant 2026.10 ou version ultérieure). Vous pouvez aussi choisir une autre source. Un capteur d’enregistrement indique le temps écoulé depuis l’enregistrement. Les autres sources (horodatage, événement, entrée ou capteur de sonnerie ou de mouvement Ring-MQTT) indiquent le temps écoulé depuis la dernière activité. Cette information apparaît en haut à gauche, sous le nom de la caméra s’il est visible.",
   "editor.helper_show_action_button_labels": "Désactivez cette option pour afficher uniquement les icônes du micro et de la porte sur la carte et en plein écran. Les lecteurs d’écran ont toujours accès aux libellés et à l’état des commandes.",
+  "editor.helper_show_pip_button": "Sur les navigateurs compatibles, ouvrez le direct ou les enregistrements dans une fenêtre flottante depuis la carte ou en plein écran.",
   "editor.helper_preview_source": "Affiche toujours une image fixe sans lancer de flux en direct sur le tableau de bord.",
   "editor.helper_snapshot_entity": "Choisissez la caméra qui fournit les instantanés via Ring-MQTT ou une autre intégration.",
   "editor.helper_preview_fallback": "Ce choix s’applique si les deux images sont disponibles et que leurs heures de capture ne peuvent pas être comparées de manière fiable.",
@@ -2008,6 +2014,7 @@ const lt = "custom:ring-view", je = "ring-view", Jr = "Ring View", w = {
   dashboard_live_muted: !0,
   show_name: !1,
   show_action_button_labels: !0,
+  show_pip_button: !0,
   preview_source: "last_recording",
   preview_fallback: "last_recording",
   show_snapshot_button: !1,
@@ -2108,6 +2115,7 @@ function We(e) {
     dashboard_live_muted: e.dashboard_live_muted ?? w.dashboard_live_muted,
     show_name: e.show_name ?? w.show_name,
     show_action_button_labels: e.show_action_button_labels ?? w.show_action_button_labels,
+    show_pip_button: e.show_pip_button ?? w.show_pip_button,
     preview_source: e.preview_source ?? w.preview_source,
     preview_fallback: e.preview_fallback ?? w.preview_fallback,
     show_snapshot_button: e.show_snapshot_button ?? w.show_snapshot_button,
@@ -5557,7 +5565,7 @@ let g = class extends I {
     }
   }
   shouldShowPictureAction() {
-    return this.mediaStatus === "ready" ? this.pip.visible || this.pip.waitingForVideo : (this.mediaStatus === "pending" || this.mediaStatus === "retrying" || this.mediaStatus === "playback-blocked" || this.recordingPreparationActive) && bi();
+    return this.config?.show_pip_button ? this.mediaStatus === "ready" ? this.pip.visible || this.pip.waitingForVideo : (this.mediaStatus === "pending" || this.mediaStatus === "retrying" || this.mediaStatus === "playback-blocked" || this.recordingPreparationActive) && bi() : !1;
   }
   renderPictureAction() {
     const e = this.mediaStatus !== "ready" || !this.pip.visible, t = a(this.hass, e ? "viewer.pip_waiting" : this.pip.active ? "viewer.pip_exit" : "viewer.pip_enter");
@@ -7404,6 +7412,7 @@ function yo(e, t) {
           }
         },
         { name: "show_action_button_labels", selector: { boolean: {} } },
+        { name: "show_pip_button", selector: { boolean: {} } },
         {
           name: "",
           type: "grid",
@@ -7493,6 +7502,7 @@ const ko = {
   show_name: "editor.show_name",
   last_activity_entity: "editor.last_activity_entity",
   show_action_button_labels: "editor.show_action_button_labels",
+  show_pip_button: "editor.show_pip_button",
   preview_source: "editor.preview_source",
   preview_fallback: "editor.preview_fallback",
   aspect_ratio: "editor.aspect_ratio",
@@ -7521,6 +7531,7 @@ const ko = {
   show_name: "editor.helper_show_name",
   last_activity_entity: "editor.helper_last_activity_entity",
   show_action_button_labels: "editor.helper_show_action_button_labels",
+  show_pip_button: "editor.helper_show_pip_button",
   preview_source: "editor.helper_preview_source",
   snapshot_entity: "editor.helper_snapshot_entity",
   preview_fallback: "editor.helper_preview_fallback"

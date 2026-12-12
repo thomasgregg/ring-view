@@ -478,6 +478,7 @@ export class RingViewDialog extends LitElement {
   };
 
   private shouldShowPictureAction(): boolean {
+    if (!this.config?.show_pip_button) return false;
     if (this.mediaStatus === "ready") return this.pip.visible || this.pip.waitingForVideo;
     return (this.mediaStatus === "pending" || this.mediaStatus === "retrying"
       || this.mediaStatus === "playback-blocked" || this.recordingPreparationActive)
