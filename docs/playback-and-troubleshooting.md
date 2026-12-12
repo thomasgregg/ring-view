@@ -4,18 +4,20 @@
 
 ## Preview and playback
 
-The dashboard shows one authenticated still image from Home Assistant's camera
+The default **Open fullscreen viewer** card shows one still from Home Assistant’s camera
 proxy. It sizes the image request to the card and screen pixel density,
 refreshes every ten seconds while visible, and reacts to meaningful layout
-changes. It does not mount a live player or preconnect a live session.
+changes. It starts no Live session.
 
-Inside the viewer, the latest recording starts automatically unless
-`autoplay_recording` is disabled. When it is disabled, the unobstructed camera
-image is the Play surface in both the dashboard card and fullscreen viewer;
-there is no separate central Play button. Live begins when the viewer opens in
-Live or you select Live. Only the active mode's renderer remains mounted. The
-highlight around a mode icon identifies the selected view, so Recording stays
-highlighted when its video is paused or has ended.
+With **Control camera in card**, the dashboard can also play recordings and
+Live. **Dashboard card → Start media automatically** controls startup. The
+default waits for a tap. [Compare dashboard modes](configuration.md#dashboard-card-behavior)
+
+In fullscreen, recordings start automatically unless **Play recording
+automatically** is off. Tap the image to start a waiting recording. This also
+works on an on-demand interactive card. Live starts when you open the viewer
+in Live or select Live. The highlighted mode shows which view you selected,
+even if the recording has paused or ended.
 
 Recording sound is configured separately for the two places that can play it:
 **Fullscreen viewer → Start recordings muted** and, for an interactive card,
@@ -89,15 +91,17 @@ Live starts without requesting the microphone. Hold **Talk** and start speaking 
 the button lights up and the slash disappears from the microphone. The first native activation can briefly reconnect
 video. If the permission dialog interrupted the hold, release and press again
 after granting access. HLS or MJPEG can still show video but cannot carry
-speech back. Check the button label for the stream or permission issue.
+speech back. Check the centered message and the Talk tooltip for details.
 [Provider selection and microphone requirements](configuration.md#talkback-provider)
 
 ### “Microphone access requires HTTPS”
 
-Use an HTTPS Home Assistant connection. A Companion app can switch to an HTTP
-internal URL on home Wi-Fi, which blocks browser microphone access even while
-video works. An HTTPS internal URL or HTTPS Home Assistant Cloud connection
-avoids that mismatch. Also check the app/browser microphone permission.
+Open Ring View over HTTPS and check the app or browser microphone permission.
+On home Wi-Fi, the Companion app may switch to a local HTTP address. The
+[built-in camera dialog](https://www.home-assistant.io/integrations/ring/#two-way-audio)
+can use an app microphone bridge on supported versions. Ring View still
+requires a secure connection. Use an HTTPS internal address or Home Assistant
+Cloud to talk from the card.
 
 ## iPhone rotation and Resume
 
@@ -143,8 +147,8 @@ an operation result. Configuration warnings stay in the visual editor.
 | Missing or indistinguishable camera entries | Show disabled entities on the Ring device. Before enabling it, the camera disabled by default is Last recording; the camera enabled by default is Live view. Copy the exact IDs and do not rely on their suffixes. See [Choosing camera entities](configuration.md#choosing-camera-entities). |
 | Last recording remains on an old clip | Check whether the official **Last recording** camera updates in Home Assistant. If [24/7 recording](../README.md#247-recording-and-event-playback) is enabled and the clip stays stale, try Ring-MQTT **Event Select** for available clips. Use the Ring app for the continuous timeline. |
 | Ring-MQTT recording says it is unavailable | In automatic mode, confirm that Last activity reports a supported category and wait while Ring prepares that category's slot 1. In manual mode, open Event Select and choose the intended event. **Recording Not Found** means Ring-MQTT has no clip for that slot. **Transcoding in Progress** can take 10–15 seconds; keep the viewer open while Ring View waits. Ring View tries the direct recording first and automatically requests the matching **(Transcoded)** option if direct playback fails. |
-| Old card behavior after updating | Confirm the installed HACS version and refresh the frontend. In the iOS Companion app, **Clear Web View Cache** may be necessary. |
-| No new phone preview | Check the blueprint's selected recording entity and whether a new `last_video_id` appeared within two minutes. See [notifications](notifications.md). |
+| Old card behavior after updating | Confirm the installed Marketplace or HACS version and refresh the frontend. In the iOS Companion app, **Clear Web View Cache** may be necessary. |
+| No new phone preview | Check the blueprint’s **Notification preview camera**. Within two minutes it needs a new recording ID (and a valid timestamp if configured) or a newer Ding snapshot. [Check preview settings](notifications.md#setup). |
 
 A live attempt times out after **20 seconds**. Normal opens can retry once;
 a failed automatic recovery offers Resume, and a failed manual attempt offers
