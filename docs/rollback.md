@@ -5,7 +5,7 @@ The card does not modify entities or Home Assistant backend state, so rollback a
 ## Marketplace or HACS installation
 
 1. Open **Settings → Marketplace → Installed → Ring View**. From the menu, choose **Install another version**. In older HACS installations, open Ring View under **Frontend** and choose **Redownload**.
-2. Select the previously working release and confirm. To return to the stable version immediately preceding 0.14.1, select **v0.14.0**.
+2. Select the previously working release and confirm. To return to the stable version immediately preceding 0.14.2, select **v0.14.1**.
 3. Reload the dashboard when prompted. If another browser or Companion app still displays the old card, refresh that client too.
 
 ## Manual installation

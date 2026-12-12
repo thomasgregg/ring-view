@@ -2,7 +2,7 @@
 
 This changelog covers stable releases. The [release archive](https://github.com/thomasgregg/ring-view/releases) contains the full release history.
 
-## [Unreleased]
+## [0.14.2] - 2026-12-12
 
 ### Fixed
 
