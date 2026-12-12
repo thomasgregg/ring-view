@@ -67,21 +67,22 @@ remain the same whichever entities you select.
 | **Phone-notification blueprint** | ✅ Select the Ding event, Last recording camera for both the preview and recording action, and Live view camera. The alert opens Live immediately; a fresh recording preview and playback action follow. | ✅ Select the Ding binary sensor, Snapshot camera for the preview, Event Select for the recording action, and the Live camera used by Ring View. Repeated presses are detected while Ding remains on. | Prefer Ring-MQTT Ding and Snapshot for reliable detection and previews, with the card's normal recording and Live sources for the viewer actions. Set Snapshot Mode to an option that includes **Ding**. |
 | **Door access** | ✅ Any Home Assistant lock and optional contact sensor. | ✅ The same—door access is independent of the camera provider. | Use whichever lock is already connected to Home Assistant. |
 
-### Home Assistant 2026.10: recording age and Ring authentication
+### Recording age
 
-With the official Ring integration, enable the **Last recording** timestamp
-sensor under **Settings → Devices & services → Entities**. It is disabled by
-default and is available for supported cameras with a Ring subscription.
-Ring View automatically finds the enabled sensor on the recording camera's
-Home Assistant device and shows **Recorded … ago** in the card and viewer.
-An explicitly selected **Last activity timestamp** source takes precedence;
-Ding and motion sources keep their activity label. Ring-MQTT setups continue
-to use their existing sources.
+With the official Ring integration, open **Settings → Devices & services → Entities**
+and enable the **Last recording** timestamp sensor for your camera. This sensor
+is disabled by default and requires a supported camera with a Ring subscription.
 
-The new sensor reports the creation time of the newest ready recording, not
-when processing finished. It does not make recordings arrive sooner or fix
-cameras serving an older clip. If discovery is ambiguous, select the sensor
-explicitly under **Card appearance → Last activity timestamp**.
+Ring View automatically finds the enabled sensor on the same device as the
+recording camera and shows **Recorded … ago** on the card and in the viewer.
+If Ring View cannot identify the sensor, select it under **Card appearance →
+Last activity timestamp**. An explicit selection takes precedence. Ding and
+motion sources keep their activity labels. Ring-MQTT setups can keep using
+their existing sources.
+
+The timestamp shows when Ring created the latest recording available for
+playback. Processing can finish later. Enabling the sensor does not speed up
+delivery or change which clip the camera serves.
 
 The notification blueprint also offers an optional **Last recording timestamp**
 source for official Ring. Select the sensor belonging to the preview camera.
@@ -90,12 +91,6 @@ preview wait. The phone alert and **View Live** action remain immediate, with
 no added fixed delay. Leave the field empty for the previous behaviour or a
 Ring-MQTT snapshot preview. Reimport the blueprint with **Overwrite** to get
 this option.
-
-Home Assistant 2026.10 also preserves Ring push-listener credentials during
-reauthentication and reconfiguration. This prevents those actions from
-unnecessarily replacing the push identity; Ring View benefits automatically.
-It does not resolve all listener failures or the separate Live-session cleanup
-problem, so the mixed setup and optional backend-patch guidance still apply.
 
 ### Recommended mixed setup
 
