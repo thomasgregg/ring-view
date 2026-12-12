@@ -228,6 +228,10 @@ test("can return to an expanded stream from an interactive card", async ({page})
 for (const expanded of [true, false]) {
   test("real Chromium PiP returns to the same player, expanded " + expanded, async ({page, browserName}) => {
     test.skip(browserName !== "chromium");
+    // Cover the native video fallback even on browsers with Document PiP.
+    if (!expanded) await page.addInitScript(() => {
+      Object.defineProperty(window, "documentPictureInPicture", { value: undefined });
+    });
     await page.goto(base + (expanded ? "" : inline));
     if (expanded) await page.locator(".preview").click();
     test.skip(!await page.evaluate(() => document.pictureInPictureEnabled), "Browser lacks system PiP");
@@ -278,3 +282,51 @@ for (const expanded of [true, false]) {
     expect(await video!.evaluate(v => v.isConnected)).toBe(true);
   });
 }
+
+test("inline WebRTC keeps its floating window when HA replaces the dashboard", async ({page, browserName}) => {
+  test.skip(browserName !== "chromium");
+  await page.goto(base + inline);
+  const attachStream = async () => {
+    await page.locator("ha-camera-stream").evaluate(async host => {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d")!;
+      const video = document.createElement("video");
+      const timer = setInterval(() => {
+        if (!video.isConnected) return clearInterval(timer);
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }, 50);
+      video.muted = true;
+      video.srcObject = canvas.captureStream(20);
+      host.shadowRoot!.prepend(video);
+      await video.play();
+    });
+  };
+  await attachStream();
+  await page.locator(".pip-action").click();
+  await expect(page.locator(".pip-action")).toHaveAttribute("aria-pressed", "true");
+  const playing = () => page.evaluate(() => {
+    const api = (window as Window & { documentPictureInPicture?: { window?: Window } }).documentPictureInPicture;
+    const video = api?.window?.document.querySelector("video");
+    return !!video && !video.paused && video.currentTime > 0;
+  });
+  await expect.poll(playing).toBe(true);
+  const card = await page.locator("ring-view").elementHandle();
+  await page.evaluate(() => {
+    history.pushState({}, "", "/other-dashboard");
+    window.dispatchEvent(new CustomEvent("location-changed"));
+    document.querySelector("ring-view")!.remove();
+  });
+  await expect(page.locator("ring-view")).toHaveCount(0);
+  await expect(page.locator("ha-camera-stream")).toHaveCount(1);
+  await attachStream();
+  await expect.poll(playing).toBe(true);
+  expect(await page.evaluate(() => window.demoPeakStreams)).toBe(1);
+  await page.goBack();
+  await card!.evaluate(el => document.querySelector("#card-root")!.append(el));
+  await expect(page.locator(".picture-return")).toBeVisible();
+  await expect(page.locator("ha-camera-stream")).toHaveCount(1);
+  await page.locator(".picture-return").click();
+  await expect.poll(playing).toBe(false);
+  await expect(page.locator("body > ring-view-native-camera-adapter")).toHaveCount(0);
+  await expect(page.locator("ring-view ha-camera-stream")).toHaveCount(1);
+});

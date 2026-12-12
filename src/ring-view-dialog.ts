@@ -384,6 +384,12 @@ export class RingViewDialog extends LitElement {
   }
 
   public disconnectedCallback(): void {
+    if (this.inline && this.mode === "live" && this.pip.active && !this.pageUnloading) {
+      const entity = this.activeEntity();
+      if (entity && !entityIsUnavailable(entity)) {
+        this.pip.handoff(entity, this.hass?.connection, localize(this.hass, "viewer.connecting_live"));
+      }
+    }
     this.finishClose(false, false);
     super.disconnectedCallback();
   }
@@ -493,7 +499,7 @@ export class RingViewDialog extends LitElement {
         aria-disabled=${String(waiting || this.pip.busy)}
         @click=${() => {
           this.syncPictureSource();
-          void this.pip.toggle();
+          void this.pip.toggle(this.inline && this.mode === "live");
         }}
       >
         ${this.icon(this.pip.active

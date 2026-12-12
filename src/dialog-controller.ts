@@ -1,4 +1,5 @@
 import type { CameraMode, NormalizedConfig } from "./types";
+import { dashboardPictureFor } from "./media/dashboard-picture";
 import {
   currentUrl,
   removeRingViewUrl,
@@ -35,8 +36,8 @@ export function unregisterActiveRingViewDialog(dialog: ActiveRingViewDialog): vo
   if (activeRingViewDialog === dialog) activeRingViewDialog = undefined;
 }
 
-export function minimizedViewer(config: NormalizedConfig): ActiveRingViewDialog | undefined {
-  return activeRingViewDialog?.minimizedFor(config) ? activeRingViewDialog : undefined;
+export function minimizedViewer(config: NormalizedConfig): Pick<ActiveRingViewDialog, "returnPicture"> | undefined {
+  return activeRingViewDialog?.minimizedFor(config) ? activeRingViewDialog : dashboardPictureFor(config);
 }
 
 function adoptActiveRingViewDialog(params: RingViewDialogParams): boolean {
