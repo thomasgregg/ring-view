@@ -36,7 +36,7 @@ See what happened, check what is happening, save the moment, and answer the door
 ## What you can do
 
 - **Go from recording to Live in one tap.** Switch between Recording and Live without resizing the fullscreen viewer.
-- **Keep watching while you use another dashboard.** Start [picture-in-picture](#picture-in-picture) from the expanded viewer, then select **Return to viewer** on the card.
+- **Watch in [picture-in-picture (PiP)](#picture-in-picture).** Keep Live or a recording in a floating window while you use Home Assistant. Select **Return to viewer** on the card to bring the video back.
 - **Listen and talk to visitors.** Press and hold **Talk** with Home Assistant’s native two-way audio. **Automatic** prefers it on compatible cameras and can use Ring View’s existing player on official Ring Live cameras. [Enable native two-way audio](#enable-native-home-assistant-two-way-audio)
 - **Operate the door while you watch.** Door access adds a configurable Home Assistant lock action, with a safe hold gesture, optional physical-door status, and separate Talk and door controls.
 - **Choose a calm or hands-on dashboard.** Keep the lightweight still-image card, or opt into direct Recording, Live, Talk, and door controls for a wall tablet.
