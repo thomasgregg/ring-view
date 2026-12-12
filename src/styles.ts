@@ -167,44 +167,7 @@ export const cardStyles = css`
   }
 `;
 
-// Reserve the wider translated label in the same grid cell as the centered
-// icon and text. The hidden row has no height and adapts to font changes.
-export const talkButtonStyles = css`
-  button[data-talk] {
-    display: inline-grid;
-    grid-template-columns: minmax(0, auto);
-    align-items: center;
-  }
-
-  button[data-talk]::after {
-    content: attr(data-talk) "\\A" attr(data-release);
-    white-space: pre;
-    grid-area: 1 / 1;
-    height: 0;
-    overflow: hidden;
-    visibility: hidden;
-    padding-inline-start: calc(var(--action-icon-size, 23px) + var(--action-gap, 8px));
-  }
-
-  .talk-content {
-    grid-area: 1 / 1;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--action-gap, 8px);
-  }
-
-  .talk-content > span {
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-`;
-
 export const dialogStyles = css`
-  ${talkButtonStyles}
-
   :host {
     --ring-view-control-size: 44px;
     --ring-view-primary-size: 48px;
@@ -1216,9 +1179,7 @@ export const dialogStyles = css`
       padding-inline: 8px;
     }
 
-    .visitor-action > span,
-    .talk-content > span,
-    button[data-talk]::after {
+    .visitor-action > span {
       display: none;
     }
 
@@ -1469,9 +1430,7 @@ export const dialogStyles = css`
       padding-inline: 8px;
     }
 
-    :host([inline]) .visitor-action > span,
-    :host([inline]) .talk-content > span,
-    :host([inline]) button[data-talk]::after {
+    :host([inline]) .visitor-action > span {
       display: none;
     }
   }

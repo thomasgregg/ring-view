@@ -253,7 +253,7 @@ Ring View can use Home Assistant’s own two-way audio on a compatible Live came
 
 1. While two-way audio is a Labs preview, open **Settings → System → Labs** in Home Assistant and turn on **Two-way audio**. [Open Labs](https://my.home-assistant.io/redirect/labs/)
 2. Edit the Ring View card. Under **Live camera**, select the official Ring **Live view** entity. Expand **Fullscreen viewer**, turn on **Enable two-way audio**, leave **Talkback provider** on **Automatic**, and save.
-3. Open or reopen **Live** over HTTPS. Press and hold **Talk** and allow microphone access if prompted. Start speaking when **Release** or the active microphone icon appears. Release to stop. If granting permission interrupted the hold, press again.
+3. Open or reopen **Live** over HTTPS. Press and hold **Talk** and allow microphone access if prompted. Start speaking when the button lights up and the slash disappears from the microphone. Release to stop. If granting permission interrupted the hold, press again.
 
 **What Automatic does.** Each time Live starts, the card checks the selected camera and the Home Assistant player. If they support native two-way audio over WebRTC, Home Assistant handles the microphone. If that check fails on an official Ring Live camera, including with Labs off or on HA 2026.7–2026.11, the card uses Ring View’s own player. A one-way Ring-MQTT RTSP feed continues with video and incoming audio where available.
 
@@ -262,8 +262,8 @@ Ring View can use Home Assistant’s own two-way audio on a compatible Live came
 ### Add Talk or door access
 
 **Talk**, **Open** and **Unlock** fit their translated labels with matching
-padding and a 48-pixel height. **Talk** reserves room for **Release** so the
-buttons stay in place while you speak.
+padding and a 48-pixel height. The **Talk** label stays in place while
+you speak. Its tooltip and screen reader instruction change to **Release to stop**.
 
 The active microphone and door confirmation use your Home Assistant theme’s
 primary color. Hold **Open** or **Unlock** until the fill reaches the right

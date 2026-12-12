@@ -39,8 +39,9 @@ Tooltips and screen readers give the full instructions for each action.
   hover, keyboard focus, active Talk, and door progress remain clearly
   associated with the correct action.
 - Each button fits its translated text. Both use 16 pixels of padding on
-  each side, reduced to 10 on dashboard cards 320–343 pixels wide. Talk
-  reserves space for the longer of its idle and transmitting labels.
+  each side, reduced to 10 on dashboard cards 320–343 pixels wide. The Talk
+  label stays the same throughout the hold. The microphone icon and button
+  color change when transmission starts.
 - Active Talk and the door confirmation fill use your Home Assistant theme’s
   primary color. Door progress moves from left to right. Green indicates
   success and red indicates an error.

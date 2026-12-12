@@ -535,7 +535,7 @@ describe("Ring WebRTC player", () => {
     expect(microphone.enabled).toBe(true);
     expect(subscribeMessage).toHaveBeenCalledTimes(1);
     expect(peer.close).not.toHaveBeenCalled();
-    expect(button.textContent?.trim()).toBe("Release");
+    expect(button.textContent?.trim()).toBe("Talk");
     expect(button.title).toBe("Release to stop");
     expect(button.getAttribute("aria-label")).toBe("Release to stop");
 

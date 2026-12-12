@@ -6,7 +6,7 @@ This changelog covers stable releases. The [release archive](https://github.com/
 
 ### Changed
 
-- Talk and door buttons now fit their translated labels with matching padding. Talk reserves space for Release so neither button moves when the microphone turns on.
+- Talk and door buttons now fit their translated labels with matching padding. Talk keeps its label while you hold it. The microphone icon and button color indicate when you can speak. Tooltips and screen readers still indicate when to release.
 - Active Talk and the door confirmation fill now use the Home Assistant theme’s primary color. Success stays green and errors stay red.
 
 ## [0.14.1] - 2026-12-12

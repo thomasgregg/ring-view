@@ -194,11 +194,14 @@ describe("native Hold to talk in the viewer", () => {
     press();
     await dialog.updateComplete;
     expect(button.getAttribute("aria-label")).toBe("Requesting microphone");
-    expect(button.querySelector(".talk-content > span")?.textContent).toBe("Mic…");
+    expect(button.textContent?.trim()).toBe("Talk");
     expect(button.getAttribute("aria-pressed")).toBe("false");
     player.completePermission();
     await dialog.updateComplete;
     expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(button.textContent?.trim()).toBe("Talk");
+    expect(button.title).toBe("Release to stop");
+    expect(button.getAttribute("aria-label")).toBe("Release to stop");
     release();
     release();
     expect(player.microphoneState).toBe("off");

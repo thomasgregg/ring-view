@@ -214,7 +214,8 @@ test("uses the theme primary color for Talk without moving the button or changin
   await page.mouse.down();
   await expect(talk).toHaveAttribute("aria-pressed", "true");
   await expect(talk).toHaveAttribute("aria-label", "Release to stop");
-  await expect(talk.locator("span")).toHaveText("Release");
+  await expect(talk.locator("span")).toHaveText("Talk");
+  await expect(talk).toHaveAttribute("title", "Release to stop");
   await page.waitForTimeout(180);
   expect((await pseudoStyle(talk, "::before")).backgroundColor)
     .toBe("rgb(112, 66, 187)");

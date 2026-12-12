@@ -135,21 +135,20 @@ async function expectLabel(button: Locator, text: string, instruction: string) {
       overflow: node.scrollWidth - node.clientWidth,
       imbalance: Math.abs(left - right),
       extraSpace: left + right - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
-      door: control.classList.contains("door-action"),
       padding: [style.paddingLeft, style.paddingRight],
     };
   });
   expect(layout.overflow, text).toBeLessThanOrEqual(0);
   expect(layout.imbalance, text).toBeLessThanOrEqual(1);
   expect(layout.padding[0]).toBe(layout.padding[1]);
-  if (layout.door) expect(Math.abs(layout.extraSpace), text).toBeLessThanOrEqual(1);
+  expect(Math.abs(layout.extraSpace), text).toBeLessThanOrEqual(1);
   return layout.padding[0];
 }
 
-for (const [language, talk, open, unlock, release] of [
-  ["en-US", ["Talk", "Hold to talk"], ["Open", "Hold to open"], ["Unlock", "Hold to unlock"], "Release"],
-  ["de-DE", ["Sprechen", "Zum Sprechen halten"], ["Öffnen", "Zum Öffnen halten"], ["Entriegeln", "Zum Entriegeln halten"], "Loslassen"],
-  ["fr-CA", ["Parler", "Maintenir pour parler"], ["Ouvrir", "Maintenir pour ouvrir"], ["Déverrouiller", "Maintenir pour déverrouiller"], "Relâcher"],
+for (const [language, talk, open, unlock, requesting, release] of [
+  ["en-US", ["Talk", "Hold to talk"], ["Open", "Hold to open"], ["Unlock", "Hold to unlock"], "Requesting microphone", "Release to stop"],
+  ["de-DE", ["Sprechen", "Zum Sprechen halten"], ["Öffnen", "Zum Öffnen halten"], ["Entriegeln", "Zum Entriegeln halten"], "Mikrofon wird angefordert", "Zum Beenden loslassen"],
+  ["fr-CA", ["Parler", "Maintenir pour parler"], ["Ouvrir", "Maintenir pour ouvrir"], ["Déverrouiller", "Maintenir pour déverrouiller"], "Demande d’accès au micro", "Relâcher pour arrêter"],
 ] as const) {
   for (const action of ["open", "unlock"] as const) {
     test(`${language} Talk and ${action} fit with full hold instructions`, async ({ page }) => {
@@ -169,21 +168,25 @@ for (const [language, talk, open, unlock, release] of [
     const { button, mic } = await openNativeLive(page, language, "unlock");
     const door = page.locator("ring-view-dialog .door-action");
     const bounds = () => Promise.all([button.boundingBox(), door.boundingBox()]);
-    await expect(button).toHaveAccessibleName(talk[1]);
+    const padding = await expectLabel(button, talk[0], talk[1]);
+    const icon = button.locator("svg path");
+    const muted = await icon.getAttribute("d");
     await button.focus();
     const idle = await bounds();
     await page.keyboard.down("Space");
     await expect(mic).toHaveJSProperty("microphoneState", "connecting");
-    await expect(button).not.toHaveAccessibleName(talk[1]);
+    expect(await expectLabel(button, talk[0], requesting)).toBe(padding);
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    expect(await icon.getAttribute("d")).toBe(muted);
     expect(await bounds()).toEqual(idle);
     await mic.dispatchEvent("test-grant");
     await expect(button).toHaveAttribute("aria-pressed", "true");
-    const label = button.locator(".talk-content > span");
-    await expect(label).toHaveText(release);
-    expect(await label.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+    expect(await expectLabel(button, talk[0], release)).toBe(padding);
+    expect(await icon.getAttribute("d")).not.toBe(muted);
     expect(await bounds()).toEqual(idle);
     await page.keyboard.up("Space");
-    await expect(button).toHaveAccessibleName(talk[1]);
+    expect(await expectLabel(button, talk[0], talk[1])).toBe(padding);
+    expect(await icon.getAttribute("d")).toBe(muted);
     expect(await bounds()).toEqual(idle);
   });
 
