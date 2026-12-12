@@ -21,6 +21,7 @@ See what happened, check what is happening, save the moment, and answer the door
 
 - [What Ring View can do](#what-you-can-do)
 - [Choose official Ring, Ring-MQTT, or both](#choose-official-ring-ring-mqtt-or-both)
+  - [When to add Ring-MQTT](#when-to-add-ring-mqtt)
 - [Install and get started](#get-started)
   - [Configure visually](#configure-visually)
   - [Choose the dashboard card behavior](#choose-how-the-dashboard-card-works)
@@ -50,22 +51,24 @@ See what happened, check what is happening, save the moment, and answer the door
 
 ## Choose official Ring, Ring-MQTT, or both
 
-Ring View supports both Home Assistant's built-in **Ring integration** and the
-separate [**Ring-MQTT add-on**](https://github.com/tsightler/ring-mqtt). You do
-not have to choose one provider for the whole card: each feature can use the
-source that works best for it. The visual editor, viewer, controls, and layout
-remain the same whichever entities you select.
+**Start with Home Assistant’s [official Ring integration](https://www.home-assistant.io/integrations/ring/).**
+Choose **Live view** for Live and Talk. For recordings, enable the **Last recording**
+camera and select it as the recording source. Playback requires a suitable Ring
+subscription. You can also use the official Ding event for alerts and phone notifications.
 
-| Ring View feature | Official Ring integration | Ring-MQTT | Our recommendation |
+If you already use [Ring-MQTT](https://github.com/tsightler/ring-mqtt), you can
+keep using it on its own or mix individual sources on the same card.
+
+| Feature | Official Ring | Ring-MQTT | Recommendation |
 | --- | --- | --- | --- |
-| **Last recording** | ✅ Select the **Last recording** camera. On some devices, [24/7 recording can leave Home Assistant without a playable clip](#247-recording-and-event-playback). | ✅ Select **Event Select**. Automatic mode uses the configured Last activity source to choose slot 1 from the newest Ding, Motion, Person, or on-demand category; manual mode preserves a chosen historical event. Ring View also requests the matching **(Transcoded)** option when needed. | Start with the official camera. Use Event Select when the official camera is stale or missing, or when manual history selection is useful. |
-| **Live video** | ✅ Select the **Live view** camera. It supports both the native Home Assistant and Ring View talkback providers. A [known upstream cleanup problem](docs/backend-patch.md) can affect repeated Live sessions on some systems. | ✅ Works after a one-time Home Assistant camera setup using Ring-MQTT's Live stream. It provides video and audio from the doorbell, but not talkback. | Use the official Live view camera, especially when you want two-way audio. |
-| **Two-way audio** | ✅ **Automatic** prefers native audio when available. With Labs off, it uses the Ring View player. | ❌ Ring-MQTT's Live stream has no microphone return path. This is a source limitation, not a Ring View setting or bug. | Use the official Live view camera. |
-| **Doorbell alert inside the card** | ✅ Works through the Ring Ding event while its realtime listener is healthy. Upstream failures can leave that listener stopped ([#526](https://github.com/python-ring-doorbell/python-ring-doorbell/issues/526), [#537](https://github.com/python-ring-doorbell/python-ring-doorbell/issues/537)). | ✅ Works through the Ding binary sensor. | Prefer the Ring-MQTT Ding sensor for reliability today. |
-| **Last activity time** | ✅ A Ring event or another Home Assistant timestamp can be used, but a Ring event depends on the same realtime listener. | ✅ Ring-MQTT Ding and motion sensors are supported directly; Ring View chooses the freshest activity time from the device. | Prefer a Ring-MQTT Ding or motion sensor. |
-| **Dashboard image and saved snapshots** | ⚠️ A Ring camera may provide a still image, but the official Live camera does not always expose the current Live frame for saving. | ✅ The snapshot camera provides the dashboard image. For a manual save, Ring View asks **Take Snapshot** for a new image first. | Use the Ring-MQTT snapshot camera for the freshest and most dependable image. |
-| **Phone-notification blueprint** | ✅ Select the Ding event, Last recording camera for both the preview and recording action, and Live view camera. The alert opens Live immediately; a fresh recording preview and playback action follow. | ✅ Select the Ding binary sensor, Snapshot camera for the preview, Event Select for the recording action, and the Live camera used by Ring View. Repeated presses are detected while Ding remains on. | Prefer Ring-MQTT Ding and Snapshot for reliable detection and previews, with the card's normal recording and Live sources for the viewer actions. Set Snapshot Mode to an option that includes **Ding**. |
-| **Door access** | ✅ Any Home Assistant lock and optional contact sensor. | ✅ The same—door access is independent of the camera provider. | Use whichever lock is already connected to Home Assistant. |
+| **Live video** | **Live view** camera | [One-time camera setup](docs/compatibility.md#official-ring-and-ring-mqtt-sources) for the RTSP stream | Use **Live view** for the simplest setup. |
+| **Two-way audio** | **Automatic** prefers native talkback when available and can fall back to Ring View’s player. | The RTSP stream carries incoming audio only. | Keep the official **Live view** camera for [Talk](#enable-native-home-assistant-two-way-audio). |
+| **Last recording** | **Last recording** camera | **Event Select** supports automatic and manual selection. | Start with the official camera. Try Event Select for older clips or [24/7 playback problems](#247-recording-and-event-playback). |
+| **Recording age** | **Last recording** timestamp sensor | Ding and motion timestamps show activity time. | Enable the official [timestamp sensor](#recording-age) to see when the clip was recorded. |
+| **Doorbell and motion events** | Ding and motion events | Ding and motion binary sensors | Use the official Ding event for the card’s doorbell alert. If events go missing, try the corresponding Ring-MQTT sensor. |
+| **Dashboard image and manual snapshots** | Camera stills may differ from the current Live frame. | A dedicated **Snapshot** camera and **Take Snapshot** button | Use camera stills for previews. Add Ring-MQTT to request a fresh device snapshot. |
+| **Phone notifications** | Ding event and **Last recording** preview | Ding sensor and **Snapshot** preview | Start with official Ring. Use Ring-MQTT for snapshot previews or as an alternative alert source. [Blueprint setup](docs/notifications.md#setup) |
+| **Door access** | Any Home Assistant lock | Any Home Assistant lock | Use your existing lock and optional contact sensor with either setup. |
 
 ### Recording age
 
@@ -92,23 +95,24 @@ no added fixed delay. Leave the field empty for the previous behaviour or a
 Ring-MQTT snapshot preview. Reimport the blueprint with **Overwrite** to get
 this option.
 
-### Recommended mixed setup
+### When to add Ring-MQTT
 
-For the most complete experience today, keep both integrations and choose:
+If the official integration covers your needs, you can skip Ring-MQTT.
+Add it for a specific feature and keep the sources that already work.
 
-- **Last recording:** Ring-MQTT **Event Select**.
-- For **Live** and **Talk**, select the official Ring **Live view** camera.
-- **Dashboard image and manual snapshots:** Ring-MQTT **Snapshot** camera.
-- **Doorbell alert and last activity:** Ring-MQTT **Ding** and motion sensors.
-- **Phone notification:** Ring-MQTT **Ding** sensor and **Snapshot** camera,
-  plus the same **Event Select** and **Live** camera used by Ring View.
-- **Door access:** any Home Assistant lock and optional contact sensor.
+- **Dedicated snapshots.** Under **Snapshots → Device snapshot camera**, select
+  the Ring-MQTT **Snapshot** camera. For phone previews, choose a **Snapshot
+  Mode** that includes **Ding**.
+- **Older recordings.** Choose **Event Select** as the recording source and
+  **Selected event (manual)** to browse available clips by category.
+- **Missing or stale clips with 24/7 recording.** Try **Event Select** for
+  available event clips. Use the Ring app for the continuous timeline.
+- **Missed doorbell or motion events.** Use the Ring-MQTT **Ding** sensor for
+  the doorbell alert. For activity time, choose a Ding or motion sensor under
+  **Card appearance → Last activity timestamp**. This overrides recording age.
 
-This combines Ring-MQTT's dependable events and snapshots with the official
-integration's Live talkback path. You can still choose only official Ring or
-only Ring-MQTT when that better matches your installation. See the
-[provider guide](docs/compatibility.md#official-ring-and-ring-mqtt-sources) for
-the detailed source mapping and limitations.
+For example, you can add just the Snapshot camera and keep the official
+**Last recording** and **Live view** cameras. [Compare entity types and setup requirements](docs/compatibility.md#official-ring-and-ring-mqtt-sources).
 
 ### 24/7 recording and event playback
 
@@ -118,11 +122,11 @@ some cameras in 24/7 mode, the newest history entry can be a timeline marker
 without ready video. Home Assistant can then leave the previous clip selected
 while its link expires. A newer event can also appear as ready before Home
 Assistant has a usable playback URL. Ring View plays the media URL exposed by
-the selected Home Assistant entity. This behavior is tracked in the upstream
+the selected Home Assistant entity. This behavior was reported in
 [Home Assistant Ring issue #176299](https://github.com/home-assistant/core/issues/176299).
 
-To keep 24/7 recording enabled and play available event clips in Home Assistant,
-use Ring-MQTT **Event Select** for **Last recording**, and keep the official Ring
+If the official camera stops updating and you want to keep 24/7 recording
+enabled, try Ring-MQTT **Event Select** for recordings. Keep the official Ring
 **Live view** camera for Live and **Talk**. In **Selected event (manual)**
 mode, choose a slot such as **Ding 1**, or **Ding 1 (Transcoded)** if the direct
 clip buffers or fails to play. Ring-MQTT can provide a doorbell-press clip while
@@ -132,8 +136,8 @@ timeline to review motion or continuous footage when an event clip is missing.
 ## Get started
 
 You need Home Assistant **2026.7 or newer** and Ring media exposed through Home
-Assistant. Install the official [Ring integration](https://www.home-assistant.io/integrations/ring/),
-Ring-MQTT, or both. Recording access requires a suitable Ring subscription.
+Assistant. For a new setup, install the official [Ring integration](https://www.home-assistant.io/integrations/ring/).
+[Ring-MQTT is optional](#when-to-add-ring-mqtt). Recording access requires a suitable Ring subscription.
 Ring View itself needs no Ring login; it uses the entities already available
 in Home Assistant.
 
@@ -256,11 +260,10 @@ card. Each tap saves a timestamped JPEG to `/media/ring-view` by default. Open
 
 The icon briefly turns green after a successful save. If saving fails, the
 viewer uses the same centered status display as its other actionable errors.
-Ring View automatically reuses the device snapshot camera selected under
-**Dashboard card**, such as Ring-MQTT, and otherwise asks the Live camera for a
-snapshot. The official Ring Live camera may not expose the current WebRTC
-frame, so use a Ring-MQTT snapshot camera when you need a reliably fresh device
-image.
+Ring View uses the camera selected under **Snapshots → Device snapshot camera**
+when available. Otherwise, it asks the Live camera for a still. The official Ring
+Live camera may return an older image. With a Ring-MQTT Snapshot camera, Ring
+View can request a new image using the device’s **Take Snapshot** button.
 
 [Snapshot source, folder, validation, and privacy details](docs/configuration.md#saving-a-manual-snapshot)
 
