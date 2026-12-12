@@ -28,6 +28,7 @@ export class DashboardPicture {
   private closed = false;
   private connection?: HomeAssistant["connection"];
   private muted: boolean;
+  private source?: HTMLVideoElement;
   public entityId?: string;
 
   constructor(
@@ -45,6 +46,9 @@ export class DashboardPicture {
     this.screen.disablePictureInPicture = true;
     this.screen.srcObject = source.srcObject;
     this.muted = source.muted;
+    this.source = source;
+    source.addEventListener("volumechange", this.syncSource);
+    source.addEventListener("loadedmetadata", this.syncSource);
     this.status = doc.createElement("span");
     this.status.style.position = "absolute";
     doc.body.append(this.screen, this.status);
@@ -52,9 +56,24 @@ export class DashboardPicture {
     window.addEventListener("pagehide", this.close, { once: true });
   }
 
+  private syncSource = (): void => {
+    if (!this.source) return;
+    this.muted = this.source.muted;
+    if (this.source.srcObject && this.screen.srcObject !== this.source.srcObject) {
+      this.screen.srcObject = this.source.srcObject;
+    }
+  };
+
+  private releaseSource(): void {
+    this.source?.removeEventListener("volumechange", this.syncSource);
+    this.source?.removeEventListener("loadedmetadata", this.syncSource);
+    this.source = undefined;
+  }
+
   public handoff(entity: HassEntity, connection: HomeAssistant["connection"], label: string): boolean {
     if (this.closed || this.popup.closed || location.pathname === this.path
       || connection?.connected === false || !document.body.isConnected) return false;
+    this.releaseSource();
     this.onClose = undefined;
     detached?.close();
     detached = this;
@@ -99,13 +118,15 @@ export class DashboardPicture {
     this.screen.onerror = this.close;
   };
 
-  public returnPicture(): void {
+  public returnPicture(): "live" {
     this.close();
+    return "live";
   }
 
   public close = (): void => {
     if (this.closed) return;
     this.closed = true;
+    this.releaseSource();
     window.clearTimeout(this.timer);
     window.removeEventListener("pagehide", this.close);
     this.popup.removeEventListener("pagehide", this.close);

@@ -19,9 +19,12 @@ export interface RingViewDialogParams {
   resumePicture?: boolean;
 }
 
-interface ActiveRingViewDialog {
+interface PictureOwner {
+  returnPicture(): void | "live";
+}
+
+interface ActiveRingViewDialog extends PictureOwner {
   minimizedFor(config: NormalizedConfig): boolean;
-  returnPicture(): void;
   isOpenFor(params: RingViewDialogParams): boolean;
   adoptRestoredDialog(params: RingViewDialogParams): void;
 }
@@ -36,7 +39,7 @@ export function unregisterActiveRingViewDialog(dialog: ActiveRingViewDialog): vo
   if (activeRingViewDialog === dialog) activeRingViewDialog = undefined;
 }
 
-export function minimizedViewer(config: NormalizedConfig): Pick<ActiveRingViewDialog, "returnPicture"> | undefined {
+export function minimizedViewer(config: NormalizedConfig): PictureOwner | undefined {
   return activeRingViewDialog?.minimizedFor(config) ? activeRingViewDialog : dashboardPictureFor(config);
 }
 

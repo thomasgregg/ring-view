@@ -53,9 +53,17 @@ on the same visible dashboard unless another dialog is open.
 When you start PiP from the expanded viewer, you can switch dashboards within
 the same Home Assistant page. Closing PiP on another dashboard ends playback
 and leaves that dashboard in place.
-Ring View keeps the same video, sound setting and recording position. The
-browser supplies the floating window’s controls. A doorbell event never opens
-a system window automatically.
+In the expanded viewer, Ring View keeps the same video, sound setting and
+recording position. A doorbell event never opens a system window automatically.
+
+**Switching dashboards from inline Live.** On browsers with Document
+Picture-in-Picture, a WebRTC stream can keep its window open when the
+dashboard changes. If Home Assistant removes the card, the window shows a
+connecting message while Home Assistant starts a replacement stream. This
+can take a few seconds. The window closes if there is no playback within
+30 seconds. On the original dashboard, select **Return to viewer** to
+resume Live on the card. Closing the floating window instead lets the card
+use its normal start setting.
 
 - **Dimmed icon** — The player is connecting. Wait until video is ready.
   An image-only player can lose the icon when loading finishes.
@@ -63,9 +71,9 @@ a system window automatically.
   If your Companion app uses a separate player, try the same dashboard in a browser.
 - **Request rejected** — Check the site’s picture-in-picture permission and
   try again directly from the card. Ordinary playback stays available.
-- **Window closed** — Reloading the page, changing modes, replacing a stream
-  or removing the interactive card that owns inline PiP can end playback.
-  Expand the viewer before entering PiP to move between dashboards. Switching browser tabs
+- **Window closed** — Reloading the page, changing modes or replacing a stream
+  can end playback. For recordings or browsers without Document PiP, expand
+  the viewer first if you plan to switch dashboards. Switching browser tabs
   keeps the current player mounted. Closing PiP offscreen allows playback
   to suspend again. Restore the card to resume normal viewing.
 - **No visitor buttons** — Return to Ring View to talk or operate the door.

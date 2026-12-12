@@ -92,14 +92,19 @@ The minimum Home Assistant version is unchanged. The adapter checks for
 `ha-camera-stream.videoElement` and `requestPictureInPicture()` at runtime.
 On Home Assistant 2026.12, it also opts into the frontend’s MJPEG video
 support where available. Older players need a single identifiable video.
-Direct recording playback and Ring View WebRTC use the browser video API.
+Recordings and the expanded viewer use the browser video API.
+For inline Live with a WebRTC video track, Ring View uses Document
+Picture-in-Picture when available in a top-level browser tab. Other browsers
+and embedded pages use ordinary video PiP where supported.
 
 Support varies by browser, operating system, Companion app and playback path.
 A browser may offer its own PiP control without exposing the API to a card.
 A capable browser can show a disabled button while the player loads. The
 button disappears if the player reports only an image, no video track or an
-external app player. A browser policy can also hide the button. No extra Ring session,
-backend patch or Labs setting is required for PiP.
+external app player. A browser policy can also hide the button. PiP needs
+no backend patch or Labs setting. Entering PiP reuses the active session.
+If dashboard navigation removes an inline WebRTC player, a supported floating
+window can reconnect through Home Assistant's native player.
 
 ### Native WebRTC reconnect indicator
 

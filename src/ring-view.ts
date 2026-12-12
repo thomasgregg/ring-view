@@ -373,7 +373,9 @@ export class RingView extends LitElement {
               @ring-view-media-aspect-ratio=${this.handleInlineAspectRatio}
             ></ring-view-dialog>
             ${minimized ? html`
-              <button type="button" class="picture-return" @click=${() => minimized.returnPicture()}>
+              <button type="button" class="picture-return" @click=${() => {
+                if (minimized.returnPicture() === "live") this.initializeInlineViewer("live");
+              }}>
                 ${returnIcon} <span>${returnLabel}</span>
               </button>` : nothing}
           </div>
@@ -516,17 +518,14 @@ export class RingView extends LitElement {
   private openViewer = (): void => {
     if (this.preview || this.isInCardPicker()) return;
     const minimized = this.config && minimizedViewer(this.config);
-    if (minimized) {
-      minimized.returnPicture();
-      return;
-    }
+    if (minimized && minimized.returnPicture() !== "live") return;
     // Timers may be throttled while the app is hidden; never open Live for an
     // expired ring just because its timeout has not run yet.
     this.updateRingAlert();
     const trigger = this.renderRoot.querySelector<HTMLElement>(".preview") ?? undefined;
     showRingViewDialog(trigger ?? this, {
       config: this.config!,
-      mode: this.ringAlertVisible ? "live" : loadMode(this.config!),
+      mode: minimized || this.ringAlertVisible ? "live" : loadMode(this.config!),
       opener: trigger,
       ringingUntil: this.ringAlertVisible
         ? this.lastRingAlertAt + RING_ALERT_DURATION_MS
@@ -534,7 +533,7 @@ export class RingView extends LitElement {
     });
   };
 
-  private initializeInlineViewer(): void {
+  private initializeInlineViewer(start?: "live"): void {
     if (!this.hass || !this.config || this.inlinePausedForViewer || minimizedViewer(this.config)) return;
     const viewer = this.renderRoot.querySelector<RingViewDialog>(
       "ring-view-dialog[inline]",
@@ -544,7 +543,7 @@ export class RingView extends LitElement {
     viewer.showInline({
       config: this.config,
       mode: loadMode(this.config),
-      start: this.config.dashboard_start,
+      start: start ?? this.config.dashboard_start,
       aspectRatio: this.inlineAspectRatio,
       ringingUntil: this.ringAlertVisible
         ? this.lastRingAlertAt + RING_ALERT_DURATION_MS

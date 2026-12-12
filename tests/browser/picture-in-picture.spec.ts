@@ -285,7 +285,8 @@ for (const expanded of [true, false]) {
 
 test("inline WebRTC keeps its floating window when HA replaces the dashboard", async ({page, browserName}) => {
   test.skip(browserName !== "chromium");
-  await page.goto(base + inline);
+  await page.goto(base + "&dashboard=interactive&dashboard_start=on_demand");
+  await page.locator(".mode-button.live").click();
   const attachStream = async () => {
     await page.locator("ha-camera-stream").evaluate(async host => {
       const canvas = document.createElement("canvas");

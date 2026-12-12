@@ -37,6 +37,12 @@ From expanded Live, enter PiP with a loaded poster. Verify that neither the
 poster nor video covers the dashboard. Navigate to another dashboard in
 the same tab. Check for moving video in PiP, then close it there and verify
 that the original dashboard stays closed.
+Repeat from inline WebRTC Live in Chrome. Remove the source view by switching
+dashboards. The same floating window should show a connecting message, then
+moving video from the same camera. Check that the old player stops before
+the replacement starts. Switch back to a card configured for on-demand
+playback and select **Return to viewer**. Live should play there. Repeat with
+a recording and a browser without Document PiP using the expanded viewer.
 Exit once from the system window and once from the card. Repeat while a Talk
 permission prompt or door hold is pending. Confirm neither action continues.
 Test a second camera, a stream interruption and leaving the dashboard.
