@@ -281,6 +281,30 @@ it.each(["live", "last_recording"] as const)("minimizes and restores the same %s
   expect(exit).toHaveBeenCalledOnce();
 });
 
+it("keeps the expanded player through HA navigation and releases it on PiP exit", async () => {
+  const { dialog, button, video, root } = await mount();
+  const poster = root.querySelector<HTMLImageElement>(".poster")!;
+  poster.dispatchEvent(new Event("load"));
+  await flush();
+  expect(poster.style.visibility).toBe("visible");
+  button()!.click();
+  await flush();
+  expect(dialog.closeDialog()).toBe(true);
+  history.replaceState(null, "", "/different-dashboard");
+  window.dispatchEvent(new Event("location-changed"));
+  poster.dispatchEvent(new Event("load"));
+  await flush();
+  expect(poster.style.visibility).toBe("hidden");
+  expect(owner).toBe(video);
+  expect(exit).not.toHaveBeenCalled();
+  expect(TestCameraStream.active).toBe(1);
+  await exit();
+  await flush();
+  expect(location.pathname).toBe("/different-dashboard");
+  expect(dialog.open).toBe(false);
+  expect(TestCameraStream.active).toBe(0);
+});
+
 it.each(["hidden", "navigation", "other dialog"])("does not reopen on PiP exit after %s", async reason => {
   const { dialog, video, button } = await mount();
   button()!.click();

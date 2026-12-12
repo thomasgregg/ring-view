@@ -240,8 +240,9 @@ On supported browsers the icon beside **Expand** or **Close** is dimmed while
   Select **Return to viewer** on the camera card to bring back the same video.
 
 You can scroll or switch tabs while the video floats. Return to Ring View
-for **Talk**, **Open** and **Unlock**. Switching modes or leaving the dashboard
-can end the session. No new settings are required.
+for **Talk**, **Open** and **Unlock**. To switch dashboards within the same
+page, start PiP from the expanded viewer. Reloading the page or removing
+the owner of an inline video can end playback. No new settings are required.
 [Compatibility and troubleshooting](docs/playback-and-troubleshooting.md#picture-in-picture)
 
 ### Save a snapshot

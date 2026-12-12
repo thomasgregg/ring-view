@@ -131,6 +131,10 @@ for (const snapshot of [true, false]) {
     await page.locator(".pip-action").click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.locator(".backdrop")).toHaveCount(0);
+    // aria-hidden alone doesn't stop a poster with visibility:visible painting.
+    const minimized = page.locator("ring-view-dialog[minimized]");
+    await expect(minimized.locator(".poster")).toBeHidden();
+    await expect(minimized).toHaveCSS("opacity", "0");
     await expect.poll(() => page.evaluate(() => Boolean(history.state?.dialog))).toBe(false);
     await expect(page).not.toHaveURL(/ring-view-mode=/);
     await page.getByRole("button", { name: "Return to viewer" }).click();
@@ -141,6 +145,37 @@ for (const snapshot of [true, false]) {
     await expect(page.locator(".pip-action")).toHaveAttribute("aria-pressed","false");
   });
 }
+
+test("keeps the expanded frame stable as Recording and Live report different sizes", async ({page}) => {
+  await page.setViewportSize({ width: 1300, height: 900 });
+  await page.goto("/demo/?dashboard=interactive&aspect=auto&fit=contain&delay=0");
+  await page.locator(".expand").click();
+  const viewer = page.getByRole("dialog");
+  const report = async (aspectRatio: number) => {
+    await viewer.locator("ring-view-native-camera-adapter").evaluate((adapter, ratio) => {
+      adapter.dispatchEvent(new CustomEvent("ring-view-media-aspect-ratio", {
+        detail: { aspectRatio: ratio, mediaKind: "video" }, bubbles: true, composed: true,
+      }));
+    }, aspectRatio);
+  };
+  await report(1);
+  await expect(viewer).toHaveCSS("--ring-view-aspect-ratio", "1");
+  const square = await viewer.boundingBox();
+  expect(square!.width).toBeCloseTo(square!.height, 0);
+  for (const mode of ["live", "recording"]) {
+    await viewer.locator(".mode-button." + mode).click();
+    expect(await viewer.boundingBox()).toEqual(square);
+    await report(mode === "live" ? 16 / 9 : 4 / 3);
+    expect(await viewer.boundingBox()).toEqual(square);
+  }
+  await viewer.locator(".close").click();
+  await page.locator(".expand").click();
+  await report(4 / 3);
+  await expect.poll(async () => {
+    const box = await viewer.boundingBox();
+    return box!.width / box!.height;
+  }).toBeCloseTo(4 / 3, 2);
+});
 
 test("keeps all three buttons in place while connecting", async ({page}) => {
   await page.addInitScript(() => {
@@ -218,6 +253,22 @@ for (const expanded of [true, false]) {
     await page.evaluate(() => window.scrollTo(0, 0));
     if (expanded) {
       await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect.poll(() => page.evaluate(() => Boolean(history.state?.dialog))).toBe(false);
+      const card = await page.locator("ring-view").elementHandle();
+      await page.locator("ring-view-dialog[minimized]").evaluate(dialog => {
+        // HA may deliver a delayed close for the dismissed modal as it navigates.
+        (dialog as HTMLElementTagNameMap["ring-view-dialog"]).closeDialog();
+        history.pushState({}, "", "/other-dashboard");
+        window.dispatchEvent(new CustomEvent("location-changed"));
+        document.querySelector("ring-view")!.remove();
+      });
+      await expect(page.locator("ring-view")).toHaveCount(0);
+      await expect(page.locator("ring-view-dialog[minimized] .poster")).toBeHidden();
+      expect(await video!.evaluate(v => v.matches(":picture-in-picture") && v.isConnected
+        && !(v as HTMLVideoElement).paused)).toBe(true);
+      await page.goBack();
+      await card!.evaluate(el => document.querySelector("#card-root")!.append(el));
+      await expect(page.getByRole("button", { name: "Return to viewer" })).toBeVisible();
       await page.evaluate(() => document.exitPictureInPicture());
       await expect(page.getByRole("dialog")).toBeVisible();
     } else {

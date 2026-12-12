@@ -50,6 +50,9 @@ The expanded viewer minimizes and releases the dashboard. Select **Return to
 viewer** on the card to bring it back. The browser sends the same event for
 closing PiP and returning to the tab. Ring View restores the expanded viewer
 on the same visible dashboard unless another dialog is open.
+When you start PiP from the expanded viewer, you can switch dashboards within
+the same Home Assistant page. Closing PiP on another dashboard ends playback
+and leaves that dashboard in place.
 Ring View keeps the same video, sound setting and recording position. The
 browser supplies the floating window’s controls. A doorbell event never opens
 a system window automatically.
@@ -60,8 +63,9 @@ a system window automatically.
   If your Companion app uses a separate player, try the same dashboard in a browser.
 - **Request rejected** — Check the site’s picture-in-picture permission and
   try again directly from the card. Ordinary playback stays available.
-- **Window closed** — Changing modes, expanding an inline card, replacing a
-  stream, or removing its dashboard view can end PiP. Switching browser tabs
+- **Window closed** — Reloading the page, changing modes, replacing a stream
+  or removing the interactive card that owns inline PiP can end playback.
+  Expand the viewer before entering PiP to move between dashboards. Switching browser tabs
   keeps the current player mounted. Closing PiP offscreen allows playback
   to suspend again. Restore the card to resume normal viewing.
 - **No visitor buttons** — Return to Ring View to talk or operate the door.

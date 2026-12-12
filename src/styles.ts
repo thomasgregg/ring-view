@@ -235,9 +235,12 @@ export const dialogStyles = css`
     display: block;
   }
 
-  /* Keep the same video attached while the system owns its window. */
+  /* A loaded poster and HA's own controls can set visibility:visible.
+     Clip the entire composited layer while leaving its video connected. */
   :host([minimized]) {
     visibility: hidden;
+    opacity: 0;
+    clip-path: inset(100%);
     pointer-events: none;
   }
 

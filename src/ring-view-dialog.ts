@@ -372,12 +372,15 @@ export class RingViewDialog extends LitElement {
   }
 
   public closeDialog(): boolean {
+    // The modal has already been dismissed. HA may still close dialogs
+    // during navigation while the history change is pending.
+    if (this.minimized && this.pip.active) return true;
     this.finishClose();
     return true;
   }
 
   public close(): void {
-    this.closeDialog();
+    this.finishClose();
   }
 
   public disconnectedCallback(): void {
@@ -1455,7 +1458,7 @@ export class RingViewDialog extends LitElement {
       >
         <img
           class="poster"
-          style=${styleMap({ visibility: this.loadedPoster === poster ? "visible" : "hidden" })}
+          style=${styleMap({ visibility: !this.minimized && this.loadedPoster === poster ? "visible" : "hidden" })}
           data-entity-id=${posterEntityId}
           src=${poster}
           alt=""
@@ -1790,7 +1793,9 @@ export class RingViewDialog extends LitElement {
     this.lifecycle.dispose();
     this.releaseInlineLive();
     this.automaticLiveRetry = true;
-    this.resetAutoAspectRatio(this.inline ? this.autoAspectRatio : undefined);
+    // Keep the expanded frame fixed through the rest of this opening.
+    // A different video shape fits inside it using the configured fit mode.
+    this.resetAutoAspectRatio(this.autoAspectRatio ?? (this.inline ? undefined : 16 / 9));
     this.mode = mode;
     saveMode(this.config, mode);
     this.liveMuted = this.inline
@@ -2022,6 +2027,7 @@ export class RingViewDialog extends LitElement {
     if (
       this.config?.aspect_ratio !== "auto"
       || aspectRatio === undefined
+      || (!this.inline && this.autoAspectRatioSource === "held")
       || (source === "poster" && this.autoAspectRatioSource !== undefined
         && this.autoAspectRatioSource !== "poster")
     ) {

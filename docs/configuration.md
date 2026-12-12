@@ -78,7 +78,9 @@ dimensions. An interactive dashboard card keeps its measured shape when
 switching between Recording and Live or entering and leaving dashboard edit
 mode. It resizes if the active video reports a different aspect ratio. When the
 player only exposes a still image, the card keeps its last measured shape
-through these transitions. Fullscreen continues to follow the current media.
+through these transitions. The expanded viewer measures the initial media.
+Switching between Recording and Live then keeps that window shape until you
+close it. The selected image fit controls how each video fills the frame.
 Cards without a saved grid-row setting use automatic height. An explicitly
 saved row count, including three rows, remains fixed.
 In a Home Assistant Sections layout, **Automatic** uses intrinsic row sizing
