@@ -16,14 +16,15 @@ without replacing your other sources or creating a second card.
 | --- | --- | --- | --- |
 | Last recording | Last recording `camera.*`; Home Assistant follows the newest Ring history event | `select.*` Event Select; Ring View can automatically choose the newest category or preserve a manual selection | Same Last recording tab and video controls. Ring View automatically uses Ring-MQTT's compatible delivery variant where needed. |
 | Live | Live view `camera.*` | Home Assistant Generic Camera or RTSP-to-WebRTC camera configured from Ring-MQTT's `_live` RTSP path | Same Live tab. Ring-MQTT requires a separately configured camera entity. |
-| Two-way audio | Official Ring Live view camera | The one-way RTSP feed carries incoming audio only | Automatic prefers native talkback when supported and otherwise uses Ring View’s player for official Ring Live. [Setup and provider selection](configuration.md#talkback-provider) |
+| Two-way audio | Live view camera with native audio (Labs) or Ring View’s player | The one-way RTSP feed carries incoming audio only | Automatic prefers native talkback when supported and otherwise uses Ring View’s player for official Ring Live. [Setup and provider selection](configuration.md#talkback-provider) |
+| Picture-in-picture | Live and recordings | Live and recordings | Requires a [compatible browser and video player](#picture-in-picture). Dashboard navigation depends on the player. |
 | Dashboard still | Last recording or Live camera image | Ring-MQTT snapshot `camera.*` | Same passive card. A snapshot camera is also the poster for Event Select recordings. |
-| Manual snapshot | Configured snapshot camera, otherwise Live camera | Snapshot camera plus its same-device Take Snapshot button | Same camera action and feedback. Ring View waits for Ring-MQTT's timestamp update before saving. |
+| Manual snapshot | Configured snapshot camera, otherwise Live camera | Snapshot camera plus its same-device Take Snapshot button | Saves a camera still through Home Assistant. Ring View waits for a new Ring-MQTT timestamp before saving. The official still can differ from the Live video. |
 | Doorbell alert | Ding `event.*` | Ding `binary_sensor.*` | Same bell indicator and Open live view action. |
-| Phone notification blueprint | Ding event, Last recording preview/source, and Live view camera | Ding binary sensor, Snapshot preview, Event Select recording source, and Ring View Live camera | Same immediate **View Live** action and later **Watch Recording** action. Repeated MQTT presses while the Ding sensor remains `on` are detected. |
+| Phone notification blueprint | Ding event, Last recording preview/source, and Live view camera | Ding binary sensor, Snapshot preview, Event Select recording source, and Ring View Live camera | Both start with **View Live**. A fresh recording adds **Watch Recording**. A new snapshot adds only an image. The preview camera determines the update, regardless of the Ding source. |
 | Recording age | Enabled **Last recording** timestamp sensor on the recording camera’s device | Ding and motion timestamps describe activity | Ring View shows **Recorded … ago** when it finds the official sensor and no explicit activity source is selected. |
 | Last activity | Ding or motion event, sensor or helper | Ding or motion binary-sensor attributes | Set **Last activity timestamp** to override automatic recording age. For Ring-MQTT, the freshest supported activity on the device wins. |
-| Door access | Any Home Assistant `lock.*` and optional contact sensor | Same | Provider-independent. |
+| Door access | Home Assistant `lock.*` and optional contact sensor | Same | **Unlock** is the default. **Open** requires latch support. Return from PiP to operate the door. |
 
 For dedicated stills, select the Ring-MQTT Snapshot camera under **Snapshots**.
 If official doorbell events go missing, try the Ring-MQTT Ding sensor under
@@ -37,11 +38,13 @@ Use the official Last recording camera for the latest clip. Try Ring-MQTT
 Event Select if you want to choose earlier events or the official camera
 [stops updating with 24/7 recording](../README.md#247-recording-and-event-playback).
 
-Event Select is a persistent Home Assistant menu whose slot numbers are scoped
-to a category. In automatic mode, Ring View uses the configured Last activity
-source to select slot 1 from the newest Ding, Motion, Person, or on-demand
-category before playback. In manual mode, Ring View preserves the selected
-historical slot. Ring View tries the direct recording first on every browser,
+Event Select remembers your choice and offers up to five clips per category.
+In automatic mode, configure **Last activity timestamp** with a source that
+identifies the event category. Ring View selects slot 1 for the latest
+reported category (Ding, Motion, Person or on-demand). In manual mode,
+Ring View keeps the selected slot.
+
+Ring View tries the direct recording first on every browser,
 including iPhone and iPad. If playback fails, it requests the matching
 **(Transcoded)** option. This transport change still represents the same event
 and does not change the viewer design.
@@ -134,4 +137,4 @@ The tradeoff is tracked explicitly: Home Assistant may change the internal compo
 
 ## Browser scope
 
-The intended browser scope is the set supported by Home Assistant: current Chrome, Edge, Firefox, Safari, and the iOS/Android Companion app webviews. Fullscreen uses the browser Fullscreen API when available and a full-viewport CSS fallback otherwise.
+The intended browser scope is the set supported by Home Assistant: current Chrome, Edge, Firefox, Safari, and the iOS/Android Companion app webviews. Ring View opens an expanded Home Assistant dialog. Native video fullscreen and picture-in-picture depend on the browser and player.
