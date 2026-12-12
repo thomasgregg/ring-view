@@ -45,7 +45,7 @@ For a new card, choose **Recording source** and **Live camera**. Home Assistant 
 | `snapshot_entity` | Snapshots → Device snapshot camera | Not set | `camera.*` entity ID | The editor requires a snapshot camera for **Device snapshot** and **Newest snapshot or recording** previews. Also used for Event Select posters and preferred for manual snapshots when available. |
 | `show_snapshot_button` | Snapshots → Show snapshot button | `false` | `true`, `false` | Shows one manual snapshot action while Live is active. |
 | `snapshot_directory` | Snapshots → Save folder | `/media/ring-view` | Absolute directory path | Appears when **Show snapshot button** is on. Choose a directory Home Assistant can write to. |
-| `doorbell_entity` | Doorbell features → Doorbell entity | Not set | `event.*` or `binary_sensor.*` entity ID | Displays a temporary ring alert when an official Ring event reports `ring`, or when a Ring-MQTT Ding sensor changes from `off` to `on`. |
+| `doorbell_entity` | Doorbell features → Doorbell entity | Not set | `event.*` or `binary_sensor.*` entity ID | Shows a 12-second alert for an official Ding event or a Ring-MQTT Ding press, including repeated presses with a newer Ding timestamp. |
 | `door_entity` | Door access → Door lock | Not set | `lock.*` entity ID | Enables door access for the selected Home Assistant lock. |
 | `door_contact_entity` | Door access → Door contact sensor | Not set | `binary_sensor.*` entity ID | Appears after selecting a lock. Optionally makes the icon reflect the physical door state. An open contact replaces and disables the door action until the door closes. |
 | `door_action` | Door access → Action when pressed | `unlock` | `unlock`, `open` | Appears after selecting a lock. Calls `lock.unlock`, or `lock.open` for locks that advertise latch-opening support. |
@@ -125,8 +125,6 @@ door_control_location: viewer_only
 show_name: true
 show_action_button_labels: true
 show_pip_button: true
-preview_source: newest
-preview_fallback: last_recording
 aspect_ratio: auto
 fit_mode: contain
 
@@ -142,12 +140,14 @@ For Ring-MQTT, select its Ding binary sensor instead:
 doorbell_entity: binary_sensor.front_door_ding
 ```
 
-Ring View determines the listener behavior from the entity domain. Event
-entities alert when a new `ring` event arrives. Binary sensors alert only on a
-clean `off` to `on` transition, so retained `on` states, reconnects, attribute
-updates, and the later `on` to `off` reset do not create duplicate alerts.
+A new official `ring` event or a Ring-MQTT Ding transition from `off` to `on`
+triggers an alert. If the sensor stays `on`, a newer `lastDingTime` or `lastDing`
+also counts as a press. If neither update has a Ding marker, Ring View falls
+back to comparing `last_updated`. Returning to the dashboard can show the
+remaining time on a recent alert. [Set up phone notifications](notifications.md#setup)
 
-Ring View 0.2 and newer use this flat configuration only. Earlier nested `preview`, `appearance`, `viewer`, and `performance` structures are not supported.
+Use the flat YAML options above. Legacy nested `preview`, `appearance`,
+`viewer` and `performance` blocks are unsupported.
 
 ### Last activity timestamp
 
@@ -159,7 +159,6 @@ metadata and requires a single matching sensor, so renamed entities work.
 An explicit source always takes precedence. Recording sensors show **Recorded …
 ago**; activity sources retain their activity wording. Older versions and
 Ring-MQTT continue to work without this sensor.
-
 
 Open **Card appearance** and choose **Last activity timestamp** to show compact
 relative text such as **2 min. ago**. When the camera name is visible, the time
@@ -394,7 +393,7 @@ sensor convention. The icon then follows the physical state: closed door for
 While open, the door control reads **Door open** and cannot be activated. A
 closed contact leaves the configured Unlock or Open action available. If the
 contact is unknown or unavailable, the action remains usable and shows
-**Status unknown**; only a positive open state blocks it. Without a contact
+**Status unknown**; the lock itself must still be available and support the action. Without a contact
 sensor, the icon continues to represent the configured action.
 
 **Unlock** uses the standard `lock.unlock` service. **Open door** uses
@@ -445,13 +444,12 @@ The `_last_recording` and `_live_view` suffixes in this guide are examples, not 
 
 For Ring-MQTT recording playback:
 
-1. Choose the device's **Event Select** entity as **Last recording** in the Ring
-   View editor.
+1. Choose the device’s **Event Select** entity under **Recording source**.
 2. For **Newest event (automatic)**, choose a Ring **Last activity timestamp**
    entity that reports the event category. Official Ring last-activity sensors
    and same-device Ring-MQTT Ding/motion timestamps are supported.
 3. For **Selected event (manual)**, open Event Select and choose the recording
-   you want. Slot 1 is newest within a category; higher numbers are older.
+   you want. Each category offers up to five slots. Slot 1 is the newest.
 4. Open Ring View and select **Last recording**.
 
 Automatic mode reads the latest activity category, selects Ding 1, Motion 1,
@@ -476,8 +474,7 @@ a camera entity.
 For Live, follow Ring-MQTT's [Home Assistant Generic Camera instructions](https://github.com/tsightler/ring-mqtt/wiki/Video-Streaming#home-assistant-generic-camera-configuration)
 once, using the device's `_live` RTSP path and its snapshot proxy as the still
 image when available. Choose the resulting camera as `live_entity`. Ring View
-then uses the same Live tab and Home Assistant player as it does for an
-official Ring Live view camera. Do not enable camera stream preloading: opening
+then uses the Live tab and Home Assistant player for that stream. Do not enable camera stream preloading: opening
 Ring View already starts the stream on demand.
 
 ### Talkback provider
