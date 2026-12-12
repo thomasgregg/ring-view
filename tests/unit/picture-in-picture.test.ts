@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import "../../src/index";
 import "../../src/ring-view-dialog";
 import { normalizeConfig } from "../../src/config";
 import type { CameraMode } from "../../src/types";
@@ -302,4 +303,62 @@ it.each(["hidden", "navigation", "other dialog"])("does not reopen on PiP exit a
   } finally {
     history.replaceState(state, "", url);
   }
+});
+
+it("updates the dashboard return action without an entity change", async () => {
+  const { dialog, button, video } = await mount();
+  const card = document.createElement("ring-view");
+  card.setConfig({ live_entity: "camera.live", recording_entity: "camera.clip" });
+  card.hass = dialog.hass;
+  document.body.append(card);
+  await flush();
+  const preview = card.shadowRoot!.querySelector<HTMLElement>(".preview")!;
+  button()!.click();
+  await flush();
+  expect(preview.getAttribute("aria-label")).toBe("Return to viewer");
+  expect(preview.querySelector(".picture-badge")).toBeTruthy();
+  preview.click();
+  await flush();
+  expect(dialog.minimized).toBe(false);
+  expect(preview.querySelector(".picture-badge")).toBeNull();
+  expect(video.isConnected).toBe(true);
+});
+
+it("returns through the dialog manager without starting another stream", async () => {
+  const card = document.createElement("ring-view");
+  card.setConfig({ live_entity: "camera.live", recording_entity: "camera.clip", default_mode: "live" });
+  card.hass = {
+    states: {
+      "camera.live": { entity_id: "camera.live", state: "idle", attributes: { supported_features: 2 } },
+      "camera.clip": { entity_id: "camera.clip", state: "idle", attributes: {} },
+    },
+    hassUrl: (path = "") => path, callWS: async () => ({}) as never,
+  };
+  document.body.append(card);
+  await flush();
+  const preview = card.shadowRoot!.querySelector<HTMLElement>(".preview")!;
+  preview.click();
+  await flush();
+  const dialog = document.querySelector("ring-view-dialog")!;
+  const stream = dialog.shadowRoot!.querySelector("ring-view-native-camera-adapter")!
+    .shadowRoot!.querySelector("ha-camera-stream")!;
+  const video = document.createElement("video");
+  simulateVideo(video);
+  stream.shadowRoot!.append(video);
+  await flush();
+  expect(history.state.dialog).toBe("ring-view-dialog");
+  dialog.shadowRoot!.querySelector<HTMLButtonElement>(".pip-action")!.click();
+  await vi.waitFor(() => expect(history.state?.dialog).toBeUndefined());
+  expect(location.search).toBe("");
+  expect(dialog.minimized).toBe(true);
+  preview.click();
+  await flush();
+  expect(history.state.dialog).toBe("ring-view-dialog");
+  expect(location.search).toContain("ring-view-mode=live");
+  expect(dialog.minimized).toBe(false);
+  expect(video.isConnected).toBe(true);
+  expect(TestCameraStream.active).toBe(1);
+  dialog.close();
+  await vi.waitFor(() => expect(history.state?.dialog).toBeUndefined());
+  expect(TestCameraStream.active).toBe(0);
 });

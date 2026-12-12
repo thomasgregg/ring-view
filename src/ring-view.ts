@@ -99,6 +99,7 @@ export class RingView extends LitElement {
   private recordingMarker?: string;
   private snapshotTimestamp?: number;
   private latestObservedPreviewSource?: "last_recording" | "snapshot";
+  @state() private pictureViewer?: ReturnType<typeof minimizedViewer>;
   private inlinePausedForViewer = false;
 
   public static async getConfigElement(): Promise<HTMLElement> {
@@ -171,6 +172,7 @@ export class RingView extends LitElement {
       this.latestObservedPreviewSource = undefined;
     }
     this.config = next;
+    this.refreshPicture();
   }
 
   public getCardSize(): number {
@@ -215,6 +217,12 @@ export class RingView extends LitElement {
     super.connectedCallback();
     document.addEventListener("viewer-closed", this.handleViewerClosed);
     document.addEventListener("ring-view-picture-changed", this.refreshPicture);
+    this.refreshPicture();
+    // A card detached during PiP can miss the final viewer-closed event.
+    if (this.inlinePausedForViewer && this.config && !this.pictureViewer
+      && !ringViewUrlMatchesConfig(decodeRingViewUrl(), this.config)) {
+      this.inlinePausedForViewer = false;
+    }
     this.updateRingAlert();
     void this.updateComplete.then(() => {
       if (!this.isConnected || this.isInCardPicker()) return;
@@ -349,7 +357,7 @@ export class RingView extends LitElement {
       "--ring-view-fit-mode": this.config.fit_mode,
     };
 
-    const minimized = !safePreview && minimizedViewer(this.config);
+    const minimized = !safePreview && this.pictureViewer;
     const returnLabel = localize(this.hass, "viewer.pip_return");
     const returnIcon = html`<svg viewBox="0 0 24 24" aria-hidden="true">
       <path d=${mdiPictureInPictureBottomRightOutline}></path>
@@ -498,7 +506,11 @@ export class RingView extends LitElement {
   }
 
   private refreshPicture = (): void => {
-    this.requestUpdate();
+    this.pictureViewer = this.config && minimizedViewer(this.config);
+    if (this.pictureViewer && this.config?.dashboard_behavior === "interactive") {
+      this.inlinePausedForViewer = true;
+      this.renderRoot?.querySelector<RingViewDialog>("ring-view-dialog[inline]")?.stopInline();
+    }
   };
 
   private openViewer = (): void => {
