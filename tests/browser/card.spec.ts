@@ -352,7 +352,8 @@ test("keeps an interactive dashboard idle until the user chooses media", async (
   const door = page.locator("ring-view ring-view-dialog .door-action");
   await expect(door).toBeAttached();
   await expect(door).toBeDisabled();
-  await expect(door).toContainText("Unlock when ready");
+  await expect(door).toHaveText("Unlock");
+  await expect(door).toHaveAccessibleName("Unlock available after live video connects");
   await expect(page.getByRole("img", { name: "Synthetic demo camera media" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Hold to unlock" })).toBeEnabled();
 });
@@ -535,7 +536,8 @@ test("prioritizes connection status on short cards and restores visitor controls
   await expect(state).toBeVisible();
   await expect(dock).toBeHidden();
   await expect(door).toBeAttached();
-  await expect(door).toContainText("Open when ready");
+  await expect(door).toHaveText("Open");
+  await expect(door).toHaveAttribute("title", "Open door available after live video connects");
 
   const [stateBox, cardBox] = await Promise.all([
     state.boundingBox(),
@@ -960,7 +962,9 @@ test("renders labelled Talk and door access as independent action pills", async 
   if (!talkBox || !doorBox) throw new Error("Action button geometry unavailable");
   expect(talkBox.height).toBe(48);
   expect(doorBox.height).toBe(48);
-  expect(talkBox.width).toBeGreaterThan(doorBox.width);
+  await expect(talk).toHaveText("Talk");
+  await expect(door).toHaveText("Open");
+  expect(talkBox.width).toBeLessThan(doorBox.width);
   for (const control of [talk, door]) {
     await expect(control).toHaveCSS("padding-left", "16px");
     await expect(control).toHaveCSS("padding-right", "16px");

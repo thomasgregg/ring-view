@@ -262,8 +262,10 @@ Ring View can use Home Assistant’s own two-way audio on a compatible Live came
 ### Add Talk or door access
 
 **Talk**, **Open** and **Unlock** fit their translated labels with matching
-padding and a 48-pixel height. The **Talk** label stays in place while
-you speak. Its tooltip and screen reader instruction change to **Release to stop**.
+padding and a 48-pixel height. While Live connects, the buttons keep their
+labels. Each disabled button dims its icon and text together. The **Talk**
+label stays in place while you speak. Its tooltip and screen reader
+instruction change to **Release to stop**.
 
 The active microphone and door confirmation use your Home Assistant theme’s
 primary color. Hold **Open** or **Unlock** until the fill reaches the right

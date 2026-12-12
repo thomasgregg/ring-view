@@ -56,9 +56,12 @@ export function localizeHaOrFallback(
   return hass?.localize?.(homeAssistantKey) || localize(hass, fallbackKey);
 }
 
-// Keep the visible Talk label steady. Tooltips and accessible names describe each state.
-// Status messages retain their own wording, even when the action is disabled.
+// Keep the action names steady while connecting. Tooltips and accessible
+// names describe readiness. Faults and physical door states keep their text.
 const shortActions: Partial<Record<TranslationKey, TranslationKey>> = {
+  "talkback.connecting_short": "talkback.talk_short",
+  "door.open_when_ready": "door.open_short",
+  "door.unlock_when_ready": "door.unlock",
   "talkback.hold_to_talk": "talkback.talk_short",
   "talkback.requesting_microphone": "talkback.talk_short",
   "talkback.release_to_stop": "talkback.talk_short",

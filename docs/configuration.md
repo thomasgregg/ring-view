@@ -359,11 +359,11 @@ door_control_location: viewer_only
 door_hold_to_activate: true
 ```
 
-**Door control location** makes the placement explicit: **Fullscreen viewer
-only** or **Dashboard and fullscreen**. With Live-only visibility, the action
-reads **Open when ready** or **Unlock when ready** and stays disabled until the
-current Live player has connected. It hides if Live fails, leaving the compact
-Retry state and the existing mode tabs.
+**Door control location** offers **Fullscreen viewer only** or **Dashboard
+and fullscreen**. On the dashboard, a Live-only action keeps its **Open** or
+**Unlock** label and stays dimmed and disabled until the current Live player
+connects. The center message shows connection progress. If Live fails, the
+action disappears and the Retry control and mode tabs remain available.
 
 On an exceptionally short interactive card, Ring View temporarily prioritizes
 a connection, Ding, or error message instead of stacking it over the bottom

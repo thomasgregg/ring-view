@@ -66,8 +66,11 @@ Door access appears only when `door_entity` is configured.
   operation next to a current camera view.
 - **Door control location** explicitly chooses **Fullscreen viewer only** or
   **Dashboard and fullscreen**. Selecting a lock defaults to fullscreen only.
-- On an interactive card, a Live-only action is disabled as **Waiting for
-  Live…** until the current Live picture is ready and hides if Live fails.
+- On an interactive card, the Live-only door action stays disabled until the
+  current Live picture is ready and hides if Live fails. Talk and door
+  controls keep their action labels while connecting. Each icon and label
+  stays dimmed until that control is available. The center message, tooltips
+  and screen reader instructions indicate connection status.
 - On an exceptionally short interactive card, a central connection, Ding, or
   error message temporarily takes visual priority instead of overlapping the
   bottom actions. The actions return when the message clears or more height is

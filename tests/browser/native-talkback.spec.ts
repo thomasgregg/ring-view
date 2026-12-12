@@ -190,6 +190,51 @@ for (const [language, talk, open, unlock, requesting, release] of [
     expect(await bounds()).toEqual(idle);
   });
 
+  for (const action of ["open", "unlock"] as const) {
+    test(`${language} keeps Talk and ${action} in place as Live connects`, async ({ page }) => {
+      await page.goto(`/demo/?lang=${language}&dashboard=interactive&dashboard_start=live&two_way_audio=1&door=1&dashboard_door=1&door_action=${action}`);
+      const card = page.locator("ring-view");
+      await page.locator("#card-root").evaluate(el => {
+        el.style.height = "300px";
+      });
+      const button = card.locator(".talk-action");
+      const door = card.locator(".door-action");
+      const [verb, instruction] = action === "open" ? open : unlock;
+      const bounds = () => Promise.all([button.boundingBox(), door.boundingBox()]);
+      await expect(card.locator(".loading-state .state-title")).toBeVisible();
+      await expect(button).toHaveText(talk[0]);
+      await expect(door).toHaveText(verb);
+      for (const control of [button, door]) {
+        await expect(control).toBeDisabled();
+        const title = await control.getAttribute("title");
+        expect(title).toBeTruthy();
+        await expect(control).toHaveAccessibleName(title!);
+        for (const part of ["svg", "span:not(.door-action-copy)"]) {
+          await expect(control.locator(part)).toHaveCSS("color", "rgba(255, 255, 255, 0.4)");
+        }
+      }
+      const loading = await bounds();
+      const player = card.locator("ring-view-ring-webrtc-player");
+      await player.dispatchEvent("ring-webrtc-ready");
+      await expect(card.locator(".loading-state")).toHaveCount(0);
+      await expect(door).toBeEnabled();
+      await expect(button).toBeDisabled();
+      expect(await bounds()).toEqual(loading);
+      await player.evaluate(element => {
+        element.dispatchEvent(new CustomEvent("ring-talkback-state", {
+          detail: { ready: true, requesting: false, talking: false },
+        }));
+      });
+      for (const control of [button, door]) {
+        await expect(control).toBeEnabled();
+        await expect(control.locator("svg")).toHaveCSS("color", "rgb(255, 255, 255)");
+      }
+      await expectLabel(button, talk[0], talk[1]);
+      await expectLabel(door, verb, instruction);
+      expect(await bounds()).toEqual(loading);
+    });
+  }
+
   test(`${language} inline actions fit down to the icon-only breakpoint`, async ({ page }) => {
     await page.goto(`/demo/?lang=${language}&dashboard=interactive&dashboard_start=live&two_way_audio=1&door=1&dashboard_door=1`);
     const card = page.locator("ring-view");

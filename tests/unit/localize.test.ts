@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { languageCode, localize } from "../../src/localize";
+import { actionLabels, languageCode, localize } from "../../src/localize";
 import en from "../../src/translations/en.json";
 import type { HomeAssistant } from "../../src/types";
 
@@ -44,6 +44,26 @@ describe("localization", () => {
     (language) => {
       expect(languageCode(hass(language))).toBe("en");
       expect(localize(hass(language), "common.last_recording")).toBe("Last recording");
+    },
+  );
+
+  it.each(["en-US", "de-DE", "fr-CA"])(
+    "keeps translated action names and separate loading instructions in %s",
+    (language) => {
+      const ha = hass(language);
+      for (const [loading, ready] of [
+        ["talkback.connecting_short", "talkback.hold_to_talk"],
+        ["door.open_when_ready", "door.hold_to_open"],
+        ["door.unlock_when_ready", "door.hold_to_unlock"],
+        ["door.open_when_ready", "door.open"],
+        ["door.unlock_when_ready", "door.unlock"],
+      ] as const) {
+        const pending = actionLabels(ha, loading);
+        const enabled = actionLabels(ha, ready);
+        expect(pending.visible).toBe(enabled.visible);
+        expect(pending.full).not.toBe(pending.visible);
+        expect(pending.full).not.toBe(enabled.full);
+      }
     },
   );
 

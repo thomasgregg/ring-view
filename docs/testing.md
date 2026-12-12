@@ -50,7 +50,8 @@ Browser tests check that **Talk**, **Open** and **Unlock** fit in English, Germa
 The browser suite additionally covers the unobstructed on-demand image start
 surface, automatic starts, door-location and Live-readiness gating, separate
 Talk and door controls, labelled and icon-only presentation, matching distances
-from each button edge to its content, a steady Talk label and changing
+from each button edge to its content, matching disabled icon and label colors,
+stable button positions as Live connects, a steady Talk label and changing
 accessible instructions while requesting the microphone and speaking, narrow-card label removal, theme colors for Talk and door progress,
 reduced motion, inert edit previews, duplicate inline cards, and
 inline-to-fullscreen handoff without overlapping streams. It also checks

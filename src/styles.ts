@@ -694,10 +694,6 @@ export const dialogStyles = css`
     background: var(--ring-view-action-color);
   }
 
-  .door-action svg {
-    color: #fff;
-  }
-
   .visitor-action-dock.icon-only .visitor-action {
     width: var(--ring-view-primary-size);
     min-width: var(--ring-view-primary-size);
@@ -768,7 +764,6 @@ export const dialogStyles = css`
   }
 
   .door-action.working svg {
-    color: currentColor;
     animation: spin 0.85s linear infinite;
   }
 
@@ -778,10 +773,6 @@ export const dialogStyles = css`
 
   .door-action.success::before {
     background: rgba(38, 145, 91, 0.24);
-  }
-
-  .door-action.success svg {
-    color: currentColor;
   }
 
   .door-action.error {

@@ -769,7 +769,6 @@ export class RingViewDialog extends LitElement {
 
     const doorDisabled = showDoor ? this.doorActionDisabled() : true;
     const door = actionLabels(this.hass, this.doorActionLabelKey());
-    const doorAriaLabel = this.doorActionAriaLabel(door.full);
     const doorIcon = this.doorActionIcon();
     const doorContactState = showDoor ? this.doorContactState() : undefined;
     const contactOpen = doorContactState === "open";
@@ -783,8 +782,8 @@ export class RingViewDialog extends LitElement {
         : "talkback.connecting_short"
     ));
     const doorAccessibleLabel = contactUnknown
-      ? `${doorAriaLabel}. ${contactUnknownLabel}`
-      : doorAriaLabel;
+      ? `${door.full}. ${contactUnknownLabel}`
+      : door.full;
 
     return html`
       <div class="visitor-controls">
@@ -977,16 +976,6 @@ export class RingViewDialog extends LitElement {
       return this.config.door_action === "open" ? "door.hold_to_open" : "door.hold_to_unlock";
     }
     return this.config?.door_action === "open" ? "door.open" : "door.unlock";
-  }
-
-  private doorActionAriaLabel(fullLabel: string): string {
-    if (!this.doorWaitingForLiveVideo()) return fullLabel;
-    return localize(
-      this.hass,
-      this.config?.door_action === "open"
-        ? "door.open_when_ready_aria"
-        : "door.unlock_when_ready_aria",
-    );
   }
 
   private doorWaitingForLiveVideo(): boolean {

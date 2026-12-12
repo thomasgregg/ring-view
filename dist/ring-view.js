@@ -64,9 +64,9 @@ const { is: fi, defineProperty: _i, getOwnPropertyDescriptor: bi, getOwnProperty
       }
   }
   return i;
-} }, We = (e, t) => !fi(e, t), pt = { attribute: !0, type: String, converter: me, reflect: !1, useDefault: !1, hasChanged: We };
+} }, Ke = (e, t) => !fi(e, t), pt = { attribute: !0, type: String, converter: me, reflect: !1, useDefault: !1, hasChanged: Ke };
 Symbol.metadata ??= /* @__PURE__ */ Symbol("metadata"), Ae.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-let K = class extends HTMLElement {
+let W = class extends HTMLElement {
   static addInitializer(t) {
     this._$Ei(), (this.l ??= []).push(t);
   }
@@ -179,7 +179,7 @@ let K = class extends HTMLElement {
   requestUpdate(t, i, r, n = !1, o) {
     if (t !== void 0) {
       const s = this.constructor;
-      if (n === !1 && (o = this[t]), r ??= s.getPropertyOptions(t), !((r.hasChanged ?? We)(o, i) || r.useDefault && r.reflect && o === this._$Ej?.get(t) && !this.hasAttribute(s._$Eu(t, r)))) return;
+      if (n === !1 && (o = this[t]), r ??= s.getPropertyOptions(t), !((r.hasChanged ?? Ke)(o, i) || r.useDefault && r.reflect && o === this._$Ej?.get(t) && !this.hasAttribute(s._$Eu(t, r)))) return;
       this.C(t, i, r);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
@@ -247,8 +247,8 @@ let K = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-K.elementStyles = [], K.shadowRootOptions = { mode: "open" }, K[X("elementProperties")] = /* @__PURE__ */ new Map(), K[X("finalized")] = /* @__PURE__ */ new Map(), Ri?.({ ReactiveElement: K }), (Ae.reactiveElementVersions ??= []).push("2.1.2");
-const Ke = globalThis, vt = (e) => e, fe = Ke.trustedTypes, gt = fe ? fe.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, Ot = "$lit$", I = `lit$${Math.random().toFixed(9).slice(2)}$`, qt = "?" + I, Ti = `<${qt}>`, q = document, te = () => q.createComment(""), ie = (e) => e === null || typeof e != "object" && typeof e != "function", je = Array.isArray, Si = (e) => je(e) || typeof e?.[Symbol.iterator] == "function", Ee = `[ 	
+W.elementStyles = [], W.shadowRootOptions = { mode: "open" }, W[X("elementProperties")] = /* @__PURE__ */ new Map(), W[X("finalized")] = /* @__PURE__ */ new Map(), Ri?.({ ReactiveElement: W }), (Ae.reactiveElementVersions ??= []).push("2.1.2");
+const We = globalThis, vt = (e) => e, fe = We.trustedTypes, gt = fe ? fe.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, Ot = "$lit$", I = `lit$${Math.random().toFixed(9).slice(2)}$`, qt = "?" + I, Ti = `<${qt}>`, q = document, te = () => q.createComment(""), ie = (e) => e === null || typeof e != "object" && typeof e != "function", je = Array.isArray, Si = (e) => je(e) || typeof e?.[Symbol.iterator] == "function", Ee = `[ 	
 \f\r]`, Y = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, mt = /-->/g, ft = />/g, U = RegExp(`>|${Ee}(?:([^\\s"'>=/]+)(${Ee}*=${Ee}*(?:[^ 	
 \f\r"'\`<>=]|("|')|))|$)`, "g"), _t = /'/g, bt = /"/g, Nt = /^(?:script|style|textarea|title)$/i, xi = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), h = xi(1), V = /* @__PURE__ */ Symbol.for("lit-noChange"), l = /* @__PURE__ */ Symbol.for("lit-nothing"), wt = /* @__PURE__ */ new WeakMap(), H = q.createTreeWalker(q, 129);
 function Ft(e, t) {
@@ -462,8 +462,8 @@ class Pi {
     j(this, t);
   }
 }
-const Di = Ke.litHtmlPolyfillSupport;
-Di?.(re, ae), (Ke.litHtmlVersions ??= []).push("3.3.3");
+const Di = We.litHtmlPolyfillSupport;
+Di?.(re, ae), (We.litHtmlVersions ??= []).push("3.3.3");
 const Ii = (e, t, i) => {
   const r = i?.renderBefore ?? t;
   let n = r._$litPart$;
@@ -474,7 +474,7 @@ const Ii = (e, t, i) => {
   return n._$AI(e), n;
 };
 const Ge = globalThis;
-let P = class extends K {
+let P = class extends W {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -517,7 +517,7 @@ let Ze = class {
     return this.render(...i);
   }
 };
-const Wt = "important", zi = " !" + Wt, _e = Qe(class extends Ze {
+const Kt = "important", zi = " !" + Kt, _e = Qe(class extends Ze {
   constructor(e) {
     if (super(e), e.type !== Bt.ATTRIBUTE || e.name !== "style" || e.strings?.length > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
   }
@@ -536,7 +536,7 @@ const Wt = "important", zi = " !" + Wt, _e = Qe(class extends Ze {
       if (n != null) {
         this.ft.add(r);
         const o = typeof n == "string" && n.endsWith(zi);
-        r.includes("-") || o ? i.setProperty(r, o ? n.slice(0, -11) : n, o ? Wt : "") : i[r] = n;
+        r.includes("-") || o ? i.setProperty(r, o ? n.slice(0, -11) : n, o ? Kt : "") : i[r] = n;
       }
     }
     return V;
@@ -547,7 +547,7 @@ const Q = (e) => (t, i) => {
     customElements.define(e, t);
   }) : customElements.define(e, t);
 };
-const Ui = { attribute: !0, type: String, converter: me, reflect: !1, hasChanged: We }, Hi = (e = Ui, t, i) => {
+const Ui = { attribute: !0, type: String, converter: me, reflect: !1, hasChanged: Ke }, Hi = (e = Ui, t, i) => {
   const { kind: r, metadata: n } = i;
   let o = globalThis.litPropertyMetadata.get(n);
   if (o === void 0 && globalThis.litPropertyMetadata.set(n, o = /* @__PURE__ */ new Map()), r === "setter" && ((e = Object.create(e)).wrapped = !0), o.set(i.name, e), r === "accessor") {
@@ -806,7 +806,7 @@ const Oi = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "viewer.recording_manual_playback": "Die Aufnahme ist bereit. Starte sie über die Videosteuerung.",
   "viewer.retrying_live": "Live-Ansicht wird erneut verbunden…",
   "talkback.connecting": "Video und eingehendes Audio werden verbunden.",
-  "talkback.connecting_short": "Verbindung wird hergestellt…",
+  "talkback.connecting_short": "Sprechen – Verbindung wird hergestellt…",
   "talkback.requesting_microphone": "Mikrofon wird angefordert",
   "talkback.talk_short": "Sprechen",
   "talkback.hold_to_talk": "Zum Sprechen halten",
@@ -834,10 +834,8 @@ const Oi = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "door.open_unsupported": "Öffnen nicht unterstützt",
   "door.contact_open": "Tür offen",
   "door.contact_unknown": "Status unbekannt",
-  "door.open_when_ready": "Öffnen, wenn bereit",
-  "door.unlock_when_ready": "Entriegeln, wenn bereit",
-  "door.open_when_ready_aria": "Tür kann geöffnet werden, sobald das Live-Video verbunden ist",
-  "door.unlock_when_ready_aria": "Tür kann entriegelt werden, sobald das Live-Video verbunden ist",
+  "door.open_when_ready": "Tür kann geöffnet werden, sobald das Live-Video verbunden ist",
+  "door.unlock_when_ready": "Tür kann entriegelt werden, sobald das Live-Video verbunden ist",
   "door.unlock_failed": "Die Tür konnte nicht entriegelt werden.",
   "door.open_failed": "Die Tür konnte nicht geöffnet werden.",
   "recording_time.relative": "Aufgenommen {time}",
@@ -1042,7 +1040,7 @@ const Oi = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "viewer.recording_manual_playback": "The recording is ready. Use the video controls to play it.",
   "viewer.retrying_live": "Reconnecting live view…",
   "talkback.connecting": "Connecting video and incoming audio.",
-  "talkback.connecting_short": "Connecting…",
+  "talkback.connecting_short": "Talk – Connecting…",
   "talkback.requesting_microphone": "Requesting microphone",
   "talkback.talk_short": "Talk",
   "talkback.hold_to_talk": "Hold to talk",
@@ -1070,10 +1068,8 @@ const Oi = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "door.open_unsupported": "Open unsupported",
   "door.contact_open": "Door open",
   "door.contact_unknown": "Status unknown",
-  "door.open_when_ready": "Open when ready",
-  "door.unlock_when_ready": "Unlock when ready",
-  "door.open_when_ready_aria": "Open door available after live video connects",
-  "door.unlock_when_ready_aria": "Unlock available after live video connects",
+  "door.open_when_ready": "Open door available after live video connects",
+  "door.unlock_when_ready": "Unlock available after live video connects",
   "door.unlock_failed": "Couldn’t unlock the door.",
   "door.open_failed": "Couldn’t open the door.",
   "recording_time.relative": "Recorded {time}",
@@ -1278,7 +1274,7 @@ const Oi = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "viewer.recording_manual_playback": "L’enregistrement est prêt. Utilisez les commandes vidéo pour lancer la lecture.",
   "viewer.retrying_live": "Reconnexion au direct…",
   "talkback.connecting": "Connexion à la vidéo et au flux audio entrant.",
-  "talkback.connecting_short": "Connexion…",
+  "talkback.connecting_short": "Parler – Connexion…",
   "talkback.requesting_microphone": "Demande d’accès au micro",
   "talkback.talk_short": "Parler",
   "talkback.hold_to_talk": "Maintenir pour parler",
@@ -1306,10 +1302,8 @@ const Oi = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "door.open_unsupported": "Ouverture non prise en charge",
   "door.contact_open": "Porte ouverte",
   "door.contact_unknown": "État inconnu",
-  "door.open_when_ready": "Ouvrir dès que possible",
-  "door.unlock_when_ready": "Déverrouiller dès que possible",
-  "door.open_when_ready_aria": "Ouverture de la porte disponible dès que la vidéo en direct est connectée",
-  "door.unlock_when_ready_aria": "Déverrouillage disponible dès que la vidéo en direct est connectée",
+  "door.open_when_ready": "Ouverture de la porte disponible dès que la vidéo en direct est connectée",
+  "door.unlock_when_ready": "Déverrouillage disponible dès que la vidéo en direct est connectée",
   "door.unlock_failed": "Impossible de déverrouiller la porte.",
   "door.open_failed": "Impossible d’ouvrir la porte.",
   "recording_time.relative": "Enregistré {time}",
@@ -1324,16 +1318,16 @@ const Oi = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
 function Bi(e) {
   return Object.hasOwn(Le, e);
 }
-function Wi(e) {
+function Ki(e) {
   const t = typeof document > "u" ? void 0 : document.documentElement.lang, i = typeof navigator > "u" ? void 0 : navigator.language;
   return e?.language || e?.locale?.language || t || i || "en";
 }
-function Kt(e) {
-  const [t = ""] = Wi(e).trim().toLowerCase().split(/[-_]/);
+function Wt(e) {
+  const [t = ""] = Ki(e).trim().toLowerCase().split(/[-_]/);
   return Bi(t) ? t : "en";
 }
 function a(e, t, i = {}) {
-  return (Le[Kt(e)][t] ?? Le.en[t]).replace(
+  return (Le[Wt(e)][t] ?? Le.en[t]).replace(
     /\{([a-z_]+)\}/gi,
     (n, o) => o in i ? String(i[o]) : n
   );
@@ -1341,7 +1335,10 @@ function a(e, t, i = {}) {
 function jt(e, t, i) {
   return e?.localize?.(t) || a(e, i);
 }
-const Ki = {
+const Wi = {
+  "talkback.connecting_short": "talkback.talk_short",
+  "door.open_when_ready": "door.open_short",
+  "door.unlock_when_ready": "door.unlock",
   "talkback.hold_to_talk": "talkback.talk_short",
   "talkback.requesting_microphone": "talkback.talk_short",
   "talkback.release_to_stop": "talkback.talk_short",
@@ -1350,7 +1347,7 @@ const Ki = {
   "door.hold_to_unlock": "door.unlock"
 };
 function Me(e, t) {
-  const i = a(e, t), r = Ki[t];
+  const i = a(e, t), r = Wi[t];
   return { full: i, visible: r ? a(e, r) : i };
 }
 function ji(e) {
@@ -1435,7 +1432,7 @@ function tr(e, t) {
   return Object.is(i, -0) ? 0 : i;
 }
 function Qt(e, t, i = Date.now(), r = !1) {
-  const n = Kt(e), o = (t - i) / 1e3, { unit: s, seconds: d } = er(o), c = tr(o, d), p = new Intl.RelativeTimeFormat(n, {
+  const n = Wt(e), o = (t - i) / 1e3, { unit: s, seconds: d } = er(o), c = tr(o, d), p = new Intl.RelativeTimeFormat(n, {
     numeric: "auto",
     style: "short"
   }).format(c, s), u = n === "en" ? p.replace(/\b(sec|min|hr)\./g, "$1") : p, v = new Intl.RelativeTimeFormat(n, {
@@ -1947,7 +1944,7 @@ function Dr(e, t) {
   const i = e.states[t.live_entity];
   return (t.name || C(i, t.live_entity.split(".", 2)[1] || "ring-camera")).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-{2,}/g, "-").replace(/^-+|-+$/g, "") || "ring-camera";
 }
-function W(e, t) {
+function K(e, t) {
   return e.find((i) => i.type === t)?.value ?? "00";
 }
 function Ir(e, t) {
@@ -1969,8 +1966,8 @@ function Ir(e, t) {
   }
   const o = String(i.getMilliseconds()).padStart(3, "0");
   return [
-    `${W(n, "year")}-${W(n, "month")}-${W(n, "day")}`,
-    `${W(n, "hour")}-${W(n, "minute")}-${W(n, "second")}-${o}`
+    `${K(n, "year")}-${K(n, "month")}-${K(n, "day")}`,
+    `${K(n, "hour")}-${K(n, "minute")}-${K(n, "second")}-${o}`
   ].join("_");
 }
 function Vr(e, t, i = /* @__PURE__ */ new Date()) {
@@ -2008,7 +2005,7 @@ const et = "custom:ring-view", Pe = "ring-view", zr = "Ring View", w = {
   "default",
   "snapshot",
   "newest"
-]), qr = /* @__PURE__ */ new Set(["last_recording", "snapshot"]), Nr = /* @__PURE__ */ new Set(["auto", "16:9", "4:3", "1:1"]), Fr = /* @__PURE__ */ new Set(["cover", "contain"]), Br = /* @__PURE__ */ new Set(["unlock", "open"]), Wr = /* @__PURE__ */ new Set(["live_only", "all_views"]), Kr = /* @__PURE__ */ new Set([
+]), qr = /* @__PURE__ */ new Set(["last_recording", "snapshot"]), Nr = /* @__PURE__ */ new Set(["auto", "16:9", "4:3", "1:1"]), Fr = /* @__PURE__ */ new Set(["cover", "contain"]), Br = /* @__PURE__ */ new Set(["unlock", "open"]), Kr = /* @__PURE__ */ new Set(["live_only", "all_views"]), Wr = /* @__PURE__ */ new Set([
   "viewer_only",
   "dashboard_and_viewer"
 ]), jr = /* @__PURE__ */ new Set(["open_viewer", "interactive"]), Gr = /* @__PURE__ */ new Set(["on_demand", "last_recording", "live"]), Qr = ["event.", "binary_sensor."];
@@ -2058,9 +2055,9 @@ function Yr(e) {
     throw new Error(a(void 0, "config.door_contact_entity"));
   if (e.door_action && !Br.has(e.door_action))
     throw new Error(a(void 0, "config.door_action"));
-  if (e.door_control_visibility && !Wr.has(e.door_control_visibility))
+  if (e.door_control_visibility && !Kr.has(e.door_control_visibility))
     throw new Error(a(void 0, "config.door_control_visibility"));
-  if (e.door_control_location && !Kr.has(e.door_control_location))
+  if (e.door_control_location && !Wr.has(e.door_control_location))
     throw new Error(a(void 0, "config.door_control_location"));
   if (e.dashboard_behavior && !jr.has(e.dashboard_behavior))
     throw new Error(a(void 0, "config.dashboard_behavior"));
@@ -2184,7 +2181,7 @@ function Ce(e, t) {
     new CustomEvent("show-dialog", {
       detail: {
         dialogTag: nt,
-        dialogImport: () => Promise.resolve().then(() => Wn),
+        dialogImport: () => Promise.resolve().then(() => Kn),
         dialogParams: { ...t, returnUrl: i },
         addHistory: !0
       },
@@ -2952,10 +2949,6 @@ const cn = G`
     background: var(--ring-view-action-color);
   }
 
-  .door-action svg {
-    color: #fff;
-  }
-
   .visitor-action-dock.icon-only .visitor-action {
     width: var(--ring-view-primary-size);
     min-width: var(--ring-view-primary-size);
@@ -3026,7 +3019,6 @@ const cn = G`
   }
 
   .door-action.working svg {
-    color: currentColor;
     animation: spin 0.85s linear infinite;
   }
 
@@ -3036,10 +3028,6 @@ const cn = G`
 
   .door-action.success::before {
     background: rgba(38, 145, 91, 0.24);
-  }
-
-  .door-action.success svg {
-    color: currentColor;
   }
 
   .door-action.error {
@@ -5250,7 +5238,7 @@ let m = class extends P {
   renderVisitorActions() {
     const e = this.shouldShowDoorControl(), t = this.shouldShowTalkControl();
     if (!e && !t) return l;
-    const i = e ? this.doorActionDisabled() : !0, r = Me(this.hass, this.doorActionLabelKey()), n = this.doorActionAriaLabel(r.full), o = this.doorActionIcon(), s = e ? this.doorContactState() : void 0, d = s === "open", c = s === "unknown", p = a(this.hass, "door.contact_unknown"), u = this.config?.show_action_button_labels ?? !0, v = Me(this.hass, this.talkbackReason ?? (this.talkbackRequesting ? "talkback.requesting_microphone" : this.talkbackTalking ? "talkback.release_to_stop" : this.talkbackReady ? "talkback.hold_to_talk" : "talkback.connecting_short")), _ = c ? `${n}. ${p}` : n;
+    const i = e ? this.doorActionDisabled() : !0, r = Me(this.hass, this.doorActionLabelKey()), n = this.doorActionIcon(), o = e ? this.doorContactState() : void 0, s = o === "open", d = o === "unknown", c = a(this.hass, "door.contact_unknown"), p = this.config?.show_action_button_labels ?? !0, u = Me(this.hass, this.talkbackReason ?? (this.talkbackRequesting ? "talkback.requesting_microphone" : this.talkbackTalking ? "talkback.release_to_stop" : this.talkbackReady ? "talkback.hold_to_talk" : "talkback.connecting_short")), v = d ? `${r.full}. ${c}` : r.full;
     return h`
       <div class="visitor-controls">
         <div
@@ -5258,7 +5246,7 @@ let m = class extends P {
       "visitor-action-dock": !0,
       "door-only": e && !t,
       "talk-only": t && !e,
-      "icon-only": !u
+      "icon-only": !p
     })}
           role="group"
           aria-label=${a(this.hass, "door.actions")}
@@ -5271,11 +5259,11 @@ let m = class extends P {
       active: this.talkbackTalking
     })}
                   type="button"
-                  aria-label=${v.full}
-                  title=${v.full}
+                  aria-label=${u.full}
+                  title=${u.full}
                   aria-pressed=${String(this.talkbackTalking)}
                   ?disabled=${!this.talkbackReady}
-                  @contextmenu=${(y) => y.preventDefault()}
+                  @contextmenu=${(_) => _.preventDefault()}
                   @pointerdown=${this.handleTalkPointerDown}
                   @pointerup=${this.handleTalkPointerEnd}
                   @pointercancel=${this.handleTalkPointerEnd}
@@ -5285,7 +5273,7 @@ let m = class extends P {
                   @blur=${this.handleTalkButtonBlur}
                 >
                   ${this.icon(this.talkbackTalking ? Vt : zt)}
-                  ${u ? h`<span>${v.visible}</span>` : l}
+                  ${p ? h`<span>${u.visible}</span>` : l}
                 </button>
               ` : l}
           ${e ? h`
@@ -5293,20 +5281,20 @@ let m = class extends P {
                   class=${M({
       "visitor-action": !0,
       "door-action": !0,
-      "contact-open": d,
-      "contact-unknown": c,
-      holding: !d && this.doorActionStatus === "holding",
-      working: !d && this.doorActionStatus === "working",
-      success: !d && this.doorActionStatus === "success",
-      error: !d && this.doorActionStatus === "error"
+      "contact-open": s,
+      "contact-unknown": d,
+      holding: !s && this.doorActionStatus === "holding",
+      working: !s && this.doorActionStatus === "working",
+      success: !s && this.doorActionStatus === "success",
+      error: !s && this.doorActionStatus === "error"
     })}
                   type="button"
-                  aria-label=${_}
-                  title=${_}
+                  aria-label=${v}
+                  title=${v}
                   aria-busy=${String(this.doorActionStatus === "working")}
                   aria-describedby=${this.viewerFeedback?.source === "door" ? "ring-view-door-feedback" : l}
                   ?disabled=${i}
-                  @contextmenu=${(y) => y.preventDefault()}
+                  @contextmenu=${(_) => _.preventDefault()}
                   @click=${this.handleDoorClick}
                   @pointerdown=${this.handleDoorPointerDown}
                   @pointerup=${this.handleDoorPointerEnd}
@@ -5315,12 +5303,12 @@ let m = class extends P {
                   @keydown=${this.handleDoorKeyDown}
                   @keyup=${this.handleDoorKeyUp}
                 >
-                  ${this.icon(o)}
-                  ${u ? h`
+                  ${this.icon(n)}
+                  ${p ? h`
                         <span class="door-action-copy">
                           <span>${r.visible}</span>
-                          ${c ? h`<span class="door-contact-state"
-                                >${p}</span
+                          ${d ? h`<span class="door-contact-state"
+                                >${c}</span
                               >` : l}
                         </span>
                       ` : l}
@@ -5355,12 +5343,6 @@ let m = class extends P {
   doorActionLabelKey() {
     const e = this.doorEntity();
     return this.doorContactState() === "open" ? "door.contact_open" : k(e) ? "door.unavailable" : e?.state === "jammed" ? "door.jammed" : this.config?.door_action === "open" && !ve(e) ? "door.open_unsupported" : this.doorWaitingForLiveVideo() ? this.config?.door_action === "open" ? "door.open_when_ready" : "door.unlock_when_ready" : this.doorActionStatus === "working" || this.config?.door_action === "unlock" && e?.state === "unlocking" || this.config?.door_action === "open" && e?.state === "opening" ? this.config?.door_action === "open" ? "door.opening" : "door.unlocking" : this.doorActionStatus === "success" ? this.config?.door_action === "open" ? "door.opened" : "door.unlocked" : this.config?.door_action === "open" && e?.state === "open" ? "door.opened" : this.config?.door_action === "unlock" && ["unlocked", "open"].includes(e?.state ?? "") ? "door.unlocked" : this.config?.door_hold_to_activate ? this.config.door_action === "open" ? "door.hold_to_open" : "door.hold_to_unlock" : this.config?.door_action === "open" ? "door.open" : "door.unlock";
-  }
-  doorActionAriaLabel(e) {
-    return this.doorWaitingForLiveVideo() ? a(
-      this.hass,
-      this.config?.door_action === "open" ? "door.open_when_ready_aria" : "door.unlock_when_ready_aria"
-    ) : e;
   }
   doorWaitingForLiveVideo() {
     return !!(this.inline && this.config?.door_control_visibility === "live_only" && this.mode === "live" && this.mediaStatus !== "ready");
@@ -6125,16 +6107,16 @@ f([
 m = f([
   Q(nt)
 ], m);
-const le = /* @__PURE__ */ new Map(), Wn = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const le = /* @__PURE__ */ new Map(), Kn = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   get RingViewDialog() {
     return m;
   }
 }, Symbol.toStringTag, { value: "Module" }));
-var Kn = Object.defineProperty, jn = Object.getOwnPropertyDescriptor, L = (e, t, i, r) => {
+var Wn = Object.defineProperty, jn = Object.getOwnPropertyDescriptor, L = (e, t, i, r) => {
   for (var n = r > 1 ? void 0 : r ? jn(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (n = (r ? s(t, i, n) : s(n)) || n);
-  return r && n && Kn(t, i, n), n;
+  return r && n && Wn(t, i, n), n;
 };
 const Gn = 1e4, Qn = 640, Zn = 16 / 9, Mt = 16, Yn = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
   Oi
