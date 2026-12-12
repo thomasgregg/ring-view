@@ -47,22 +47,14 @@ Keep its release separate from the Ring View card release.
 
 ## Upstream status and retirement
 
-Verified on **7 December 2026** for Home Assistant Core **2026.12.0**.
+Checked against Home Assistant Core **2026.12.2** on 13 December 2026.
 
-- The Ring library already has a proposed self-await fix:
-  [python-ring-doorbell PR #534](https://github.com/python-ring-doorbell/python-ring-doorbell/pull/534).
-- The error is also reported in
-  [issue #554](https://github.com/python-ring-doorbell/python-ring-doorbell/issues/554).
-- Home Assistant's [Ring integration manifest](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/ring/manifest.json)
-  still pins `ring-doorbell==0.9.14`.
+- Home Assistant’s [Ring manifest](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/ring/manifest.json) still pins `ring-doorbell==0.9.14`. The optional patch applies to this version.
+- The library maintainers merged [PR #534](https://github.com/python-ring-doorbell/python-ring-doorbell/pull/534) on 9 December. The [0.11.1 release](https://github.com/python-ring-doorbell/python-ring-doorbell/blob/0.11.1/ring_doorbell/webrtcstream.py) already checks whether the reader is the current task before awaiting it.
+- Home Assistant installs its own pinned dependency. Check the manifest for your installed Core release before deciding whether the workaround still applies.
 
-The intended permanent route is **library fix → library release → Home
-Assistant dependency update**. A merged library PR alone does not update an
-existing Home Assistant installation.
-
-Once a Home Assistant release includes the corrected dependency, follow the
-patch repository's removal instructions and verify normal Live/reconnect
-behavior without the patch. Do not assume a particular future Home Assistant
-version is fixed until its dependency and release notes confirm it.
+Once Core includes the fix, follow the [patch removal instructions](https://github.com/thomasgregg/ring-webrtc-backend-patch#readme)
+and verify that Live reconnects after several open and close cycles. Leave
+dependency updates to Home Assistant.
 
 [iPhone and playback troubleshooting](playback-and-troubleshooting.md)
