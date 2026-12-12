@@ -1,4 +1,6 @@
 {
+  "viewer.pip_waiting": "Image dans l’image disponible dès que la vidéo est prête",
+  "viewer.pip_return": "Revenir à la caméra",
   "viewer.pip_enter": "Activer le mode image dans l’image",
   "viewer.pip_exit": "Quitter le mode image dans l’image",
   "viewer.pip_failed": "Impossible de changer le mode image dans l’image. Réessayez.",

@@ -1,4 +1,6 @@
 {
+  "viewer.pip_waiting": "Bild-in-Bild verfügbar, sobald das Video bereit ist",
+  "viewer.pip_return": "Zurück zur Kamera",
   "viewer.pip_enter": "Bild-in-Bild starten",
   "viewer.pip_exit": "Bild-in-Bild beenden",
   "viewer.pip_failed": "Bild-in-Bild konnte nicht umgeschaltet werden. Bitte erneut versuchen.",

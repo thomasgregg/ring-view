@@ -132,6 +132,45 @@ export const cardStyles = css`
     pointer-events: none;
   }
 
+  .picture-return, .picture-badge {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.48);
+  }
+
+  .picture-return {
+    inset: 0;
+    width: 100%;
+    border: 0;
+    gap: 8px;
+    padding: 12px;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .picture-return:focus-visible {
+    outline: 3px solid var(--ring-view-focus-color);
+    outline-offset: -4px;
+  }
+
+  .picture-badge {
+    inset: 10px 10px auto auto;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    pointer-events: none;
+  }
+
+  .picture-return svg, .picture-badge svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    fill: currentColor;
+  }
+
   .ring-alert {
     position: absolute;
     inset: auto 12px 12px;
@@ -194,6 +233,16 @@ export const dialogStyles = css`
 
   :host([open]) {
     display: block;
+  }
+
+  /* Keep the same video attached while the system owns its window. */
+  :host([minimized]) {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .dialog:focus {
+    outline: none;
   }
 
   .backdrop {
@@ -380,7 +429,7 @@ export const dialogStyles = css`
     cursor: default;
   }
 
-  .icon-button:disabled:hover {
+  .icon-button:disabled:hover:not(.chrome-action) {
     background: transparent;
   }
 
@@ -474,11 +523,13 @@ export const dialogStyles = css`
     background: transparent;
   }
 
-  .mode-button[aria-selected="true"]::before {
+  .mode-button[aria-selected="true"]::before,
+  .icon-button.pip-action[aria-pressed="true"]::before {
     background: rgba(255, 255, 255, 0.17);
   }
 
-  .mode-button[aria-selected="true"]:hover::before {
+  .mode-button[aria-selected="true"]:hover::before,
+  .icon-button.pip-action[aria-pressed="true"]:hover::before {
     background: rgba(255, 255, 255, 0.22);
   }
 
@@ -1448,9 +1499,15 @@ export const dialogStyles = css`
     height: 14px;
   }
 
-  :host .header.has-pip .pip-action[aria-pressed="true"] {
-    background-color: var(--ring-view-action-color);
-    color: var(--ring-view-action-text);
+  /* Match painted bounds, not only the 24px SVG view boxes. The camera
+     path spans y=2..20. Its centre sits one unit above the other glyphs. */
+  .snapshot-camera svg {
+    transform: translateY(1px);
+  }
+
+  .pip-action svg {
+    width: 22px;
+    height: 22px;
   }
 
   @media (forced-colors: active) {

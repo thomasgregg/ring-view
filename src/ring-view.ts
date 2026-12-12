@@ -1,4 +1,4 @@
-import { mdiBellRingOutline } from "@mdi/js";
+import { mdiBellRingOutline, mdiPictureInPictureBottomRightOutline } from "@mdi/js";
 import { LitElement, html, nothing, type PropertyValues } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import { customElement, property, state } from "lit/decorators.js";
@@ -14,6 +14,7 @@ import {
 } from "./config";
 import {
   RING_ALERT_DURATION_MS,
+  minimizedViewer,
   showRingViewDialog,
 } from "./dialog-controller";
 import { localize } from "./localize";
@@ -213,6 +214,7 @@ export class RingView extends LitElement {
   public connectedCallback(): void {
     super.connectedCallback();
     document.addEventListener("viewer-closed", this.handleViewerClosed);
+    document.addEventListener("ring-view-picture-changed", this.refreshPicture);
     this.updateRingAlert();
     void this.updateComplete.then(() => {
       if (!this.isConnected || this.isInCardPicker()) return;
@@ -227,6 +229,7 @@ export class RingView extends LitElement {
 
   public disconnectedCallback(): void {
     document.removeEventListener("viewer-closed", this.handleViewerClosed);
+    document.removeEventListener("ring-view-picture-changed", this.refreshPicture);
     this.teardownPreviewLifecycle();
     this.clearRingAlertTimer();
     if (this.restoreViewerTimer !== undefined) {
@@ -346,6 +349,11 @@ export class RingView extends LitElement {
       "--ring-view-fit-mode": this.config.fit_mode,
     };
 
+    const minimized = !safePreview && minimizedViewer(this.config);
+    const returnLabel = localize(this.hass, "viewer.pip_return");
+    const returnIcon = html`<svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d=${mdiPictureInPictureBottomRightOutline}></path>
+    </svg>`;
     if (interactive && !safePreview) {
       return html`
         <ha-card class="interactive">
@@ -356,6 +364,10 @@ export class RingView extends LitElement {
               @ring-view-expand=${this.openExpandedViewer}
               @ring-view-media-aspect-ratio=${this.handleInlineAspectRatio}
             ></ring-view-dialog>
+            ${minimized ? html`
+              <button type="button" class="picture-return" @click=${() => minimized.returnPicture()}>
+                ${returnIcon} <span>${returnLabel}</span>
+              </button>` : nothing}
           </div>
         </ha-card>
       `;
@@ -385,8 +397,8 @@ export class RingView extends LitElement {
           style=${styleMap(style)}
           role=${previewInteractive ? "button" : "img"}
           tabindex=${previewInteractive ? "0" : nothing}
-          aria-label=${accessiblePreviewLabel}
-          title=${previewInteractive
+          aria-label=${minimized ? returnLabel : accessiblePreviewLabel}
+          title=${minimized ? returnLabel : previewInteractive
             ? localize(
                 this.hass,
                 openingMode === "live" ? "card.open_live" : "card.open_recording",
@@ -427,6 +439,7 @@ export class RingView extends LitElement {
                 </div>
               `
             : nothing}
+          ${minimized ? html`<span class="picture-badge">${returnIcon}</span>` : nothing}
           ${this.ringAlertVisible
             ? html`<div class="ring-alert" role="status">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -484,8 +497,17 @@ export class RingView extends LitElement {
     this.snapshotTimestamp = snapshotTimestamp;
   }
 
+  private refreshPicture = (): void => {
+    this.requestUpdate();
+  };
+
   private openViewer = (): void => {
     if (this.preview || this.isInCardPicker()) return;
+    const minimized = this.config && minimizedViewer(this.config);
+    if (minimized) {
+      minimized.returnPicture();
+      return;
+    }
     // Timers may be throttled while the app is hidden; never open Live for an
     // expired ring just because its timeout has not run yet.
     this.updateRingAlert();
@@ -501,7 +523,7 @@ export class RingView extends LitElement {
   };
 
   private initializeInlineViewer(): void {
-    if (!this.hass || !this.config || this.inlinePausedForViewer) return;
+    if (!this.hass || !this.config || this.inlinePausedForViewer || minimizedViewer(this.config)) return;
     const viewer = this.renderRoot.querySelector<RingViewDialog>(
       "ring-view-dialog[inline]",
     );
@@ -542,7 +564,7 @@ export class RingView extends LitElement {
   };
 
   private scheduleViewerRestore(): void {
-    if (this.restoreViewerTimer !== undefined || !this.config) return;
+    if (this.restoreViewerTimer !== undefined || !this.config || minimizedViewer(this.config)) return;
     const state = decodeRingViewUrl();
     if (!ringViewUrlMatchesConfig(state, this.config)) return;
 

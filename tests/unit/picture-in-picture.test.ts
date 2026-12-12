@@ -261,3 +261,45 @@ it("ignores an old rejection after changing from Live to Recording", async () =>
   expect(root.querySelector('[role="alert"]')).toBeNull();
   expect(root.querySelector(".video-fallback")).toBeTruthy();
 });
+
+it.each(["live", "last_recording"] as const)("minimizes and restores the same %s video", async mode => {
+  const { root, dialog, video, button } = await mount(mode);
+  video.currentTime = 27;
+  button()!.click();
+  await flush();
+  expect(dialog.minimized).toBe(true);
+  expect(root.querySelector(".backdrop")).toBeNull();
+  expect(root.querySelector(".dialog[inert][aria-hidden=true]")).toBeTruthy();
+  expect(owner).toBe(video);
+  dialog.returnPicture();
+  await flush();
+  expect(dialog.minimized).toBe(false);
+  expect(root.querySelector(".dialog[aria-modal=true]")).toBeTruthy();
+  expect(video.isConnected).toBe(true);
+  expect(video.currentTime).toBe(27);
+  expect(exit).toHaveBeenCalledOnce();
+});
+
+it.each(["hidden", "navigation", "other dialog"])("does not reopen on PiP exit after %s", async reason => {
+  const { dialog, video, button } = await mount();
+  button()!.click();
+  await flush();
+  const url = location.href;
+  const state = history.state;
+  try {
+    if (reason === "hidden") hide(true);
+    if (reason === "navigation") history.replaceState(null, "", "/different-dashboard");
+    if (reason === "other dialog") history.replaceState({ dialog: "more-info" }, "");
+    await exit();
+    await flush();
+    hide(false);
+    await flush();
+    expect(dialog.minimized).toBe(false);
+    expect(video.isConnected).toBe(false);
+    expect(dialog.shadowRoot!.querySelector(".dialog")).toBeNull();
+    if (reason === "other dialog") expect(history.state.dialog).toBe("more-info");
+    if (reason === "navigation") expect(location.pathname).toBe("/different-dashboard");
+  } finally {
+    history.replaceState(state, "", url);
+  }
+});

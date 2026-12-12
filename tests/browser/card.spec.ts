@@ -827,6 +827,8 @@ test("keeps card and viewer geometry identical across provider profiles", async 
     if (await directRecording.count()) {
       await directRecording.evaluate((element) => {
         const video = element as HTMLVideoElement;
+        // Match the native image fixture. Metadata is ready but no video track is present.
+        Object.defineProperty(video, "readyState", { value: HTMLMediaElement.HAVE_METADATA });
         video.play = () => {
           video.dispatchEvent(new Event("play"));
           return Promise.resolve();

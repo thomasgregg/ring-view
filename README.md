@@ -232,15 +232,16 @@ Common starting points:
 
 ### Picture-in-picture
 
-Start **Live** or **Recording**. When the video is ready, select the
-picture-in-picture icon next to **Expand** or **Close**. Select it again to
-return to the same player. This works in the interactive card and expanded
-viewer on supported devices, with no new settings. The button appears only
-when the browser and the current player support it.
+On supported browsers the icon beside **Expand** or **Close** is dimmed while
+**Live** or **Recording** loads. Select it once the video is ready.
 
-The floating window can stay on top while you scroll or switch tabs. Use the
-original card for **Talk**, **Open** and **Unlock**. Switching modes, closing
-the viewer or navigating away from the card can end the floating session.
+- **Interactive card** — Select the highlighted icon again to return.
+- **Expanded viewer** — The viewer minimizes so you can use the dashboard.
+  Select **Return to viewer** on the camera card to bring back the same video.
+
+You can scroll or switch tabs while the video floats. Return to Ring View
+for **Talk**, **Open** and **Unlock**. Switching modes or leaving the dashboard
+can end the session. No new settings are required.
 [Compatibility and troubleshooting](docs/playback-and-troubleshooting.md#picture-in-picture)
 
 ### Save a snapshot

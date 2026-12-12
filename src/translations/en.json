@@ -1,4 +1,6 @@
 {
+  "viewer.pip_waiting": "Picture-in-picture available when video is ready",
+  "viewer.pip_return": "Return to viewer",
   "viewer.pip_enter": "Enter picture-in-picture",
   "viewer.pip_exit": "Exit picture-in-picture",
   "viewer.pip_failed": "Could not switch picture-in-picture mode. Try again.",

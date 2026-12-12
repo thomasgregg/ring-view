@@ -3,7 +3,6 @@ import {
   mdiBellRingOutline,
   mdiCameraOutline,
   mdiCheckCircleOutline,
-  mdiClose,
   mdiDoorClosed,
   mdiDoorOpen,
   mdiFullscreen,
@@ -26,6 +25,7 @@ import {
   RING_ALERT_DURATION_MS,
   RING_VIEW_DIALOG_TAG,
   registerActiveRingViewDialog,
+  showRingViewDialog,
   type RingViewDialogParams,
   unregisterActiveRingViewDialog,
 } from "./dialog-controller";
@@ -48,7 +48,7 @@ import type {
   RingViewRingWebRtcPlayer,
 } from "./media/ring-webrtc-player";
 import { hasRingTalkbackFallback, resolveTalkbackProvider, type ActiveTalkback } from "./media/talkback-provider";
-import { PictureInPicture } from "./media/picture-in-picture";
+import { PictureInPicture, supportsPictureInPicture } from "./media/picture-in-picture";
 import { posterUrl } from "./media/poster-provider";
 import { renderModeIcon } from "./mode-icon";
 import { dialogStyles } from "./styles";
@@ -173,6 +173,9 @@ export class RingViewDialog extends LitElement {
   @property({ type: Boolean, reflect: true }) public open = false;
   @property({ type: Boolean, reflect: true }) public inline = false;
 
+  @property({ type: Boolean, reflect: true }) public minimized = false;
+  private managedPicture = false;
+
   @state() private ringing = false;
   @state() private loadedPoster?: string;
   @state() private mode: CameraMode = "last_recording";
@@ -246,6 +249,13 @@ export class RingViewDialog extends LitElement {
 
   public showDialog(params: RingViewDialogParams): void {
     if (!this.hass) return;
+    if (params.resumePicture && this.minimizedFor(params.config)) {
+      this.setMinimized(false);
+      this.returnUrl = params.returnUrl;
+      this.syncUrl();
+      void this.updateComplete.then(() => this.focusInitialControl());
+      return;
+    }
     // Defend against matching cards that dispatch restore requests before the
     // first asynchronous Home Assistant show-dialog request finishes.
     if (params.restored && this.isOpenFor(params)) {
@@ -375,6 +385,60 @@ export class RingViewDialog extends LitElement {
     super.disconnectedCallback();
   }
 
+  public minimizedFor(config: NormalizedConfig): boolean {
+    return this.minimized && this.open && this.config?.live_entity === config.live_entity
+      && this.config.recording_entity === config.recording_entity;
+  }
+
+  public returnPicture(): void {
+    if (this.minimized && this.pip.active) void this.pip.toggle();
+  }
+
+  private setMinimized(value: boolean): void {
+    if (this.minimized === value) return;
+    this.minimized = value;
+    document.dispatchEvent(new Event("ring-view-picture-changed"));
+  }
+
+  private minimizeForPicture(): void {
+    if (this.inline || !this.open || this.minimized) return;
+    this.managedPicture = history.state?.dialog === RING_VIEW_DIALOG_TAG;
+    this.setMinimized(true);
+    // HA keeps a persistent dialog mounted. Return its history entry and
+    // keyboard focus without disposing the player or restarting the inline feed.
+    if (this.returnUrl && this.config && ringViewUrlMatchesConfig(decodeRingViewUrl(), this.config)) {
+      replaceCurrentUrl(this.returnUrl, null);
+    }
+    if (this.managedPicture) this.notifyDialogClosed();
+    if (this.opener?.isConnected) this.opener.focus({ preventScroll: true });
+  }
+
+  private leavePicture(removed: boolean): void {
+    if (!this.open) return;
+    if (this.inline) {
+      if (!this.pageUnloading && this.mediaStatus === "ready") this.updateInlineActivity();
+      return;
+    }
+    if (!this.minimized || !this.config) return;
+    // The system event has no exit reason. Never steal focus from another
+    // dashboard or dialog, nor reopen a failed or replaced camera.
+    if (removed || this.pageUnloading || document.hidden || !this.isConnected
+      || this.mediaStatus !== "ready" || currentUrl() !== this.returnUrl
+      || (history.state?.dialog && history.state.dialog !== RING_VIEW_DIALOG_TAG)) {
+      this.finishClose(false, false);
+      return;
+    }
+    if (this.managedPicture) {
+      showRingViewDialog(this.opener?.isConnected ? this.opener : this, {
+        config: this.config, mode: this.mode, opener: this.opener, resumePicture: true,
+      });
+    } else {
+      this.setMinimized(false);
+      this.syncUrl();
+      void this.updateComplete.then(() => this.focusInitialControl());
+    }
+  }
+
   private pipFeedbackTimer?: number;
   private readonly pip = new PictureInPicture(
     () => this.requestUpdate(),
@@ -383,13 +447,9 @@ export class RingViewDialog extends LitElement {
       this.cancelTalkPress();
       this.renderRoot.querySelector("ring-view-ring-webrtc-player")?.releaseMicrophone();
       this.clearViewerFeedback("pip");
+      this.minimizeForPicture();
     },
-    () => {
-      // The window can close from the OS without any visibility event.
-      if (!this.open || this.pageUnloading || this.mediaStatus !== "ready") return;
-      if (this.inline) this.updateInlineActivity();
-      else if (document.hidden) this.suspendViewer();
-    },
+    (removed) => this.leavePicture(removed),
     () => {
       this.setViewerFeedback("pip", localize(this.hass, "viewer.pip_failed"), "error");
       window.clearTimeout(this.pipFeedbackTimer);
@@ -408,9 +468,17 @@ export class RingViewDialog extends LitElement {
     this.pip.bind(native?.pictureSource ?? (video ? { video } : undefined));
   };
 
-  private renderPictureAction(): TemplateResult | typeof nothing {
-    if (!this.pip.visible || this.mediaStatus !== "ready") return nothing;
-    const label = localize(this.hass, this.pip.active ? "viewer.pip_exit" : "viewer.pip_enter");
+  private shouldShowPictureAction(): boolean {
+    if (this.mediaStatus === "ready") return this.pip.visible || this.pip.waitingForVideo;
+    return (this.mediaStatus === "pending" || this.mediaStatus === "retrying"
+      || this.mediaStatus === "playback-blocked" || this.recordingPreparationActive)
+      && supportsPictureInPicture();
+  }
+
+  private renderPictureAction(): TemplateResult {
+    const waiting = this.mediaStatus !== "ready" || !this.pip.visible;
+    const label = localize(this.hass, waiting ? "viewer.pip_waiting"
+      : this.pip.active ? "viewer.pip_exit" : "viewer.pip_enter");
     return html`
       <button
         type="button"
@@ -418,7 +486,8 @@ export class RingViewDialog extends LitElement {
         title=${label}
         aria-label=${label}
         aria-pressed=${String(this.pip.active)}
-        aria-disabled=${String(this.pip.busy)}
+        ?disabled=${waiting}
+        aria-disabled=${String(waiting || this.pip.busy)}
         @click=${() => {
           this.syncPictureSource();
           void this.pip.toggle();
@@ -448,6 +517,7 @@ export class RingViewDialog extends LitElement {
     if (entityIsUnavailable(entity) && this.mediaStatus !== "error") {
       this.clearAutomaticLiveRecovery();
       this.pip.reset();
+      if (!this.open) return;
       this.lifecycle.dispose();
       this.releaseInlineLive();
       this.session = this.lifecycle.current();
@@ -479,19 +549,22 @@ export class RingViewDialog extends LitElement {
         `calc((100dvh - 32px) * ${resolvedAspectRatio})`,
       "--ring-view-fit-mode": this.config.fit_mode,
     };
-    const showPip = this.pip.visible && this.mediaStatus === "ready";
+    const showPip = this.shouldShowPictureAction();
     const cameraActionCount = Number(this.ringing || showPip)
       + Number(this.shouldShowSnapshotAction());
 
     return html`
-      ${this.inline
+      ${this.inline || this.minimized
         ? nothing
         : html`<div class="backdrop" @pointerdown=${this.handleBackdrop}></div>`}
       <section
         class="dialog"
+        tabindex=${this.inline ? nothing : "-1"}
+        ?inert=${this.minimized}
+        aria-hidden=${this.minimized ? "true" : nothing}
         style=${styleMap(style)}
         role=${this.inline ? "region" : "dialog"}
-        aria-modal=${this.inline ? nothing : "true"}
+        aria-modal=${this.inline || this.minimized ? nothing : "true"}
         aria-labelledby=${showTitle ? "ring-view-dialog-title" : nothing}
         aria-label=${showTitle
           ? nothing
@@ -535,7 +608,7 @@ export class RingViewDialog extends LitElement {
                 ? html`
                     <div class="camera-actions">
                       ${this.renderRingIndicator()} ${this.renderSnapshotAction()}
-                      ${this.renderPictureAction()}
+                      ${showPip ? this.renderPictureAction() : nothing}
                     </div>
                   `
                 : nothing}
@@ -557,7 +630,12 @@ export class RingViewDialog extends LitElement {
                     )}
                 @click=${this.inline ? this.expand : this.close}
               >
-                ${this.icon(this.inline ? mdiFullscreen : mdiClose)}
+                ${this.inline ? this.icon(mdiFullscreen) : html`
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3.5 3.5L20.5 20.5M20.5 3.5L3.5 20.5"
+                      fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                  </svg>
+                `}
               </button>
             </div>
             ${this.renderModeSwitch()}
@@ -665,6 +743,7 @@ export class RingViewDialog extends LitElement {
         class=${classMap({
           "icon-button": true,
           "snapshot-action": true,
+          "snapshot-camera": icon === mdiCameraOutline,
           working,
           success: this.snapshotActionStatus === "success",
           error: this.snapshotActionStatus === "error",
@@ -2556,7 +2635,7 @@ export class RingViewDialog extends LitElement {
     const last = focusable[focusable.length - 1]!;
     let activeElement = this.shadowRoot?.activeElement;
     while (activeElement?.shadowRoot?.activeElement) activeElement = activeElement.shadowRoot.activeElement;
-    if (event.shiftKey && activeElement === first) {
+    if (event.shiftKey && (activeElement === first || activeElement?.classList.contains("dialog"))) {
       event.preventDefault();
       last.focus();
     } else if (!event.shiftKey && activeElement === last) {
@@ -2590,8 +2669,8 @@ export class RingViewDialog extends LitElement {
   }
 
   private focusInitialControl(): void {
-    if (this.inline) return;
-    this.renderRoot.querySelector<HTMLElement>(".close")?.focus();
+    if (this.inline || this.minimized) return;
+    this.renderRoot.querySelector<HTMLElement>(".dialog")?.focus({ preventScroll: true });
   }
 
   private attachGlobalListeners(): void {
@@ -2739,7 +2818,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private syncUrl(): void {
-    if (this.inline || !this.open || !this.config || !this.returnUrl) return;
+    if (this.inline || this.minimized || !this.open || !this.config || !this.returnUrl) return;
     const viewerUrl = createRingViewUrl(this.returnUrl, {
       liveEntity: this.config.live_entity,
       recordingEntity: this.config.recording_entity,
@@ -2754,7 +2833,9 @@ export class RingViewDialog extends LitElement {
   private finishClose(restoreFocus = true, notifyManager = true): void {
     if (!this.open) return;
     const wasInline = this.inline;
+    if (this.minimized) notifyManager = false;
     this.open = false;
+    this.setMinimized(false);
     this.pip.reset();
     this.clearAutomaticLiveRecovery();
     const opener = this.opener;
@@ -2778,7 +2859,7 @@ export class RingViewDialog extends LitElement {
     this.setRingingUntil();
     this.lastDoorbellEntity = undefined;
     this.detachGlobalListeners();
-    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    if (notifyManager && document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     if (
       notifyManager
       && returnUrl
@@ -2792,20 +2873,18 @@ export class RingViewDialog extends LitElement {
         new CustomEvent("viewer-closed", { bubbles: true, composed: true }),
       );
     }
-    if (notifyManager) {
-      this.dispatchEvent(
-        new CustomEvent("dialog-closed", {
-          detail: { dialog: RING_VIEW_DIALOG_TAG },
-          bubbles: true,
-          composed: true,
-        }),
-      );
-    }
+    if (notifyManager) this.notifyDialogClosed();
     this.config = undefined;
     this.returnUrl = undefined;
     this.inlineStarted = true;
     if (restoreFocus && opener?.isConnected) opener.focus();
     this.opener = undefined;
+  }
+
+  private notifyDialogClosed(): void {
+    this.dispatchEvent(new CustomEvent("dialog-closed", {
+      detail: { dialog: RING_VIEW_DIALOG_TAG }, bubbles: true, composed: true,
+    }));
   }
 
   private icon(path: string): TemplateResult {

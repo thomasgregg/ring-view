@@ -38,7 +38,21 @@ async function checkGeometry(page: Page, snapshot: boolean) {
       .map(rect).filter((r): r is DOMRect => Boolean(r));
     const visitor = header.parentElement?.querySelector(".visitor-action")?.getBoundingClientRect();
     const title = rect(".header-copy");
+    const glyphs = Array.from(header.querySelectorAll(".snapshot-camera, .pip-action, .close"), b => {
+      const box = b.getBoundingClientRect();
+      const path = b.querySelector("path")!;
+      const glyph = path.getBBox();
+      const matrix = path.getScreenCTM()!;
+      const center = new DOMPoint(glyph.x + glyph.width / 2, glyph.y + glyph.height / 2).matrixTransform(matrix);
+      const stroke = parseFloat(getComputedStyle(path).strokeWidth);
+      return {
+        dx: Math.abs(center.x - box.x - box.width / 2),
+        dy: Math.abs(center.y - box.y - box.height / 2),
+        width: glyph.width * matrix.a + (b.matches(".close") ? stroke : 0),
+      };
+    });
     return {
+      glyphs,
       within: buttons.every(r => r.left >= card.left && r.right <= card.right && r.top >= card.top
         && r.bottom <= (visitor?.top ?? card.bottom)),
       aligned: buttons.every(r => r.y === buttons[0]!.y && r.width === r.height && r.width === buttons[0]!.width),
@@ -54,6 +68,13 @@ async function checkGeometry(page: Page, snapshot: boolean) {
   expect(result.titleClear).toBe(true);
   expect(result.gaps.every(g => g >= 0)).toBe(true);
   expect(result.gaps.at(-1)).toBeCloseTo(8, 0);
+  if (snapshot) expect(result.gaps.at(-2)).toBeCloseTo(8, 0);
+  for (const glyph of result.glyphs) {
+    expect(glyph.dx).toBeLessThanOrEqual(0.51);
+    expect(glyph.dy).toBeLessThanOrEqual(0.51);
+    expect(glyph.width).toBeGreaterThanOrEqual(18.9);
+    expect(glyph.width).toBeLessThanOrEqual(20.5);
+  }
   expect(result.sizes[0]).toBeGreaterThanOrEqual(44);
   return result.pip;
 }
@@ -76,6 +97,11 @@ for (const [lang, label] of [["en","Enter picture-in-picture"], ["de","Bild-in-B
       }, width);
       await checkGeometry(page, true);
     }
+    await page.mouse.move(0, 0);
+    await expect.poll(() => trigger.evaluate(el =>
+      getComputedStyle(el, "::before").backgroundColor ===
+        getComputedStyle(el.closest(".header")!.querySelector(".mode-button.live")!, "::before").backgroundColor
+    )).toBe(true);
     const before = await checkGeometry(page, true);
     await page.evaluate(() => window.demoSetEntityState("binary_sensor.front_door_ding", "on"));
     await expect(page.locator(".ring-indicator")).toBeVisible();
@@ -95,38 +121,105 @@ for (const snapshot of [true, false]) {
       await page.setViewportSize({ width, height });
       await checkGeometry(page, snapshot);
     }
+    const close = page.locator(".close");
+    await expect(close).not.toBeFocused();
+    expect(await close.evaluate(b => getComputedStyle(b, "::before").boxShadow)).toBe("none");
+    await page.keyboard.press("Tab");
+    await close.focus();
+    await expect.poll(() => close.evaluate(b => getComputedStyle(b, "::before").boxShadow)).not.toBe("none");
+    const video = await page.locator("ha-camera-stream video").elementHandle();
     await page.locator(".pip-action").click();
-    await expect(page.locator(".pip-action")).toHaveAttribute("aria-pressed","true");
-    await page.locator(".pip-action").click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.locator(".backdrop")).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => Boolean(history.state?.dialog))).toBe(false);
+    await expect(page).not.toHaveURL(/ring-view-mode=/);
+    await page.getByRole("button", { name: "Return to viewer" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page).toHaveURL(/ring-view-mode=live/);
+    expect(await video!.evaluate(v => v.isConnected)).toBe(true);
+    await expect(page.locator("ha-camera-stream")).toHaveCount(1);
     await expect(page.locator(".pip-action")).toHaveAttribute("aria-pressed","false");
   });
 }
 
-test("real Chromium video enters PiP, scrolls away, then returns to the same player", async ({page, browserName}) => {
-  test.skip(browserName !== "chromium");
-  await page.goto(base + inline);
-  test.skip(!await page.evaluate(() => document.pictureInPictureEnabled), "Browser lacks system PiP");
-  await page.locator("ha-camera-stream").evaluate(async host => {
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d")!;
-    setInterval(() => ctx.fillRect(0, 0, canvas.width, canvas.height), 80);
-    const video = document.createElement("video");
-    video.playsInline = true;
-    video.muted = true;
-    video.srcObject = canvas.captureStream(10);
-    host.shadowRoot!.prepend(video);
-    await video.play();
-    document.body.style.height = "4000px";
+test("keeps all three buttons in place while connecting", async ({page}) => {
+  await page.addInitScript(() => {
+    Object.defineProperties(document, {
+      pictureInPictureEnabled: { configurable: true, value: true },
+      exitPictureInPicture: { configurable: true, value: async () => {} },
+    });
+    Object.defineProperty(HTMLVideoElement.prototype, "requestPictureInPicture", {
+      configurable: true, value: async () => {},
+    });
   });
-  const button = page.locator(".pip-action");
-  await button.click();
-  await expect(button).toHaveAttribute("aria-pressed","true");
-  const video = await page.locator("ha-camera-stream video").elementHandle();
-  await page.evaluate(() => window.scrollTo(0, 2300));
-  await expect(page.locator("ring-view")).not.toBeInViewport();
-  await expect.poll(() => video!.evaluate(v => v.matches(":picture-in-picture") && v.isConnected)).toBe(true);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await button.click();
-  await expect(button).toHaveAttribute("aria-pressed","false");
-  expect(await video!.evaluate(v => v.isConnected)).toBe(true);
+  await page.goto(base.replace("delay=0", "delay=60000") + "&snapshot_button=1");
+  await page.locator(".preview").click();
+  const pip = page.locator(".pip-action");
+  await expect(pip).toBeVisible();
+  await expect(pip).toBeDisabled();
+  const positions = () => page.locator(".header-actions button").evaluateAll(buttons =>
+    buttons.map(button => {
+      const {x, y, width, height} = button.getBoundingClientRect();
+      return [x, y, width, height];
+    }));
+  const before = await positions();
+  expect(before).toHaveLength(3);
+  await installVideo(page);
+  await page.locator("ha-camera-stream").dispatchEvent("load");
+  await expect(pip).toBeEnabled();
+  expect(await positions()).toEqual(before);
 });
+
+test("can return to an expanded stream from an interactive card", async ({page}) => {
+  await page.goto(base + inline);
+  await page.locator(".expand").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await installVideo(page);
+  await page.locator(".pip-action").click();
+  await expect.poll(() => page.evaluate(() => Boolean(history.state?.dialog))).toBe(false);
+  await page.locator(".picture-return").click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.locator(".picture-return")).toHaveCount(0);
+  await expect(page.locator("ha-camera-stream")).toHaveCount(1);
+  await page.locator(".close").click();
+  await expect(page.locator(".expand")).toBeVisible();
+  await expect(page.locator("ha-camera-stream")).toHaveCount(1);
+});
+
+for (const expanded of [true, false]) {
+  test("real Chromium PiP returns to the same player, expanded " + expanded, async ({page, browserName}) => {
+    test.skip(browserName !== "chromium");
+    await page.goto(base + (expanded ? "" : inline));
+    if (expanded) await page.locator(".preview").click();
+    test.skip(!await page.evaluate(() => document.pictureInPictureEnabled), "Browser lacks system PiP");
+    await page.locator("ha-camera-stream").evaluate(async host => {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d")!;
+      setInterval(() => ctx.fillRect(0, 0, canvas.width, canvas.height), 80);
+      const video = document.createElement("video");
+      video.playsInline = true;
+      video.muted = true;
+      video.srcObject = canvas.captureStream(10);
+      host.shadowRoot!.prepend(video);
+      await video.play();
+      document.body.style.height = "4000px";
+    });
+    const button = page.locator(".pip-action");
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed","true");
+    const video = await page.locator("ha-camera-stream video").elementHandle();
+    await page.evaluate(() => window.scrollTo(0, 2300));
+    await expect(page.locator("ring-view")).not.toBeInViewport();
+    await expect.poll(() => video!.evaluate(v => v.matches(":picture-in-picture") && v.isConnected)).toBe(true);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    if (expanded) {
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await page.evaluate(() => document.exitPictureInPicture());
+      await expect(page.getByRole("dialog")).toBeVisible();
+    } else {
+      await button.click();
+    }
+    await expect(button).toHaveAttribute("aria-pressed","false");
+    expect(await video!.evaluate(v => v.isConnected)).toBe(true);
+  });
+}

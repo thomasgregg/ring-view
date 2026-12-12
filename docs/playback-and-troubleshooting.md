@@ -45,12 +45,18 @@ Active talkback stops when the tab is hidden.
 ## Picture-in-picture
 
 Start the video, then select **Enter picture-in-picture** beside **Expand**
-or **Close**. The highlighted control returns the video to its original place.
+or **Close**. On the interactive card, select the highlighted icon to return.
+The expanded viewer minimizes and releases the dashboard. Select **Return to
+viewer** on the card to bring it back. The browser sends the same event for
+closing PiP and returning to the tab. Ring View restores the expanded viewer
+on the same visible dashboard unless another dialog is open.
 Ring View keeps the same video, sound setting and recording position. The
 browser supplies the floating window’s controls. A doorbell event never opens
 a system window automatically.
 
-- **No icon** — Wait for video, then check [player support](compatibility.md#picture-in-picture).
+- **Dimmed icon** — The player is connecting. Wait until video is ready.
+  An image-only player can lose the icon when loading finishes.
+- **No icon** — Check [player support](compatibility.md#picture-in-picture).
   If your Companion app uses a separate player, try the same dashboard in a browser.
 - **Request rejected** — Check the site’s picture-in-picture permission and
   try again directly from the card. Ordinary playback stays available.

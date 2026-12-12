@@ -16,16 +16,23 @@ async function closeWindow(video: HTMLVideoElement): Promise<void> {
   if (ownsWindow(video)) await document.exitPictureInPicture();
 }
 
+export function supportsPictureInPicture(): boolean {
+  return Boolean(document.pictureInPictureEnabled
+    && typeof document.exitPictureInPicture === "function"
+    && typeof HTMLVideoElement.prototype.requestPictureInPicture === "function");
+}
+
 export class PictureInPicture {
   private source?: PictureSource;
   private operation?: object;
   private entered = false;
   private available = false;
+  private waiting = false;
 
   constructor(
     private readonly changed: () => void,
     private readonly onEnter: () => void,
-    private readonly onLeave: () => void,
+    private readonly onLeave: (removed: boolean) => void,
     private readonly onFailure: () => void,
   ) {}
 
@@ -37,6 +44,10 @@ export class PictureInPicture {
     return this.available || this.active;
   }
 
+  get waitingForVideo(): boolean {
+    return this.waiting;
+  }
+
   get busy(): boolean {
     return this.operation !== undefined;
   }
@@ -45,7 +56,7 @@ export class PictureInPicture {
     const old = this.source?.video;
     const video = source?.video;
     if (old !== video) {
-      this.reset();
+      this.reset(Boolean(video));
       video?.addEventListener("enterpictureinpicture", this.enter);
       video?.addEventListener("leavepictureinpicture", this.leave);
       video?.addEventListener("loadedmetadata", this.refresh);
@@ -66,7 +77,11 @@ export class PictureInPicture {
       && typeof video.requestPictureInPicture === "function"
       && (this.source?.mjpeg || (video.readyState >= 1 && video.videoWidth > 0)),
     );
-    if (available === this.available) return;
+    const waiting = Boolean(!available && video?.isConnected && !video.error
+      && !video.disablePictureInPicture && !video.readyState
+      && typeof video.requestPictureInPicture === "function" && supportsPictureInPicture());
+    if (available === this.available && waiting === this.waiting) return;
+    this.waiting = waiting;
     this.available = available;
     this.changed();
   };
@@ -78,12 +93,14 @@ export class PictureInPicture {
     this.changed();
   };
 
-  private leave = (): void => {
+  private leave = (): void => this.end(false);
+
+  private end(removed: boolean): void {
     if (!this.entered) return;
     this.entered = false;
-    this.onLeave();
+    this.onLeave(removed);
     this.changed();
-  };
+  }
 
   async toggle(): Promise<void> {
     this.refresh();
@@ -116,12 +133,13 @@ export class PictureInPicture {
     }
   }
 
-  reset(): void {
+  reset(replacingVideo = false): void {
     const video = this.source?.video;
     if (!video) return;
     this.source = undefined;
     this.operation = undefined;
     this.available = false;
+    this.waiting = false;
     video.removeEventListener("enterpictureinpicture", this.enter);
     video.removeEventListener("leavepictureinpicture", this.leave);
     video.removeEventListener("loadedmetadata", this.refresh);
@@ -129,7 +147,7 @@ export class PictureInPicture {
     video.removeEventListener("emptied", this.refresh);
     video.removeEventListener("error", this.refresh);
     void closeWindow(video).catch(() => undefined);
-    this.leave();
+    this.end(!replacingVideo);
     this.changed();
   }
 }

@@ -23,12 +23,16 @@ The PiP tests simulate browser events and verify video ownership, source
 changes, error recovery, microphone cancellation and offscreen cleanup. The
 browser suite measures header alignment and tap targets with all three
 languages, optional snapshots, a ringing doorbell and narrow card widths.
-The Chromium smoke test uses a canvas video and the browser’s actual PiP API
+The tests measure painted icon centers, spacing and loading positions.
+Chromium uses a canvas video and the browser’s PiP API for both layouts
 when available.
 
 For a device check, use a recording and both Live talkback providers. Enter
 PiP from the interactive card and expanded viewer. Check mute state, scroll
 out of view, switch tabs and return. Confirm the same session continues.
+Check that the expanded viewer disappears, the dashboard responds and
+**Return to viewer** restores the same video. Close PiP with the tab hidden
+and confirm that returning to it leaves the dashboard clear.
 Exit once from the system window and once from the card. Repeat while a Talk
 permission prompt or door hold is pending. Confirm neither action continues.
 Test a second camera, a stream interruption and leaving the dashboard.

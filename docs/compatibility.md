@@ -96,8 +96,9 @@ Direct recording playback and Ring View WebRTC use the browser video API.
 
 Support varies by browser, operating system, Companion app and playback path.
 A browser may offer its own PiP control without exposing the API to a card.
-An external app player, a still image, a stream without a video track or a
-browser policy can prevent the button from appearing. No extra Ring session,
+A capable browser can show a disabled button while the player loads. The
+button disappears if the player reports only an image, no video track or an
+external app player. A browser policy can also hide the button. No extra Ring session,
 backend patch or Labs setting is required for PiP.
 
 ### Native WebRTC reconnect indicator

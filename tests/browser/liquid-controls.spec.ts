@@ -36,6 +36,9 @@ test("uses separate utility surfaces and always keeps dashboard enlarge", async 
       + "&snapshot_button=1&live_platform=generic&name=1&activity=1",
   );
   await expect(page.getByRole("img", { name: "Synthetic demo camera media" })).toBeVisible();
+  // The synthetic image-only player has no video once loading completes.
+  await expect(page.locator(".live-subtitle")).toBeAttached();
+  await expect(page.locator(".pip-action")).toHaveCount(0);
 
   const card = page.locator("ring-view");
   const modes = card.getByRole("tablist", { name: "Camera view" });
@@ -276,6 +279,9 @@ test("keeps portrait, landscape, and desktop controls in distinct stable zones",
     "mode=live&snapshot_button=1&live_platform=generic&door=1&door_action=open&name=1&activity=1",
   );
   await expect(page.getByRole("img", { name: "Synthetic demo camera media" })).toBeVisible();
+  // The synthetic image-only player has no video once loading completes.
+  await expect(page.locator(".live-subtitle")).toBeAttached();
+  await expect(page.locator(".pip-action")).toHaveCount(0);
 
   const viewports = [
     { width: 390, height: 844 },

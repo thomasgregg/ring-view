@@ -15,9 +15,12 @@ export interface RingViewDialogParams {
   ringingUntil?: number;
   returnUrl?: string;
   restored?: boolean;
+  resumePicture?: boolean;
 }
 
 interface ActiveRingViewDialog {
+  minimizedFor(config: NormalizedConfig): boolean;
+  returnPicture(): void;
   isOpenFor(params: RingViewDialogParams): boolean;
   adoptRestoredDialog(params: RingViewDialogParams): void;
 }
@@ -30,6 +33,10 @@ export function registerActiveRingViewDialog(dialog: ActiveRingViewDialog): void
 
 export function unregisterActiveRingViewDialog(dialog: ActiveRingViewDialog): void {
   if (activeRingViewDialog === dialog) activeRingViewDialog = undefined;
+}
+
+export function minimizedViewer(config: NormalizedConfig): ActiveRingViewDialog | undefined {
+  return activeRingViewDialog?.minimizedFor(config) ? activeRingViewDialog : undefined;
 }
 
 function adoptActiveRingViewDialog(params: RingViewDialogParams): boolean {

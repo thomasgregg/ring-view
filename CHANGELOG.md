@@ -2,6 +2,18 @@
 
 This changelog covers stable releases and the current beta. The [release archive](https://github.com/thomasgregg/ring-view/releases) contains the full release history.
 
+## [0.15.0-beta.2] - 2026-12-12
+
+### Picture-in-picture
+
+- Enter PiP from the expanded viewer to free up the dashboard. Select **Return to viewer** on the card to bring back the same live stream or recording. Closing PiP in a hidden tab leaves the viewer closed.
+- The PiP button now appears dimmed while the video loads on supported browsers. Its active state uses the same subtle highlight as the Live and Recording tabs.
+- Snapshot, PiP and Close share a centre line and even spacing. The larger Close icon matches the other controls. Keyboard focus remains visible without a ring around Close when the viewer opens.
+
+### Beta testing
+
+Try both the interactive card and the expanded viewer. Check that the dashboard responds during PiP and that returning preserves the recording position. [Testing guide](https://github.com/thomasgregg/ring-view/blob/v0.15.0-beta.2/docs/testing.md#picture-in-picture-checks)
+
 ## [0.15.0-beta.1] - 2026-12-12
 
 ### Picture-in-picture
