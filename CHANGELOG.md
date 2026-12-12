@@ -1,31 +1,20 @@
 # Changelog
 
-This changelog covers stable releases and the current beta. The [release archive](https://github.com/thomasgregg/ring-view/releases) contains the full release history.
+This changelog covers stable releases. The [release archive](https://github.com/thomasgregg/ring-view/releases) includes pre-releases.
 
-## [0.15.0-beta.2] - 2026-12-12
-
-### Picture-in-picture
-
-- Enter PiP from the expanded viewer to free up the dashboard. Select **Return to viewer** on the card to bring back the same live stream or recording. Closing PiP in a hidden tab leaves the viewer closed.
-- The PiP button now appears dimmed while the video loads on supported browsers. Its active state uses the same subtle highlight as the Live and Recording tabs.
-- Snapshot, PiP and Close share a centre line and even spacing. The larger Close icon matches the other controls. Keyboard focus remains visible without a ring around Close when the viewer opens.
-
-### Beta testing
-
-Try both the interactive card and the expanded viewer. Check that the dashboard responds during PiP and that returning preserves the recording position. [Testing guide](https://github.com/thomasgregg/ring-view/blob/v0.15.0-beta.2/docs/testing.md#picture-in-picture-checks)
-
-## [0.15.0-beta.1] - 2026-12-12
+## [0.15.0] - 2026-12-13
 
 ### Picture-in-picture
 
-- Start Live or Recording and select the new icon beside Expand or Close. The interactive dashboard and expanded viewer reuse the current video with both Home Assistant and Ring View WebRTC.
-- Scroll away or switch tabs while the video floats. Closing PiP restores normal background behavior. Switching modes or removing the player ends PiP.
-- Entering PiP releases the microphone and cancels a pending door hold. Talk, Open and Unlock stay in the original viewer.
-- Available in English, German and French. The button appears only on supported players and browsers. No new settings or change to the minimum Home Assistant version.
+- Keep watching Live or a recording in a floating window while you use Home Assistant. Select the picture-in-picture button beside **Expand** or **Close**. The card immediately shows **Return to viewer** and the expanded viewer minimizes.
+- Switch dashboards in the same browser tab without restarting playback from the expanded viewer. Interactive Live also keeps the same session when using Home Assistant’s native two-way audio. Other inline WebRTC players may reconnect during navigation.
+- Choose **Card appearance → Show picture-in-picture button** to control visibility in both views. The button is on by default for supported browsers and players. Set `show_pip_button: false` to hide it.
+- Entering picture-in-picture releases the microphone and cancels any unfinished door hold. Return to Ring View to use Talk, Open or Unlock.
 
-### Beta testing
+### Viewer and configuration
 
-Please try scrolling away, switching tabs and closing the floating window on your device. If something fails, include your browser or Companion app version, playback mode and talkback provider. [Testing guide](https://github.com/thomasgregg/ring-view/blob/v0.15.0-beta.1/docs/testing.md#picture-in-picture-checks)
+- Switching between Recording and Live keeps the expanded window at its original size. The smaller Close icon aligns with Snapshot and picture-in-picture, with the same button size as before.
+- The [configuration reference](https://github.com/thomasgregg/ring-view/blob/v0.15.0/docs/configuration.md#configuration-reference) lists the editor location, default and accepted values for each setting. No configuration changes are required to upgrade.
 
 ## [0.14.2] - 2026-12-12
 

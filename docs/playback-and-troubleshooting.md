@@ -69,7 +69,7 @@ It closes if playback does not resume within 30 seconds.
 
 - **Dimmed icon** — The player is connecting. Wait until video is ready.
   An image-only player can lose the icon when loading finishes.
-- **No icon** — Check [player support](compatibility.md#picture-in-picture).
+- **No icon** — Check **Card appearance → Show picture-in-picture button**, then check [player support](compatibility.md#picture-in-picture).
   If your Companion app uses a separate player, try the same dashboard in a browser.
 - **Request rejected** — Check the site’s picture-in-picture permission and
   try again directly from the card. Ordinary playback stays available.

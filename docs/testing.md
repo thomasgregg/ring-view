@@ -27,6 +27,10 @@ The tests measure painted icon centers, spacing and loading positions.
 Chromium uses a canvas video and the browser’s PiP API for both layouts
 when available.
 
+In **Card appearance**, disable **Show picture-in-picture button**. Check
+that the button disappears while loading and during playback in both views.
+Turn it back on and confirm that the other buttons stay aligned.
+
 For a device check, use a recording and both Live talkback providers. Enter
 PiP from the interactive card and expanded viewer. Check mute state, scroll
 out of view, switch tabs and return. Confirm the same session continues.
