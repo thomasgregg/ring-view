@@ -116,36 +116,33 @@ For example, you can add just the Snapshot camera and keep the official
 
 ### 24/7 recording and event playback
 
-Ring's continuous timeline is available in the Ring app. Home Assistant's
-official **Last recording** camera relies on an event with a playable clip. On
-some cameras in 24/7 mode, the newest history entry can be a timeline marker
-without ready video. Home Assistant can then leave the previous clip selected
-while its link expires. A newer event can also appear as ready before Home
-Assistant has a usable playback URL. Ring View plays the media URL exposed by
-the selected Home Assistant entity. This behavior was reported in
-[Home Assistant Ring issue #176299](https://github.com/home-assistant/core/issues/176299).
+With 24/7 recording enabled, Home Assistant’s **Last recording** camera can
+get stuck on an older clip. [Home Assistant PR #195890](https://github.com/home-assistant/core/pull/195890)
+proposes selecting the newest ready recording when the latest event has no
+playable video.
 
-If the official camera stops updating and you want to keep 24/7 recording
-enabled, try Ring-MQTT **Event Select** for recordings. Keep the official Ring
-**Live view** camera for Live and **Talk**. In **Selected event (manual)**
-mode, choose a slot such as **Ding 1**, or **Ding 1 (Transcoded)** if the direct
-clip buffers or fails to play. Ring-MQTT can provide a doorbell-press clip while
-reporting **Recording Not Found** for a motion event. Use the Ring app's
-timeline to review motion or continuous footage when an event clip is missing.
+If this happens, try Ring-MQTT **Event Select** for available clips. In
+**Selected event (manual)** mode, choose **Ding 1** for the latest doorbell
+press. Keep the official **Live view** camera for Live and Talk. Use the Ring
+app for the continuous timeline or if an event clip is missing.
 
 ## Get started
 
-You need Home Assistant **2026.7 or newer** and Ring media exposed through Home
-Assistant. For a new setup, install the official [Ring integration](https://www.home-assistant.io/integrations/ring/).
-[Ring-MQTT is optional](#when-to-add-ring-mqtt). Recording access requires a suitable Ring subscription.
-Ring View itself needs no Ring login; it uses the entities already available
-in Home Assistant.
+Ring View requires **Home Assistant 2026.7 or newer**. For a new setup, add
+the official [Ring integration](https://www.home-assistant.io/integrations/ring/)
+and sign in there. Ring View uses your existing Home Assistant entities
+without a separate Ring login. [Ring-MQTT is optional](#when-to-add-ring-mqtt).
 
-The core viewer can also use another Home Assistant recording camera when it
-exposes recorded media, and any Live camera that advertises stream support.
-Home Assistant can provide native talkback for a compatible Live entity. The
-Ring View talkback provider and optional backend patch target official Ring Live. [The provider parity guide](docs/compatibility.md#official-ring-and-ring-mqtt-sources)
-shows the exact source for every feature.
+The card requires both fields, even if you only plan to watch Live.
+
+- **Recording source** — Enable the **Last recording** camera on your Ring
+  device. Home Assistant disables it by default. Playing saved Ring videos
+  requires a Ring plan that includes recording.
+- **Live camera** — Choose **Live view**. You can watch live video without
+  a Ring subscription.
+
+[Find your camera entities](docs/configuration.md#choosing-camera-entities) ·
+[Other supported sources](docs/compatibility.md#official-ring-and-ring-mqtt-sources)
 
 [![Open Ring View in the Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=thomasgregg&repository=ring-view&category=plugin)
 
