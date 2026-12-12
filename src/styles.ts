@@ -1,5 +1,46 @@
 import { css } from "lit";
 
+const pictureStyles = css`
+  .picture-return, .picture-badge {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.48);
+  }
+
+  .picture-return {
+    inset: 0;
+    width: 100%;
+    border: 0;
+    gap: 8px;
+    padding: 12px;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .picture-return:focus-visible {
+    outline: 3px solid var(--ring-view-focus-color);
+    outline-offset: -4px;
+  }
+
+  .picture-badge {
+    inset: 10px 10px auto auto;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    pointer-events: none;
+  }
+
+  .picture-return svg, .picture-badge svg {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    fill: currentColor;
+  }
+`;
+
 export const cardStyles = css`
   :host {
     --ring-view-focus-color: rgba(255, 255, 255, 0.92);
@@ -132,44 +173,7 @@ export const cardStyles = css`
     pointer-events: none;
   }
 
-  .picture-return, .picture-badge {
-    position: absolute;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #fff;
-    background: rgba(0, 0, 0, 0.48);
-  }
-
-  .picture-return {
-    inset: 0;
-    width: 100%;
-    border: 0;
-    gap: 8px;
-    padding: 12px;
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .picture-return:focus-visible {
-    outline: 3px solid var(--ring-view-focus-color);
-    outline-offset: -4px;
-  }
-
-  .picture-badge {
-    inset: 10px 10px auto auto;
-    border-radius: 50%;
-    width: 44px;
-    height: 44px;
-    pointer-events: none;
-  }
-
-  .picture-return svg, .picture-badge svg {
-    width: 22px;
-    height: 22px;
-    flex-shrink: 0;
-    fill: currentColor;
-  }
+  ${pictureStyles}
 
   .ring-alert {
     position: absolute;
@@ -207,6 +211,17 @@ export const cardStyles = css`
 `;
 
 export const dialogStyles = css`
+  ${pictureStyles}
+
+  :host([inline]) .dialog[inert] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  :host([inline]) .picture-return {
+    background: #000;
+  }
+
   :host {
     --ring-view-control-size: 44px;
     --ring-view-primary-size: 48px;

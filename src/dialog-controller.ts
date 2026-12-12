@@ -1,4 +1,5 @@
 import type { CameraMode, NormalizedConfig } from "./types";
+import { floatingLiveFor } from "./media/inline-live";
 import { dashboardPictureFor } from "./media/dashboard-picture";
 import {
   currentUrl,
@@ -40,7 +41,7 @@ export function unregisterActiveRingViewDialog(dialog: ActiveRingViewDialog): vo
 }
 
 export function minimizedViewer(config: NormalizedConfig): PictureOwner | undefined {
-  return activeRingViewDialog?.minimizedFor(config) ? activeRingViewDialog : dashboardPictureFor(config);
+  return activeRingViewDialog?.minimizedFor(config) ? activeRingViewDialog : floatingLiveFor(config) ?? dashboardPictureFor(config);
 }
 
 function adoptActiveRingViewDialog(params: RingViewDialogParams): boolean {

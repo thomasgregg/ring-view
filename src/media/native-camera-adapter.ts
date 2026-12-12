@@ -8,6 +8,7 @@ import {
   mediaAspectRatioEvent,
 } from "../utilities/media-aspect-ratio";
 
+import { applicationRoot, InlineLive } from "./inline-live";
 import type { PictureSource } from "./picture-in-picture";
 import type { TranslationKey } from "../localize";
 import type { RingTalkbackState } from "./ring-webrtc-player";
@@ -85,6 +86,11 @@ export class RingViewNativeCameraAdapter extends LitElement {
     }
   `;
 
+  @property({ attribute: false }) public persistentLive = false;
+  private live?: InlineLive;
+  private liveListeners?: AbortController;
+  @state() private useLocalPlayer = false;
+
   @property({ attribute: false }) public stateObj?: HassEntity;
   @property({ type: Boolean }) public controls = true;
   @property({ type: Boolean }) public muted = true;
@@ -119,6 +125,22 @@ export class RingViewNativeCameraAdapter extends LitElement {
   private lastVideo?: HTMLVideoElement;
 
   public get pictureSource(): PictureSource | undefined {
+    if (this.live) {
+      const source = this.live.player.pictureSource;
+      if (!source) return;
+      const video = source.video;
+      return { video, park: () => {
+        if (!this.live?.park(video)) return false;
+        const display = this.renderRoot.querySelector("video");
+        if (display) {
+          video.muted = display.muted;
+          video.volume = display.volume;
+          display.srcObject = null;
+        }
+        this.releaseLive(true);
+        return true;
+      } };
+    }
     const host = this.eventHost as NativeStream | undefined;
     if (!host) return undefined;
     // A current HA frontend knows which of its candidate players is shown.
@@ -155,6 +177,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
   public disconnectedCallback(): void {
     this.stopTalking();
     this.unwatchConnection();
+    this.releaseLive();
     this.detachEventListeners();
     this.replaceChildren();
     super.disconnectedCallback();
@@ -162,6 +185,13 @@ export class RingViewNativeCameraAdapter extends LitElement {
 
   protected render() {
     if (!this.nativeAvailable || !this.stateObj) return nothing;
+    if (this.persistentLive && !this.useLocalPlayer && applicationRoot()) {
+      return html`<video autoplay playsinline disablepictureinpicture
+        style="display:block;width:100%;height:100%;object-fit:${this.fitMode}"
+        .muted=${this.muted} ?controls=${this.controls}
+        @click=${this.handleSurfaceClick}
+        @loadedmetadata=${this.displayReady} @resize=${this.displayReady}></video>`;
+    }
     return keyed(this.streamGeneration, html`
       <ha-camera-stream
         .stateObj=${this.stateObj}
@@ -180,6 +210,66 @@ export class RingViewNativeCameraAdapter extends LitElement {
     `);
   }
 
+  private releaseLive(parked = false): void {
+    this.liveListeners?.abort();
+    this.liveListeners = undefined;
+    if (!parked) this.live?.close();
+    this.live = undefined;
+    const display = this.renderRoot.querySelector("video");
+    if (display) display.srcObject = null;
+  }
+
+  private displayReady = (event: Event): void => {
+    const display = event.currentTarget as HTMLVideoElement;
+    if (!this.live || !display.videoWidth) return;
+    this.reportMediaAspectRatio(display);
+    this.handleReady();
+    this.live.player.reportTalkback();
+  };
+
+  private syncDisplay = (): void => {
+    const player = this.live?.player;
+    const display = this.renderRoot.querySelector("video");
+    if (!player || !display) return;
+    if (player.streamType && player.streamType !== "web_rtc") {
+      this.releaseLive();
+      this.useLocalPlayer = true;
+      return;
+    }
+    const source = player.pictureSource?.video;
+    if (source?.srcObject && display.srcObject !== source.srcObject) {
+      // Only the visible controls should play audio. The HA video handles
+      // sound itself once its dashboard has been removed.
+      source.muted = true;
+      display.srcObject = source.srcObject;
+    }
+    this.notifyVideoChange();
+  };
+
+  private attachLive(root: ShadowRoot): void {
+    if (!this.stateObj) return;
+    if (!this.live) {
+      this.live = InlineLive.acquire(this.stateObj.entity_id, this.connection);
+      const player = this.live.player;
+      this.liveListeners = new AbortController();
+      const options = { signal: this.liveListeners.signal };
+      for (const name of ["native-video-changed", "native-media-ready", "ring-view-media-aspect-ratio", "native-stream-type"]) {
+        player.addEventListener(name, this.syncDisplay, options);
+      }
+      for (const name of ["native-live-resume", "native-media-error", "native-media-capabilities", "ring-talkback-state"]) {
+        player.addEventListener(name, event => {
+          this.dispatchEvent(new CustomEvent(name, { detail: (event as CustomEvent).detail }));
+        }, options);
+      }
+    }
+    const player = this.live.player;
+    player.nativeTalkback = this.nativeTalkback;
+    player.stateObj = this.stateObj;
+    player.connection = this.connection;
+    if (!player.isConnected) root.append(player);
+    this.syncDisplay();
+  }
+
   private handleCameraCapabilities = (event: CustomEvent): void => {
     if (!this.nativeTalkback) return;
     this.nativeCapability = event.detail?.capabilities?.two_way_audio === true;
@@ -188,9 +278,10 @@ export class RingViewNativeCameraAdapter extends LitElement {
   };
 
   private handleStreamType = (event: CustomEvent): void => {
+    this.streamType = event.detail?.type;
+    this.dispatchEvent(new Event("native-stream-type"));
     this.notifyVideoChange();
     if (!this.nativeTalkback) return;
-    this.streamType = event.detail?.type;
     if (this.streamType !== "web_rtc") this.stopTalking();
     this.reportTalkback();
   };
@@ -232,6 +323,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
   }
 
   public startTalking(): void {
+    if (this.live) return this.live.player.startTalking();
     if (!this.nativeTalkback || !this.isConnected || document.hidden || this.holding
       || this.micInUse() || !this.talkbackState().ready) return;
     const stream = this.renderRoot.querySelector<NativeMicrophone>("ha-camera-stream");
@@ -259,6 +351,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
   }
 
   public stopTalking(): void {
+    if (this.live) return this.live.player.stopTalking();
     this.holding = false;
     this.releaseGeneration++;
     if (this.micInUse()) {
@@ -280,6 +373,13 @@ export class RingViewNativeCameraAdapter extends LitElement {
   };
 
   protected updated(): void {
+    if (!this.isConnected) return;
+    const root = this.persistentLive && !this.useLocalPlayer && applicationRoot();
+    if (root && this.renderRoot.querySelector("video")) {
+      this.attachLive(root);
+      return;
+    }
+    if (this.live) this.releaseLive();
     if (this.nativeTalkback && this.connection !== this.watchedConnection) {
       const replaced = Boolean(this.watchedConnection);
       this.unwatchConnection();
@@ -440,8 +540,8 @@ export class RingViewNativeCameraAdapter extends LitElement {
   }
 
   private handleSurfaceClick = (event: MouseEvent): void => {
-    if (!this.passiveSurface || event.detail === 0 || !this.eventHost) return;
-    const rect = this.eventHost.getBoundingClientRect();
+    if (!this.passiveSurface || event.detail === 0) return;
+    const rect = (this.eventHost ?? this).getBoundingClientRect();
     const controlStripHeight = this.controls ? 64 : 0;
     if (event.clientY >= rect.bottom - controlStripHeight) return;
     event.preventDefault();

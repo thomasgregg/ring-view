@@ -386,3 +386,18 @@ it("returns through the dialog manager without starting another stream", async (
   await vi.waitFor(() => expect(history.state?.dialog).toBeUndefined());
   expect(TestCameraStream.active).toBe(0);
 });
+
+it("immediately replaces inline controls with Return to viewer without unloading the video", async () => {
+  const { root, video, button } = await mount("live", true);
+  button()!.click();
+  await flush();
+  expect(root.querySelector(".dialog")!.hasAttribute("inert")).toBe(true);
+  const back = root.querySelector<HTMLButtonElement>(".picture-return")!;
+  expect(back.textContent).toContain("Return to viewer");
+  back.click();
+  await flush();
+  expect(owner).toBeUndefined();
+  expect(video.isConnected).toBe(true);
+  expect(root.querySelector(".dialog")!.hasAttribute("inert")).toBe(false);
+  expect(root.querySelector(".picture-return")).toBeNull();
+});

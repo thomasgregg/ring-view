@@ -400,7 +400,7 @@ export class RingViewDialog extends LitElement {
   }
 
   public returnPicture(): void {
-    if (this.minimized && this.pip.active) void this.pip.toggle();
+    if ((this.inline || this.minimized) && this.pip.active) void this.pip.toggle();
   }
 
   private setMinimized(value: boolean): void {
@@ -558,6 +558,7 @@ export class RingViewDialog extends LitElement {
         `calc((100dvh - 32px) * ${resolvedAspectRatio})`,
       "--ring-view-fit-mode": this.config.fit_mode,
     };
+    const inlinePicture = this.inline && this.pip.active;
     const showPip = this.shouldShowPictureAction();
     const cameraActionCount = Number(this.ringing || showPip)
       + Number(this.shouldShowSnapshotAction());
@@ -569,8 +570,8 @@ export class RingViewDialog extends LitElement {
       <section
         class="dialog"
         tabindex=${this.inline ? nothing : "-1"}
-        ?inert=${this.minimized}
-        aria-hidden=${this.minimized ? "true" : nothing}
+        ?inert=${this.minimized || inlinePicture}
+        aria-hidden=${this.minimized || inlinePicture ? "true" : nothing}
         style=${styleMap(style)}
         role=${this.inline ? "region" : "dialog"}
         aria-modal=${this.inline || this.minimized ? nothing : "true"}
@@ -641,7 +642,7 @@ export class RingViewDialog extends LitElement {
               >
                 ${this.inline ? this.icon(mdiFullscreen) : html`
                   <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M3.5 3.5L20.5 20.5M20.5 3.5L3.5 20.5"
+                    <path d="M5 5L19 19M19 5L5 19"
                       fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
                   </svg>
                 `}
@@ -655,6 +656,11 @@ export class RingViewDialog extends LitElement {
           ${this.statusAnnouncement}
         </div>
       </section>
+      ${inlinePicture ? html`
+        <button type="button" class="picture-return" @click=${this.returnPicture}>
+          ${this.icon(mdiPictureInPictureBottomRightOutline)}
+          <span>${localize(this.hass, "viewer.pip_return")}</span>
+        </button>` : nothing}
     `;
   }
 
@@ -1524,6 +1530,7 @@ export class RingViewDialog extends LitElement {
                         .stateObj=${entity}
                         .connection=${this.hass?.connection}
                         @native-live-resume=${this.handleLiveResumeRequired}
+                        .persistentLive=${this.inline && this.mode === "live" && this.activeTalkback === "home_assistant"}
                         .nativeTalkback=${this.activeTalkback === "home_assistant"}
                         @ring-talkback-state=${this.handleTalkbackState}
                         .controls=${true}

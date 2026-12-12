@@ -6,6 +6,7 @@ export interface PictureSource {
   video: HTMLVideoElement;
   request?: () => Promise<void>;
   mjpeg?: boolean;
+  park?: () => boolean;
 }
 
 // The document reports the outer shadow host, which may contain several cards.
@@ -107,6 +108,10 @@ export class PictureInPicture {
   }
 
   handoff(entity: HassEntity, connection: HomeAssistant["connection"], label: string): void {
+    if (this.source && ownsWindow(this.source.video) && this.source.park?.()) {
+      this.reset(false, true);
+      return;
+    }
     if (this.dashboard?.handoff(entity, connection, label)) this.dashboard = undefined;
   }
 
@@ -118,7 +123,7 @@ export class PictureInPicture {
     const operation = this.operation = {};
     this.changed();
     try {
-      const api = inlineLive && !source.mjpeg ? documentPictureFor(video) : undefined;
+      const api = inlineLive && !source.park && !source.mjpeg ? documentPictureFor(video) : undefined;
       if (this.dashboard) {
         this.dashboard.close();
       } else if (this.active) {
@@ -162,7 +167,7 @@ export class PictureInPicture {
     }
   }
 
-  reset(replacingVideo = false): void {
+  reset(replacingVideo = false, parked = false): void {
     const video = this.source?.video;
     if (!video) return;
     this.source = undefined;
@@ -175,7 +180,7 @@ export class PictureInPicture {
     video.removeEventListener("resize", this.refresh);
     video.removeEventListener("emptied", this.refresh);
     video.removeEventListener("error", this.refresh);
-    void closeWindow(video).catch(() => undefined);
+    if (!parked) void closeWindow(video).catch(() => undefined);
     this.end(!replacingVideo);
     this.dashboard?.close();
     this.dashboard = undefined;
