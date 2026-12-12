@@ -197,6 +197,7 @@
   "viewer.retrying_live": "Reconnexion au direct…",
   "talkback.connecting": "Connexion à la vidéo et au flux audio entrant.",
   "talkback.connecting_short": "Connexion…",
+  "talkback.requesting_short": "Micro…",
   "talkback.requesting_microphone": "Demande d’accès au micro",
   "talkback.talk_short": "Parler",
   "talkback.hold_to_talk": "Maintenir pour parler",

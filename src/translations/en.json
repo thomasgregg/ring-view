@@ -197,6 +197,7 @@
   "viewer.retrying_live": "Reconnecting live view…",
   "talkback.connecting": "Connecting video and incoming audio.",
   "talkback.connecting_short": "Connecting…",
+  "talkback.requesting_short": "Mic…",
   "talkback.requesting_microphone": "Requesting microphone",
   "talkback.talk_short": "Talk",
   "talkback.hold_to_talk": "Hold to talk",

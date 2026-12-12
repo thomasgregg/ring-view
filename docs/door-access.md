@@ -38,9 +38,12 @@ Tooltips and screen readers give the full instructions for each action.
 - Each control owns its complete glass surface and inset interaction state, so
   hover, keyboard focus, active Talk, and door progress remain clearly
   associated with the correct action.
-- Talk remains neutral and becomes red only while audio is transmitted. Door
-  progress reveals a fixed warm surface from left to right with a straight
-  moving edge, then briefly becomes green on success.
+- Each button fits its translated text. Both use 16 pixels of padding on
+  each side, reduced to 10 on dashboard cards 320–343 pixels wide. Talk
+  reserves space for the longer of its idle and transmitting labels.
+- Active Talk and the door confirmation fill use your Home Assistant theme’s
+  primary color. Door progress moves from left to right. Green indicates
+  success and red indicates an error.
 - Both actions keep a 48-pixel target in desktop, landscape, and portrait views.
   Their outer geometry never changes during a press or hold.
 - If only one action is shown, it remains centered as one independent control.

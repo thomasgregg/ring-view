@@ -60,6 +60,7 @@ export function localizeHaOrFallback(
 // Status messages retain their own wording, even when the action is disabled.
 const shortActions: Partial<Record<TranslationKey, TranslationKey>> = {
   "talkback.hold_to_talk": "talkback.talk_short",
+  "talkback.requesting_microphone": "talkback.requesting_short",
   "talkback.release_to_stop": "talkback.release_short",
   "door.hold_to_open": "door.open_short",
   "door.open": "door.open_short",

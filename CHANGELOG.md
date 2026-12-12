@@ -4,6 +4,11 @@ This changelog covers stable releases. The [release archive](https://github.com/
 
 ## [Unreleased]
 
+### Changed
+
+- Talk and door buttons now fit their translated labels with matching padding. Talk reserves space for Release so neither button moves when the microphone turns on.
+- Active Talk and the door confirmation fill now use the Home Assistant theme’s primary color. Success stays green and errors stay red.
+
 ## [0.14.1] - 2026-12-12
 
 ### Shorter camera controls

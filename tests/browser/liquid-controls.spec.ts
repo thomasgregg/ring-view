@@ -129,11 +129,12 @@ test("keeps the door target stable while a straight-edged hold fill advances", a
   const dock = page.locator(".visitor-action-dock");
   await expect(door).toBeEnabled();
 
+  await page.evaluate(() => document.documentElement.style.setProperty("--primary-color", "#7042bb"));
   const initialBox = await door.boundingBox();
-  expect(initialBox?.width).toBe(168);
+  expect(initialBox?.width).toBeGreaterThan(48);
   expect(initialBox?.height).toBe(48);
   const dockBox = await dock.boundingBox();
-  expect(dockBox?.width).toBe(168);
+  expect(dockBox?.width).toBe(initialBox?.width);
   expect(dockBox?.height).toBe(48);
   await expect(dock).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(door).toHaveCSS("background-color", "rgba(0, 0, 0, 0.3)");
@@ -146,7 +147,8 @@ test("keeps the door target stable while a straight-edged hold fill advances", a
   await page.mouse.down();
   await page.waitForTimeout(650);
   const progress = await pseudoStyle(door, "::after");
-  expect(progress.width).toBe("160px");
+  expect(Number.parseFloat(progress.width ?? "0")).toBeCloseTo(initialBox.width - 8, 0);
+  expect(progress.backgroundColor).toBe("rgb(112, 66, 187)");
   expect(progress.borderTopLeftRadius).toBe("20px");
   expect(progress.borderTopRightRadius).toBe("20px");
   const clipped = (progress.clipPath ?? "").match(
@@ -155,7 +157,7 @@ test("keeps the door target stable while a straight-edged hold fill advances", a
   expect(clipped).not.toBeNull();
   expect(Number(clipped?.[1])).toBeGreaterThan(10);
   expect(Number(clipped?.[1])).toBeLessThan(90);
-  expect((await door.boundingBox())?.width).toBe(168);
+  expect(await door.boundingBox()).toEqual(initialBox);
   await page.mouse.up();
   expect(await page.evaluate(() => window.demoDoorCalls ?? [])).toHaveLength(0);
 });
@@ -193,7 +195,7 @@ test("reveals icon-only door progress inside its fixed inner circle", async ({
   expect(await page.evaluate(() => window.demoDoorCalls ?? [])).toHaveLength(0);
 });
 
-test("uses a red Talk state without changing the native video controls", async ({
+test("uses the theme primary color for Talk without moving the button or changing video controls", async ({
   page,
 }) => {
   await page.goto("/tests/fixtures/recovery.html");
@@ -205,6 +207,7 @@ test("uses a red Talk state without changing the native video controls", async (
   await expect(video).toBeVisible();
   expect(await video.evaluate((element: HTMLVideoElement) => element.controls)).toBe(true);
 
+  await page.evaluate(() => document.documentElement.style.setProperty("--primary-color", "#7042bb"));
   const box = await talk.boundingBox();
   if (!box) throw new Error("Talk target geometry unavailable");
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
@@ -214,8 +217,8 @@ test("uses a red Talk state without changing the native video controls", async (
   await expect(talk.locator("span")).toHaveText("Release");
   await page.waitForTimeout(180);
   expect((await pseudoStyle(talk, "::before")).backgroundColor)
-    .toBe("rgba(255, 59, 48, 0.9)");
-  expect((await talk.boundingBox())?.height).toBe(48);
+    .toBe("rgb(112, 66, 187)");
+  expect(await talk.boundingBox()).toEqual(box);
 
   await page.mouse.up();
   await expect(talk).toHaveAttribute("aria-pressed", "false");
@@ -432,7 +435,7 @@ test("honors reduced motion while preserving complete hold feedback", async ({ p
     await page.mouse.down();
     const progress = await pseudoStyle(door, "::after");
     expect(progress.animationName).toBe("none");
-    expect(Number.parseFloat(progress.width ?? "0")).toBe(iconOnly ? 40 : 160);
+    expect(Number.parseFloat(progress.width ?? "0")).toBeCloseTo(box.width - 8, 0);
     expect(progress.clipPath).toBe("inset(0px)");
     await page.mouse.up();
     expect(await page.evaluate(() => window.demoDoorCalls ?? [])).toHaveLength(0);

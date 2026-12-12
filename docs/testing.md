@@ -49,8 +49,9 @@ Browser tests check that **Talk**, **Open** and **Unlock** fit in English, Germa
 
 The browser suite additionally covers the unobstructed on-demand image start
 surface, automatic starts, door-location and Live-readiness gating, separate
-Talk and door controls, labelled and icon-only presentation, fixed inline action
-sizing across card widths, narrow-card label removal, door hold progress,
+Talk and door controls, labelled and icon-only presentation, equal padding across
+content-sized buttons, stable positions while requesting the microphone and
+speaking, narrow-card label removal, theme colors for Talk and door progress,
 reduced motion, inert edit previews, duplicate inline cards, and
 inline-to-fullscreen handoff without overlapping streams. It also checks
 activity placement with and without a camera name, long and localized relative

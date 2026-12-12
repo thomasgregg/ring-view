@@ -167,10 +167,49 @@ export const cardStyles = css`
   }
 `;
 
+// Reserve the wider translated label in the same grid cell as the centered
+// icon and text. The hidden row has no height and adapts to font changes.
+export const talkButtonStyles = css`
+  button[data-talk] {
+    display: inline-grid;
+    grid-template-columns: minmax(0, auto);
+    align-items: center;
+  }
+
+  button[data-talk]::after {
+    content: attr(data-talk) "\\A" attr(data-release);
+    white-space: pre;
+    grid-area: 1 / 1;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    padding-inline-start: calc(var(--action-icon-size, 23px) + var(--action-gap, 8px));
+  }
+
+  .talk-content {
+    grid-area: 1 / 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--action-gap, 8px);
+  }
+
+  .talk-content > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+`;
+
 export const dialogStyles = css`
+  ${talkButtonStyles}
+
   :host {
     --ring-view-control-size: 44px;
     --ring-view-primary-size: 48px;
+    --ring-view-action-color: var(--primary-color, #03a9f4);
+    --ring-view-action-text: var(--text-primary-color, #fff);
     --ring-view-control-surface: rgba(0, 0, 0, 0.3);
     --ring-view-control-lift-top: rgba(255, 255, 255, 0.08);
     --ring-view-control-lift-bottom: rgba(255, 255, 255, 0.045);
@@ -599,13 +638,13 @@ export const dialogStyles = css`
     height: var(--ring-view-primary-size);
     min-height: var(--ring-view-primary-size);
     display: inline-flex;
-    min-width: 112px;
+    min-width: var(--ring-view-primary-size);
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    /* Center the icon and verb together. Reserve the same minimum inset
-       for both actions, including longer labels such as Déverrouiller. */
-    padding: 0 8px;
+    --action-gap: 8px;
+    --action-icon-size: 23px;
+    gap: var(--action-gap);
+    padding: 0 16px;
     overflow: hidden;
     border: 0;
     border-radius: 999px;
@@ -677,32 +716,23 @@ export const dialogStyles = css`
   }
 
   .visitor-action svg {
-    width: 23px;
-    height: 23px;
+    width: var(--action-icon-size);
+    height: var(--action-icon-size);
     flex: 0 0 auto;
   }
 
-  .talk-action.active::before {
-    background: rgba(255, 59, 48, 0.82);
+  .talk-action.active {
+    color: var(--ring-view-action-text);
   }
 
-  .talk-action.active:hover::before {
-    background: rgba(255, 59, 48, 0.9);
-  }
-
-  .talk-action {
-    width: 142px;
-    max-width: 142px;
+  .visitor-action.talk-action.active::before,
+  .visitor-action.talk-action.active:hover::before,
+  .visitor-action.door-action.working::before {
+    background: var(--ring-view-action-color);
   }
 
   .door-action svg {
     color: #fff;
-  }
-
-  .door-action {
-    width: 168px;
-    min-width: 168px;
-    max-width: 168px;
   }
 
   .visitor-action-dock.icon-only .visitor-action {
@@ -757,7 +787,7 @@ export const dialogStyles = css`
     z-index: 1;
     width: auto;
     border-radius: calc((var(--ring-view-primary-size) - 8px) / 2);
-    background: rgba(255, 176, 32, 0.58);
+    background: var(--ring-view-action-color);
     clip-path: inset(0 100% 0 0);
     pointer-events: none;
   }
@@ -766,11 +796,16 @@ export const dialogStyles = css`
     animation: door-hold 1600ms linear forwards;
   }
 
+  .door-action.holding {
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  }
+
   .door-action.working {
-    color: #ffe0a4;
+    color: var(--ring-view-action-text);
   }
 
   .door-action.working svg {
+    color: currentColor;
     animation: spin 0.85s linear infinite;
   }
 
@@ -1076,7 +1111,7 @@ export const dialogStyles = css`
     }
 
     .visitor-action {
-      gap: 7px;
+      --action-gap: 7px;
       font-size: 14px;
     }
   }
@@ -1164,7 +1199,7 @@ export const dialogStyles = css`
 
   @media (max-width: 340px) {
     .visitor-action {
-      gap: 6px;
+      --action-gap: 6px;
       font-size: 13px;
     }
   }
@@ -1181,7 +1216,9 @@ export const dialogStyles = css`
       padding-inline: 8px;
     }
 
-    .visitor-action > span {
+    .visitor-action > span,
+    .talk-content > span,
+    button[data-talk]::after {
       display: none;
     }
 
@@ -1260,8 +1297,15 @@ export const dialogStyles = css`
       color: HighlightText;
     }
 
+    .visitor-action.talk-action.active,
+    .visitor-action.door-action.working {
+      color: HighlightText;
+    }
+
     .mode-button[aria-selected="true"]::before,
-    .talk-action.active::before,
+    .visitor-action.talk-action.active::before,
+    .visitor-action.talk-action.active:hover::before,
+    .visitor-action.door-action.working::before,
     .door-action.holding::after {
       background: Highlight;
       forced-color-adjust: none;
@@ -1409,6 +1453,13 @@ export const dialogStyles = css`
     flex: 0 0 auto;
   }
 
+  /* A narrow dashboard column can still use the desktop font size. */
+  @container ring-view-inline (min-width: 320px) and (width < 344px) {
+    :host([inline]) .visitor-action-dock:not(.icon-only) .visitor-action {
+      padding-inline: 10px;
+    }
+  }
+
   @container ring-view-inline (max-width: 319px) {
     :host([inline]) .visitor-action {
       width: var(--ring-view-primary-size);
@@ -1418,7 +1469,9 @@ export const dialogStyles = css`
       padding-inline: 8px;
     }
 
-    :host([inline]) .visitor-action > span {
+    :host([inline]) .visitor-action > span,
+    :host([inline]) .talk-content > span,
+    :host([inline]) button[data-talk]::after {
       display: none;
     }
   }

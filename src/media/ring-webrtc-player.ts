@@ -4,6 +4,7 @@ import { classMap } from "lit/directives/class-map.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { customElement, property, state } from "lit/decorators.js";
 import { actionLabels, localize } from "../localize";
+import { talkButtonStyles } from "../styles";
 import type { FitMode, HomeAssistant } from "../types";
 import {
   aspectRatioFromMedia,
@@ -55,7 +56,11 @@ function describeMicrophoneError(hass: HomeAssistant | undefined, error: unknown
 @customElement("ring-view-ring-webrtc-player")
 export class RingViewRingWebRtcPlayer extends LitElement {
   public static styles = css`
+    ${talkButtonStyles}
+
     :host {
+      --action-icon-size: 23px;
+      --action-gap: 8px;
       position: absolute;
       inset: 0;
       display: block;
@@ -117,15 +122,19 @@ export class RingViewRingWebRtcPlayer extends LitElement {
       outline-offset: 3px;
     }
 
+    button.talk-button {
+      height: 48px;
+    }
+
     button.talk-button.active {
-      border-color: var(--error-color, #db4437);
-      background: var(--error-color, #db4437);
-      transform: scale(0.98);
+      color: var(--text-primary-color, #fff);
+      border-color: var(--primary-color, #03a9f4);
+      background: var(--primary-color, #03a9f4);
     }
 
     svg {
-      width: 21px;
-      height: 21px;
+      width: var(--action-icon-size);
+      height: var(--action-icon-size);
       flex: 0 0 auto;
       fill: currentColor;
     }
@@ -187,11 +196,6 @@ export class RingViewRingWebRtcPlayer extends LitElement {
       }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      button.talk-button.active {
-        transform: none;
-      }
-    }
   `;
 
   @property({ attribute: false }) public hass?: HomeAssistant;
@@ -328,6 +332,8 @@ export class RingViewRingWebRtcPlayer extends LitElement {
         <button
           class=${classMap({ "talk-button": true, active: talking })}
           type="button"
+          data-talk=${localize(this.hass, "talkback.talk_short")}
+          data-release=${localize(this.hass, "talkback.release_short")}
           aria-label=${buttonLabel.full}
           title=${buttonLabel.full}
           aria-pressed=${String(talking)}
@@ -339,8 +345,10 @@ export class RingViewRingWebRtcPlayer extends LitElement {
           @keydown=${this.handleTalkKeyDown}
           @keyup=${this.handleTalkKeyUp}
         >
-          ${this.icon(talking ? mdiMicrophone : mdiMicrophoneOff)}
-          <span>${buttonLabel.visible}</span>
+          <div class="talk-content">
+            ${this.icon(talking ? mdiMicrophone : mdiMicrophoneOff)}
+            <span>${buttonLabel.visible}</span>
+          </div>
         </button>
       </div>` : nothing}
       ${!this.externalControls && this.statusMessage && !this.playbackBlocked

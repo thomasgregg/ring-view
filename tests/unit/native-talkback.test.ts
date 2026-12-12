@@ -194,6 +194,7 @@ describe("native Hold to talk in the viewer", () => {
     press();
     await dialog.updateComplete;
     expect(button.getAttribute("aria-label")).toBe("Requesting microphone");
+    expect(button.querySelector(".talk-content > span")?.textContent).toBe("Mic…");
     expect(button.getAttribute("aria-pressed")).toBe("false");
     player.completePermission();
     await dialog.updateComplete;

@@ -197,6 +197,7 @@
   "viewer.retrying_live": "Live-Ansicht wird erneut verbunden…",
   "talkback.connecting": "Video und eingehendes Audio werden verbunden.",
   "talkback.connecting_short": "Verbindung wird hergestellt…",
+  "talkback.requesting_short": "Mikro…",
   "talkback.requesting_microphone": "Mikrofon wird angefordert",
   "talkback.talk_short": "Sprechen",
   "talkback.hold_to_talk": "Zum Sprechen halten",

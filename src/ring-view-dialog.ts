@@ -807,6 +807,8 @@ export class RingViewDialog extends LitElement {
                     active: this.talkbackTalking,
                   })}
                   type="button"
+                  data-talk=${showActionButtonLabels ? localize(this.hass, "talkback.talk_short") : nothing}
+                  data-release=${showActionButtonLabels ? localize(this.hass, "talkback.release_short") : nothing}
                   aria-label=${talk.full}
                   title=${talk.full}
                   aria-pressed=${String(this.talkbackTalking)}
@@ -820,10 +822,10 @@ export class RingViewDialog extends LitElement {
                   @keyup=${this.handleTalkKeyUp}
                   @blur=${this.handleTalkButtonBlur}
                 >
-                  ${this.icon(this.talkbackTalking ? mdiMicrophone : mdiMicrophoneOff)}
-                  ${showActionButtonLabels
-                    ? html`<span>${talk.visible}</span>`
-                    : nothing}
+                  <div class="talk-content">
+                    ${this.icon(this.talkbackTalking ? mdiMicrophone : mdiMicrophoneOff)}
+                    ${showActionButtonLabels ? html`<span>${talk.visible}</span>` : nothing}
+                  </div>
                 </button>
               `
             : nothing}

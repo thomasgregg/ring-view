@@ -253,7 +253,7 @@ Ring View can use Home Assistant’s own two-way audio on a compatible Live came
 
 1. While two-way audio is a Labs preview, open **Settings → System → Labs** in Home Assistant and turn on **Two-way audio**. [Open Labs](https://my.home-assistant.io/redirect/labs/)
 2. Edit the Ring View card. Under **Live camera**, select the official Ring **Live view** entity. Expand **Fullscreen viewer**, turn on **Enable two-way audio**, leave **Talkback provider** on **Automatic**, and save.
-3. Open or reopen **Live** over HTTPS. Press and hold **Talk** and allow microphone access if prompted. When the button turns red, speak. Release to stop. If granting permission interrupted the hold, press again.
+3. Open or reopen **Live** over HTTPS. Press and hold **Talk** and allow microphone access if prompted. Start speaking when **Release** or the active microphone icon appears. Release to stop. If granting permission interrupted the hold, press again.
 
 **What Automatic does.** Each time Live starts, the card checks the selected camera and the Home Assistant player. If they support native two-way audio over WebRTC, Home Assistant handles the microphone. If that check fails on an official Ring Live camera, including with Labs off or on HA 2026.7–2026.11, the card uses Ring View’s own player. A one-way Ring-MQTT RTSP feed continues with video and incoming audio where available.
 
@@ -261,10 +261,13 @@ Ring View can use Home Assistant’s own two-way audio on a compatible Live came
 
 ### Add Talk or door access
 
-Talk and door access sit together as independent, fully rounded controls with
-48-pixel touch targets. Talk becomes red only while audio is being transmitted.
-A door action fills from left to right during its 1.6-second confirmation and
-stays the same size throughout the hold.
+**Talk**, **Open** and **Unlock** fit their translated labels with matching
+padding and a 48-pixel height. **Talk** reserves room for **Release** so the
+buttons stay in place while you speak.
+
+The active microphone and door confirmation use your Home Assistant theme’s
+primary color. Hold **Open** or **Unlock** until the fill reaches the right
+edge (1.6 seconds by default).
 
 For more compact buttons, turn off **Card appearance → Show Talk and door button text**.
 Talk and door actions then remain 48-pixel controls with icons, hover labels,

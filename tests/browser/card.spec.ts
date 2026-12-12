@@ -497,10 +497,11 @@ test("keeps the inline action dock consistently sized across card widths", async
   expect(narrow.dockWidth).toBe(104);
   expect(narrow.gap).toBe(8);
   expect(compact.labelDisplay).not.toBe("none");
-  expect(compact.talkWidth).toBe(142);
-  expect(compact.doorWidth).toBe(168);
-  expect(compact.dockWidth).toBe(318);
-  expect(compact.gap).toBe(8);
+  expect(compact.talkWidth).toBeGreaterThan(48);
+  expect(compact.doorWidth).toBeGreaterThan(48);
+  expect(compact.dockWidth).toBeCloseTo(compact.talkWidth + compact.doorWidth + 8, 0);
+  expect(compact.dockWidth).toBeLessThanOrEqual(360);
+  expect(compact.gap).toBeCloseTo(8, 0);
   expect(compact.height).toBeGreaterThanOrEqual(44);
   expect(roomy.font).toBe(compact.font);
   expect(roomy.height).toBe(compact.height);
@@ -959,14 +960,17 @@ test("renders labelled Talk and door access as independent action pills", async 
   if (!talkBox || !doorBox) throw new Error("Action button geometry unavailable");
   expect(talkBox.height).toBe(48);
   expect(doorBox.height).toBe(48);
-  expect(talkBox.width).toBe(142);
-  expect(doorBox.width).toBe(168);
-  expect(doorBox.x - (talkBox.x + talkBox.width)).toBe(8);
+  expect(talkBox.width).toBeGreaterThan(doorBox.width);
+  for (const control of [talk, door]) {
+    await expect(control).toHaveCSS("padding-left", "16px");
+    await expect(control).toHaveCSS("padding-right", "16px");
+  }
+  expect(doorBox.x - (talkBox.x + talkBox.width)).toBeCloseTo(8, 0);
 
   const dockBox = await dock.boundingBox();
   const viewport = page.viewportSize();
   if (!dockBox || !viewport) throw new Error("Action dock geometry unavailable");
-  expect(dockBox.width).toBe(318);
+  expect(dockBox.width).toBeCloseTo(talkBox.width + doorBox.width + 8, 0);
   expect(dockBox.x).toBeGreaterThanOrEqual(0);
   expect(dockBox.x + dockBox.width).toBeLessThanOrEqual(viewport.width);
 });
