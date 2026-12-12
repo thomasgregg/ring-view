@@ -47,6 +47,10 @@ interrupted microphone permission, and insecure-connection guidance.
 
 Browser tests check that **Talk**, **Open** and **Unlock** fit in English, German and French. They compare the rendered text width with the available space, check the full tooltips and accessible names, and verify that the inline card switches to icons at 319 px.
 
+The WebRTC reconnect test stalls a video request in Chromium and checks the
+rendered pixels before, during and after the Home Assistant spinner appears.
+It also checks that the original video element and its controls stay in place.
+
 The browser suite additionally covers the unobstructed on-demand image start
 surface, automatic starts, door-location and Live-readiness gating, separate
 Talk and door controls, labelled and icon-only presentation, matching distances

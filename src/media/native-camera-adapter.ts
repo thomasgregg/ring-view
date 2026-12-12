@@ -29,6 +29,7 @@ export interface NativeMediaCapabilities {
 const NATIVE_TAG = "ha-camera-stream";
 const LOAD_TIMEOUT_MS = 8_000;
 const NATIVE_LAYOUT_STYLE_ID = "ring-view-native-layout";
+const RECONNECT_STYLE_ID = "ring-view-webrtc-reconnect";
 
 async function waitForDefinition(tag: string, timeout: number): Promise<boolean> {
   if (customElements.get(tag)) return true;
@@ -298,6 +299,9 @@ export class RingViewNativeCameraAdapter extends LitElement {
       const current = roots.pop()!;
       if (visited.has(current)) continue;
       visited.add(current);
+      if (current.host.localName === "ha-web-rtc-player") {
+        this.prepareReconnectIndicator(current);
+      }
       this.mediaObserver?.observe(current, { childList: true, subtree: true });
       current.querySelectorAll("*").forEach((element) => {
         if (
@@ -313,6 +317,23 @@ export class RingViewNativeCameraAdapter extends LitElement {
         if (element.shadowRoot) roots.push(element.shadowRoot);
       });
     }
+  }
+
+  private prepareReconnectIndicator(root: ShadowRoot): void {
+    if (root.getElementById(RECONNECT_STYLE_ID) || !/\b(?:Chrome|Chromium)\//.test(navigator.userAgent)) return;
+    // Chromium paints a 72px loading arc 12px above the video center.
+    // Mask that spot on the controls layer only while HA's own spinner is
+    // present. Keep the bottom control strip intact even on short videos.
+    const style = document.createElement("style");
+    style.id = RECONNECT_STYLE_ID;
+    style.textContent = `
+      video#remote-stream[controls]:not(:fullscreen):has(+ .reconnecting > ha-spinner)::-webkit-media-controls {
+        mask-image:
+          radial-gradient(circle at 50% calc(50% - 12px), transparent 37px, black 38px),
+          linear-gradient(transparent calc(100% - 64px), black calc(100% - 64px));
+      }
+    `;
+    root.append(style);
   }
 
   private prepareNativeRoot(root: ShadowRoot): void {

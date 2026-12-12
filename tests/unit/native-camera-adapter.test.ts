@@ -180,6 +180,43 @@ describe("native camera adapter", () => {
     expect(layoutStyle?.textContent).toContain("--video-max-height: 100%");
   });
 
+  it("scopes reconnect styling to each WebRTC player, including later replacements", async () => {
+    const ua = vi.spyOn(navigator, "userAgent", "get").mockReturnValue("Chrome/140.0");
+    try {
+      const adapter = document.createElement("ring-view-native-camera-adapter");
+      adapter.stateObj = recording;
+      document.body.append(adapter);
+      await adapter.updateComplete;
+      const stream = adapter.shadowRoot!.querySelector("ha-camera-stream")!.shadowRoot!;
+      const mount = (tag: string) => {
+        const player = document.createElement(tag);
+        const root = player.attachShadow({ mode: "open" });
+        stream.append(player);
+        return root;
+      };
+      const hls = mount("ha-hls-player");
+      const first = mount("ha-web-rtc-player");
+      await flush();
+      const selector = "style#ring-view-webrtc-reconnect";
+      expect(hls.querySelector(selector)).toBeNull();
+      expect(stream.querySelector(selector)).toBeNull();
+      expect(first.querySelectorAll(selector)).toHaveLength(1);
+      first.append(document.createElement("video"));
+      await flush();
+      expect(first.querySelectorAll(selector)).toHaveLength(1);
+      first.host.remove();
+      const next = mount("ha-web-rtc-player");
+      await flush();
+      expect(next.querySelectorAll(selector)).toHaveLength(1);
+      adapter.remove();
+      const detached = mount("ha-web-rtc-player");
+      await flush();
+      expect(detached.querySelector(selector)).toBeNull();
+    } finally {
+      ua.mockRestore();
+    }
+  });
+
   it("suppresses live-surface clicks without blocking the native control strip", async () => {
     const adapter = document.createElement(
       "ring-view-native-camera-adapter",

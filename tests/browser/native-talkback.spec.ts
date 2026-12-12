@@ -265,3 +265,97 @@ for (const [language, talk, open, unlock, requesting, release] of [
     }
   });
 }
+
+test("native WebRTC shows only HA's indicator while reconnecting", async ({ page, browserName }) => {
+  // Stall a real video request to exercise Chromium's built-in loading arc.
+  // The fake HA player uses the layout of frontend 20261125.5.
+  let finish!: () => void;
+  const stalled = new Promise<void>(resolve => { finish = resolve; });
+  await page.route("**/waiting.webm", async route => {
+    await stalled;
+    await route.abort();
+  });
+  await page.goto("/demo/");
+  await page.evaluate(async () => {
+    const adapter = document.createElement("ring-view-native-camera-adapter");
+    adapter.stateObj = { entity_id: "camera.test", state: "idle", attributes: {} };
+    adapter.style.cssText = "position:fixed;inset:0;width:100%;height:100%;z-index:1000;";
+    document.body.append(adapter);
+    await adapter.updateComplete;
+    const stream = adapter.shadowRoot!.querySelector("ha-camera-stream")!;
+    const player = document.createElement("ha-web-rtc-player");
+    const root = player.attachShadow({ mode: "open" });
+    root.innerHTML = `
+      <style>
+        :host { position:relative; }
+        video { width:100%; height:100%; color-scheme:light; background:#ccc; }
+        .reconnecting { position:absolute; inset:0; display:grid; place-items:center; }
+        ha-spinner { width:40px; height:40px; border:4px solid white; border-radius:50%; }
+      </style>
+      <video id="remote-stream" controls muted playsinline autoplay></video>`;
+    stream.shadowRoot!.replaceChildren(player);
+    const video = root.querySelector("video")!;
+    const poster = document.createElement("canvas");
+    const ctx = poster.getContext("2d")!;
+    ctx.fillStyle = "#ccc";
+    ctx.fillRect(0, 0, poster.width, poster.height);
+    video.poster = poster.toDataURL();
+    video.src = "/waiting.webm";
+  });
+  const player = page.locator("ha-web-rtc-player");
+  const video = player.locator("video");
+  const original = await video.elementHandle();
+  const pixels = async () => {
+    const box = (await video.boundingBox())!;
+    const image = await page.screenshot({
+      clip: { x: box.x + box.width / 2 - 52, y: box.y + box.height / 2 - 52, width: 104, height: 104 },
+      scale: "css",
+    });
+    return page.evaluate(async png => {
+      const img = new Image();
+      img.src = "data:image/png;base64," + png;
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(img, 0, 0);
+      const data = ctx.getImageData(0, 0, 104, 104).data;
+      let dark = 0, white = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i]! < 120) dark++;
+        if (data[i]! > 245) white++;
+      }
+      return { dark, white };
+    }, image.toString("base64"));
+  };
+  try {
+    await expect(video).toBeVisible();
+    if (browserName === "chromium") {
+      await expect.poll(async () => (await pixels()).dark).toBeGreaterThan(10);
+    }
+    await player.evaluate(el => {
+      const overlay = document.createElement("div");
+      overlay.className = "reconnecting";
+      overlay.append(document.createElement("ha-spinner"));
+      el.shadowRoot!.querySelector("video")!.after(overlay);
+    });
+    await expect(player.locator("ha-spinner")).toBeVisible();
+    await expect(video).toHaveJSProperty("controls", true);
+    if (browserName === "chromium") {
+      for (let i = 0; i < 3; i++) {
+        const sample = await pixels();
+        expect(sample.white).toBeGreaterThan(300);
+        expect(sample.dark).toBe(0);
+      }
+    } else {
+      await expect(player.locator("#ring-view-webrtc-reconnect")).toHaveCount(0);
+    }
+    await player.locator(".reconnecting").evaluate(el => el.remove());
+    await expect(video).toHaveJSProperty("controls", true);
+    expect(await video.evaluate((el, before) => el === before, original)).toBe(true);
+    if (browserName === "chromium") {
+      await expect.poll(async () => (await pixels()).dark).toBeGreaterThan(10);
+    }
+  } finally {
+    finish();
+  }
+});

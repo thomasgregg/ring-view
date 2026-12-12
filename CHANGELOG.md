@@ -4,6 +4,10 @@ This changelog covers stable releases. The [release archive](https://github.com/
 
 ## [Unreleased]
 
+### Fixed
+
+- During native WebRTC reconnection in Chromium, only Home Assistant’s white spinner appears over the last frame. This includes the first Talk press when the microphone needs a new connection.
+
 ### Changed
 
 - Talk, Open and Unlock keep their labels while Live connects. Disabled icons and labels dim together. Connection progress stays in the center of the card.
