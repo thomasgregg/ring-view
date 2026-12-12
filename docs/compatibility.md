@@ -93,9 +93,12 @@ The minimum Home Assistant version is unchanged. The adapter checks for
 On Home Assistant 2026.12, it also opts into the frontend’s MJPEG video
 support where available. Older players need a single identifiable video.
 Recordings and the expanded viewer use the browser video API.
-For inline Live with a WebRTC video track, Ring View uses Document
-Picture-in-Picture when available in a top-level browser tab. Other browsers
-and embedded pages use ordinary video PiP where supported.
+In a supported top-level browser tab, inline Live with native Home Assistant
+two-way audio keeps the WebRTC player attached to the Home Assistant app.
+The card displays the same media stream and the original video supplies
+the floating window. Switching dashboards does not restart this connection.
+Other inline WebRTC players use Document Picture-in-Picture when available
+and fall back to ordinary video PiP where supported.
 
 Support varies by browser, operating system, Companion app and playback path.
 A browser may offer its own PiP control without exposing the API to a card.

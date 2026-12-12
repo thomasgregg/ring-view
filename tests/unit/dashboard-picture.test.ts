@@ -2,6 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import "../../src/index";
 import { DashboardPicture, dashboardPictureFor } from "../../src/media/dashboard-picture";
 import { normalizeConfig } from "../../src/config";
+import { InlineLive, floatingLiveFor } from "../../src/media/inline-live";
 import { TestCameraStream } from "../setup";
 import type { HomeAssistant } from "../../src/types";
 
@@ -70,3 +71,25 @@ it("cancels the replacement if the window closes during navigation", async () =>
   expect(TestCameraStream.active).toBe(0);
   expect(popup.close).toHaveBeenCalledOnce();
 });
+
+it.each(["leavepictureinpicture", "disconnected", "pagehide", "emptied", "error"])(
+  "releases the original native player after navigating away on %s", async reason => {
+    const connection = Object.assign(new EventTarget(), {connected: true});
+    const live = InlineLive.acquire(entity.entity_id, connection as unknown as HomeAssistant["connection"]);
+    live.player.stateObj = entity;
+    document.body.append(live.player);
+    await flush();
+    const video = document.createElement("video");
+    Object.defineProperty(video, "srcObject", { value: {} });
+    live.player.shadowRoot!.querySelector("ha-camera-stream")!.shadowRoot!.append(video);
+    await flush();
+    expect(live.park(video)).toBe(true);
+    expect(floatingLiveFor(config)).toBe(live);
+    expect(floatingLiveFor({ ...config, live_entity: "camera.other" })).toBeUndefined();
+    expect(TestCameraStream.active).toBe(1);
+    const target = reason === "disconnected" ? connection : reason === "pagehide" ? window : video;
+    target.dispatchEvent(new Event(reason));
+    expect(floatingLiveFor(config)).toBeUndefined();
+    expect(TestCameraStream.active).toBe(0);
+  },
+);

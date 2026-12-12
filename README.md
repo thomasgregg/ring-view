@@ -235,15 +235,15 @@ Common starting points:
 On supported browsers the icon beside **Expand** or **Close** is dimmed while
 **Live** or **Recording** loads. Select it once the video is ready.
 
-- **Interactive card** — Select the highlighted icon again to return.
-- **Expanded viewer** — The viewer minimizes so you can use the dashboard.
-  Select **Return to viewer** on the camera card to bring back the same video.
+The card immediately shows **Return to viewer**. Select it to bring the
+video and its controls back. If you started from the expanded viewer,
+the viewer minimizes while the video floats.
 
-You can scroll or switch tabs while the video floats. Return to Ring View
-for **Talk**, **Open** and **Unlock**. To keep the same session when switching
-dashboards, start PiP from the expanded viewer. Inline WebRTC Live can also
-keep its window open in browsers with Document Picture-in-Picture. Live
-reconnects if Home Assistant removes the original card during navigation.
+You can scroll or switch tabs while watching. To switch dashboards within
+the same tab, use the expanded viewer or start Live on an interactive card
+using Home Assistant’s native two-way audio. Both keep the same session
+on supported browsers. Other inline WebRTC players may reconnect when
+Home Assistant removes the original card.
 Reloading the page ends playback. No new settings are required.
 [Compatibility and troubleshooting](docs/playback-and-troubleshooting.md#picture-in-picture)
 
