@@ -121,11 +121,26 @@ test("tabbing away cancels a pending keyboard hold, and a fresh hold belongs to 
 async function expectLabel(button: Locator, text: string, instruction: string) {
   await expect(button).toHaveAccessibleName(instruction);
   await expect(button).toHaveAttribute("title", instruction);
-  const label = button.locator(":scope > span:not(.door-action-copy), .door-action-copy > span:first-child");
+  const label = button.locator("span:not(.door-action-copy)").first();
   await expect(label).toHaveText(text);
   await expect(label).toBeVisible();
-  const dimensions = await label.evaluate((node) => [node.scrollWidth, node.clientWidth]);
-  expect(dimensions[0]!, text).toBeLessThanOrEqual(dimensions[1]!);
+  const layout = await label.evaluate((node) => {
+    const control = node.closest("button")!;
+    const icon = control.querySelector("svg")!.getBoundingClientRect();
+    const box = control.getBoundingClientRect();
+    const left = icon.left - box.left;
+    const right = box.right - node.getBoundingClientRect().right;
+    const style = getComputedStyle(control);
+    return {
+      overflow: node.scrollWidth - node.clientWidth,
+      imbalance: Math.abs(left - right),
+      padding: [style.paddingLeft, style.paddingRight],
+    };
+  });
+  expect(layout.overflow, text).toBeLessThanOrEqual(0);
+  expect(layout.imbalance, text).toBeLessThanOrEqual(1);
+  expect(layout.padding[0]).toBe(layout.padding[1]);
+  return layout.padding[0];
 }
 
 for (const [language, talk, open, unlock] of [
@@ -140,8 +155,8 @@ for (const [language, talk, open, unlock] of [
       const [verb, instruction] = action === "open" ? open : unlock;
       for (const width of [371, 320, 768]) {
         await page.setViewportSize({ width, height: 844 });
-        await expectLabel(button, talk[0], talk[1]);
-        await expectLabel(door, verb, instruction);
+        const padding = await expectLabel(button, talk[0], talk[1]);
+        expect(await expectLabel(door, verb, instruction)).toBe(padding);
       }
     });
   }
@@ -159,7 +174,7 @@ for (const [language, talk, open, unlock] of [
     });
     const button = card.locator(".talk-action");
     const door = card.locator(".door-action");
-    for (const width of [371, 320, 319]) {
+    for (const width of [371, 334, 333, 320, 319]) {
       await page.locator("#card-root").evaluate((el, w) => {
         el.style.width = `${w}px`;
         el.style.height = "280px";
@@ -170,8 +185,8 @@ for (const [language, talk, open, unlock] of [
         await expect(button).toHaveAccessibleName(talk[1]);
         await expect(door).toHaveAccessibleName(unlock[1]);
       } else {
-        await expectLabel(button, talk[0], talk[1]);
-        await expectLabel(door, unlock[0], unlock[1]);
+        const padding = await expectLabel(button, talk[0], talk[1]);
+        expect(await expectLabel(door, unlock[0], unlock[1])).toBe(padding);
       }
     }
   });
