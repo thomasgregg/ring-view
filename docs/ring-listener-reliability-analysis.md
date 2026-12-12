@@ -4,6 +4,19 @@ Date: 2026-09-12
 System examined: Home Assistant Core 2026.9.2 on HAOS 18.2, Python 3.14.6, arm64  
 Primary symptom: the official Ring app reports a physical doorbell press, while Home Assistant receives no Ding event and the Ring View automation does not run
 
+> **Historical investigation · September 2026**
+> This report describes one installation running Core 2026.9.2. Since
+> 2026.10, [Home Assistant preserves push credentials](https://github.com/home-assistant/core/pull/182033)
+> during Ring reauthentication and reconfiguration. The [2026.12.2 config flow](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/ring/config_flow.py)
+> retains that fix. The original tests below cover the versions listed in the
+> report. They do not establish the cause of a missing Ding today.
+
+For a missing alert, first check whether the Ding entity in Home Assistant
+updates when the doorbell rings. If it updates, check the [card and blueprint
+settings](notifications.md#setup). If it stays unchanged, investigate the
+event source or try a [Ring-MQTT Ding sensor](../README.md#when-to-add-ring-mqtt).
+The [WebRTC patch](backend-patch.md) addresses Live session cleanup only.
+
 ## Executive conclusion
 
 The card and automation are using the correct Home Assistant entities. The failure occurs earlier, in the backend push-notification path, before Home Assistant can produce an event for either the card or the automation.
@@ -22,7 +35,7 @@ Three implementation weaknesses turn that external rejection into a persistent H
 
 1. `firebase-messaging` retries a terminal-looking `PHONE_REGISTRATION_ERROR` with the same identity, then converts it into a generic `RuntimeError`. It does not preserve enough structured error information for a caller to apply an appropriate recovery policy.
 2. `python-ring-doorbell` does not have a reliable listener lifecycle. It can claim to be started before the FCM socket has logged in, remain started after the receiver dies, leak callbacks/tasks across retries, and fail to clean up a partially initialized receiver.
-3. Home Assistant starts the Ring listener once. An exception ends that task with no retry or health monitor. Reauthentication and reconfiguration also replace the config-entry data without carrying forward the saved FCM credentials, forcing a new Google registration.
+3. In Core 2026.9.2, Home Assistant starts the Ring listener once. An exception ends that task with no retry or health monitor. Reauthentication and reconfiguration also replace the config-entry data without carrying forward the saved FCM credentials, forcing a new Google registration.
 
 This explains all observed behavior, including why the official Ring app still works: it has its own independent, official push registration. Its notification proves the physical doorbell and Ring cloud event are working; it does not prove Home Assistant's separate unofficial push receiver is registered.
 
@@ -62,9 +75,12 @@ The analysis used immutable releases corresponding to the live Home Assistant in
 | `ring-doorbell` | `0.9.14`, `28fd01c47130350614d555b3b4e360aa9a9e4c71` | [event listener](https://github.com/python-ring-doorbell/python-ring-doorbell/blob/0.9.14/ring_doorbell/listen/eventlistener.py) |
 | `firebase-messaging` | `0.4.5`, `61231a66625ba9e16c7fb385071b27984b021290` | [registration](https://github.com/sdb9696/firebase-messaging/blob/0.4.5/firebase_messaging/fcmregister.py), [push client](https://github.com/sdb9696/firebase-messaging/blob/0.4.5/firebase_messaging/fcmpushclient.py) |
 
-**Update for Home Assistant 2026.10:** [PR #182033](https://github.com/home-assistant/core/pull/182033) preserves listener credentials during reauth/reconfigure. The data-replacement findings below describe the audited 2026.9.2 code and are fixed in 2026.10; the separate receiver-health and lifecycle findings are not resolved by that change.
-
-Home Assistant 2026.9.2 pins `ring-doorbell==0.9.14` and `aiohttp==3.14.3`. The latest upstream branches were also checked on 2026-09-12. The important behavior is still present: current `firebase-messaging` increases GCM attempts from two to four but still repeats the same request; current `python-ring-doorbell` still uses the stale `started` boolean and immediate-return receiver start; current HA still has the one-shot listener start and data replacement in reauth/reconfigure. [Current firebase registration source](https://github.com/sdb9696/firebase-messaging/blob/main/firebase_messaging/fcmregister.py), [current Ring listener](https://github.com/python-ring-doorbell/python-ring-doorbell/blob/master/ring_doorbell/listen/eventlistener.py), [current HA Ring coordinator](https://github.com/home-assistant/core/blob/dev/homeassistant/components/ring/coordinator.py), [current HA Ring config flow](https://github.com/home-assistant/core/blob/dev/homeassistant/components/ring/config_flow.py)
+Home Assistant 2026.9.2 pinned `ring-doorbell==0.9.14` and `aiohttp==3.14.3`.
+On 12 September 2026 the upstream branches were also checked. At that time,
+`firebase-messaging` increased GCM attempts from two to four while repeating
+the same request. The Ring listener still used the `started` boolean and
+returned immediately on startup. Home Assistant still started the listener
+once and replaced entry data during reauthentication and reconfiguration.
 
 ## Live-system evidence
 
@@ -224,13 +240,13 @@ Parsing must be an isolation boundary:
 
 The listener must not terminate its transport because Ring added or omitted a payload field.
 
-### 8. Home Assistant discards durable push credentials
+### 8. Home Assistant discarded durable push credentials (fixed in 2026.10)
 
-On a successful initial FCM registration, HA intentionally writes `CONF_LISTEN_CREDENTIALS` (`listen_token`) into the config entry. [HA Ring setup](https://github.com/home-assistant/core/blob/2026.9.2/homeassistant/components/ring/__init__.py#L34-L65)
-
-Reauth and reconfigure later build a new data mapping containing only username, Ring API token, and hardware ID, then replace the entry data. The saved push credentials disappear. [HA reauth/reconfigure](https://github.com/home-assistant/core/blob/2026.9.2/homeassistant/components/ring/config_flow.py#L164-L235)
-
-Reauth should unquestionably preserve unrelated entry data. Reconfigure should also preserve the FCM credentials while rotating the Ring hardware ID; failed credential check-in already provides a natural path to full registration. If HA wants a manual push reset, it should be an explicit repair action rather than an incidental side effect of account reconfiguration.
+In Core 2026.9.2, [Ring setup](https://github.com/home-assistant/core/blob/2026.9.2/homeassistant/components/ring/__init__.py#L34-L65)
+saved `listen_token` after FCM registration. [Reauthentication and reconfiguration](https://github.com/home-assistant/core/blob/2026.9.2/homeassistant/components/ring/config_flow.py#L164-L235)
+then replaced the entry with just the username, Ring API token and hardware ID.
+This discarded the saved push credentials and forced a new registration.
+Core 2026.10 and later update the entry while preserving its other fields.
 
 ### 9. Home Assistant has no recovery state machine
 
@@ -247,7 +263,7 @@ The coordinator should own one background state machine for the account:
 - Create a user-visible repair issue after a sustained outage, including the error code and next retry but no credentials.
 - Automatically clear the issue after a confirmed healthy MCS login.
 
-## Recommended change sequence
+## Original recommendations from September 2026
 
 The fixes should be split at ownership boundaries so each project can release and test independently.
 
@@ -277,7 +293,7 @@ The fixes should be split at ownership boundaries so each project can release an
 
 ### PR 3: Home Assistant Core
 
-1. Preserve `listen_token` and unknown future entry fields during reauth/reconfigure.
+1. **Shipped in 2026.10.** Preserve `listen_token` and other entry fields during reauthentication and reconfiguration.
 2. Replace the one-shot task with a cancelable, single-owner listener state machine.
 3. Use typed-error-aware, jittered backoff.
 4. Monitor health and update all Ring event entities when it changes.
@@ -294,9 +310,7 @@ The fixes should be split at ownership boundaries so each project can release an
 - Do not retry `PHONE_REGISTRATION_ERROR` every few seconds with newly generated identities. That can amplify throttling or identity-policy problems and makes diagnosis harder.
 - Do not install the proof-of-concept directly on the production HA host. It spans three versioned projects and needs staging with a disposable Ring/HA environment first.
 
-## Practical next step
-
-The highest-value first upstream change is the Firebase typed-error/cleanup/readiness patch, followed by the Ring lifecycle patch. HA can then consume reliable health and error semantics instead of guessing from a boolean. In parallel, the small HA credential-preservation fix can be submitted independently because it is low risk and prevents reauth from unnecessarily forcing a new Google registration.
+## Interpreting the original failure
 
 For this installation, a later successful retry would show that the Google rejection was temporary; it would not invalidate the lifecycle findings. If it fails again with the same provider code, further Ring reauthentication is unlikely to help. The next live diagnostic should record only the error code, stage, attempt time, and whether stored push credentials were present—never the credentials themselves.
 
