@@ -4,6 +4,14 @@ This changelog covers stable releases. The [release archive](https://github.com/
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-12
+
+### Shorter camera controls
+
+- The dashboard and fullscreen viewer now show **Talk / Open / Unlock**, **Sprechen / Öffnen / Entriegeln** or **Parler / Ouvrir / Déverrouiller**. The action stays readable on small screens without widening the buttons.
+- Press and hold **Talk** to speak. **Open** and **Unlock** still require a 1.6-second hold by default. Tooltips and screen readers keep the full instructions. Existing single-tap and icon-only settings are unchanged.
+- Added browser checks for clipped labels in all three languages. Thanks to @GotierLdl for the screenshot in [#19](https://github.com/thomasgregg/ring-view/issues/19).
+
 ## [0.14.0] - 2026-12-12
 
 ### French language support

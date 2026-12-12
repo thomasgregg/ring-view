@@ -84,7 +84,7 @@ The implementation currently expects `ha-camera-stream` to expose these properti
 - `aspectRatio`
 - `fitMode`
 
-These assumptions live only in `src/media/native-camera-adapter.ts`. The adapter checks for the custom element, asks `loadCardHelpers().importMoreInfoControl("camera")` to load it when needed, waits for definition, and reports a compatibility failure instead of leaving a spinner indefinitely. Native Hold to talk additionally uses the frontend’s microphone toggle, microphone state, camera capability and active-stream events. Ring View’s own player prepares its microphone sender at initial negotiation.
+These assumptions live only in `src/media/native-camera-adapter.ts`. The adapter checks for the custom element, asks `loadCardHelpers().importMoreInfoControl("camera")` to load it when needed, waits for definition, and reports a compatibility failure instead of leaving a spinner indefinitely. Native talkback additionally uses the frontend’s microphone toggle, microphone state, camera capability and active-stream events. Ring View’s own player prepares its microphone sender at initial negotiation.
 
 ## Why use an internal component?
 

@@ -108,7 +108,9 @@ describe("door control", () => {
   it("uses a cancellable hold and calls lock.open exactly once", async () => {
     const { dialog, callService } = await mount();
     const button = dialog.shadowRoot?.querySelector<HTMLButtonElement>(".door-action");
-    expect(button?.textContent).toContain("Hold to open");
+    expect(button?.textContent?.trim()).toBe("Open");
+    expect(button?.getAttribute("aria-label")).toBe("Hold to open");
+    expect(button?.title).toBe("Hold to open");
 
     dispatchPointer(button!, "pointerdown");
     await vi.advanceTimersByTimeAsync(1_599);
@@ -175,6 +177,14 @@ describe("door control", () => {
     expect(button?.classList.contains("holding")).toBe(false);
   });
 
+  it("keeps a short visible label without implying a hold for single-tap open", async () => {
+    const { dialog } = await mount({ hold: false });
+    const button = dialog.shadowRoot!.querySelector<HTMLButtonElement>(".door-action")!;
+    expect(button.textContent?.trim()).toBe("Open");
+    expect(button.title).toBe("Open door");
+    expect(button.getAttribute("aria-label")).toBe("Open door");
+  });
+
   it("can use an immediate single-tap unlock action", async () => {
     const { dialog, callService } = await mount({ action: "unlock", hold: false });
     const button = dialog.shadowRoot?.querySelector<HTMLButtonElement>(".door-action");
@@ -190,7 +200,9 @@ describe("door control", () => {
     const { dialog } = await mount({ action: "open", contactState: "on" });
     const button = dialog.shadowRoot?.querySelector<HTMLButtonElement>(".door-action");
     expect(button?.disabled).toBe(false);
-    expect(button?.textContent).toContain("Hold to open");
+    expect(button?.textContent?.trim()).toBe("Open");
+    expect(button?.getAttribute("aria-label")).toBe("Hold to open");
+    expect(button?.title).toBe("Hold to open");
     expect(button?.textContent).not.toContain("Door open");
     expect(button?.querySelector("path")?.getAttribute("d")).toBe(mdiDoorOpen);
   });
@@ -219,7 +231,9 @@ describe("door control", () => {
     });
     const button = dialog.shadowRoot?.querySelector<HTMLButtonElement>(".door-action");
     expect(button?.disabled).toBe(false);
-    expect(button?.textContent).toContain("Hold to open");
+    expect(button?.textContent?.trim()).toBe("Open");
+    expect(button?.getAttribute("aria-label")).toBe("Hold to open");
+    expect(button?.title).toBe("Hold to open");
     expect(button?.querySelector("path")?.getAttribute("d")).toBe(mdiDoorClosed);
   });
 
@@ -231,7 +245,8 @@ describe("door control", () => {
     });
     const button = dialog.shadowRoot?.querySelector<HTMLButtonElement>(".door-action");
     expect(button?.disabled).toBe(false);
-    expect(button?.textContent).toContain("Hold to unlock");
+    expect(button?.querySelector(".door-action-copy > span")?.textContent).toBe("Unlock");
+    expect(button?.title).toBe("Hold to unlock. Status unknown");
     expect(button?.textContent).toContain("Status unknown");
     expect(button?.querySelector("path")?.getAttribute("d"))
       .toBe(mdiAlertCircleOutline);

@@ -186,7 +186,9 @@ describe("Ring WebRTC player", () => {
       entity_id: "camera.front_door_live_view",
     });
     expect(peer.replaceTrack).not.toHaveBeenCalled();
-    expect(player.shadowRoot?.textContent).toContain("Hold to talk");
+    expect(player.shadowRoot?.querySelector(".talk-button span")?.textContent).toBe("Talk");
+    expect(player.shadowRoot?.querySelector(".talk-button")?.getAttribute("aria-label"))
+      .toBe("Hold to talk");
     expect(player.shadowRoot?.textContent).not.toContain("Connected and listening");
   });
 
@@ -533,13 +535,17 @@ describe("Ring WebRTC player", () => {
     expect(microphone.enabled).toBe(true);
     expect(subscribeMessage).toHaveBeenCalledTimes(1);
     expect(peer.close).not.toHaveBeenCalled();
-    expect(player.shadowRoot?.textContent).toContain("Release to stop");
+    expect(button.textContent?.trim()).toBe("Release");
+    expect(button.title).toBe("Release to stop");
+    expect(button.getAttribute("aria-label")).toBe("Release to stop");
 
     dispatchPointer(button, "pointerup");
     await player.updateComplete;
 
     expect(microphone.enabled).toBe(false);
-    expect(player.shadowRoot?.textContent).toContain("Hold to talk");
+    expect(player.shadowRoot?.querySelector(".talk-button span")?.textContent).toBe("Talk");
+    expect(player.shadowRoot?.querySelector(".talk-button")?.getAttribute("aria-label"))
+      .toBe("Hold to talk");
   });
 
   it("releases the microphone and peer connection when the frontend is rebuilt", async () => {
@@ -591,7 +597,9 @@ describe("Ring WebRTC player", () => {
 
     expect(peer.replaceTrack).toHaveBeenCalledWith(microphone);
     expect(microphone.enabled).toBe(false);
-    expect(player.shadowRoot?.textContent).toContain("Hold to talk");
+    expect(player.shadowRoot?.querySelector(".talk-button span")?.textContent).toBe("Talk");
+    expect(player.shadowRoot?.querySelector(".talk-button")?.getAttribute("aria-label"))
+      .toBe("Hold to talk");
   });
 
   it("keeps the peer connection open when microphone permission fails", async () => {

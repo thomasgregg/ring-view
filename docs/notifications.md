@@ -64,7 +64,7 @@ runs in Home Assistant instead.
   Ding sensor remains `on`.
 - Tapping the immediate alert or choosing **View Live** opens Ring View directly
   in fullscreen Live mode.
-  The viewer retains its normal controls, including **Hold to talk** when the
+  The viewer retains its normal controls, including **Talk** when the
   official Ring Live view camera and two-way audio are configured.
 - The automation waits up to **two minutes** for a new official recording ID or
   a newer Ring-MQTT Ding snapshot timestamp.

@@ -55,3 +55,19 @@ export function localizeHaOrFallback(
 ): string {
   return hass?.localize?.(homeAssistantKey) || localize(hass, fallbackKey);
 }
+
+// Compact button text and full instructions share the same state key.
+// Status messages retain their own wording, even when the action is disabled.
+const shortActions: Partial<Record<TranslationKey, TranslationKey>> = {
+  "talkback.hold_to_talk": "talkback.talk_short",
+  "talkback.release_to_stop": "talkback.release_short",
+  "door.hold_to_open": "door.open_short",
+  "door.open": "door.open_short",
+  "door.hold_to_unlock": "door.unlock",
+};
+
+export function actionLabels(hass: HomeAssistant | undefined, key: TranslationKey) {
+  const full = localize(hass, key);
+  const short = shortActions[key];
+  return { full, visible: short ? localize(hass, short) : full };
+}

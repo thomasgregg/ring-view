@@ -1408,6 +1408,14 @@ export const dialogStyles = css`
     flex: 0 0 auto;
   }
 
+  /* The Talk pill flexes down by up to 14px before icon-only mode.
+     Recover that space inside the pill for longer verbs such as Sprechen. */
+  @container ring-view-inline (min-width: 320px) and (max-width: 333px) {
+    :host([inline]) .visitor-action-dock:not(.icon-only):not(.talk-only) .talk-action {
+      padding-inline: 8px;
+    }
+  }
+
   @container ring-view-inline (max-width: 319px) {
     :host([inline]) .visitor-action {
       width: var(--ring-view-primary-size);

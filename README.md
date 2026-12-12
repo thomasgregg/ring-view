@@ -14,7 +14,7 @@ See what happened, check what is happening, save the moment, and answer the door
     <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/ring-view-modes-rounded.png" alt="Ring View viewer annotated with camera name, last activity, Recording, Live, snapshot, Hold to talk, and Hold to open controls" width="100%">
   </a>
   <br>
-  <sub>Recording, Live, snapshots, talkback, and door access in one viewer.</sub>
+  <sub>The current buttons read Talk and Open (or Unlock). Press and hold to talk or to operate the door with the default settings.</sub>
 </p>
 
 ## Contents
@@ -34,7 +34,7 @@ See what happened, check what is happening, save the moment, and answer the door
 ## What you can do
 
 - **Go from recording to Live in one tap.** Switch views inside the same viewer, with familiar playback and sound controls.
-- **Listen and talk to visitors.** Use **Hold to talk** with Home Assistant’s native two-way audio. **Automatic** prefers it on compatible cameras and can use Ring View’s existing player on official Ring Live cameras. [Enable native two-way audio](#enable-native-home-assistant-two-way-audio)
+- **Listen and talk to visitors.** Press and hold **Talk** with Home Assistant’s native two-way audio. **Automatic** prefers it on compatible cameras and can use Ring View’s existing player on official Ring Live cameras. [Enable native two-way audio](#enable-native-home-assistant-two-way-audio)
 - **Operate the door while you watch.** Door access adds a configurable Home Assistant lock action, with a safe hold gesture, optional physical-door status, and separate Talk and door controls.
 - **Choose a calm or hands-on dashboard.** Keep the lightweight still-image card, or opt into direct Recording, Live, Talk, and door controls for a wall tablet.
 - **Show the freshest view.** Optionally combine the latest recording with a Ring-MQTT snapshot camera for the dashboard preview.
@@ -56,7 +56,7 @@ remain the same whichever entities you select.
 | Ring View feature | Official Ring integration | Ring-MQTT | Our recommendation |
 | --- | --- | --- | --- |
 | **Last recording** | ✅ Select the **Last recording** camera. On some devices, [24/7 recording can leave Home Assistant without a playable clip](#247-recording-and-event-playback). | ✅ Select **Event Select**. Automatic mode uses the configured Last activity source to choose slot 1 from the newest Ding, Motion, Person, or on-demand category; manual mode preserves a chosen historical event. Ring View also requests the matching **(Transcoded)** option when needed. | Start with the official camera. Use Event Select when the official camera is stale or missing, or when manual history selection is useful. |
-| **Live video** | ✅ Select the **Live view** camera. It supports both the native Home Assistant and Ring View talkback providers. A [known upstream cleanup problem](docs/backend-patch.md) can affect repeated Live sessions on some systems. | ✅ Works after a one-time Home Assistant camera setup using Ring-MQTT's Live stream. It provides video and audio from the doorbell, but not talkback. | Use the official Live view camera, especially when you want **Hold to talk**. |
+| **Live video** | ✅ Select the **Live view** camera. It supports both the native Home Assistant and Ring View talkback providers. A [known upstream cleanup problem](docs/backend-patch.md) can affect repeated Live sessions on some systems. | ✅ Works after a one-time Home Assistant camera setup using Ring-MQTT's Live stream. It provides video and audio from the doorbell, but not talkback. | Use the official Live view camera, especially when you want two-way audio. |
 | **Two-way audio** | ✅ **Automatic** prefers native audio when available. With Labs off, it uses the Ring View player. | ❌ Ring-MQTT's Live stream has no microphone return path. This is a source limitation, not a Ring View setting or bug. | Use the official Live view camera. |
 | **Doorbell alert inside the card** | ✅ Works through the Ring Ding event while its realtime listener is healthy. Upstream failures can leave that listener stopped ([#526](https://github.com/python-ring-doorbell/python-ring-doorbell/issues/526), [#537](https://github.com/python-ring-doorbell/python-ring-doorbell/issues/537)). | ✅ Works through the Ding binary sensor. | Prefer the Ring-MQTT Ding sensor for reliability today. |
 | **Last activity time** | ✅ A Ring event or another Home Assistant timestamp can be used, but a Ring event depends on the same realtime listener. | ✅ Ring-MQTT Ding and motion sensors are supported directly; Ring View chooses the freshest activity time from the device. | Prefer a Ring-MQTT Ding or motion sensor. |
@@ -99,7 +99,7 @@ problem, so the mixed setup and optional backend-patch guidance still apply.
 For the most complete experience today, keep both integrations and choose:
 
 - **Last recording:** Ring-MQTT **Event Select**.
-- **Live and Hold to talk:** official Ring **Live view** camera.
+- For **Live** and **Talk**, select the official Ring **Live view** camera.
 - **Dashboard image and manual snapshots:** Ring-MQTT **Snapshot** camera.
 - **Doorbell alert and last activity:** Ring-MQTT **Ding** and motion sensors.
 - **Phone notification:** Ring-MQTT **Ding** sensor and **Snapshot** camera,
@@ -125,7 +125,7 @@ the selected Home Assistant entity. This behavior is tracked in the upstream
 
 To keep 24/7 recording enabled and play available event clips in Home Assistant,
 use Ring-MQTT **Event Select** for **Last recording**, and keep the official Ring
-**Live view** camera for Live and **Hold to talk**. In **Selected event (manual)**
+**Live view** camera for Live and **Talk**. In **Selected event (manual)**
 mode, choose a slot such as **Ding 1**, or **Ding 1 (Transcoded)** if the direct
 clip buffers or fails to play. Ring-MQTT can provide a doorbell-press clip while
 reporting **Recording Not Found** for a motion event. Use the Ring app's
@@ -253,7 +253,7 @@ Ring View can use Home Assistant’s own two-way audio on a compatible Live came
 
 1. While two-way audio is a Labs preview, open **Settings → System → Labs** in Home Assistant and turn on **Two-way audio**. [Open Labs](https://my.home-assistant.io/redirect/labs/)
 2. Edit the Ring View card. Under **Live camera**, select the official Ring **Live view** entity. Expand **Fullscreen viewer**, turn on **Enable two-way audio**, leave **Talkback provider** on **Automatic**, and save.
-3. Open or reopen **Live** over HTTPS. Hold **Hold to talk** and allow microphone access if prompted. When the button turns red, speak. Release to stop. If granting permission interrupted the hold, press again.
+3. Open or reopen **Live** over HTTPS. Press and hold **Talk** and allow microphone access if prompted. When the button turns red, speak. Release to stop. If granting permission interrupted the hold, press again.
 
 **What Automatic does.** Each time Live starts, the card checks the selected camera and the Home Assistant player. If they support native two-way audio over WebRTC, Home Assistant handles the microphone. If that check fails on an official Ring Live camera, including with Labs off or on HA 2026.7–2026.11, the card uses Ring View’s own player. A one-way Ring-MQTT RTSP feed continues with video and incoming audio where available.
 
@@ -340,7 +340,7 @@ additional automations—not actions the included blueprint runs automatically.
 - [Security, privacy, and accessibility](docs/privacy-and-accessibility.md)
 - [Compatibility](docs/compatibility.md) · [Testing and development](docs/testing.md) · [Rollback](docs/rollback.md) · [Changelog](CHANGELOG.md)
 
-Ring View communicates through Home Assistant, not directly with Ring, and includes no telemetry or analytics. Microphone access is requested only when you press **Hold to talk**.
+Ring View communicates through Home Assistant, not directly with Ring, and includes no telemetry or analytics. Microphone access is requested only when you press **Talk**.
 
 ## License
 

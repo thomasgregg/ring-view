@@ -23,13 +23,15 @@ The design has three priorities:
 ### Separate visitor actions
 
 When Talk and door access are both available, they appear side by side as
-separate controls at the bottom of the viewer:
+separate controls at the bottom of the viewer. Press and hold **Talk** to
+speak. By default, hold **Open** or **Unlock** for 1.6 seconds to confirm.
+Tooltips and screen readers give the full instructions for each action.
 
-```text
-╭──────────────────────╮  ╭──────────────────────╮
-│  microphone  Talk    │  │  door  Hold to open  │
-╰──────────────────────╯  ╰──────────────────────╯
-```
+| Language | Microphone | Open latch | Unlock |
+| --- | --- | --- | --- |
+| English | Talk | Open | Unlock |
+| German | Sprechen | Öffnen | Entriegeln |
+| French | Parler | Ouvrir | Déverrouiller |
 
 - Both actions use the same 48-pixel height, fully rounded shape, typography,
   and translucent surface, with an eight-pixel gap between them.
@@ -101,7 +103,7 @@ icon shows the physical door state. Without one, it shows the configured action.
 
 | Contact configured | Sensor state | Icon | Primary text | Can operate? |
 | --- | --- | --- | --- | --- |
-| No | — | Unlock icon for `unlock`; open-door icon for `open` | **Hold to unlock/open** or **Unlock/Open door** | Yes, when the lock is safe and available. |
+| No | — | Unlock icon for `unlock`; open-door icon for `open` | **Unlock** or **Open** | Yes, when the lock is safe and available. |
 | Yes | Closed (`off` or `closed`) | Closed door | The configured action text | Yes, when the lock is safe and available. |
 | Yes | Open (`on` or `open`) | Open door | **Door open** | No; the action is replaced by physical-door status. |
 | Yes | Unknown, unavailable, or missing | Warning | Configured action plus **Status unknown** | Yes, unless the lock itself is unsafe or unavailable. |
@@ -125,7 +127,7 @@ temporarily suggesting that the door has physically moved.
 
 | State | Text and feedback | Can operate? |
 | --- | --- | --- |
-| Ready | **Hold to unlock/open** when confirmation is enabled; otherwise **Unlock/Open door**. | Yes. |
+| Ready | **Unlock** or **Open**. The tooltip and accessible name indicate when a hold is required. | Yes. |
 | Holding | Warm progress fill advances from left to right. Releasing cancels. | In progress; no service call until complete. |
 | Working | **Unlocking…** or **Opening…** and repeat calls are blocked. | No. |
 | Success | Brief green **Unlocked** or **Door opened** state, also announced to assistive technology. | No until the success feedback clears. |

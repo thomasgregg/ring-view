@@ -45,7 +45,7 @@ Hidden tabs suspend native playback and immediately stop active talkback.
 
 To check native audio on an official Ring camera, turn on **Settings → System → Labs → Two-way audio** in HA 2026.12 or newer. Open the **Live view** camera’s built-in more-info dialog and look for **Start talking**. Close that dialog, select **Home Assistant** under the Ring View card’s **Talkback provider**, and open Live over HTTPS. A successful hold now confirms the native path. With **Automatic**, the same button can also use Ring View’s own player. [Open Labs](https://my.home-assistant.io/redirect/labs/) · [Card setup and provider choices](configuration.md#talkback-provider)
 
-Live starts without requesting the microphone. Hold the button, wait for
+Live starts without requesting the microphone. Hold **Talk**, wait for
 **Release**, then speak. The first native activation can briefly reconnect
 video. If the permission dialog interrupted the hold, release and press again
 after granting access. HLS or MJPEG can still show video but cannot carry

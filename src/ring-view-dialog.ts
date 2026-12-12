@@ -28,6 +28,7 @@ import {
   unregisterActiveRingViewDialog,
 } from "./dialog-controller";
 import {
+  actionLabels,
   localize,
   localizeHaOrFallback,
   type TranslationKey,
@@ -767,26 +768,20 @@ export class RingViewDialog extends LitElement {
     if (!showDoor && !showTalk) return nothing;
 
     const doorDisabled = showDoor ? this.doorActionDisabled() : true;
-    const doorLabel = this.doorActionLabel();
-    const doorAriaLabel = this.doorActionAriaLabel(doorLabel);
+    const door = actionLabels(this.hass, this.doorActionLabelKey());
+    const doorAriaLabel = this.doorActionAriaLabel(door.full);
     const doorIcon = this.doorActionIcon();
     const doorContactState = showDoor ? this.doorContactState() : undefined;
     const contactOpen = doorContactState === "open";
     const contactUnknown = doorContactState === "unknown";
     const contactUnknownLabel = localize(this.hass, "door.contact_unknown");
     const showActionButtonLabels = this.config?.show_action_button_labels ?? true;
-    const talkAriaLabel = this.talkbackReason
-      ? localize(this.hass, this.talkbackReason)
-      : this.talkbackRequesting
-      ? localize(this.hass, "talkback.requesting_microphone")
-      : this.talkbackTalking
-        ? localize(this.hass, "talkback.release_to_stop")
-        : this.talkbackReady
-          ? localize(this.hass, "talkback.hold_to_talk")
-          : localize(this.hass, "talkback.connecting_short");
-    const talkVisibleLabel = this.talkbackTalking
-      ? localize(this.hass, "talkback.release_short")
-      : talkAriaLabel;
+    const talk = actionLabels(this.hass, this.talkbackReason ?? (
+      this.talkbackRequesting ? "talkback.requesting_microphone"
+        : this.talkbackTalking ? "talkback.release_to_stop"
+        : this.talkbackReady ? "talkback.hold_to_talk"
+        : "talkback.connecting_short"
+    ));
     const doorAccessibleLabel = contactUnknown
       ? `${doorAriaLabel}. ${contactUnknownLabel}`
       : doorAriaLabel;
@@ -812,8 +807,8 @@ export class RingViewDialog extends LitElement {
                     active: this.talkbackTalking,
                   })}
                   type="button"
-                  aria-label=${talkAriaLabel}
-                  title=${talkAriaLabel}
+                  aria-label=${talk.full}
+                  title=${talk.full}
                   aria-pressed=${String(this.talkbackTalking)}
                   ?disabled=${!this.talkbackReady}
                   @contextmenu=${(event: Event) => event.preventDefault()}
@@ -827,7 +822,7 @@ export class RingViewDialog extends LitElement {
                 >
                   ${this.icon(this.talkbackTalking ? mdiMicrophone : mdiMicrophoneOff)}
                   ${showActionButtonLabels
-                    ? html`<span>${talkVisibleLabel}</span>`
+                    ? html`<span>${talk.visible}</span>`
                     : nothing}
                 </button>
               `
@@ -866,7 +861,7 @@ export class RingViewDialog extends LitElement {
                   ${showActionButtonLabels
                     ? html`
                         <span class="door-action-copy">
-                          <span>${doorLabel}</span>
+                          <span>${door.visible}</span>
                           ${contactUnknown
                             ? html`<span class="door-contact-state"
                                 >${contactUnknownLabel}</span
@@ -948,65 +943,46 @@ export class RingViewDialog extends LitElement {
     return ["unlocked", "unlocking", "open", "opening"].includes(entity?.state ?? "");
   }
 
-  private doorActionLabel(): string {
+  private doorActionLabelKey(): TranslationKey {
     const entity = this.doorEntity();
     if (this.doorContactState() === "open") {
-      return localize(this.hass, "door.contact_open");
+      return "door.contact_open";
     }
-    if (entityIsUnavailable(entity)) return localize(this.hass, "door.unavailable");
-    if (entity?.state === "jammed") return localize(this.hass, "door.jammed");
+    if (entityIsUnavailable(entity)) return "door.unavailable";
+    if (entity?.state === "jammed") return "door.jammed";
     if (this.config?.door_action === "open" && !supportsLockOpen(entity)) {
-      return localize(this.hass, "door.open_unsupported");
+      return "door.open_unsupported";
     }
     if (this.doorWaitingForLiveVideo()) {
-      return localize(
-        this.hass,
-        this.config?.door_action === "open"
-          ? "door.open_when_ready"
-          : "door.unlock_when_ready",
-      );
+      return this.config?.door_action === "open" ? "door.open_when_ready" : "door.unlock_when_ready";
     }
     if (
       this.doorActionStatus === "working"
       || (this.config?.door_action === "unlock" && entity?.state === "unlocking")
       || (this.config?.door_action === "open" && entity?.state === "opening")
     ) {
-      return localize(
-        this.hass,
-        this.config?.door_action === "open" ? "door.opening" : "door.unlocking",
-      );
+      return this.config?.door_action === "open" ? "door.opening" : "door.unlocking";
     }
     if (this.doorActionStatus === "success") {
-      return localize(
-        this.hass,
-        this.config?.door_action === "open" ? "door.opened" : "door.unlocked",
-      );
+      return this.config?.door_action === "open" ? "door.opened" : "door.unlocked";
     }
     if (this.config?.door_action === "open" && entity?.state === "open") {
-      return localize(this.hass, "door.opened");
+      return "door.opened";
     }
     if (
       this.config?.door_action === "unlock"
       && ["unlocked", "open"].includes(entity?.state ?? "")
     ) {
-      return localize(this.hass, "door.unlocked");
+      return "door.unlocked";
     }
     if (this.config?.door_hold_to_activate) {
-      return localize(
-        this.hass,
-        this.config.door_action === "open"
-          ? "door.hold_to_open"
-          : "door.hold_to_unlock",
-      );
+      return this.config.door_action === "open" ? "door.hold_to_open" : "door.hold_to_unlock";
     }
-    return localize(
-      this.hass,
-      this.config?.door_action === "open" ? "door.open" : "door.unlock",
-    );
+    return this.config?.door_action === "open" ? "door.open" : "door.unlock";
   }
 
-  private doorActionAriaLabel(visualLabel: string): string {
-    if (!this.doorWaitingForLiveVideo()) return visualLabel;
+  private doorActionAriaLabel(fullLabel: string): string {
+    if (!this.doorWaitingForLiveVideo()) return fullLabel;
     return localize(
       this.hass,
       this.config?.door_action === "open"

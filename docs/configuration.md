@@ -42,7 +42,7 @@ Every Ring View setting is available through Home Assistant's visual card config
 | `dashboard_recording_muted` | Yes — Dashboard card, interactive only | `true` | `true`, `false` | Starts recordings inside the dashboard muted. This is recommended for reliable autoplay on phones and wall tablets. |
 | `dashboard_live_muted` | Yes — Dashboard card, interactive only | `true` | `true`, `false` | Controls audio when Live starts inside the dashboard. Muted is recommended for tablets and autoplay. |
 | `talkback_provider` | With two-way audio enabled | `auto` | `auto`, `home_assistant`, `ring_view` | Selects how the microphone reaches the Live camera. |
-| `two_way_audio` | Yes — Fullscreen viewer | `false` | `true`, `false` | Enables Hold to talk in Live when a supported provider is available. |
+| `two_way_audio` | Yes — Fullscreen viewer | `false` | `true`, `false` | Enables push-to-talk in Live when a supported provider is available. |
 | `doorbell_entity` | Yes — Doorbell features | Not set | `event.*` or `binary_sensor.*` entity ID | Displays a temporary ring alert when an official Ring event reports `ring`, or when a Ring-MQTT Ding sensor changes from `off` to `on`. |
 | `door_entity` | Yes — Door access | Not set | `lock.*` entity ID | Enables door access for the selected Home Assistant lock. |
 | `door_contact_entity` | Yes — Door access | Not set | `binary_sensor.*` entity ID | Optionally makes the icon reflect the physical door state. An open contact replaces and disables the door action until the door closes. |
@@ -51,7 +51,7 @@ Every Ring View setting is available through Home Assistant's visual card config
 | `door_hold_to_activate` | Yes — Door access | `true` | `true`, `false` | Requires a 1.6-second press-and-hold confirmation. Disable for one-tap operation. |
 | `door_control_location` | Yes — Door access, interactive only | `viewer_only` | `viewer_only`, `dashboard_and_viewer` | Keeps the door action in fullscreen only, or places it on both the interactive dashboard card and fullscreen viewer. |
 | `show_name` | Yes — Card appearance | `false` | `true`, `false` | Shows the camera name at the top left of both the dashboard card and viewer, and reveals the optional custom-name field. |
-| `show_action_button_labels` | Yes — Card appearance | `true` | `true`, `false` | Shows text beside the Talk and door-action icons. Disable it for compact icon-only controls in both the dashboard card and fullscreen viewer; accessible names and status remain available. |
+| `show_action_button_labels` | Yes — Card appearance | `true` | `true`, `false` | Shows **Talk**, **Open** or **Unlock** beside the icons. Disable for icon-only controls on the dashboard and in fullscreen. Tooltips and screen readers retain the full instructions, including any required hold. |
 | `show_snapshot_button` | Yes — Snapshots | `false` | `true`, `false` | Shows one manual snapshot action while Live is active. |
 | `snapshot_directory` | Yes — Snapshots | `/media/ring-view` | Absolute directory path | Folder where manual snapshots are saved by Home Assistant. |
 | `preview_source` | Yes — Dashboard card | `last_recording` | `last_recording`, `live`, `default`, `snapshot`, `newest` | Chooses the entity used for the dashboard still. `default` follows the view that will open; `newest` compares the optional snapshot with the latest recording. |
@@ -484,7 +484,7 @@ For official Ring native audio, use HA 2026.12 or newer. While the feature is in
 
 The choice depends on the **Live camera**. You can use Ring-MQTT for recordings or snapshots alongside an official Ring Live camera. A one-way Ring-MQTT RTSP feed alone has no microphone return path.
 
-Both providers use the same **Hold to talk** button. HA may briefly reconnect
+Both providers use the same **Talk** button. Hold it to speak and release it to stop. HA may briefly reconnect
 video the first time you speak. Watch the button turn active before speaking.
 Releasing it stops native microphone capture. Ring View’s provider mutes its
 track between holds. If permission is denied or native playback switches to HLS or MJPEG, Talk becomes unavailable for that session. Automatic keeps the current player and does not request the microphone a second time through the fallback provider. After correcting permissions, reopen Live.

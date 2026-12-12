@@ -3,7 +3,7 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { customElement, property, state } from "lit/decorators.js";
-import { localize } from "../localize";
+import { actionLabels, localize } from "../localize";
 import type { FitMode, HomeAssistant } from "../types";
 import {
   aspectRatioFromMedia,
@@ -301,11 +301,10 @@ export class RingViewRingWebRtcPlayer extends LitElement {
     const requesting = this.microphoneState === "requesting";
     const connected = this.connectionState === "connected";
     const style = `--ring-view-talkback-fit-mode: ${this.fitMode}`;
-    const buttonLabel = requesting
-      ? localize(this.hass, "talkback.requesting_microphone")
-      : talking
-        ? localize(this.hass, "talkback.release_to_stop")
-        : localize(this.hass, "talkback.hold_to_talk");
+    const buttonLabel = actionLabels(this.hass, requesting
+      ? "talkback.requesting_microphone"
+      : talking ? "talkback.release_to_stop" : "talkback.hold_to_talk",
+    );
 
     return html`
       <video
@@ -329,7 +328,8 @@ export class RingViewRingWebRtcPlayer extends LitElement {
         <button
           class=${classMap({ "talk-button": true, active: talking })}
           type="button"
-          aria-label=${buttonLabel}
+          aria-label=${buttonLabel.full}
+          title=${buttonLabel.full}
           aria-pressed=${String(talking)}
           @contextmenu=${(event: Event) => event.preventDefault()}
           @pointerdown=${this.handleTalkPointerDown}
@@ -340,7 +340,7 @@ export class RingViewRingWebRtcPlayer extends LitElement {
           @keyup=${this.handleTalkKeyUp}
         >
           ${this.icon(talking ? mdiMicrophone : mdiMicrophoneOff)}
-          <span>${buttonLabel}</span>
+          <span>${buttonLabel.visible}</span>
         </button>
       </div>` : nothing}
       ${!this.externalControls && this.statusMessage && !this.playbackBlocked

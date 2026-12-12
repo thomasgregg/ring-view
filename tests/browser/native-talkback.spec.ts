@@ -1,11 +1,11 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import type { RingView } from "../../src/ring-view";
 
 // The HA player double uses the DOM event contract from frontend 20261125.4.
 // Permission stays pending until the test completes it, including on WebKit.
-async function openNativeLive(page: Page) {
-  await page.goto("/demo/?delay=0");
-  await page.locator("ring-view").evaluate((element) => {
+async function openNativeLive(page: Page, language = "en", doorAction?: "open" | "unlock") {
+  await page.goto(`/demo/?delay=0&lang=${language}`);
+  await page.locator("ring-view").evaluate((element, action) => {
     const card = element as RingView;
     const hass = card.hass!;
     const original = hass.callWS.bind(hass);
@@ -27,6 +27,7 @@ async function openNativeLive(page: Page) {
     card.setConfig({
       recording_entity: "camera.latest_recording", live_entity: "camera.live_view",
       default_mode: "live", two_way_audio: true,
+      ...(action ? { door_entity: "lock.front_door", door_action: action } : {}),
     });
     document.addEventListener("test-native-ready", () => {
       const dialog = document.querySelector("ring-view-dialog")!;
@@ -54,7 +55,7 @@ async function openNativeLive(page: Page) {
       host.shadowRoot!.append(mic);
       notify(host, "stream-type-changed", { type: "web_rtc" });
     }, { once: true });
-  });
+  }, doorAction);
   await page.locator("ring-view .preview").click();
   await expect(page.locator("ring-view-dialog ha-camera-stream")).toHaveCount(1);
   await page.evaluate(() => document.dispatchEvent(new Event("test-native-ready")));
@@ -116,3 +117,62 @@ test("tabbing away cancels a pending keyboard hold, and a fresh hold belongs to 
   await expect(mic).toHaveJSProperty("microphoneState", "off");
   await expect(mic).toHaveJSProperty("stops", 2);
 });
+
+async function expectLabel(button: Locator, text: string, instruction: string) {
+  await expect(button).toHaveAccessibleName(instruction);
+  await expect(button).toHaveAttribute("title", instruction);
+  const label = button.locator(":scope > span:not(.door-action-copy), .door-action-copy > span:first-child");
+  await expect(label).toHaveText(text);
+  await expect(label).toBeVisible();
+  const dimensions = await label.evaluate((node) => [node.scrollWidth, node.clientWidth]);
+  expect(dimensions[0]!, text).toBeLessThanOrEqual(dimensions[1]!);
+}
+
+for (const [language, talk, open, unlock] of [
+  ["en-US", ["Talk", "Hold to talk"], ["Open", "Hold to open"], ["Unlock", "Hold to unlock"]],
+  ["de-DE", ["Sprechen", "Zum Sprechen halten"], ["Öffnen", "Zum Öffnen halten"], ["Entriegeln", "Zum Entriegeln halten"]],
+  ["fr-CA", ["Parler", "Maintenir pour parler"], ["Ouvrir", "Maintenir pour ouvrir"], ["Déverrouiller", "Maintenir pour déverrouiller"]],
+] as const) {
+  for (const action of ["open", "unlock"] as const) {
+    test(`${language} Talk and ${action} fit with full hold instructions`, async ({ page }) => {
+      const { button } = await openNativeLive(page, language, action);
+      const door = page.locator("ring-view-dialog .door-action");
+      const [verb, instruction] = action === "open" ? open : unlock;
+      for (const width of [371, 320, 768]) {
+        await page.setViewportSize({ width, height: 844 });
+        await expectLabel(button, talk[0], talk[1]);
+        await expectLabel(door, verb, instruction);
+      }
+    });
+  }
+
+  test(`${language} inline actions fit down to the icon-only breakpoint`, async ({ page }) => {
+    await page.goto(`/demo/?lang=${language}&dashboard=interactive&dashboard_start=live&two_way_audio=1&door=1&dashboard_door=1`);
+    const card = page.locator("ring-view");
+    const player = card.locator("ring-view-ring-webrtc-player");
+    // Simulate the ready player so both buttons render their actual action text.
+    await player.evaluate((element) => {
+      element.dispatchEvent(new CustomEvent("ring-webrtc-ready"));
+      element.dispatchEvent(new CustomEvent("ring-talkback-state", {
+        detail: { ready: true, requesting: false, talking: false },
+      }));
+    });
+    const button = card.locator(".talk-action");
+    const door = card.locator(".door-action");
+    for (const width of [371, 320, 319]) {
+      await page.locator("#card-root").evaluate((el, w) => {
+        el.style.width = `${w}px`;
+        el.style.height = "280px";
+      }, width);
+      if (width === 319) {
+        await expect(button.locator("span")).toBeHidden();
+        await expect(door.locator(".door-action-copy")).toBeHidden();
+        await expect(button).toHaveAccessibleName(talk[1]);
+        await expect(door).toHaveAccessibleName(unlock[1]);
+      } else {
+        await expectLabel(button, talk[0], talk[1]);
+        await expectLabel(door, unlock[0], unlock[1]);
+      }
+    }
+  });
+}

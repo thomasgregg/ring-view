@@ -45,6 +45,8 @@ passive-dashboard privacy, single-renderer switching, close teardown,
 disconnect teardown, single-offer two-way audio, press-to-talk muting,
 interrupted microphone permission, and insecure-connection guidance.
 
+Browser tests check that **Talk**, **Open** and **Unlock** fit in English, German and French. They compare the rendered text width with the available space, check the full tooltips and accessible names, and verify that the inline card switches to icons at 319 px.
+
 The browser suite additionally covers the unobstructed on-demand image start
 surface, automatic starts, door-location and Live-readiness gating, separate
 Talk and door controls, labelled and icon-only presentation, fixed inline action
@@ -99,7 +101,7 @@ Verify each item on current stable Home Assistant and, where practical, the prev
    and native Play control available without silently muting it.
 9. No authenticated URL or token appears in browser logs or Lovelace storage.
 10. With two-way audio enabled, Live connects once with incoming audio and no microphone prompt.
-11. Holding **Hold to talk** requests permission when needed, sends audio only while held, and preserves the video session with the Ring View provider. HA native can reconnect on the first press.
+11. Holding **Talk** requests permission when needed, sends audio only while held, and preserves the video session with the Ring View provider. HA native can reconnect on the first press.
 12. Releasing, cancelling the press, switching apps, or hiding the page immediately mutes the microphone.
 13. A configured doorbell event shows the in-card alert without opening a new live session.
 14. A configured Ring-MQTT snapshot uses its `timestamp`, falls back when unavailable, and never adds a third viewer tab.
