@@ -167,6 +167,50 @@ describe("talkback provider negotiation", () => {
     expect(dialog.shadowRoot!.querySelector(".talk-action")).toBeNull();
   });
 
+  it.each([true, false])("keeps the initial Ring action pair during detection (labels %s)", async labels => {
+    let finish!: (caps: unknown) => void;
+    const hass = makeHass();
+    vi.mocked(hass.callWS).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    hass.states["lock.front_door"] = { entity_id: "lock.front_door", state: "locked", attributes: {} };
+    const dialog = document.createElement("ring-view-dialog");
+    dialog.hass = hass;
+    document.body.append(dialog);
+    dialog.showInline({
+      mode: "live", start: "live",
+      config: normalizeConfig({
+        ...config, two_way_audio: true, dashboard_behavior: "interactive",
+        show_action_button_labels: labels, door_entity: "lock.front_door",
+        door_control_location: "dashboard_and_viewer",
+      }),
+    });
+    dialog.setInlineVisible(true);
+    await flush();
+    const actions = () => Array.from(dialog.shadowRoot!.querySelectorAll<HTMLButtonElement>(".visitor-action"));
+    const pending = actions();
+    expect(pending).toHaveLength(2);
+    expect(pending[0]!.textContent?.trim()).toBe(labels ? "Talk" : "");
+    expect(pending.every(action => action.disabled)).toBe(true);
+    expect(TestCameraStream.active).toBe(0);
+    finish(native);
+    await flush();
+    expect(actions()[0]).toBe(pending[0]);
+    expect(actions()[1]).toBe(pending[1]);
+    expect(hass.callWS).toHaveBeenCalledTimes(1);
+    dialog.stopInline();
+  });
+
+  it("does not promise Talk during detection when the camera has no fallback", async () => {
+    let finish!: (caps: unknown) => void;
+    const hass = makeHass({}, "generic");
+    vi.mocked(hass.callWS).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    const dialog = open(hass);
+    await flush();
+    expect(dialog.shadowRoot!.querySelector(".talk-action")).toBeNull();
+    finish({});
+    await flush();
+    expect(dialog.shadowRoot!.querySelector(".talk-action")).toBeNull();
+  });
+
   it("mounts no player while detecting and ignores a late result after reopening in Recording", async () => {
     let finish!: (caps: unknown) => void;
     const hass = makeHass();

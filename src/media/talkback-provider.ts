@@ -18,10 +18,16 @@ async function supportsNativeTalkback(hass: HomeAssistant, entityId: string): Pr
     && capabilities.frontend_stream_types.includes("web_rtc");
 }
 
+export function hasRingTalkbackFallback(
+  hass: HomeAssistant, entityId: string, preference: TalkbackProvider,
+): boolean {
+  return preference !== "home_assistant" && supportsRingTalkback(hass, entityId);
+}
+
 export async function resolveTalkbackProvider(
   hass: HomeAssistant, entityId: string, preference: TalkbackProvider,
 ): Promise<ActiveTalkback> {
-  const fallback = preference !== "home_assistant" && supportsRingTalkback(hass, entityId)
+  const fallback = hasRingTalkbackFallback(hass, entityId, preference)
     ? "ring_view" : "none";
   if (preference === "ring_view") return fallback;
   // A disconnected socket or an unloaded frontend must not hold up Live indefinitely.

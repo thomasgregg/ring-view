@@ -45,7 +45,7 @@ import type {
   RingWebRtcStatus,
   RingViewRingWebRtcPlayer,
 } from "./media/ring-webrtc-player";
-import { resolveTalkbackProvider, type ActiveTalkback } from "./media/talkback-provider";
+import { hasRingTalkbackFallback, resolveTalkbackProvider, type ActiveTalkback } from "./media/talkback-provider";
 import { posterUrl } from "./media/poster-provider";
 import { renderModeIcon } from "./mode-icon";
 import { dialogStyles } from "./styles";
@@ -900,8 +900,12 @@ export class RingViewDialog extends LitElement {
     return Boolean(
       this.mode === "live"
       && this.config?.two_way_audio
-      && (this.activeTalkback === "ring_view" || this.activeTalkback === "home_assistant")
-      && ["pending", "ready", "playback-blocked"].includes(this.mediaStatus),
+      && ["pending", "ready", "playback-blocked"].includes(this.mediaStatus)
+      // When both possible providers have Talk, render it disabled from
+      // the first frame so the door button never appears alone in the middle.
+      && (this.activeTalkback === "ring_view" || this.activeTalkback === "home_assistant"
+        || (this.activeTalkback === "detecting" && this.hass
+          && hasRingTalkbackFallback(this.hass, this.config.live_entity, this.config.talkback_provider))),
     );
   }
 
