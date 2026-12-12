@@ -165,7 +165,11 @@ test("keeps all three buttons in place while connecting", async ({page}) => {
   const before = await positions();
   expect(before).toHaveLength(3);
   await installVideo(page);
-  await page.locator("ha-camera-stream").dispatchEvent("load");
+  const stream = page.locator("ha-camera-stream");
+  // A native load may only be the poster. Wait for HA's explicit ready event.
+  await stream.evaluate(host => host.dispatchEvent(new Event("load")));
+  await expect(pip).toBeDisabled();
+  await stream.evaluate(host => host.dispatchEvent(new CustomEvent("load")));
   await expect(pip).toBeEnabled();
   expect(await positions()).toEqual(before);
 });

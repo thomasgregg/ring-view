@@ -1520,7 +1520,6 @@ export const dialogStyles = css`
   @media (max-width: 600px) {
     :host(:not([inline])) .header.has-pip {
       min-height: calc(72px + env(safe-area-inset-top));
-      padding-inline: calc(10px + env(safe-area-inset-left)) calc(10px + env(safe-area-inset-right));
     }
   }
 
