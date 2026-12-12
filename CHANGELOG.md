@@ -1,6 +1,19 @@
 # Changelog
 
-This changelog covers stable releases. The [release archive](https://github.com/thomasgregg/ring-view/releases) contains the full release history.
+This changelog covers stable releases and the current beta. The [release archive](https://github.com/thomasgregg/ring-view/releases) contains the full release history.
+
+## [0.15.0-beta.1] - 2026-12-12
+
+### Picture-in-picture
+
+- Start Live or Recording and select the new icon beside Expand or Close. The interactive dashboard and expanded viewer reuse the current video with both Home Assistant and Ring View WebRTC.
+- Scroll away or switch tabs while the video floats. Closing PiP restores normal background behavior. Switching modes or removing the player ends PiP.
+- Entering PiP releases the microphone and cancels a pending door hold. Talk, Open and Unlock stay in the original viewer.
+- Available in English, German and French. The button appears only on supported players and browsers. No new settings or change to the minimum Home Assistant version.
+
+### Beta testing
+
+Please try scrolling away, switching tabs and closing the floating window on your device. If something fails, include your browser or Companion app version, playback mode and talkback provider. [Testing guide](https://github.com/thomasgregg/ring-view/blob/v0.15.0-beta.1/docs/testing.md#picture-in-picture-checks)
 
 ## [0.14.2] - 2026-12-12
 

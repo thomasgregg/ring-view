@@ -17,6 +17,23 @@ trace snapshots) can grant simulated user activation. The attached proof records
 no activation at startup, playback, or after the moving frames; other recovery
 tests retain normal failure traces.
 
+## Picture-in-picture checks
+
+The PiP tests simulate browser events and verify video ownership, source
+changes, error recovery, microphone cancellation and offscreen cleanup. The
+browser suite measures header alignment and tap targets with all three
+languages, optional snapshots, a ringing doorbell and narrow card widths.
+The Chromium smoke test uses a canvas video and the browser’s actual PiP API
+when available.
+
+For a device check, use a recording and both Live talkback providers. Enter
+PiP from the interactive card and expanded viewer. Check mute state, scroll
+out of view, switch tabs and return. Confirm the same session continues.
+Exit once from the system window and once from the card. Repeat while a Talk
+permission prompt or door hold is pending. Confirm neither action continues.
+Test a second camera, a stream interruption and leaving the dashboard.
+Check the iOS Companion app independently from Safari.
+
 ## Automated checks
 
 Run before every release:

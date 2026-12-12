@@ -1,4 +1,7 @@
 {
+  "viewer.pip_enter": "Bild-in-Bild starten",
+  "viewer.pip_exit": "Bild-in-Bild beenden",
+  "viewer.pip_failed": "Bild-in-Bild konnte nicht umgeschaltet werden. Bitte erneut versuchen.",
   "talkback.webrtc_required": "Gegensprechen erfordert einen aktiven WebRTC-Stream.",
   "talkback.native_unavailable": "Natives Gegensprechen nicht verfügbar. Prüfe die Live-Kamera und die Labs-Einstellung für Zwei-Wege-Audio.",
   "config.talkback_provider": "Wähle für talkback_provider auto, home_assistant oder ring_view.",

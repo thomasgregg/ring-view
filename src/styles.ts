@@ -1405,6 +1405,108 @@ export const dialogStyles = css`
     flex: 0 0 auto;
   }
 
+  /* Reserve the exact utility width. Keep the tabs centered until the
+     actions need more room, then let the title column yield first. */
+  :host .header.has-pip {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content minmax(max-content, 1fr);
+    gap: 8px;
+  }
+
+  :host .header.has-pip :is(.header-actions, .mode-switch, .header-copy) {
+    position: static;
+    transform: none;
+  }
+
+  :host .header.has-pip .header-copy {
+    container-type: inline-size;
+    container-name: pip-title;
+  }
+
+  @container pip-title (width < 56px) {
+    .header-copy > * {
+      visibility: hidden;
+    }
+  }
+
+  :host .header.has-pip .camera-actions {
+    position: relative;
+  }
+
+  /* A bell must never move a button under a finger as the alert arrives. */
+  :host .header.has-pip .ring-indicator {
+    position: absolute;
+    z-index: 2;
+    inset: -4px auto auto -4px;
+    width: 20px;
+    height: 20px;
+    background-color: var(--ring-view-message-surface);
+  }
+
+  .header.has-pip .ring-indicator svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  :host .header.has-pip .pip-action[aria-pressed="true"] {
+    background-color: var(--ring-view-action-color);
+    color: var(--ring-view-action-text);
+  }
+
+  @media (forced-colors: active) {
+    :host .header.has-pip .pip-action[aria-pressed="true"] {
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  @media (max-width: 600px) {
+    :host(:not([inline])) .header.has-pip {
+      min-height: calc(72px + env(safe-area-inset-top));
+      padding-inline: calc(10px + env(safe-area-inset-left)) calc(10px + env(safe-area-inset-right));
+    }
+  }
+
+  /* Five 48px controls fit at 280px by reclaiming the empty title
+     column and tightening only the gaps. Scale together below that. */
+  @container ring-view-inline (width < 320px) {
+    :host([inline]) .header.has-pip.camera-actions-two {
+      --ring-view-control-size: min(44px, calc((100cqw - 36px) / 5));
+      grid-template-columns: max-content max-content;
+      justify-content: space-between;
+      padding-inline: 8px;
+      gap: 4px;
+    }
+
+    :host([inline]) .header.has-pip.camera-actions-two .header-copy {
+      display: none;
+    }
+
+    :host([inline]) .header.has-pip.camera-actions-two .mode-switch {
+      grid-column: 1;
+    }
+
+    :host([inline]) .header.has-pip.camera-actions-two .header-actions {
+      grid-column: 2;
+    }
+  }
+
+  @media (max-width: 600px) {
+    @container ring-view-inline (width < 320px) {
+      :host([inline]) .header.has-pip.camera-actions-two {
+        --ring-view-control-size: min(48px, calc((100cqw - 36px) / 5));
+      }
+    }
+  }
+
+  @media (max-width: 305px) {
+    :host(:not([inline])) .header.has-pip.camera-actions-two {
+      padding-inline: 8px;
+      gap: 4px;
+      --ring-view-control-size: min(48px, calc((100vw - 40px) / 5));
+    }
+  }
+
   /* A narrow dashboard column can still use the desktop font size. */
   @container ring-view-inline (min-width: 320px) and (width < 344px) {
     :host([inline]) .visitor-action-dock:not(.icon-only) .visitor-action {

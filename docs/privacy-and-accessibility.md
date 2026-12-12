@@ -32,6 +32,10 @@ The card supports keyboard activation, Escape to close, focus trapping and resto
   actions.
 - Inline media stops before fullscreen opens, suspends when its card or tab is
   hidden, and is coordinated across duplicate cards for the same Live camera.
+  Only the video in picture-in-picture can keep playing offscreen. Its picture
+  and any enabled audio may be visible or audible outside Home Assistant.
+  Entering PiP releases the microphone and cancels an unfinished door hold.
+  Close PiP to restore normal background behavior.
 - The optional remembered view stores only the selected mode for that entity pair in the local browser.
 - Manual snapshots use Home Assistant's standard `camera.snapshot` action. Ring
   View does not receive or upload the saved JPEG. The recommended `/media`

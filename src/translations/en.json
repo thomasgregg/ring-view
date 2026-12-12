@@ -1,4 +1,7 @@
 {
+  "viewer.pip_enter": "Enter picture-in-picture",
+  "viewer.pip_exit": "Exit picture-in-picture",
+  "viewer.pip_failed": "Could not switch picture-in-picture mode. Try again.",
   "talkback.webrtc_required": "Talk requires an active WebRTC stream.",
   "talkback.native_unavailable": "Native talkback unavailable. Check the Live camera and the Two-way audio Labs setting.",
   "config.talkback_provider": "Select auto, home_assistant or ring_view for talkback_provider.",

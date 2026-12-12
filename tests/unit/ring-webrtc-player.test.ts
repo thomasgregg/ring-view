@@ -170,6 +170,27 @@ describe("Ring WebRTC player", () => {
     return { player, peer, subscribeMessage };
   }
 
+  it.each([true, false])("releases a microphone on PiP without interrupting the peer (pending %s)", async pending => {
+    const track = new MockTrack("audio");
+    let grant!: (stream: MediaStream) => void;
+    const permission = new Promise<MediaStream>(resolve => { grant = resolve; });
+    const { player, peer } = await mount(() => permission);
+    player.startTalking();
+    const allow = () => grant(new MockMediaStream([track]) as unknown as MediaStream);
+    if (!pending) {
+      allow();
+      await flush();
+      expect(track.enabled).toBe(true);
+    }
+    player.releaseMicrophone();
+    if (pending) allow();
+    await flush();
+    expect(track.stop).toHaveBeenCalledOnce();
+    expect(peer.close).not.toHaveBeenCalled();
+    expect(peer.replaceTrack).toHaveBeenCalledTimes(pending ? 0 : 1);
+    expect(player.videoElement?.isConnected).toBe(true);
+  });
+
   it("negotiates one sendrecv audio offer before microphone permission", async () => {
     const localStream = new MockMediaStream([new MockTrack("audio")]);
     const { player, peer, subscribeMessage } = await mount(

@@ -86,6 +86,20 @@ The implementation currently expects `ha-camera-stream` to expose these properti
 
 These assumptions live only in `src/media/native-camera-adapter.ts`. The adapter checks for the custom element, asks `loadCardHelpers().importMoreInfoControl("camera")` to load it when needed, waits for definition, and reports a compatibility failure instead of leaving a spinner indefinitely. Native talkback additionally uses the frontend’s microphone toggle, microphone state, camera capability and active-stream events. Ring View’s own player prepares its microphone sender at initial negotiation.
 
+### Picture-in-picture
+
+The minimum Home Assistant version is unchanged. The adapter checks for
+`ha-camera-stream.videoElement` and `requestPictureInPicture()` at runtime.
+On Home Assistant 2026.12, it also opts into the frontend’s MJPEG video
+support where available. Older players need a single identifiable video.
+Direct recording playback and Ring View WebRTC use the browser video API.
+
+Support varies by browser, operating system, Companion app and playback path.
+A browser may offer its own PiP control without exposing the API to a card.
+An external app player, a still image, a stream without a video track or a
+browser policy can prevent the button from appearing. No extra Ring session,
+backend patch or Labs setting is required for PiP.
+
 ### Native WebRTC reconnect indicator
 
 In Chromium, the native player can draw its buffering arc behind Home Assistant’s

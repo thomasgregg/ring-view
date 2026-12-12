@@ -39,7 +39,27 @@ The Talkback provider setting selects native audio or Ring View’s WebRTC playe
 Home Assistant's application-level dialog manager owns the viewer and its
 history entry, independently of responsive dashboard card rearrangements.
 Closing, switching modes, or going Back tears down the inactive media.
-Hidden tabs suspend native playback and immediately stop active talkback.
+Hidden tabs suspend native playback unless that video is in picture-in-picture.
+Active talkback stops when the tab is hidden.
+
+## Picture-in-picture
+
+Start the video, then select **Enter picture-in-picture** beside **Expand**
+or **Close**. The highlighted control returns the video to its original place.
+Ring View keeps the same video, sound setting and recording position. The
+browser supplies the floating window’s controls. A doorbell event never opens
+a system window automatically.
+
+- **No icon** — Wait for video, then check [player support](compatibility.md#picture-in-picture).
+  If your Companion app uses a separate player, try the same dashboard in a browser.
+- **Request rejected** — Check the site’s picture-in-picture permission and
+  try again directly from the card. Ordinary playback stays available.
+- **Window closed** — Changing modes, expanding an inline card, replacing a
+  stream, or removing its dashboard view can end PiP. Switching browser tabs
+  keeps the current player mounted. Closing PiP offscreen allows playback
+  to suspend again. Restore the card to resume normal viewing.
+- **No visitor buttons** — Return to Ring View to talk or operate the door.
+  Entering PiP cancels a held door action and releases the microphone.
 
 ## Listen and Hold to talk
 

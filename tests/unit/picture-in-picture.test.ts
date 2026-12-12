@@ -1,0 +1,263 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import "../../src/ring-view-dialog";
+import { normalizeConfig } from "../../src/config";
+import type { CameraMode } from "../../src/types";
+import { TestCameraStream } from "../setup";
+
+let owner: HTMLVideoElement | undefined;
+const exit = vi.fn(async () => {
+  const old = owner;
+  owner = undefined;
+  old?.dispatchEvent(new Event("leavepictureinpicture"));
+});
+const flush = () => new Promise(resolve => setTimeout(resolve, 0));
+function hide(hidden: boolean) {
+  Object.defineProperties(document, {
+    hidden: { configurable: true, value: hidden },
+    visibilityState: { configurable: true, value: hidden ? "hidden" : "visible" },
+  });
+  document.dispatchEvent(new Event("visibilitychange"));
+}
+function simulateVideo(video: HTMLVideoElement, width = 640) {
+  const request = vi.fn(async () => {
+    if (owner) await exit();
+    owner = video;
+    video.dispatchEvent(new Event("enterpictureinpicture"));
+  });
+  Object.defineProperties(video, {
+    videoWidth: { configurable: true, value: width },
+    videoHeight: { configurable: true, value: 360 },
+    readyState: { configurable: true, value: 4 },
+    requestPictureInPicture: { value: request, configurable: true },
+  });
+  video.dispatchEvent(new Event("loadedmetadata"));
+  return request;
+}
+async function mount(mode: CameraMode = "live", inline = false, width = 640) {
+  const dialog = document.createElement("ring-view-dialog");
+  dialog.hass = {
+    states: {
+      "camera.live": { entity_id: "camera.live", state: "idle", attributes: { supported_features: 2 } },
+      "camera.clip": { entity_id: "camera.clip", state: "idle", attributes: { video_url: "/clip.mp4" } },
+    },
+    hassUrl: (path = "") => path, callWS: async () => ({}) as never,
+  };
+  document.body.append(dialog);
+  const config = normalizeConfig({ recording_entity: "camera.clip", live_entity: "camera.live" });
+  if (inline) {
+    dialog.showInline({ config, mode, start: mode });
+    dialog.setInlineVisible(true);
+  } else dialog.showDialog({ config, mode });
+  await flush();
+  const root = dialog.shadowRoot!;
+  const stream = root.querySelector("ring-view-native-camera-adapter")?.shadowRoot
+    ?.querySelector("ha-camera-stream");
+  const video = root.querySelector<HTMLVideoElement>("video") ?? document.createElement("video");
+  const request = simulateVideo(video, width);
+  if (stream) stream.shadowRoot!.append(video);
+  else video.dispatchEvent(new Event("canplay"));
+  await flush();
+  const button = () => root.querySelector<HTMLButtonElement>(".pip-action");
+  return { dialog, root, stream, video, request, button };
+}
+
+beforeEach(() => {
+  owner = undefined;
+  exit.mockClear();
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  Object.defineProperties(document, {
+    pictureInPictureEnabled: { configurable: true, value: true },
+    exitPictureInPicture: { configurable: true, value: exit },
+    pictureInPictureElement: { configurable: true, get: () => owner ? document.body : null },
+  });
+  Object.defineProperty(ShadowRoot.prototype, "pictureInPictureElement", {
+    configurable: true, get() { return owner?.getRootNode() === this ? owner : null; },
+  });
+});
+afterEach(() => {
+  document.body.replaceChildren();
+  vi.restoreAllMocks();
+  for (const key of ["hidden", "visibilityState", "pictureInPictureEnabled", "pictureInPictureElement", "exitPictureInPicture"]) {
+    Reflect.deleteProperty(document, key);
+  }
+  Reflect.deleteProperty(ShadowRoot.prototype, "pictureInPictureElement");
+});
+
+for (const mode of ["live", "last_recording"] as const) {
+  it.each(["scroll", "inline hidden", "viewer hidden"])("retains the same " + mode + " in PiP on %s and disposes on external exit", async trigger => {
+    const { dialog, video, button } = await mount(mode, trigger !== "viewer hidden");
+    video.currentTime = 18;
+    const muted = video.muted;
+    button()!.click();
+    await flush();
+    expect(button()?.getAttribute("aria-pressed")).toBe("true");
+    if (trigger === "scroll") dialog.setInlineVisible(false);
+    else hide(true);
+    await flush();
+    expect(owner).toBe(video);
+    expect(video.isConnected).toBe(true);
+    expect(video.currentTime).toBe(18);
+    expect(video.muted).toBe(muted);
+    expect(TestCameraStream.active).toBe(mode === "live" ? 1 : 0);
+    await exit();
+    await flush();
+    expect(video.isConnected).toBe(false);
+    expect(TestCameraStream.active).toBe(0);
+  });
+}
+
+it("uses HA's request, follows external entry and leaves a visible player mounted", async () => {
+  const { stream, video, request, button } = await mount();
+  const native = vi.fn(request);
+  Object.assign(stream!, { videoElement: video, requestPictureInPicture: native });
+  button()!.click();
+  await flush();
+  expect(native).toHaveBeenCalledOnce();
+  button()!.click();
+  await flush();
+  expect(exit).toHaveBeenCalledOnce();
+  expect(video.isConnected).toBe(true);
+  await request();
+  await flush();
+  expect(button()?.title).toBe("Exit picture-in-picture");
+});
+
+it("hides the action without video metadata, with a disabled video or a blocked API", async () => {
+  const { button, video, dialog } = await mount("live", false, 0);
+  expect(button()).toBeNull();
+  simulateVideo(video);
+  await flush();
+  expect(button()).toBeTruthy();
+  video.disablePictureInPicture = true;
+  dialog.requestUpdate();
+  await flush();
+  expect(button()).toBeNull();
+  video.disablePictureInPicture = false;
+  Object.defineProperty(document, "pictureInPictureEnabled", { value: false });
+  dialog.requestUpdate();
+  await flush();
+  expect(button()).toBeNull();
+});
+
+it("handles rejection and double presses without restarting the camera", async () => {
+  const { button, request, video, root } = await mount();
+  request.mockRejectedValueOnce(new Error("denied"));
+  button()!.click();
+  button()!.click();
+  await flush();
+  expect(request).toHaveBeenCalledOnce();
+  expect(root.querySelector('[role="alert"]')?.textContent).toContain("Could not switch");
+  expect(video.isConnected).toBe(true);
+  button()!.click();
+  await flush();
+  expect(owner).toBe(video);
+  expect(root.querySelector('[role="alert"]')).toBeNull();
+});
+
+it("drops a replaced native renderer and ignores its late events", async () => {
+  const { stream, video, button } = await mount();
+  button()!.click();
+  await flush();
+  const next = document.createElement("video");
+  simulateVideo(next);
+  stream!.shadowRoot!.replaceChildren(next);
+  await flush();
+  video.dispatchEvent(new Event("enterpictureinpicture"));
+  expect(button()?.getAttribute("aria-pressed")).toBe("false");
+  button()!.click();
+  await flush();
+  expect(owner).toBe(next);
+});
+
+it.each(["close", "switch", "pagehide", "unavailable"])("ends the owning window on %s", async action => {
+  const { root, button, dialog } = await mount();
+  button()!.click();
+  await flush();
+  if (action === "close") dialog.close();
+  if (action === "switch") root.querySelector<HTMLButtonElement>(".mode-button.recording")!.click();
+  if (action === "pagehide") window.dispatchEvent(new Event("pagehide"));
+  if (action === "unavailable") dialog.hass = { ...dialog.hass!, states: {} };
+  await flush();
+  expect(exit).toHaveBeenCalledOnce();
+  expect(owner).toBeUndefined();
+});
+
+it("never keeps a second card alive or exits another card's PiP", async () => {
+  const first = await mount("last_recording", true);
+  const second = await mount("live", true);
+  first.button()!.click();
+  await flush();
+  second.dialog.setInlineVisible(false);
+  await flush();
+  expect(second.video.isConnected).toBe(false);
+  expect(owner).toBe(first.video);
+  expect(exit).not.toHaveBeenCalled();
+});
+
+it("cancels a door hold even if the page never loses focus", async () => {
+  const { dialog } = await mount();
+  const callService = vi.fn(async () => undefined);
+  dialog.hass = {
+    ...dialog.hass!, callService,
+    states: {
+      ...dialog.hass!.states,
+      "lock.front": { entity_id: "lock.front", state: "locked", attributes: {} },
+    },
+  };
+  dialog.showDialog({
+    mode: "live",
+    config: normalizeConfig({
+      recording_entity: "camera.clip", live_entity: "camera.live", door_entity: "lock.front",
+    }),
+  });
+  await flush();
+  const stream = dialog.shadowRoot!.querySelector("ring-view-native-camera-adapter")!
+    .shadowRoot!.querySelector("ha-camera-stream")!;
+  const video = document.createElement("video");
+  simulateVideo(video);
+  stream.shadowRoot!.append(video);
+  await flush();
+  vi.useFakeTimers();
+  try {
+    const door = dialog.shadowRoot!.querySelector<HTMLButtonElement>(".door-action")!;
+    door.dispatchEvent(new KeyboardEvent("keydown", { key: " " }));
+    await dialog.updateComplete;
+    expect(door.classList.contains("holding")).toBe(true);
+    dialog.shadowRoot!.querySelector<HTMLButtonElement>(".pip-action")!.click();
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(owner).toBe(video);
+    expect(door.classList.contains("holding")).toBe(false);
+    expect(callService).not.toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("allows HA to prepare its own MJPEG video only on a user click", async () => {
+  const { stream, button } = await mount();
+  const player = document.createElement("ha-mjpeg-player");
+  const video = document.createElement("video");
+  const request = simulateVideo(video, 0);
+  player.attachShadow({ mode: "open" }).append(video);
+  Object.assign(stream!, { videoElement: video, requestPictureInPicture: request });
+  stream!.shadowRoot!.replaceChildren(player);
+  await flush();
+  expect(request).not.toHaveBeenCalled();
+  button()!.click();
+  await flush();
+  expect(request).toHaveBeenCalledOnce();
+  expect(owner).toBe(video);
+});
+
+it("ignores an old rejection after changing from Live to Recording", async () => {
+  const { button, request, root } = await mount();
+  let reject!: () => void;
+  request.mockImplementationOnce(() => new Promise<void>((_, fail) => { reject = fail; }));
+  button()!.click();
+  root.querySelector<HTMLButtonElement>(".mode-button.recording")!.click();
+  await flush();
+  reject();
+  await flush();
+  expect(root.querySelector('[role="alert"]')).toBeNull();
+  expect(root.querySelector(".video-fallback")).toBeTruthy();
+});

@@ -230,6 +230,19 @@ Common starting points:
 
 [Compare every dashboard option and see complete examples](docs/configuration.md#dashboard-card-behavior)
 
+### Picture-in-picture
+
+Start **Live** or **Recording**. When the video is ready, select the
+picture-in-picture icon next to **Expand** or **Close**. Select it again to
+return to the same player. This works in the interactive card and expanded
+viewer on supported devices, with no new settings. The button appears only
+when the browser and the current player support it.
+
+The floating window can stay on top while you scroll or switch tabs. Use the
+original card for **Talk**, **Open** and **Unlock**. Switching modes, closing
+the viewer or navigating away from the card can end the floating session.
+[Compatibility and troubleshooting](docs/playback-and-troubleshooting.md#picture-in-picture)
+
 ### Save a snapshot
 
 Open **Snapshots** and enable **Show snapshot button**. A camera button then

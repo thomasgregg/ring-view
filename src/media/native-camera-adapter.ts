@@ -8,10 +8,15 @@ import {
   mediaAspectRatioEvent,
 } from "../utilities/media-aspect-ratio";
 
+import type { PictureSource } from "./picture-in-picture";
 import type { TranslationKey } from "../localize";
 import type { RingTalkbackState } from "./ring-webrtc-player";
 
 type MicrophoneState = "off" | "connecting" | "on" | "denied";
+interface NativeStream extends HTMLElement {
+  readonly videoElement?: HTMLVideoElement;
+  requestPictureInPicture?(): Promise<void>;
+}
 interface NativeMicrophone extends HTMLElement {
   readonly microphoneState: MicrophoneState;
   toggleMicrophone(): Promise<void>;
@@ -111,6 +116,37 @@ export class RingViewNativeCameraAdapter extends LitElement {
   private handledStreamEvents = new WeakSet<Event>();
   private ready = false;
 
+  private lastVideo?: HTMLVideoElement;
+
+  public get pictureSource(): PictureSource | undefined {
+    const host = this.eventHost as NativeStream | undefined;
+    if (!host) return undefined;
+    // A current HA frontend knows which of its candidate players is shown.
+    // On older frontends accept only one unambiguous in-page video.
+    let video: HTMLVideoElement | undefined;
+    if ("videoElement" in host) {
+      video = host.videoElement;
+    } else {
+      const videos = [...this.observedMedia].filter((item): item is HTMLVideoElement =>
+        item instanceof HTMLVideoElement && item.isConnected && !item.hidden
+        && !(item.getRootNode() as ShadowRoot).host?.matches(".hidden, [hidden]"));
+      if (videos.length === 1) video = videos[0];
+    }
+    if (!video?.isConnected) return undefined;
+    const mjpeg = (video.getRootNode() as ShadowRoot).host?.localName === "ha-mjpeg-player";
+    const request = typeof host.requestPictureInPicture === "function"
+      ? () => host.requestPictureInPicture!() : undefined;
+    if (mjpeg && !request) return undefined;
+    return { video, request, mjpeg };
+  }
+
+  private notifyVideoChange = (): void => {
+    const video = this.pictureSource?.video;
+    if (video === this.lastVideo) return;
+    this.lastVideo = video;
+    this.dispatchEvent(new CustomEvent("native-video-changed"));
+  };
+
   public connectedCallback(): void {
     super.connectedCallback();
     void this.loadNativeComponent();
@@ -134,6 +170,9 @@ export class RingViewNativeCameraAdapter extends LitElement {
         .allowExoPlayer=${this.allowExoPlayer}
         .aspectRatio=${this.aspectRatio}
         .fitMode=${this.fitMode}
+        .mjpegVideo=${Boolean(document.pictureInPictureEnabled
+          && typeof customElements.get(NATIVE_TAG)?.prototype.requestPictureInPicture === "function")}
+        @camera-stream-status-changed=${this.notifyVideoChange}
         @camera-capabilities-changed=${this.handleCameraCapabilities}
         @stream-type-changed=${this.handleStreamType}
         @microphone-changed=${this.handleMicrophone}
@@ -149,6 +188,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
   };
 
   private handleStreamType = (event: CustomEvent): void => {
+    this.notifyVideoChange();
     if (!this.nativeTalkback) return;
     this.streamType = event.detail?.type;
     if (this.streamType !== "web_rtc") this.stopTalking();
@@ -352,6 +392,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
       }
 
       img,
+      ha-mjpeg-player,
       ha-hls-player,
       ha-web-rtc-player {
         display: block;
@@ -388,6 +429,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
       true,
     );
     this.eventHost = undefined;
+    this.lastVideo = undefined;
     this.eventRoot?.removeEventListener(
       "streams",
       this.handleStreams as EventListener,
@@ -467,6 +509,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
         images.push(media);
       }
     });
+    this.notifyVideoChange();
     // Native players often keep a poster image beside the actual video. Once
     // video metadata exists it is authoritative; a later poster load must not
     // pull Automatic back to the poster's shape. The newest candidate wins

@@ -105,6 +105,21 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("stops native Talk on external PiP entry and cancels pending permission", async () => {
+  const { stream, player, press } = await openNative();
+  const video = document.createElement("video");
+  stream.shadowRoot!.append(video);
+  await flush();
+  press();
+  expect(player.microphoneState).toBe("connecting");
+  video.dispatchEvent(new Event("enterpictureinpicture"));
+  player.completePermission();
+  await flush();
+  expect(player.microphoneState).toBe("off");
+  expect(player.stops).toBe(1);
+  expect(TestCameraStream.active).toBe(1);
+});
+
 describe("talkback provider negotiation", () => {
   it("migrates existing YAML to automatic and rejects misspelled provider values", () => {
     expect(normalizeConfig(config)).toMatchObject({ talkback_provider: "auto", two_way_audio: false });

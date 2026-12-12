@@ -227,6 +227,7 @@ export class RingViewRingWebRtcPlayer extends LitElement {
   private pendingRemoteCandidates: RTCIceCandidateInit[] = [];
   private unsubscribePromise?: Promise<() => void | Promise<void>>;
   private signalingConnection?: HomeAssistant["connection"];
+  private microphoneGeneration = 0;
   private microphoneRequest?: Promise<boolean>;
   private playbackRequestPending = false;
   private startQueued = false;
@@ -359,6 +360,21 @@ export class RingViewRingWebRtcPlayer extends LitElement {
           </div>`
         : nothing}
     `;
+  }
+
+  public get videoElement(): HTMLVideoElement | null {
+    return this.renderRoot.querySelector("video");
+  }
+
+  // PiP can outlive the visible controls. Release even a muted track, and
+  // invalidate a permission prompt that might finish after the transition.
+  public releaseMicrophone(): void {
+    this.cancelActivePress();
+    this.microphoneGeneration++;
+    this.microphoneRequest = undefined;
+    this.localStream?.getTracks().forEach((track) => track.stop());
+    this.localStream = undefined;
+    this.microphoneState = "not-requested";
   }
 
   public stopTalking = (): void => {
@@ -494,6 +510,8 @@ export class RingViewRingWebRtcPlayer extends LitElement {
     }
 
     const token = this.connectionToken;
+    const generation = this.microphoneGeneration;
+    const stale = () => token !== this.connectionToken || generation !== this.microphoneGeneration;
     this.microphoneState = "requesting";
     this.showStatusMessage("");
     const request = (async (): Promise<boolean> => {
@@ -508,7 +526,7 @@ export class RingViewRingWebRtcPlayer extends LitElement {
           },
           video: false,
         });
-        if (token !== this.connectionToken || !this.audioSender) {
+        if (stale() || !this.audioSender) {
           localStream.getTracks().forEach((track) => track.stop());
           return false;
         }
@@ -517,14 +535,14 @@ export class RingViewRingWebRtcPlayer extends LitElement {
         if (!track) throw new Error(localize(this.hass, "talkback.no_microphone"));
         track.enabled = false;
         track.addEventListener("ended", () => {
-          if (token !== this.connectionToken || this.localStream !== localStream) return;
+          if (stale() || this.localStream !== localStream) return;
           this.cancelActivePress();
           this.localStream = undefined;
           this.microphoneState = "failed";
           this.showStatusMessage(localize(this.hass, "talkback.microphone_ended"), "error");
         });
         await this.audioSender.replaceTrack(track);
-        if (token !== this.connectionToken) {
+        if (stale()) {
           localStream.getTracks().forEach((item) => item.stop());
           return false;
         }
@@ -536,7 +554,7 @@ export class RingViewRingWebRtcPlayer extends LitElement {
         return true;
       } catch (error) {
         localStream?.getTracks().forEach((track) => track.stop());
-        if (token !== this.connectionToken) return false;
+        if (stale()) return false;
         this.microphoneState = "failed";
         this.showStatusMessage(describeMicrophoneError(this.hass, error), "error");
         return false;
