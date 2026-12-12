@@ -6,10 +6,11 @@ Ring View declares Home Assistant 2026.7.0 as its minimum. Native Ring talkback 
 
 ## Official Ring and Ring-MQTT sources
 
-Ring View resolves each configured role independently. Official Ring,
-Ring-MQTT, a manually configured Generic Camera, and a Home Assistant lock can
-therefore be mixed without changing the editor structure, viewer modes,
-controls, spacing, or status design.
+Start with the official Ring integration. Select **Live view** for Live and
+Talk, enable **Last recording** for subscribed cameras, and use the Ding
+event for alerts. Ring View lets you choose each source independently.
+You can [add Ring-MQTT for a specific feature](../README.md#when-to-add-ring-mqtt)
+without replacing your other sources or creating a second card.
 
 | Ring View feature | Official Ring source | Ring-MQTT source | User-visible behavior |
 | --- | --- | --- | --- |
@@ -20,15 +21,21 @@ controls, spacing, or status design.
 | Manual snapshot | Configured snapshot camera, otherwise Live camera | Snapshot camera plus its same-device Take Snapshot button | Same camera action and feedback. Ring View waits for Ring-MQTT's timestamp update before saving. |
 | Doorbell alert | Ding `event.*` | Ding `binary_sensor.*` | Same bell indicator and Open live view action. |
 | Phone notification blueprint | Ding event, Last recording preview/source, and Live view camera | Ding binary sensor, Snapshot preview, Event Select recording source, and Ring View Live camera | Same immediate **View Live** action and later **Watch Recording** action. Repeated MQTT presses while the Ding sensor remains `on` are detected. |
-| Last activity | Timestamp state from a sensor, event, or helper | Ding or motion binary-sensor attributes | Same localized relative time. The freshest supported same-device MQTT activity wins. |
+| Recording age | Enabled **Last recording** timestamp sensor on the recording camera’s device | Ding and motion timestamps describe activity | Ring View shows **Recorded … ago** when it finds the official sensor and no explicit activity source is selected. |
+| Last activity | Ding or motion event, sensor or helper | Ding or motion binary-sensor attributes | Set **Last activity timestamp** to override automatic recording age. For Ring-MQTT, the freshest supported activity on the device wins. |
 | Door access | Any Home Assistant `lock.*` and optional contact sensor | Same | Provider-independent. |
 
-For the broadest feature coverage, use Ring-MQTT Event Select for recordings,
-the Ring-MQTT snapshot camera for stills and saved snapshots, Ring-MQTT Ding and
-motion sensors for alerts and activity time, and the official Ring Live view
-camera for Live video and two-way audio. This recommended mix is a choice of
-entities inside the same Ring View editor; it does not create a second card or
-change the design.
+For dedicated stills, select the Ring-MQTT Snapshot camera under **Snapshots**.
+If official doorbell events go missing, try the Ring-MQTT Ding sensor under
+**Doorbell features**. You can keep the official Live and recording cameras
+in either case. For [phone notifications](notifications.md#setup), choose the
+trigger and preview in the blueprint and match its playback sources to the card.
+
+### Choosing a recording source
+
+Use the official Last recording camera for the latest clip. Try Ring-MQTT
+Event Select if you want to choose earlier events or the official camera
+[stops updating with 24/7 recording](../README.md#247-recording-and-event-playback).
 
 Event Select is a persistent Home Assistant menu whose slot numbers are scoped
 to a category. In automatic mode, Ring View uses the configured Last activity
@@ -46,6 +53,8 @@ same interface: signed Event Select MP4, snapshot refresh button, activity
 attributes, or normal Home Assistant camera playback. Renamed entities remain
 supported through registry `device_id`, `unique_id`, and original-name data;
 ambiguous companion controls are not guessed.
+
+### Live video and talkback
 
 Automatic talkback checks the HA frontend and the selected camera’s capabilities.
 Native audio needs an active WebRTC stream. An official Ring Live camera can
