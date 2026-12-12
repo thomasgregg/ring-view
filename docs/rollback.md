@@ -1,20 +1,40 @@
 # Rollback
 
-The card does not modify entities or Home Assistant backend state, so rollback affects only the frontend resource and dashboard YAML.
+[← Ring View](../README.md)
+
+Before updating, save your dashboard YAML and create a [Home Assistant backup](https://www.home-assistant.io/common-tasks/general/backups/).
+If you see the old interface after an update, refresh the dashboard and any
+other open clients first.
 
 ## Marketplace or HACS installation
 
-1. Open **Settings → Marketplace → Installed → Ring View**. From the menu, choose **Install another version**. In older HACS installations, open Ring View under **Frontend** and choose **Redownload**.
-2. Select the previously working release and confirm. To roll back from **v0.15.0** to the previous stable release, select **v0.14.2**.
-3. Reload the dashboard when prompted. If another browser or Companion app still displays the old card, refresh that client too.
+For a **Marketplace** update, Home Assistant [recommends restoring a backup](https://www.home-assistant.io/integrations/marketplace/#installing-another-version).
+**Install another version** is for choosing a version at installation time.
+Before restoring, review the scope of the backup and save any changes made
+since it was taken. Restoring Home Assistant can affect more than this card.
+
+If you still use **HACS**, open Ring View and choose **Redownload** from the
+menu if available. Select the previously working release. For example, the
+stable version before v0.15.0 was [v0.14.2](https://github.com/thomasgregg/ring-view/releases/tag/v0.14.2).
 
 ## Manual installation
 
-1. Replace `<config>/www/ring-view.js` with the bundle from the previously working release.
-2. Keep the same resource URL and refresh with cache bypass. If necessary, append a temporary version query such as `?v=0.1.0` to the resource URL.
+1. Download `ring-view.js` from the [previously working release](https://github.com/thomasgregg/ring-view/releases).
+2. Replace the bundle at `<config>/www/ring-view.js`. Keep the existing dashboard resource and refresh the browser. If the browser still loads the old file, change the resource’s version query, for example to `/local/ring-view.js?v=0.14.2`.
+
+## Check the dashboard
+
+Restore the card settings that match your installed version. For example,
+v0.14.2 predates picture-in-picture, so remove `show_pip_button` if you added
+it. Reload each browser or Companion app, then check recording playback,
+Live startup and closing the viewer.
+
+Replacing the JavaScript alone leaves your notification automation, saved
+snapshots and optional backend patch in place. Manage those separately.
 
 ## Return to native cards
 
-If no custom-card version is suitable, remove the test card from the dashboard and restore the pre-existing Home Assistant `picture-entity` recording card and live tile. Remove the JavaScript resource only after no dashboard references `custom:ring-view`.
-
-During initial rollout, do not replace the existing native cards until recording playback, live startup, and live-session teardown have been verified on the target Home Assistant installation.
+Replace Ring View with Home Assistant camera cards on each dashboard.
+Remove the JavaScript resource only after no dashboard references
+`custom:ring-view`. Check [notification links](notifications.md#setup) too.
+They need a matching Ring View card to open the viewer.
