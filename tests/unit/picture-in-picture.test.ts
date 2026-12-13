@@ -432,3 +432,29 @@ it.each(["loadeddata", "canplay", "playing"])(
     expect(second.request).not.toHaveBeenCalled();
   },
 );
+
+it("leaves an on-demand poster idle until a direct tap, then offers recording PiP", async () => {
+  const dialog = document.createElement("ring-view-dialog");
+  dialog.hass = {
+    states: {
+      "camera.clip": { entity_id: "camera.clip", state: "idle", attributes: { video_url: "/clip.mp4" } },
+    },
+    hassUrl: (path = "") => path, callWS: async () => ({}) as never,
+  };
+  document.body.append(dialog);
+  const config = normalizeConfig({ recording_entity: "camera.clip", live_entity: "camera.clip" });
+  dialog.showInline({ config, mode: "last_recording", start: "on_demand" });
+  dialog.setInlineVisible(true);
+  await flush();
+  const root = dialog.shadowRoot!;
+  expect(root.querySelector("video, .pip-action, .media-badge")).toBeNull();
+  root.querySelector<HTMLButtonElement>(".initial-start-surface")!.click();
+  await flush();
+  const video = root.querySelector("video")!;
+  simulateVideo(video);
+  video.dispatchEvent(new Event("canplay"));
+  await flush();
+  expect(root.querySelector<HTMLButtonElement>(".pip-action")?.disabled).toBe(false);
+  expect(root.querySelector(".media-badge")).toBeNull();
+  expect(TestCameraStream.active).toBe(0);
+});

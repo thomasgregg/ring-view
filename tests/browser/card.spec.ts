@@ -519,7 +519,7 @@ test("keeps the inline action dock consistently sized across card widths", async
   expect(dockBox.x + dockBox.width).toBeLessThanOrEqual(cardBox.x + cardBox.width);
 });
 
-test("prioritizes connection status on short cards and restores visitor controls with room", async ({
+test("keeps the badge clear of disabled visitor controls on short and tall cards", async ({
   page,
 }) => {
   await page.goto(
@@ -532,12 +532,12 @@ test("prioritizes connection status on short cards and restores visitor controls
     element.style.height = "180px";
   });
 
-  const state = card.locator(".state-layer.with-visitor-controls .state-card");
+  const state = card.locator(".media-badge[data-status=connecting]");
   const dock = card.locator(".visitor-action-dock");
   const door = card.locator(".door-action");
   await expect(state).toBeVisible();
-  await expect(dock).toBeHidden();
-  await expect(door).toBeAttached();
+  await expect(dock).toBeVisible();
+  await expect(door).toBeDisabled();
   await expect(door).toHaveText("Open");
   await expect(door).toHaveAttribute("title", "Open door available after live video connects");
 
@@ -546,6 +546,7 @@ test("prioritizes connection status on short cards and restores visitor controls
     card.boundingBox(),
   ]);
   if (!stateBox || !cardBox) throw new Error("Inline loading geometry unavailable");
+  expect(stateBox.y + stateBox.height).toBeLessThan((await dock.boundingBox())!.y);
   expect(stateBox.y).toBeGreaterThanOrEqual(cardBox.y);
   expect(stateBox.y + stateBox.height).toBeLessThanOrEqual(cardBox.y + cardBox.height);
 
@@ -697,7 +698,7 @@ test("falls back to native live playback without talkback for a generic camera",
   await expect(page.getByRole("img", { name: "Synthetic demo camera media" })).toBeVisible();
 });
 
-test("shows only the Ring View loader while a direct recording is pending", async ({ page }) => {
+test("shows a compact loading badge without a spinner while a direct recording is pending", async ({ page }) => {
   await page.route("**/pending-recording.mp4", async () => undefined);
   await page.goto("/demo/?recording_video=pending");
   await page.getByRole("button", { name: /Open Entrance viewer/ }).click();
@@ -705,8 +706,8 @@ test("shows only the Ring View loader while a direct recording is pending", asyn
   const recording = page.locator("video.video-fallback.pending");
   await expect(recording).toBeAttached();
   await expect(recording).toHaveCSS("opacity", "0");
-  await expect(page.locator(".state-layer .spinner")).toBeVisible();
-  await expect(page.getByText("Loading last recording…")).toBeVisible();
+  await expect(page.locator(".spinner, .loading-state")).toHaveCount(0);
+  await expect(page.locator(".media-badge")).toHaveText("Loading…");
 });
 
 test("refreshes a Ring-MQTT Event Select before mounting its recording", async ({ page }) => {
@@ -1326,7 +1327,7 @@ test("does not restart the open viewer when a responsive layout recreates the ca
   await page.waitForTimeout(100);
   expect(await page.evaluate(() => window.demoActiveStreams)).toBe(1);
   await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.locator(".state-title", { hasText: "Reconnecting live view…" })).toHaveCount(0);
+  await expect(page.locator(".media-badge[data-status=reconnecting]")).toHaveCount(0);
   await page.getByRole("button", { name: "Close camera viewer" }).click();
   await expect.poll(() => page.evaluate(() => window.demoActiveStreams)).toBe(0);
 });
@@ -1465,7 +1466,7 @@ test("does not overlap a failed live session with reconnecting controls", async 
     );
   });
 
-  await expect(page.locator(".state-title", { hasText: "Reconnecting live view…" })).toBeVisible();
+  await expect(page.locator(".media-badge[data-status=reconnecting]")).toBeVisible();
   await expect(page.getByText("Connecting video and incoming audio.")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Hold to talk" })).toHaveCount(0);
   await expect(player).toHaveCount(0);
@@ -1747,7 +1748,7 @@ test("uses the top-left activity position when the camera name is hidden", async
   );
 });
 
-test("keeps name, Live subtitle, modes, and fullscreen action separate at responsive widths", async ({
+test("keeps name, Live badge, modes, and fullscreen action separate at responsive widths", async ({
   page,
 }) => {
   const cameraName = "Thomas Gregg Front Door Camera With A Long Name";
@@ -1757,7 +1758,7 @@ test("keeps name, Live subtitle, modes, and fullscreen action separate at respon
   const root = page.locator("#card-root");
   const card = page.locator("ring-view");
   const heading = card.getByRole("heading", { name: cameraName });
-  const activity = card.locator(".live-subtitle");
+  const activity = card.locator(".media-badge[data-status='live']");
   const modeSwitch = card.getByRole("tablist", { name: "Camera view" });
   const expand = card.getByRole("button", {
     name: "Open fullscreen camera viewer",
@@ -1962,7 +1963,8 @@ test("shows a stable loading shell on a slow connection", async ({ page }) => {
   await page.goto("/demo/?delay=8000");
   await page.getByRole("button", { name: /Open Entrance viewer/ }).click();
   await page.getByRole("tab", { name: "Live" }).click();
-  await expect(page.getByText("Connecting to Ring live view…")).toBeVisible();
+  await expect(page.locator(".media-badge")).toHaveText("Connecting…");
+  await expect(page.locator(".spinner, .loading-state")).toHaveCount(0);
   const frame = page.locator(".media-frame");
   expect((await frame.boundingBox())?.height).toBeGreaterThan(150);
 });
@@ -2192,7 +2194,7 @@ test("uses Home Assistant's German locale throughout the card and viewer", async
     page.getByRole("button", { name: "Kameraansicht schließen" }),
   ).toBeVisible();
   await page.getByRole("tab", { name: "Live" }).click();
-  await expect(page.getByText("Ring-Live-Ansicht wird verbunden…")).toBeVisible();
+  await expect(page.locator(".media-badge")).toHaveText("Verbinden…");
 });
 
 test("automatically shows official recording age in the card and fullscreen viewer", async ({ page }) => {

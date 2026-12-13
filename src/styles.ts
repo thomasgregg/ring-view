@@ -324,13 +324,63 @@ export const dialogStyles = css`
     line-height: var(--ring-view-activity-line-height, 18px);
   }
 
-  .live-subtitle {
-    display: block;
-    color: var(--ring-view-activity-color, rgba(255, 255, 255, 0.84));
-    font-size: var(--ring-view-activity-font-size, 13px);
+  /* Separate from the title column, which can disappear to make room
+     for controls. Never let a status label steal a tap or shift the tabs. */
+  .media-badge {
+    position: absolute;
+    top: calc(100% - 10px);
+    left: max(20px, env(safe-area-inset-left));
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    box-sizing: border-box;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.55);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    font-size: 13px;
     font-weight: 500;
-    line-height: var(--ring-view-activity-line-height, 18px);
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.82);
+    line-height: 18px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .media-badge::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: badge-pulse 1.4s ease-in-out infinite;
+  }
+
+  .media-badge[data-status="live"]::before {
+    background: #15c766;
+    animation: none;
+  }
+
+  @keyframes badge-pulse {
+    50% { opacity: 0.4; }
+  }
+
+  :host([inline]) .media-badge {
+    left: 16px;
+    height: 24px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+
+  @media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
+    :host(:not([inline])) .media-badge {
+      left: calc(16px + env(safe-area-inset-left));
+    }
+  }
+
+  @media (forced-colors: active) {
+    .media-badge { border: 1px solid CanvasText; }
   }
 
   h2 {
@@ -908,22 +958,6 @@ export const dialogStyles = css`
     pointer-events: auto;
   }
 
-  .loading-state .state-card {
-    width: auto;
-    flex-direction: row;
-    gap: 11px;
-  }
-
-  .spinner {
-    width: 26px;
-    height: 26px;
-    flex: 0 0 auto;
-    border: 2.5px solid rgba(255, 255, 255, 0.3);
-    border-top-color: #fff;
-    border-radius: 50%;
-    animation: spin 0.85s linear infinite;
-  }
-
   .state-title {
     font-size: 16px;
     font-weight: 600;
@@ -1252,9 +1286,8 @@ export const dialogStyles = css`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .spinner {
+    .media-badge::before {
       animation: none;
-      border-color: rgba(255, 255, 255, 0.7);
     }
 
     .talk-action.active {
@@ -1470,10 +1503,6 @@ export const dialogStyles = css`
     gap: 8px;
   }
 
-  :host([inline]) .state-layer.with-visitor-controls .spinner {
-    flex: 0 0 auto;
-  }
-
   /* Reserve the exact utility width. Keep the tabs centered until the
      actions need more room, then let the title column yield first. */
   :host .header.has-pip {
@@ -1599,6 +1628,13 @@ export const dialogStyles = css`
 
     :host([inline]) .visitor-action > span {
       display: none;
+    }
+  }
+
+  @container ring-view-inline (max-height: 144px) {
+    :host([inline]) .media-badge {
+      top: calc(100% - 13px);
+      height: 20px;
     }
   }
 

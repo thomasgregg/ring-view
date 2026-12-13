@@ -32,6 +32,7 @@ export interface NativeMediaCapabilities {
   hasVideo?: boolean;
 }
 
+const restartEvents = ["emptied", "loadeddata", "playing", "resize"] as const;
 const NATIVE_TAG = "ha-camera-stream";
 const LOAD_TIMEOUT_MS = 8_000;
 const NATIVE_LAYOUT_STYLE_ID = "ring-view-native-layout";
@@ -122,6 +123,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
   private handledStreamEvents = new WeakSet<Event>();
   private ready = false;
 
+  private restartingVideo?: HTMLVideoElement;
   private lastVideo?: HTMLVideoElement;
   private lastVideoSource?: HTMLVideoElement["srcObject"];
 
@@ -163,8 +165,32 @@ export class RingViewNativeCameraAdapter extends LitElement {
     return { video, request, mjpeg };
   }
 
+  private setVideoRestarting(video?: HTMLVideoElement): void {
+    if (this.restartingVideo === video) return;
+    this.restartingVideo = video;
+    this.dispatchEvent(new CustomEvent("native-video-restarting", { detail: Boolean(video) }));
+  }
+
+  private observeRestart = (event: Event): void => {
+    const video = event.currentTarget;
+    if (!this.ready || !(video instanceof HTMLVideoElement)
+      || video !== this.pictureSource?.video) return;
+    if (event.type === "emptied") {
+      // HA can keep its loaded flag across WebRTC restarts. Ignore late
+      // emptied events and background candidates, including HLS upgrades.
+      if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA
+        && (this.streamType === "web_rtc" || (video === this.lastVideo && this.lastVideoSource))) {
+        this.setVideoRestarting(video);
+      }
+    } else if (video === this.restartingVideo && !video.error && video.videoWidth > 0
+      && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      this.setVideoRestarting();
+    }
+  };
+
   private notifyVideoChange = (): void => {
     const video = this.pictureSource?.video;
+    if (!this.live && this.restartingVideo && video !== this.restartingVideo) this.setVideoRestarting();
     // A native WebRTC restart can keep the same video and dimensions.
     // The persistent dashboard display still needs the replacement stream.
     const source = video?.srcObject;
@@ -195,7 +221,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
         style="display:block;width:100%;height:100%;object-fit:${this.fitMode}"
         .muted=${this.muted} ?controls=${this.controls}
         @click=${this.handleSurfaceClick}
-        @loadedmetadata=${this.displayReady} @resize=${this.displayReady}></video>`;
+        @loadeddata=${this.displayReady} @playing=${this.displayReady} @resize=${this.displayReady}></video>`;
     }
     return keyed(this.streamGeneration, html`
       <ha-camera-stream
@@ -226,7 +252,10 @@ export class RingViewNativeCameraAdapter extends LitElement {
 
   private displayReady = (event: Event): void => {
     const display = event.currentTarget as HTMLVideoElement;
-    if (!this.live || !display.videoWidth) return;
+    if (!this.live || !display.videoWidth || display.error
+      || display.readyState < HTMLMediaElement.HAVE_CURRENT_DATA
+      || !display.srcObject || display.srcObject !== this.live.player.pictureSource?.video.srcObject) return;
+    this.setVideoRestarting();
     this.reportMediaAspectRatio(display);
     this.handleReady();
     this.live.player.reportTalkback();
@@ -237,6 +266,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
     const display = this.renderRoot.querySelector("video");
     if (!player || !display) return;
     if (player.streamType && player.streamType !== "web_rtc") {
+      this.setVideoRestarting();
       this.releaseLive();
       this.useLocalPlayer = true;
       return;
@@ -245,6 +275,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
     if (source?.srcObject && display.srcObject !== source.srcObject) {
       // Only the visible controls should play audio. The HA video handles
       // sound itself once its dashboard has been removed.
+      if (this.ready) this.setVideoRestarting(display);
       source.muted = true;
       display.srcObject = source.srcObject;
     }
@@ -261,6 +292,12 @@ export class RingViewNativeCameraAdapter extends LitElement {
       for (const name of ["native-video-changed", "native-media-ready", "ring-view-media-aspect-ratio", "native-stream-type"]) {
         player.addEventListener(name, this.syncDisplay, options);
       }
+      // The hidden source can decode before the visible copy. Only a
+      // playable frame on the current display ends a dashboard restart.
+      player.addEventListener("native-video-restarting", event => {
+        const display = this.renderRoot.querySelector("video");
+        if (display && (event as CustomEvent<boolean>).detail) this.setVideoRestarting(display);
+      }, options);
       for (const name of ["native-live-resume", "native-media-error", "native-media-capabilities", "ring-talkback-state"]) {
         player.addEventListener(name, event => {
           this.dispatchEvent(new CustomEvent(name, { detail: (event as CustomEvent).detail }));
@@ -454,6 +491,11 @@ export class RingViewNativeCameraAdapter extends LitElement {
           && !this.observedMedia.has(element)
         ) {
           this.observedMedia.add(element);
+          if (element instanceof HTMLVideoElement) {
+            for (const name of restartEvents) {
+              element.addEventListener(name, this.observeRestart);
+            }
+          }
           element.addEventListener("load", this.handleObservedMediaDimensions);
           element.addEventListener("loadedmetadata", this.handleObservedMediaDimensions);
           element.addEventListener("loadeddata", this.handleObservedMediaDimensions);
@@ -516,16 +558,23 @@ export class RingViewNativeCameraAdapter extends LitElement {
     root.append(style);
   }
 
+  private unobserveMedia = (media: HTMLImageElement | HTMLVideoElement): void => {
+    if (media instanceof HTMLVideoElement) {
+      for (const name of restartEvents) {
+        media.removeEventListener(name, this.observeRestart);
+      }
+    }
+    media.removeEventListener("load", this.handleObservedMediaDimensions);
+    media.removeEventListener("loadedmetadata", this.handleObservedMediaDimensions);
+    media.removeEventListener("loadeddata", this.handleObservedMediaDimensions);
+    media.removeEventListener("resize", this.handleObservedMediaDimensions);
+    media.removeEventListener("error", this.handleObservedMediaDimensions);
+  };
+
   private detachEventListeners(): void {
     this.mediaObserver?.disconnect();
     this.mediaObserver = undefined;
-    this.observedMedia.forEach((media) => {
-      media.removeEventListener("load", this.handleObservedMediaDimensions);
-      media.removeEventListener("loadedmetadata", this.handleObservedMediaDimensions);
-      media.removeEventListener("loadeddata", this.handleObservedMediaDimensions);
-      media.removeEventListener("resize", this.handleObservedMediaDimensions);
-      media.removeEventListener("error", this.handleObservedMediaDimensions);
-    });
+    this.observedMedia.forEach(this.unobserveMedia);
     this.observedMedia.clear();
     this.lastAspectRatio = undefined;
     this.eventHost?.removeEventListener("click", this.handleSurfaceClick, true);
@@ -536,6 +585,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
       true,
     );
     this.eventHost = undefined;
+    this.restartingVideo = undefined;
     this.lastVideo = undefined;
     this.lastVideoSource = undefined;
     this.eventRoot?.removeEventListener(
@@ -600,11 +650,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
     const videos: HTMLVideoElement[] = [];
     this.observedMedia.forEach((media) => {
       if (!media.isConnected) {
-        media.removeEventListener("load", this.handleObservedMediaDimensions);
-        media.removeEventListener("loadedmetadata", this.handleObservedMediaDimensions);
-        media.removeEventListener("loadeddata", this.handleObservedMediaDimensions);
-        media.removeEventListener("resize", this.handleObservedMediaDimensions);
-        media.removeEventListener("error", this.handleObservedMediaDimensions);
+        this.unobserveMedia(media);
         this.observedMedia.delete(media);
         return;
       }

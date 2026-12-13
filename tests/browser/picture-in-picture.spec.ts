@@ -368,6 +368,25 @@ test("native inline PiP keeps the original WebRTC video through navigation and r
     await video.play();
   });
   const source = await host.locator("video").elementHandle();
+  // Simulate an HA WebRTC renegotiation. Keep the very same video and
+  // dimensions while changing its MediaStream, before the first PiP click.
+  const display = page.locator("ring-view ring-view-native-camera-adapter video");
+  await expect.poll(() => display.evaluate((sink, original) =>
+    (sink as HTMLVideoElement).srcObject === (original as HTMLVideoElement).srcObject, source)).toBe(true);
+  await source!.evaluate(async el => {
+    const video = el as HTMLVideoElement;
+    const previous = video.srcObject as MediaStream;
+    video.srcObject = null;
+    const replacement = previous.clone();
+    video.srcObject = replacement;
+    await video.play();
+    previous.getTracks().forEach(track => track.stop());
+  });
+  await expect.poll(() => display.evaluate((sink, original) =>
+    (sink as HTMLVideoElement).srcObject === (original as HTMLVideoElement).srcObject
+      && (sink as HTMLVideoElement).readyState >= 2, source)).toBe(true);
+  await expect(page.locator("ring-view .media-badge")).toHaveText("Live");
+  await expect(host).toHaveCount(1);
   const pip = page.getByRole("button", { name: "Enter picture-in-picture" });
   const back = page.getByRole("button", { name: "Return to viewer" });
   await pip.click();

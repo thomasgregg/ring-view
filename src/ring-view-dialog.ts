@@ -179,6 +179,7 @@ export class RingViewDialog extends LitElement {
   @state() private ringing = false;
   @state() private loadedPoster?: string;
   @state() private mode: CameraMode = "last_recording";
+  @state() private nativeRestarting = false;
   @state() private mediaStatus: MediaStatus = "idle";
   @state() private session = 0;
   @state() private suspended = false;
@@ -542,7 +543,7 @@ export class RingViewDialog extends LitElement {
     const title = this.dialogTitle();
     const showTitle = this.config.show_name;
     const activityId = activityEntityId(this.hass, this.config);
-    const showLive = this.mode === "live" && this.mediaStatus === "ready";
+    const badge = this.mediaBadge();
     const showActivity = this.mode === "last_recording" && activityId
       ? resolveActivityTimestamp(this.hass, activityId)
         !== undefined
@@ -592,7 +593,7 @@ export class RingViewDialog extends LitElement {
               "camera-actions-two": cameraActionCount === 2,
             })}
           >
-            ${showTitle || showActivity || showLive
+            ${showTitle || showActivity
               ? html`
                   <div class="header-copy">
                     ${showTitle
@@ -606,9 +607,6 @@ export class RingViewDialog extends LitElement {
                             .entityId=${activityId}
                           ></ring-view-activity-time>
                         `
-                      : nothing}
-                    ${showLive
-                      ? html`<span class="live-subtitle">${localize(this.hass, "common.live")}</span>`
                       : nothing}
                     </div>
                   </div>
@@ -650,11 +648,15 @@ export class RingViewDialog extends LitElement {
               </button>
             </div>
             ${this.renderModeSwitch()}
+            ${badge ? html`
+              <span class="media-badge" data-status=${badge.state} aria-hidden="true"
+                >${localize(this.hass, badge.label)}</span>
+            ` : nothing}
           </header>
           ${this.renderVisitorActions()}
         </div>
         <div class="sr-only" aria-live="polite" aria-atomic="true">
-          ${this.statusAnnouncement}
+          ${badge?.announcement ? localize(this.hass, badge.announcement) : this.statusAnnouncement}
         </div>
       </section>
       ${inlinePicture ? html`
@@ -663,6 +665,33 @@ export class RingViewDialog extends LitElement {
           <span>${localize(this.hass, "viewer.pip_return")}</span>
         </button>` : nothing}
     `;
+  }
+
+  // Keep the compact visual label independent of detailed audio, recording
+  // preparation and recovery announcements in the single polite live region.
+  private mediaBadge(): {
+    state: "connecting" | "reconnecting" | "loading" | "live";
+    label: TranslationKey;
+    announcement?: TranslationKey;
+  } | undefined {
+    if (this.suspended || (this.inline && !this.inlineStarted)
+      || (this.ringing && this.mode !== "live") || entityIsUnavailable(this.activeEntity())) return;
+    if (this.mode === "last_recording") {
+      if (this.mediaStatus !== "pending") return;
+      return {
+        state: "loading", label: "viewer.badge_loading",
+        announcement: this.recordingPreparationActive ? undefined : "viewer.loading_recording",
+      };
+    }
+    if (this.mediaStatus === "retrying"
+      || (this.mediaStatus === "ready" && this.nativeRestarting)
+      || (this.mediaStatus === "pending" && this.retryCount > 0)) {
+      return { state: "reconnecting", label: "viewer.badge_reconnecting", announcement: "viewer.retrying_live" };
+    }
+    if (this.mediaStatus === "pending") {
+      return { state: "connecting", label: "viewer.badge_connecting", announcement: "viewer.connecting_live" };
+    }
+    if (this.mediaStatus === "ready") return { state: "live", label: "common.live" };
   }
 
   private renderRingIndicator(): TemplateResult | typeof nothing {
@@ -1540,6 +1569,7 @@ export class RingViewDialog extends LitElement {
                         .aspectRatio=${ratio}
                         .fitMode=${this.config!.fit_mode}
                         .passiveSurface=${this.mode === "live"}
+                        @native-video-restarting=${this.handleNativeRestart}
                         @native-video-changed=${this.syncPictureSource}
                         @native-media-ready=${this.handleMediaReady}
                         @native-media-error=${this.handleMediaError}
@@ -1667,31 +1697,7 @@ export class RingViewDialog extends LitElement {
       `;
     }
 
-    if (this.mediaStatus === "pending" || this.mediaStatus === "retrying") {
-      const hasVisitorControls =
-        this.shouldShowDoorControl() || this.shouldShowTalkControl();
-      return html`
-        <div
-          class=${classMap({
-            "state-layer": true,
-            "loading-state": true,
-            "with-visitor-controls": hasVisitorControls,
-          })}
-          role="status"
-        >
-          <div class="state-card">
-            <div class="spinner" aria-hidden="true"></div>
-            <div class="state-title">
-              ${this.mediaStatus === "retrying"
-                ? localize(this.hass, "viewer.retrying_live")
-                : this.mode === "live"
-                ? localize(this.hass, "viewer.connecting_live")
-                : localize(this.hass, "viewer.loading_recording")}
-            </div>
-          </div>
-        </div>
-      `;
-    }
+    if (this.mediaStatus === "pending" || this.mediaStatus === "retrying") return nothing;
 
     if (this.mediaStatus === "compatibility" && !hasRecordingFallback) {
       return html`
@@ -1831,6 +1837,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private startMedia(): void {
+    this.nativeRestarting = false;
     if (!this.open || this.suspended) {
       this.mediaStatus = "idle";
       return;
@@ -2222,6 +2229,13 @@ export class RingViewDialog extends LitElement {
       && ["pending", "ready", "playback-blocked"].includes(this.mediaStatus)
       && (!event || (event.currentTarget instanceof HTMLElement && event.currentTarget.isConnected));
   }
+
+  private handleNativeRestart = (event: CustomEvent<boolean>): void => {
+    if (this.mode === "live" && this.mediaStatus === "ready" && this.acceptsMediaEvent(event)
+      && event.currentTarget === this.renderRoot.querySelector("ring-view-native-camera-adapter")) {
+      this.nativeRestarting = event.detail;
+    }
+  };
 
   private handleMediaReady = (event?: Event): void => {
     if (!this.acceptsMediaEvent(event)) return;

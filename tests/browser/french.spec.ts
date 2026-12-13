@@ -12,7 +12,7 @@ test("French card, activity, viewer and Live connection state", async ({ page })
   await expect(page.getByRole("tab", { name: "Dernier enregistrement" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Fermer la vue de la caméra" })).toBeVisible();
   await page.getByRole("tab", { name: "Direct" }).click();
-  await expect(page.getByText("Connexion au direct…")).toBeVisible();
+  await expect(page.locator(".media-badge")).toHaveText("Connexion…");
 });
 
 test("French door and audio controls have distinct accessible labels", async ({ page }) => {

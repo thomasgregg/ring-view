@@ -92,12 +92,12 @@ describe("official Ring recording age", () => {
     dialog.showInline({ config, mode: "last_recording", start: "on_demand" });
     await dialog.updateComplete;
     expect(dialog.shadowRoot?.querySelector("ring-view-activity-time")?.entityId).toBe("sensor.renamed");
-    expect(dialog.shadowRoot?.querySelector(".live-subtitle")).toBeNull();
+    expect(dialog.shadowRoot?.querySelector(".media-badge")).toBeNull();
     dialog.stopInline();
     dialog.showInline({ config, mode: "live", start: "on_demand" });
     await dialog.updateComplete;
     expect(dialog.shadowRoot?.querySelector("ring-view-activity-time")).toBeNull();
-    expect(dialog.shadowRoot?.querySelector(".live-subtitle")).toBeNull();
+    expect(dialog.shadowRoot?.querySelector(".media-badge")).toBeNull();
     dialog.stopInline();
     dialog.remove();
   });

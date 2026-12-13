@@ -59,16 +59,59 @@ describe("automatic restored live recovery", () => {
     const { dialog, adapter } = await restore();
     const subtitleSlot = dialog.shadowRoot?.querySelector(".subtitle-slot");
     expect(subtitleSlot).not.toBeNull();
-    expect(dialog.shadowRoot?.querySelector(".live-subtitle")).toBeNull();
+    expect(dialog.shadowRoot?.querySelector(".media-badge")?.textContent).toBe("Connecting…");
+    expect(dialog.shadowRoot?.querySelector(".spinner")).toBeNull();
     expect(dialog.shadowRoot?.querySelector("ring-view-activity-time")).toBeNull();
     adapter()?.dispatchEvent(new CustomEvent("native-media-ready"));
     await dialog.updateComplete;
-    expect(dialog.shadowRoot?.querySelector(".live-subtitle")?.textContent).toBe("Live");
+    expect(dialog.shadowRoot?.querySelector(".media-badge")?.textContent).toBe("Live");
     expect(dialog.shadowRoot?.querySelector(".subtitle-slot")).toBe(subtitleSlot);
     adapter()?.dispatchEvent(new CustomEvent("native-media-error", { detail: "component-unavailable" }));
     await dialog.updateComplete;
-    expect(dialog.shadowRoot?.querySelector(".live-subtitle")).toBeNull();
+    expect(dialog.shadowRoot?.querySelector(".media-badge")).toBeNull();
     expect(dialog.shadowRoot?.querySelector(".subtitle-slot")).toBe(subtitleSlot);
+  });
+
+  it("tracks only the selected WebRTC video through a same-element restart", async () => {
+    const { dialog, adapter } = await restore();
+    const player = adapter()!;
+    const host = player.shadowRoot!.querySelector("ha-camera-stream")!;
+    const video = document.createElement("video");
+    const background = document.createElement("video");
+    const status = () => dialog.shadowRoot!.querySelector(".media-badge")?.textContent;
+    let readyState = 4;
+    Object.defineProperties(video, {
+      videoWidth: { get: () => readyState ? 640 : 0 }, videoHeight: { value: 360 },
+      readyState: { get: () => readyState },
+    });
+    video.srcObject = {} as MediaStream;
+    Object.assign(host, { videoElement: video });
+    host.shadowRoot!.append(background, video);
+    host.dispatchEvent(new CustomEvent("stream-type-changed", { detail: { type: "web_rtc" } }));
+    host.dispatchEvent(new CustomEvent("streams", { detail: { hasVideo: true } }));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(status()).toBe("Live");
+    background.dispatchEvent(new Event("emptied"));
+    host.dispatchEvent(new CustomEvent("microphone-changed", { detail: { state: "connecting" } }));
+    video.dispatchEvent(new Event("emptied")); // Late event after a frame already arrived.
+    await dialog.updateComplete;
+    expect(status()).toBe("Live");
+    readyState = 0;
+    video.srcObject = null;
+    video.dispatchEvent(new Event("emptied"));
+    await dialog.updateComplete;
+    expect(status()).toBe("Reconnecting…");
+    background.dispatchEvent(new Event("playing"));
+    video.dispatchEvent(new Event("loadeddata"));
+    await dialog.updateComplete;
+    expect(status()).toBe("Reconnecting…");
+    video.srcObject = {} as MediaStream;
+    readyState = 4;
+    video.dispatchEvent(new Event("loadeddata"));
+    await dialog.updateComplete;
+    expect(status()).toBe("Live");
+    expect(adapter()).toBe(player);
+    expect(TestCameraStream.active).toBe(1);
   });
 
   it("falls back to manual Resume after one automatic native playback timeout", async () => {

@@ -201,7 +201,7 @@ for (const [language, talk, open, unlock, requesting, release] of [
       const door = card.locator(".door-action");
       const [verb, instruction] = action === "open" ? open : unlock;
       const bounds = () => Promise.all([button.boundingBox(), door.boundingBox()]);
-      await expect(card.locator(".loading-state .state-title")).toBeVisible();
+      await expect(card.locator(".media-badge[data-status='connecting']")).toBeVisible();
       await expect(button).toHaveText(talk[0]);
       await expect(door).toHaveText(verb);
       for (const control of [button, door]) {
@@ -216,7 +216,8 @@ for (const [language, talk, open, unlock, requesting, release] of [
       const loading = await bounds();
       const player = card.locator("ring-view-ring-webrtc-player");
       await player.dispatchEvent("ring-webrtc-ready");
-      await expect(card.locator(".loading-state")).toHaveCount(0);
+      await expect(card.locator(".loading-state, .spinner")).toHaveCount(0);
+      await expect(card.locator(".media-badge[data-status='live']")).toBeVisible();
       await expect(door).toBeEnabled();
       await expect(button).toBeDisabled();
       expect(await bounds()).toEqual(loading);

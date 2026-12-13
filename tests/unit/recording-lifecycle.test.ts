@@ -127,12 +127,14 @@ describe("recording player lifecycle", () => {
   it("hides native video chrome until the recording can play", async () => {
     const { dialog, video } = await mount();
     expect(video().classList.contains("pending")).toBe(true);
-    expect(dialog.shadowRoot!.querySelector(".spinner")).not.toBeNull();
+    expect(dialog.shadowRoot!.querySelector(".spinner")).toBeNull();
+    expect(dialog.shadowRoot!.querySelector(".media-badge")?.textContent).toBe("Loading…");
 
     video().dispatchEvent(new Event("canplay"));
     await flush();
 
     expect(video().classList.contains("pending")).toBe(false);
+    expect(dialog.shadowRoot!.querySelector(".media-badge")).toBeNull();
     expect(dialog.shadowRoot!.querySelector(".spinner")).toBeNull();
   });
 
@@ -380,7 +382,8 @@ describe("recording player lifecycle", () => {
     );
     expect(dialog.shadowRoot?.querySelector(".video-fallback")).toBeNull();
     expect(dialog.shadowRoot?.querySelector("ring-view-native-camera-adapter")).toBeNull();
-    expect(dialog.shadowRoot?.textContent).toContain("Loading last recording");
+    expect(dialog.shadowRoot?.querySelector(".media-badge")?.textContent).toBe("Loading…");
+    expect(dialog.shadowRoot?.querySelector(".sr-only[aria-live]")?.textContent).toContain("Refreshing");
 
     dialog.hass = {
       ...mqttHass,

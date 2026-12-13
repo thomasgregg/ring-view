@@ -283,6 +283,15 @@ it.each(["streams", "loadedmetadata", "loadeddata", "resize"])(
       host.shadowRoot!.append(source);
       await flush();
       expect(display.srcObject).toBe(first);
+      let readyState = 4;
+      Object.defineProperties(display, {
+        videoWidth: { value: 640 }, videoHeight: { value: 480 }, readyState: { get: () => readyState },
+      });
+      const restarting: boolean[] = [];
+      adapter.addEventListener("native-video-restarting", event => {
+        restarting.push((event as CustomEvent<boolean>).detail);
+      });
+      display.dispatchEvent(new Event("loadeddata"));
       const replace = () => {
         source.srcObject = {} as MediaStream;
         if (signal === "streams") {
@@ -290,10 +299,17 @@ it.each(["streams", "loadedmetadata", "loadeddata", "resize"])(
         } else source.dispatchEvent(new Event(signal));
       };
       for (let i = 0; i < 3; i++) {
+        readyState = 0;
         source.srcObject = null;
         source.dispatchEvent(new Event("emptied"));
         replace();
         expect(display.srcObject).toBe(source.srcObject);
+        display.dispatchEvent(new Event("resize"));
+        expect(restarting).toEqual([true]);
+        readyState = 4;
+        display.dispatchEvent(new Event("loadeddata"));
+        expect(restarting).toEqual([true, false]);
+        restarting.length = 0;
         expect(source.muted).toBe(true);
         expect(display.muted).toBe(false);
         expect(TestCameraStream.active).toBe(1);

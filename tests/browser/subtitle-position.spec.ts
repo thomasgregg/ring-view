@@ -15,18 +15,8 @@ for (const inline of [true, false]) {
       return { x: title.x, y: title.y, height: title.height, subtitleHeight: slot.height };
     });
     const recording = await measure();
-    const subtitleMetrics = () => dialog.evaluate((element) => {
-      const root = element.shadowRoot!;
-      const title = root.querySelector("h2")!.getBoundingClientRect();
-      const text = root.querySelector(".live-subtitle")
-        ?? root.querySelector("ring-view-activity-time")!.shadowRoot!.querySelector("span")!;
-      const range = document.createRange();
-      range.selectNodeContents(text);
-      const box = range.getBoundingClientRect();
-      const style = getComputedStyle(text);
-      return { gap: box.y - title.bottom, height: box.height, fontSize: style.fontSize, lineHeight: style.lineHeight, fontFamily: style.fontFamily, fontWeight: style.fontWeight };
-    });
-    const recordingSubtitle = await subtitleMetrics();
+    await expect(dialog.locator("ring-view-activity-time")).toBeVisible();
+    const badge = dialog.locator(".media-badge");
     const titlePixels = async () => {
       // Subtitle shadows are changing content, not title movement. Preserve
       // their layout while hiding them for the isolated title raster check.
@@ -37,7 +27,8 @@ for (const inline of [true, false]) {
     };
     const recordingPixels = await titlePixels();
     await dialog.getByRole("tab", { name: "Live", exact: true }).click();
-    await expect(dialog.locator(".live-subtitle")).toHaveCount(0);
+    await expect(badge).toHaveText("Connecting…");
+    await expect(dialog.locator("ring-view-activity-time, .spinner")).toHaveCount(0);
     const connecting = await measure();
     const connectingPixels = await titlePixels();
     await dialog.evaluate(async (element) => {
@@ -45,14 +36,16 @@ for (const inline of [true, false]) {
       viewer.mediaStatus = "ready";
       await viewer.updateComplete;
     });
-    await expect(dialog.locator(".live-subtitle")).toHaveText("Live");
+    await expect(badge).toHaveText("Live");
     const live = await measure();
-    const liveSubtitle = await subtitleMetrics();
+    const badgeBox = await badge.boundingBox();
+    expect(badgeBox!.y).toBeGreaterThanOrEqual(live.y + live.height);
+    expect(badgeBox!.height).toBe(inline ? 24 : 28);
     const livePixels = await titlePixels();
     console.log(JSON.stringify({ inline, recording, connecting, live }));
     expect(connecting).toEqual(recording);
     expect(live).toEqual(recording);
-    expect(liveSubtitle).toEqual(recordingSubtitle);
+    await expect(badge).toHaveCSS("pointer-events", "none");
     expect(connectingPixels.equals(recordingPixels)).toBe(true);
     expect(livePixels.equals(recordingPixels)).toBe(true);
   });
