@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **0.16.0-beta.11** keeps the camera name in the expanded header, checks whether recording images can be saved and hides the brief Play overlay during the first Talk connection. See [viewer compatibility](docs/compatibility.md#expanded-live-viewer) and the [viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **0.16.0-beta.12** clears connection errors from the previous stream when Live retries. It retains the expanded camera name and checks recording image access before offering a download. See [viewer compatibility](docs/compatibility.md#expanded-live-viewer) and the [viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 

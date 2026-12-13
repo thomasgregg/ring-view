@@ -157,6 +157,8 @@ The temporary backend patch does not bypass this restriction.
 
 The upper-left status area shows the stream state and one message about a current action. A working video can stay Live while Talk requires HTTPS. In native Live, that reminder fades with the controls. A service failure takes priority over routine confirmation. Temporary messages clear on their own.
 
+If WebRTC cannot establish a media connection, the card can retry Live once. During the retry it shows **Reconnecting** and clears the previous attempt’s error. When playback resumes, **Live** describes the new stream. If failures recur, note which camera was open, the time and whether it happened on opening Live or starting Talk.
+
 Persistent camera failures keep Retry and alternative playback actions available in the center. A doorbell alert takes priority over ordinary activity. Configuration warnings stay in the visual editor. In Last recording, **Download image from recording** captures the displayed frame when browser permissions allow it. **Download snapshot** uses the camera’s latest available still in both modes. **Save to Home Assistant** uses the configured snapshot service.
 
 | What you see | What to check |

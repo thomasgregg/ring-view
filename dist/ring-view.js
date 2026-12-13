@@ -5951,7 +5951,7 @@ let g = class extends M {
     }, this.handleRingWebRtcError = (e) => {
       !this.acceptsMediaEvent(e) || this.mode !== "live" || !this.config?.two_way_audio || this.failMedia();
     }, this.handleRingWebRtcStatus = (e) => {
-      e.currentTarget !== this.renderRoot.querySelector("ring-view-ring-webrtc-player") || this.mode !== "live" || !this.config?.two_way_audio || (e.detail.message && e.detail.message !== a(this.hass, "talkback.connecting") && e.detail.message !== a(this.hass, "talkback.temporarily_disconnected") ? this.setViewerFeedback(
+      !this.acceptsMediaEvent(e) || e.currentTarget !== this.renderRoot.querySelector("ring-view-ring-webrtc-player") || this.mode !== "live" || !this.config?.two_way_audio || (e.detail.message && e.detail.message !== a(this.hass, "talkback.connecting") && e.detail.message !== a(this.hass, "talkback.temporarily_disconnected") ? this.setViewerFeedback(
         "session",
         e.detail.message,
         e.detail.kind
@@ -7201,7 +7201,7 @@ let g = class extends M {
     window.clearTimeout(this.cameraWaitTimer), this.cameraWaitTimer = void 0, this.waitingForCamera = !1, this.automaticLiveRecovery = void 0, this.recoveryConnection?.removeEventListener?.("ready", this.handleRecoveryConnectionReady), this.recoveryConnection = void 0;
   }
   failMedia() {
-    if (this.cancelTalkPress(), this.automaticLiveRecovery === "attempting") {
+    if (this.cancelTalkPress(), this.clearViewerFeedback("session"), this.automaticLiveRecovery === "attempting") {
       this.waitForLiveResume();
       return;
     }

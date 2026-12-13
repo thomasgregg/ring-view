@@ -2879,8 +2879,8 @@ export class RingViewDialog extends LitElement {
     event: CustomEvent<RingWebRtcStatus>,
   ): void => {
     if (
-      event.currentTarget
-        !== this.renderRoot.querySelector("ring-view-ring-webrtc-player")
+      !this.acceptsMediaEvent(event)
+      || event.currentTarget !== this.renderRoot.querySelector("ring-view-ring-webrtc-player")
       || this.mode !== "live"
       || !this.config?.two_way_audio
     ) {
@@ -3016,6 +3016,10 @@ export class RingViewDialog extends LitElement {
 
   private failMedia(): void {
     this.cancelTalkPress();
+    // The failed player is being removed, including its message expiry
+    // timer. A native retry never sends ring-webrtc-status to clear it.
+    // The recovery badge or the final Retry panel now owns stream errors.
+    this.clearViewerFeedback("session");
     if (this.automaticLiveRecovery === "attempting") {
       // Keep v0.5.8's proven manual path if this one attempt cannot recover.
       // Autoplay rejection uses playback-blocked instead and retains the peer.

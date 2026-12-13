@@ -487,6 +487,64 @@ describe("Ring WebRTC player", () => {
     expect(MockPeerConnection.instances).toHaveLength(2);
   });
 
+  it.each(["expanded", "inline"])("drops a failed session's ICE error when HA takes over on retry (%s)", async view => {
+    vi.useFakeTimers();
+    const stream = customElements.get("ha-camera-stream")!;
+    const original = Object.getOwnPropertyDescriptor(stream.prototype, "toggleMicrophone");
+    Object.defineProperty(stream.prototype, "toggleMicrophone", { configurable: true, value: async () => {} });
+    const dialog = document.createElement("ring-view-dialog");
+    let signal!: (message: unknown) => void;
+    let checks = 0;
+    try {
+      dialog.hass = {
+        states: { "camera.live": { entity_id: "camera.live", state: "idle", attributes: { supported_features: 2 } } },
+        entities: { "camera.live": { entity_id: "camera.live", platform: "ring" } },
+        hassUrl: (path = "") => path,
+        callWS: async message => {
+          if (message.type !== "camera/capabilities") return { configuration: {} } as never;
+          if (!checks++) throw new Error("Capabilities temporarily unavailable");
+          return { two_way_audio: true, frontend_stream_types: ["web_rtc"] } as never;
+        },
+        connection: { subscribeMessage: async callback => {
+          signal = callback as (message: unknown) => void;
+          return () => {};
+        } },
+      };
+      document.body.append(dialog);
+      const config = normalizeConfig({ live_entity: "camera.live", recording_entity: "camera.recording",
+        two_way_audio: true, show_pip_button: false });
+      if (view === "expanded") dialog.showDialog({ config, mode: "live" });
+      else {
+        dialog.showInline({ config, mode: "live", start: "live" });
+        dialog.setInlineVisible(true);
+      }
+      await vi.advanceTimersByTimeAsync(0);
+      const root = dialog.shadowRoot!;
+      const badge = () => root.querySelector(".media-badge")?.textContent?.trim();
+      const sessionError = () => root.querySelector(".status-note[data-source=session]")?.textContent?.trim();
+      const old = root.querySelector("ring-view-ring-webrtc-player")!;
+      expect(old).toBeTruthy();
+      signal({ type: "error", message: "ICE connection failed" });
+      // Even a final message before Lit detaches the failed player is stale.
+      old.dispatchEvent(new CustomEvent("ring-webrtc-status", {
+        detail: { message: "ICE connection failed", kind: "error" },
+      }));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(badge()).toBe("Reconnecting…");
+      expect(sessionError()).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(root.querySelector("ring-view-native-camera-adapter")).not.toBeNull();
+      expect(badge()).toBe("Live");
+      expect(sessionError()).toBeUndefined();
+      expect(MockPeerConnection.instances).toHaveLength(1);
+      expect(MockPeerConnection.instances[0]!.close).toHaveBeenCalledOnce();
+    } finally {
+      dialog.remove();
+      if (original) Object.defineProperty(stream.prototype, "toggleMicrophone", original);
+      else Reflect.deleteProperty(stream.prototype, "toggleMicrophone");
+    }
+  });
+
   it("routes external session messages through the shared status area", async () => {
     const subscribeMessage = vi.fn(async () => vi.fn());
     const dialog = document.createElement("ring-view-dialog");

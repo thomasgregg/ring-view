@@ -2,6 +2,11 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.12] - 2026-12-13
+
+- Clear the previous player’s error on a failed Live attempt, including when Automatic switches to Home Assistant on retry. Ignore messages from the failed player during teardown. Keep the final failure and Retry controls available if recovery fails.
+- Reproduce the stale ICE error on both the interactive dashboard and the expanded viewer. Leave WebRTC negotiation, retry limits and microphone behavior unchanged.
+
 ## [0.16.0-beta.11] - 2026-12-13
 
 - Show the camera name in the expanded header in both modes, using Home Assistant’s More info typography. Keep the dashboard name optional and the name field editable.
