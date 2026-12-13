@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 for (const inline of [true, false]) {
-  test(`camera title stays pixel-identical with one badge 4px below it (${inline ? "inline" : "fullscreen"})`, async ({ page }) => {
+  test(`camera title stays pixel-identical with one status badge (${inline ? "inline" : "fullscreen"})`, async ({ page }) => {
     await page.goto(`/demo/?name=1&activity=1&autoplay=0&delay=60000${inline ? "&dashboard=interactive" : ""}`);
     if (!inline) await page.locator("ring-view .preview").click();
     const dialog = page.locator(inline ? "ring-view ring-view-dialog[inline]" : "ring-view-dialog[open]");
@@ -21,8 +21,14 @@ for (const inline of [true, false]) {
       };
     });
     const recording = await measure();
-    expect(recording.gap).toBe(4);
-    expect(recording.left).toBe(recording.x);
+    if (inline) {
+      expect(recording.gap).toBe(4);
+      expect(recording.left).toBe(recording.x);
+    } else {
+      const frame = (await dialog.locator(".media-frame").boundingBox())!;
+      expect(recording.left - frame.x).toBe(16);
+      expect(recording.y + recording.height + recording.gap - frame.y).toBe(12);
+    }
     expect(recording.badgeHeight).toBe(inline ? 24 : 28);
     const badge = dialog.locator(".media-badge");
     const titlePixels = async () => {

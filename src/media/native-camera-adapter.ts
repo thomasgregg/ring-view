@@ -32,6 +32,15 @@ export interface NativeMediaCapabilities {
   hasVideo?: boolean;
 }
 
+const isChromium = () => /\b(?:HeadlessChrome|Chrome|Chromium)\//.test(navigator.userAgent);
+// The native loading arc is painted separately from HA's spinner. Mask
+// only its spot on the controls layer, leaving the transport bar usable.
+const reconnectMask = css`
+  mask-image:
+    radial-gradient(circle at 50% calc(50% - 12px), transparent 37px, black 38px),
+    linear-gradient(transparent calc(100% - 64px), black calc(100% - 64px));
+`;
+
 const restartEvents = ["emptied", "loadeddata", "playing", "resize"] as const;
 const NATIVE_TAG = "ha-camera-stream";
 const LOAD_TIMEOUT_MS = 8_000;
@@ -78,6 +87,10 @@ export class RingViewNativeCameraAdapter extends LitElement {
       min-height: 0;
       overflow: hidden;
       background: transparent;
+    }
+
+    video[data-rv-restarting][controls]:not(:fullscreen)::-webkit-media-controls {
+      ${reconnectMask}
     }
 
     ha-camera-stream {
@@ -167,8 +180,24 @@ export class RingViewNativeCameraAdapter extends LitElement {
 
   private setVideoRestarting(video?: HTMLVideoElement): void {
     if (this.restartingVideo === video) return;
+    this.clearRestartVideo();
     this.restartingVideo = video;
+    if (video && isChromium()) video.setAttribute("data-rv-restarting", "");
+    if (video && this.live) {
+      // The visible dashboard copy is a different video. Reuse HA's
+      // in-memory still only during this source handover.
+      const poster = this.live.player.pictureSource?.video.poster;
+      if (poster?.startsWith("data:image/")) video.poster = poster;
+    }
     this.dispatchEvent(new CustomEvent("native-video-restarting", { detail: Boolean(video) }));
+  }
+
+  private clearRestartVideo(): void {
+    const video = this.restartingVideo;
+    if (!video) return;
+    video.removeAttribute("data-rv-restarting");
+    if (video.parentNode === this.renderRoot) video.removeAttribute("poster");
+    this.restartingVideo = undefined;
   }
 
   private observeRestart = (event: Event): void => {
@@ -509,19 +538,22 @@ export class RingViewNativeCameraAdapter extends LitElement {
 
   private prepareReconnectIndicator(root: ShadowRoot): void {
     if (root.getElementById(RECONNECT_STYLE_ID)) return;
-    if (!/\b(?:HeadlessChrome|Chrome|Chromium)\//.test(navigator.userAgent)) return;
-    // Chromium paints a 72px loading arc 12px above the video center.
-    // Mask that spot on the controls layer only while HA's own spinner is
-    // present. Keep the bottom control strip intact even on short videos.
+    // HA already retains the last frame in the video poster. Suppress only
+    // the known reconnect overlay in this card, including on WebKit.
     const style = document.createElement("style");
     style.id = RECONNECT_STYLE_ID;
     style.textContent = `
-      video#remote-stream[controls]:not(:fullscreen):has(+ .reconnecting > ha-spinner)::-webkit-media-controls {
-        mask-image:
-          radial-gradient(circle at 50% calc(50% - 12px), transparent 37px, black 38px),
-          linear-gradient(transparent calc(100% - 64px), black calc(100% - 64px));
+      video#remote-stream:not(:fullscreen) + .reconnecting:has(> ha-spinner) {
+        display: none !important;
       }
     `;
+    if (isChromium()) {
+      style.textContent += `
+        video#remote-stream[controls]:not(:fullscreen):is([data-rv-restarting], :has(+ .reconnecting > ha-spinner))::-webkit-media-controls {
+          ${reconnectMask.cssText}
+        }
+      `;
+    }
     root.append(style);
   }
 
@@ -585,7 +617,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
       true,
     );
     this.eventHost = undefined;
-    this.restartingVideo = undefined;
+    this.clearRestartVideo();
     this.lastVideo = undefined;
     this.lastVideoSource = undefined;
     this.eventRoot?.removeEventListener(

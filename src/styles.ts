@@ -1182,37 +1182,6 @@ export const dialogStyles = css`
       --ring-view-control-lift-bottom: rgba(255, 255, 255, 0.09);
     }
 
-    :host(:not([inline])) .header-copy {
-      right: calc(
-        50% + var(--ring-view-control-size) + 8px
-      );
-    }
-
-    :host(:not([inline])) .mode-switch {
-      right: auto;
-      left: 50%;
-      transform: translateX(-50%);
-    }
-  }
-
-  @media (max-width: 452px) and (orientation: portrait) {
-    :host(:not([inline])) .header.camera-actions-two {
-      min-height: calc(124px + env(safe-area-inset-top));
-    }
-
-    :host(:not([inline])) .header.camera-actions-two .mode-switch {
-      top: calc(66px + env(safe-area-inset-top));
-    }
-  }
-
-  @media (max-width: 340px) and (orientation: portrait) {
-    :host(:not([inline])) .header.camera-actions-one {
-      min-height: calc(124px + env(safe-area-inset-top));
-    }
-
-    :host(:not([inline])) .header.camera-actions-one .mode-switch {
-      top: calc(66px + env(safe-area-inset-top));
-    }
   }
 
   @media (max-height: 500px) and (orientation: landscape) {
@@ -1581,12 +1550,6 @@ export const dialogStyles = css`
     }
   }
 
-  @media (max-width: 600px) {
-    :host(:not([inline])) .header.has-pip {
-      min-height: calc(72px + env(safe-area-inset-top));
-    }
-  }
-
   /* Five 48px controls fit at 280px by reclaiming the empty title
      column and tightening only the gaps. Scale together below that. */
   @container ring-view-inline (width < 320px) {
@@ -1618,14 +1581,6 @@ export const dialogStyles = css`
       :host([inline]) .header.has-pip.camera-actions-two {
         --ring-view-control-size: min(48px, calc((100cqw - 36px) / 5));
       }
-    }
-  }
-
-  @media (max-width: 305px) {
-    :host(:not([inline])) .header.has-pip.camera-actions-two {
-      padding-inline: 8px;
-      gap: 4px;
-      --ring-view-control-size: min(48px, calc((100vw - 40px) / 5));
     }
   }
 
@@ -1684,6 +1639,174 @@ export const dialogStyles = css`
       visibility: hidden;
       pointer-events: none;
     }
+  }
+
+  /* Expanded playback has its own toolbar. Size the media independently
+     from the two equal side tracks so PiP can arrive without moving tabs. */
+  :host(:not([inline])) .dialog {
+    --viewer-header-height: 68px;
+    flex-direction: column;
+    container: viewer / inline-size;
+  }
+
+  :host(:not([inline])) .media-frame {
+    min-height: 0;
+    max-height: calc(100dvh - 34px - var(--viewer-header-height));
+  }
+
+  .viewer-header {
+    --ring-view-focus-color: var(--primary-color, #039be5);
+    --toolbar-surface: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
+    --toolbar-inset: max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
+    position: relative;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    box-sizing: border-box;
+    flex: none;
+    height: var(--viewer-header-height);
+    padding-inline: var(--toolbar-inset);
+    background: var(--toolbar-surface);
+    color: var(--primary-text-color, #212121);
+  }
+
+  .viewer-heading, .viewer-actions {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .viewer-actions { justify-content: flex-end; }
+
+  .viewer-heading h2 {
+    color: inherit;
+    text-shadow: none;
+    line-height: 26px;
+  }
+
+  .viewer-header .mode-switch {
+    position: static;
+    transform: none;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .viewer-header .icon-button, .viewer-header .mode-button {
+    color: inherit;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .viewer-header .icon-button:disabled { opacity: 0.4; }
+  .viewer-header .icon-button:enabled:hover::before,
+  .viewer-header .more[aria-expanded="true"]::before,
+  .viewer-header .mode-button:hover::before {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+
+  .viewer-header .mode-button[aria-selected="true"]::before {
+    background: var(--toolbar-surface);
+    box-shadow: 0 0 0 2px var(--ring-view-focus-color), 0 1px 5px #0002;
+  }
+
+  .viewer-header .mode-button:focus-visible { outline: 2px solid currentColor; }
+  .viewer-header ha-svg-icon { --mdc-icon-size: 24px; pointer-events: none; }
+
+  .video-status {
+    position: absolute;
+    top: 12px;
+    left: max(16px, env(safe-area-inset-left));
+    max-width: calc(100% - 32px);
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  .video-status .ring-indicator { width: 28px; height: 28px; }
+  .video-status .ring-indicator svg { width: 18px; height: 18px; }
+  .menu-dismiss { position: absolute; inset: 0; z-index: 9; }
+
+  #viewer-menu {
+    position: absolute;
+    right: var(--toolbar-inset);
+    top: calc(100% - 4px);
+    width: max-content;
+    min-width: min(224px, 84cqw);
+    max-width: calc(100% - 2 * var(--toolbar-inset));
+    max-height: min(100dvh - var(--viewer-header-height) - 24px, 60dvh);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 4px;
+    border-radius: var(--ha-border-radius-md, 12px);
+    background: var(--toolbar-surface);
+    box-shadow: 0 2px 6px #0003, 0 8px 26px #0002;
+    box-sizing: border-box;
+  }
+
+  #viewer-menu button {
+    display: flex;
+    align-items: center;
+    text-align: start;
+    overflow-wrap: anywhere;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    gap: 14px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  #viewer-menu button:disabled { opacity: 0.5; cursor: default; }
+  #viewer-menu button:enabled:hover, #viewer-menu button:focus-visible {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+  #viewer-menu button:focus-visible { outline: 2px solid var(--ring-view-focus-color); outline-offset: -2px; }
+  #viewer-menu :is(svg, ha-svg-icon) { flex-shrink: 0; }
+  #viewer-menu :is(svg, ha-svg-icon, small) { color: var(--secondary-text-color, #757575); }
+  #viewer-menu small { display: block; font-size: 12px; margin-top: 2px; }
+
+  @media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
+    :host(:not([inline])) .dialog {
+      --viewer-header-height: calc(64px + env(safe-area-inset-top));
+    }
+    .viewer-header { padding-top: env(safe-area-inset-top); }
+    :host(:not([inline])) .body { height: auto; flex: 1 1 0; }
+    :host(:not([inline])) .media-frame { max-height: 100%; }
+  }
+
+  @media (max-height: 500px) and (orientation: landscape) {
+    :host(:not([inline])) .dialog {
+      --viewer-header-height: calc(50px + env(safe-area-inset-top));
+    }
+  }
+
+  @container viewer (width < 340px) {
+    .viewer-header:has(h2) {
+      height: calc(var(--viewer-header-height) + 26px);
+      padding-bottom: 26px;
+    }
+    .viewer-heading h2 {
+      position: absolute;
+      inset: auto 12px 4px;
+      text-align: center;
+      font-size: 16px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    #viewer-menu { border: 1px solid CanvasText; }
+    .viewer-header .mode-button[aria-selected="true"]::before { background: Highlight; }
   }
 `;
 

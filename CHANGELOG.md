@@ -2,6 +2,15 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.3] - 2026-12-13
+
+### Viewer beta 3
+
+- Moved expanded controls above the picture. The themed header puts Close and the camera name on the left, the mode switch in the center and eligible PiP and More actions on the right. Narrow viewers move PiP into the menu.
+- Added a current still download for both modes. The separate optional Live save to Home Assistant retains the existing target, refresh and folder settings.
+- During native WebRTC restarts, including first Talk, keep the available camera poster and show status in the badge. Suppress the HA reconnect overlay and Chromium loading arc inside Ring View. The underlying HA session can still restart.
+- Dashboard layout and control locations remain unchanged. Expanded digital zoom is planned for a later build.
+
 ## [0.16.0-beta.2] - 2026-12-13
 
 ### Viewer beta 2

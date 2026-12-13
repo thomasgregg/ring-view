@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **0.16.0-beta.2** puts recording age and playback status in one badge just below the camera name on the dashboard and in the viewer. It retains the fixes for native stream replacement and first-load PiP readiness. The [viewer plan](docs/expanded-viewer-beta.md) lists later work, including the expanded header and zoom. This branch still uses the existing expanded controls.
+> **0.16.0-beta.3** moves the expanded controls into a themed top bar. Close and the camera name are on the left, the mode switch stays centered, and PiP and More actions sit on the right. The dashboard keeps its overlay. Reconnecting uses the video badge. Digital zoom is still planned. See the [viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 
@@ -261,13 +261,17 @@ This applies to both the interactive card and fullscreen viewer.
 
 ### Save a snapshot
 
-Open **Snapshots** and enable **Show snapshot button**. A camera button then
-appears while Live is active in the fullscreen viewer or interactive dashboard
-card. Each tap saves a timestamped JPEG to `/media/ring-view` by default. Open
-**Media > My media > ring-view** in Home Assistant to view the saved images.
+In the expanded viewer, open **⋮ → Download snapshot** to download the latest
+camera still to your device. This also works while viewing a recording. The
+still can differ from the recording frame or the current Live picture.
 
-The icon briefly turns green after a successful save. If saving fails, the
-viewer uses the same centered status display as its other actionable errors.
+Enable **Snapshots → Show snapshot button** to also save a timestamped JPEG on
+Home Assistant. In Live, use the dashboard camera button or **⋮ → Save to Home
+Assistant** in the expanded viewer. The default destination is
+`/media/ring-view`. Open **Media → My media → ring-view** to see saved images.
+A successful save turns the dashboard icon green or shows a confirmation
+in the expanded viewer.
+
 Ring View uses the camera selected under **Snapshots → Device snapshot camera**
 when available. Otherwise, it asks the Live camera for a still. The official Ring
 Live camera may return an older image. With a Ring-MQTT Snapshot camera, Ring

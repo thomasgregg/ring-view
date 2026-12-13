@@ -124,7 +124,30 @@ for (const snapshot of [true, false]) {
     for (const [width, height] of [[280,653],[320,640],[390,844],[452,800],[600,900],
       [601,750],[844,390],[1024,768],[1440,900]] as const) {
       await page.setViewportSize({ width, height });
-      await checkGeometry(page, snapshot);
+      const header = page.locator(".viewer-header");
+      const pip = header.locator(".pip-action");
+      const more = header.locator(".more");
+      const compact = width < 340;
+      await expect(header.locator("#viewer-menu .pip-action")).toHaveCount(compact ? 1 : 0);
+      const toolbar = (await header.boundingBox())!;
+      const tabs = (await header.locator(".mode-switch").boundingBox())!;
+      const close = (await header.locator(".close").boundingBox())!;
+      const trigger = (await more.boundingBox())!;
+      expect(Math.abs(tabs.x + tabs.width / 2 - toolbar.x - toolbar.width / 2)).toBeLessThanOrEqual(1);
+      expect(close.x + close.width).toBeLessThanOrEqual(tabs.x - 8);
+      expect(trigger.x + trigger.width).toBeLessThanOrEqual(toolbar.x + toolbar.width);
+      if (compact) {
+        await expect(pip).toBeHidden();
+        await more.click();
+        await expect(pip).toBeVisible();
+        await page.keyboard.press("Escape");
+        await expect(more).toBeFocused();
+      } else {
+        const utility = (await pip.boundingBox())!;
+        expect(utility.x).toBeGreaterThanOrEqual(tabs.x + tabs.width + 8);
+        expect(utility.x + utility.width).toBeLessThanOrEqual(trigger.x - 8);
+      }
+      await expect(header.locator("#viewer-menu .snapshot-action")).toHaveCount(snapshot ? 1 : 0);
     }
     const close = page.locator(".close");
     await expect(close).not.toBeFocused();
@@ -197,7 +220,7 @@ test("keeps all three buttons in place while connecting", async ({page}) => {
   const pip = page.locator(".pip-action");
   await expect(pip).toBeVisible();
   await expect(pip).toBeDisabled();
-  const positions = () => page.locator(".header-actions button").evaluateAll(buttons =>
+  const positions = () => page.locator(".viewer-header .chrome-action").evaluateAll(buttons =>
     buttons.map(button => {
       const {x, y, width, height} = button.getBoundingClientRect();
       return [x, y, width, height];

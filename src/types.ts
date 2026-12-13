@@ -61,6 +61,7 @@ export interface HomeAssistant {
   locale?: { language: string };
   themes?: unknown;
   hassUrl(path?: string): string;
+  fetchWithAuth?(path: string, init?: RequestInit): Promise<Response>;
   callWS<T>(message: Record<string, unknown>): Promise<T>;
   localize?(key: string, values?: Record<string, unknown>): string;
   formatEntityName?(stateObj: HassEntity, name?: string): string;

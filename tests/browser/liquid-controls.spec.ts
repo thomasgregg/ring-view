@@ -293,35 +293,35 @@ test("keeps portrait, landscape, and desktop controls in distinct stable zones",
     await page.evaluate(() => new Promise(requestAnimationFrame));
     const modes = page.getByRole("tablist", { name: "Camera view" });
     const close = page.getByRole("button", { name: "Close camera viewer" });
-    const snapshot = page.getByRole("button", { name: "Take snapshot" });
+    const more = page.getByRole("button", { name: "More actions" });
     const door = page.getByRole("button", { name: "Hold to open" });
     const expectedUtilitySize = viewport.width <= 600 ? 48 : 44;
-    const [modeBox, closeBox, snapshotBox, doorBox] = await Promise.all([
+    const [modeBox, closeBox, moreBox, doorBox] = await Promise.all([
       modes.boundingBox(),
       close.boundingBox(),
-      snapshot.boundingBox(),
+      more.boundingBox(),
       door.boundingBox(),
     ]);
-    if (!modeBox || !closeBox || !snapshotBox || !doorBox) {
+    if (!modeBox || !closeBox || !moreBox || !doorBox) {
       throw new Error(`Responsive geometry unavailable at ${viewport.width}x${viewport.height}`);
     }
     expect(modeBox.height).toBe(expectedUtilitySize);
     expect(closeBox.height).toBe(expectedUtilitySize);
-    expect(snapshotBox.height).toBe(expectedUtilitySize);
+    expect(moreBox.height).toBe(expectedUtilitySize);
     expect(doorBox.height).toBe(48);
     expect(closeBox.x + closeBox.width).toBeLessThanOrEqual(viewport.width);
     expect(doorBox.y + doorBox.height).toBeLessThanOrEqual(viewport.height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth))
       .toBeLessThanOrEqual(viewport.width);
 
-    if (viewport.width <= 600) {
-      expect(modeBox.x + modeBox.width).toBeLessThanOrEqual(closeBox.x - 8);
-      expect(Math.abs(snapshotBox.y - closeBox.y)).toBeLessThanOrEqual(1);
-      expect(Math.abs(snapshotBox.x + snapshotBox.width + 8 - closeBox.x))
-        .toBeLessThanOrEqual(1);
-    } else {
-      expect(Math.abs(modeBox.y - closeBox.y)).toBeLessThanOrEqual(1);
-    }
+    expect(closeBox.x + closeBox.width).toBeLessThanOrEqual(modeBox.x - 8);
+    expect(modeBox.x + modeBox.width).toBeLessThanOrEqual(moreBox.x - 8);
+    expect(Math.abs(moreBox.y - closeBox.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(modeBox.y - closeBox.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(modeBox.x + modeBox.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(1);
+    const toolbar = (await page.locator(".viewer-header").boundingBox())!;
+    expect(toolbar.height).toBe(viewport.height <= 500 ? 50 : viewport.width <= 600 ? 64 : 68);
+    expect((await page.locator(".media-frame").boundingBox())!.y).toBeGreaterThanOrEqual(toolbar.y + toolbar.height);
   }
 });
 
@@ -459,14 +459,14 @@ test("keeps controls distinguishable in forced-colour mode", async ({ page }) =>
 
   const modes = page.getByRole("tablist", { name: "Camera view" });
   const bell = page.locator("ring-view-dialog .ring-indicator");
-  const snapshot = page.getByRole("button", { name: "Take snapshot" });
+  const more = page.getByRole("button", { name: "More actions" });
   const close = page.getByRole("button", { name: "Close camera viewer" });
   const door = page.getByRole("button", { name: "Hold to open" });
   const recording = page.getByRole("tab", { name: "Last recording" });
 
   await page.evaluate(() => window.demoSetEntityState("binary_sensor.front_door_ding", "on"));
   await expect(bell).toBeVisible();
-  for (const rail of [modes, bell, snapshot, close, door]) {
+  for (const rail of [modes, bell, more, close, door]) {
     await expect(rail).toHaveCSS("border-top-width", "1px");
     await expect(rail).toHaveCSS("border-top-style", "solid");
   }

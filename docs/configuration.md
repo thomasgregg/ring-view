@@ -162,12 +162,11 @@ time for the exact date and time. Screen readers also identify the source. Older
 Ring-MQTT continue to work without this sensor.
 
 Open **Card appearance** and choose **Last activity timestamp** to show compact
-relative text such as **2 min ago**. When the camera name is visible, the time
-appears directly below it. When the name is hidden, the time takes the same
-top-left position without leaving an empty line. The option works in the
-dashboard card and fullscreen viewer. A single badge switches between age and
-playback status. If the timestamp is missing or invalid, the age badge disappears
-without reserving a line. No new setting is needed.
+relative text such as **2 min ago**. On the dashboard the badge sits below the
+camera name, or in the upper left if the name is hidden. In the expanded
+viewer, the camera name moves to the top bar and the badge stays on the video.
+The badge switches between age and playback status. Missing timestamps leave
+no empty space.
 
 For sensor, event, and input-datetime entities, the selected entity's state must
 contain a complete date and time. Ring View accepts ISO 8601 values, Home
@@ -189,19 +188,23 @@ configuration warning instead.
 
 ## Saving a manual snapshot
 
-Open **Snapshots** and enable **Show snapshot button**. One camera button then
-appears in the header only while Live is actually active. It is available in
-the interactive dashboard card and fullscreen viewer. It stays hidden on the
-passive dashboard card, in Recording, and while an on-demand card is waiting
-for its first tap.
+The expanded viewer has two distinct actions in **⋮**.
 
-The button is both **Take snapshot** and **Save**. Ring View gives Home Assistant
-a timestamped JPEG filename, so no separate automation, script, or second save
-button is required. The icon briefly turns green only after the full capture and
-save sequence succeeds. A readable message appears when either step fails,
-using the same centered status display as Ring View's unavailable,
-Retry, Resume, door-action, and talkback information. Talk and door controls
-remain visible above the temporary status layer.
+- **Download snapshot** requests the latest available camera still through
+  Home Assistant's authenticated camera proxy in Recording or Live. It downloads
+  the full image to your device. It does not extract a recording frame, request
+  a fresh Ring-MQTT capture or write a file to Home Assistant. The action requires
+  an available camera and frontend support for authenticated requests. Browser
+  download support varies in Companion apps.
+- **Save to Home Assistant** is available in Live when **Snapshots → Show snapshot
+  button** is enabled. The interactive dashboard retains its camera button.
+  This action saves a timestamped JPEG through Home Assistant, including the
+  configured refresh step for Ring-MQTT. The dashboard icon briefly turns green
+  on success. The expanded viewer shows a confirmation. Errors appear over
+  the picture with Talk and door controls still accessible.
+
+Both actions use the same camera selection. The save folder applies only to
+**Save to Home Assistant**.
 
 Ring View automatically chooses the capture entity:
 

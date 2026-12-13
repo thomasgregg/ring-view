@@ -266,6 +266,7 @@ let hass: HomeAssistant = {
     [doorbell.entity_id]: doorbell,
   },
   hassUrl: (path = "") => path,
+  fetchWithAuth: (path, init) => fetch(path, init),
   callWS: async () => ({}) as never,
   callService: async (domain, service, serviceData = {}, target) => {
     window.demoDoorCalls = [

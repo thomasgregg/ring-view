@@ -267,7 +267,7 @@ for (const [language, talk, open, unlock, requesting, release] of [
   });
 }
 
-test("native WebRTC shows only HA's indicator while reconnecting", async ({ page, browserName }) => {
+test("native WebRTC retains the poster without either central spinner while reconnecting", async ({ page, browserName }) => {
   // Stall a real video request to exercise Chromium's built-in loading arc.
   // The fake HA player uses the layout of frontend 20261125.5.
   let finish!: () => void;
@@ -341,17 +341,19 @@ test("native WebRTC shows only HA's indicator while reconnecting", async ({ page
       overlay.append(document.createElement("ha-spinner"));
       el.shadowRoot!.querySelector("video")!.after(overlay);
     });
-    await expect(player.locator("ha-spinner")).toBeVisible();
+    await expect(player.locator("ha-spinner")).toBeAttached();
+    await expect(player.locator("ha-spinner")).toBeHidden();
+    await expect(video).toHaveAttribute("poster", /^data:image/);
     await expect(video).toHaveJSProperty("controls", true);
     if (browserName === "chromium") {
       for (let i = 0; i < 3; i++) {
         const sample = await pixels();
         console.log("Reconnect overlay pixel counts", sample);
-        expect(sample.white).toBeGreaterThan(300);
+        expect(sample.white).toBe(0);
         expect(sample.dark).toBe(0);
       }
     } else {
-      await expect(player.locator("#ring-view-webrtc-reconnect")).toHaveCount(0);
+      await expect(player.locator("#ring-view-webrtc-reconnect")).toHaveCount(1);
     }
     await player.locator(".reconnecting").evaluate(el => el.remove());
     await expect(video).toHaveJSProperty("controls", true);

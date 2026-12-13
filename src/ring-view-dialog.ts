@@ -3,6 +3,8 @@ import {
   mdiBellRingOutline,
   mdiCameraOutline,
   mdiCheckCircleOutline,
+  mdiDotsVertical,
+  mdiDownload,
   mdiDoorClosed,
   mdiDoorOpen,
   mdiFullscreen,
@@ -112,7 +114,7 @@ type MediaStatus =
 type DoorActionStatus = "idle" | "holding" | "working" | "success" | "error";
 type SnapshotActionStatus = "idle" | "working" | "success" | "error";
 type DoorContactState = "open" | "closed" | "unknown";
-type ViewerFeedbackSource = "door" | "snapshot" | "session" | "pip";
+type ViewerFeedbackSource = "download" | "door" | "snapshot" | "session" | "pip";
 interface ViewerFeedback {
   source: ViewerFeedbackSource;
   message: string;
@@ -205,6 +207,12 @@ export class RingViewDialog extends LitElement {
   @state() private inlineStarted = true;
   @state() private autoAspectRatio?: number;
 
+  @state() private menuOpen = false;
+  @state() private compactHeader = false;
+  @state() private download?: AbortController;
+  private headerObserver?: ResizeObserver;
+  private downloadFeedbackTimer?: number;
+
   private lifecycle = new StreamLifecycle();
   private autoAspectRatioSource?: "poster" | "media" | "held";
   private opener?: HTMLElement;
@@ -292,6 +300,7 @@ export class RingViewDialog extends LitElement {
       : undefined;
     this.setRingingUntil(params.ringingUntil);
     this.open = true;
+    void this.updateComplete.then(this.observeHeader);
     registerActiveRingViewDialog(this);
     this.syncUrl();
     this.attachGlobalListeners();
@@ -407,6 +416,7 @@ export class RingViewDialog extends LitElement {
 
   private setMinimized(value: boolean): void {
     if (this.minimized === value) return;
+    if (value) this.dismissMenu(false);
     this.minimized = value;
     document.dispatchEvent(new Event("ring-view-picture-changed"));
   }
@@ -487,26 +497,186 @@ export class RingViewDialog extends LitElement {
       && supportsPictureInPicture();
   }
 
-  private renderPictureAction(): TemplateResult {
+  private renderViewerHeader(title: string, showTitle: boolean, showPip: boolean) {
+    const overflowPip = showPip && this.compactHeader;
+    const canDownload = Boolean(this.hass?.fetchWithAuth && this.snapshotEntityId());
+    const hasMenu = overflowPip || canDownload || this.shouldShowSnapshotAction();
+    const actions = localize(this.hass, "viewer.actions");
+    const download = localize(this.hass, this.download ? "snapshot.downloading" : "snapshot.download");
+    return html`
+      <header class="viewer-header">
+        <div class="viewer-heading">
+          <button type="button" class="icon-button chrome-action close"
+            aria-label=${localize(this.hass, "viewer.close_aria")}
+            title=${localizeHaOrFallback(this.hass, "ui.common.close", "common.close")}
+            @click=${this.close}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round"></path>
+            </svg>
+          </button>
+          ${showTitle ? html`<h2 id="ring-view-dialog-title" title=${title}>${title}</h2>` : nothing}
+        </div>
+        ${this.renderModeSwitch()}
+        <div class="viewer-actions">
+          ${showPip && !overflowPip ? this.renderPictureAction() : nothing}
+          ${hasMenu ? html`
+            <button type="button" class="icon-button chrome-action more"
+              aria-haspopup="menu" aria-expanded=${String(this.menuOpen)}
+              aria-controls="viewer-menu" aria-label=${actions} title=${actions}
+              @click=${this.toggleMenu} @keydown=${this.handleMenuTrigger}>
+              ${this.headerIcon(mdiDotsVertical)}
+            </button>
+            <div role="menu" id="viewer-menu" aria-label=${actions}
+              ?hidden=${!this.menuOpen} @keydown=${this.handleMenuKeys}>
+              ${overflowPip ? this.renderPictureAction(true) : nothing}
+              ${canDownload ? html`
+                <button type="button" role="menuitem" class="download-action"
+                  ?disabled=${Boolean(this.download) || this.hass?.connection?.connected === false}
+                  @click=${this.downloadSnapshot}>
+                  ${this.headerIcon(mdiDownload)}
+                  <span>${download}<small>${localize(this.hass, "snapshot.current")}</small></span>
+                </button>` : nothing}
+              ${this.renderSnapshotAction()}
+            </div>` : nothing}
+        </div>
+      </header>
+    `;
+  }
+
+  private headerIcon(path: string) {
+    return customElements.get("ha-svg-icon")
+      ? html`<ha-svg-icon aria-hidden="true" .path=${path}></ha-svg-icon>`
+      : this.icon(path);
+  }
+
+  private observeHeader = (): void => {
+    if (this.inline || !this.open || this.headerObserver || !window.ResizeObserver) return;
+    const header = this.renderRoot.querySelector(".viewer-header");
+    if (!header) return;
+    this.headerObserver = new ResizeObserver(([entry]) => {
+      if (!entry || !header.isConnected) return;
+      const compact = entry.contentRect.width < 320;
+      if (this.compactHeader !== compact) {
+        this.dismissMenu();
+        this.compactHeader = compact;
+      }
+    });
+    this.headerObserver.observe(header);
+  };
+
+  protected updated(): void {
+    // A provider can remove the last action while its menu is open.
+    if (this.menuOpen && !this.renderRoot.querySelector("#viewer-menu")) {
+      this.dismissMenu(false);
+      this.focusInitialControl();
+    }
+  }
+
+  private menuItems(): HTMLButtonElement[] {
+    return Array.from(this.renderRoot.querySelectorAll<HTMLButtonElement>('#viewer-menu button:not(:disabled)'));
+  }
+
+  private dismissMenu(restore = true): void {
+    if (!this.menuOpen) return;
+    this.menuOpen = false;
+    if (restore) this.renderRoot.querySelector<HTMLButtonElement>(".more")?.focus({ preventScroll: true });
+  }
+
+  private toggleMenu = (): void => {
+    if (this.menuOpen) return this.dismissMenu();
+    this.cancelDoorHold();
+    this.cancelTalkPress();
+    this.menuOpen = true;
+    void this.updateComplete.then(() => {
+      if (this.menuOpen) this.menuItems()[0]?.focus({ preventScroll: true });
+    });
+  };
+
+  private handleMenuTrigger = (event: KeyboardEvent): void => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    if (!this.menuOpen) this.toggleMenu();
+    void this.updateComplete.then(() => this.menuItems().at(event.key === "ArrowUp" ? -1 : 0)?.focus());
+  };
+
+  private handleMenuKeys = (event: KeyboardEvent): void => {
+    const items = this.menuItems();
+    const active = items.indexOf(event.target as HTMLButtonElement);
+    const next = event.key === "Home" ? 0 : event.key === "End" ? -1
+      : event.key === "ArrowDown" ? (active + 1) % items.length
+      : event.key === "ArrowUp" ? active - 1 : undefined;
+    if (next === undefined) return;
+    event.preventDefault();
+    items.at(next)?.focus();
+  };
+
+  private downloadSnapshot = async (): Promise<void> => {
+    this.dismissMenu();
+    const hass = this.hass;
+    const entityId = this.snapshotEntityId();
+    if (!this.open || this.inline || this.download || !hass?.fetchWithAuth || !entityId || !this.config) return;
+    this.clearViewerFeedback("download");
+    const request = new AbortController();
+    this.download = request;
+    const timer = window.setTimeout(() => request.abort(), 15000);
+    try {
+      const result = await hass.fetchWithAuth(`/api/camera_proxy/${encodeURIComponent(entityId)}`, {
+        signal: request.signal, cache: "no-store",
+      });
+      if (!result.ok) throw new Error("Snapshot unavailable");
+      const image = await result.blob();
+      if (this.download !== request || !this.open) return;
+      if (request.signal.aborted || !image.size || !/^image\/(jpeg|png|webp)$/i.test(image.type)) {
+        throw new Error("Invalid snapshot response");
+      }
+      const link = document.createElement("a");
+      const extension = image.type === "image/jpeg" ? "jpg" : image.type.slice(6);
+      link.download = buildSnapshotFilename(hass, this.config).split("/").pop()!.replace(/jpg$/, extension);
+      const url = URL.createObjectURL(image);
+      try {
+        link.href = url;
+        document.body.append(link);
+        link.click();
+      } finally {
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch {
+      if (this.download !== request || !this.open) return;
+      const message = localize(this.hass, "snapshot.download_failed");
+      this.setViewerFeedback("download", message, "error");
+      window.clearTimeout(this.downloadFeedbackTimer);
+      this.downloadFeedbackTimer = window.setTimeout(() => this.clearViewerFeedback("download"), 4000);
+    } finally {
+      window.clearTimeout(timer);
+      if (this.download === request) this.download = undefined;
+    }
+  };
+
+  private renderPictureAction(inMenu = false): TemplateResult {
     const waiting = this.mediaStatus !== "ready" || !this.pip.visible;
     const label = localize(this.hass, waiting ? "viewer.pip_waiting"
       : this.pip.active ? "viewer.pip_exit" : "viewer.pip_enter");
     return html`
       <button
         type="button"
-        class="icon-button chrome-action pip-action"
+        class=${inMenu ? "pip-action" : "icon-button chrome-action pip-action"}
+        role=${inMenu ? "menuitem" : nothing}
         title=${label}
         aria-label=${label}
-        aria-pressed=${String(this.pip.active)}
+        aria-pressed=${inMenu ? nothing : String(this.pip.active)}
         ?disabled=${waiting}
         aria-disabled=${String(waiting || this.pip.busy)}
         @click=${() => {
+          this.dismissMenu();
           this.syncPictureSource();
           void this.pip.toggle(this.inline && this.mode === "live");
         }}
       >
         ${this.icon(this.pip.active
           ? mdiPictureInPictureBottomRightOutline : mdiPictureInPictureBottomRight)}
+        ${inMenu ? label : nothing}
       </button>
     `;
   }
@@ -553,13 +723,22 @@ export class RingViewDialog extends LitElement {
     const resolvedAspectRatio = aspectRatioNumber(this.config.aspect_ratio)
       ?? this.autoAspectRatio
       ?? 16 / 9;
+    const pill = badge
+      ? html`<span class="media-badge" data-status=${badge.state} aria-hidden="true"
+          ><span>${localize(this.hass, badge.label)}</span></span>`
+      : showActivity
+        ? html`<ring-view-activity-time class="media-badge"
+            .hass=${this.hass}
+            .entityId=${activityId}
+          ></ring-view-activity-time>`
+        : nothing;
     const style = {
       "--ring-view-aspect-ratio": aspectRatioCss(
         this.config.aspect_ratio,
         this.autoAspectRatio,
       ),
       "--ring-view-dialog-height-limited-width":
-        `calc((100dvh - 32px) * ${resolvedAspectRatio})`,
+        `calc((100dvh - 34px - var(--viewer-header-height, 0px)) * ${resolvedAspectRatio})`,
       "--ring-view-fit-mode": this.config.fit_mode,
     };
     const inlinePicture = this.inline && this.pip.active;
@@ -584,10 +763,16 @@ export class RingViewDialog extends LitElement {
           ? nothing
           : localize(this.hass, "viewer.camera_view")}
         @keydown=${this.handleKeyDown}
+        @pointerdown=${(event: PointerEvent) => {
+          if (this.menuOpen && !(event.target as Element).closest("#viewer-menu, .more, .menu-dismiss")) {
+            this.dismissMenu(false);
+          }
+        }}
       >
+        ${this.inline ? nothing : this.renderViewerHeader(title, showTitle, showPip)}
         <div class="body">
-          ${this.renderMedia()}
-          <header
+          ${this.renderMedia(pill)}
+          ${this.inline ? html`<header
             class=${classMap({
               header: true,
               "has-pip": showPip,
@@ -601,15 +786,7 @@ export class RingViewDialog extends LitElement {
                     ${showTitle
                       ? html`<h2 id="ring-view-dialog-title">${title}</h2>`
                       : nothing}
-                    ${badge
-                      ? html`<span class="media-badge" data-status=${badge.state} aria-hidden="true"
-                          ><span>${localize(this.hass, badge.label)}</span></span>`
-                      : showActivity
-                        ? html`<ring-view-activity-time class="media-badge"
-                            .hass=${this.hass}
-                            .entityId=${activityId}
-                          ></ring-view-activity-time>`
-                        : nothing}
+                    ${pill}
                   </div>
                 `
               : nothing}
@@ -622,35 +799,16 @@ export class RingViewDialog extends LitElement {
                     </div>
                   `
                 : nothing}
-              <button
-                class=${this.inline
-                  ? "icon-button chrome-action expand"
-                  : "icon-button chrome-action close"}
-                type="button"
-                aria-label=${localize(
-                  this.hass,
-                  this.inline ? "viewer.expand_aria" : "viewer.close_aria",
-                )}
-                title=${this.inline
-                  ? localize(this.hass, "viewer.expand_aria")
-                  : localizeHaOrFallback(
-                      this.hass,
-                      "ui.common.close",
-                      "common.close",
-                    )}
-                @click=${this.inline ? this.expand : this.close}
-              >
-                ${this.inline ? this.icon(mdiFullscreen) : html`
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 5L19 19M19 5L5 19"
-                      fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
-                  </svg>
-                `}
+              <button class="icon-button chrome-action expand" type="button"
+                aria-label=${localize(this.hass, "viewer.expand_aria")}
+                title=${localize(this.hass, "viewer.expand_aria")} @click=${this.expand}>
+                ${this.icon(mdiFullscreen)}
               </button>
             </div>
             ${this.renderModeSwitch()}
-          </header>
+          </header>` : nothing}
           ${this.renderVisitorActions()}
+          ${this.menuOpen ? html`<div class="menu-dismiss" @click=${() => this.dismissMenu()}></div>` : nothing}
         </div>
         <div class="sr-only" aria-live="polite" aria-atomic="true">
           ${badge?.announcement ? localize(this.hass, badge.announcement) : this.statusAnnouncement}
@@ -776,7 +934,7 @@ export class RingViewDialog extends LitElement {
               ? this.snapshotFeedbackMessage
                 ? undefined
                 : "snapshot.failed"
-              : "snapshot.take";
+              : this.inline ? "snapshot.take" : "snapshot.save_ha";
     const label = labelKey
       ? localize(this.hass, labelKey)
       : this.snapshotFeedbackMessage!;
@@ -790,7 +948,7 @@ export class RingViewDialog extends LitElement {
     return html`
       <button
         class=${classMap({
-          "icon-button": true,
+          "icon-button": this.inline,
           "snapshot-action": true,
           "snapshot-camera": icon === mdiCameraOutline,
           working,
@@ -802,9 +960,11 @@ export class RingViewDialog extends LitElement {
         aria-busy=${String(working)}
         title=${label}
         ?disabled=${disabled}
+        role=${this.inline ? nothing : "menuitem"}
         @click=${this.takeSnapshot}
       >
         ${this.icon(icon)}
+        ${this.inline ? nothing : label}
       </button>
     `;
   }
@@ -824,6 +984,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private takeSnapshot = async (): Promise<void> => {
+    this.dismissMenu();
     const hass = this.hass;
     const config = this.config;
     const entityId = this.snapshotEntityId();
@@ -881,13 +1042,13 @@ export class RingViewDialog extends LitElement {
       const message = localize(this.hass, "snapshot.saved");
       this.snapshotActionStatus = "success";
       this.snapshotFeedbackMessage = message;
-      this.clearViewerFeedback("snapshot");
+      if (this.inline) this.clearViewerFeedback("snapshot");
+      else this.setViewerFeedback("snapshot", message, "status");
       this.statusAnnouncement = message;
       this.snapshotFeedbackTimer = window.setTimeout(() => {
         if (token !== this.snapshotActionToken) return;
         this.snapshotFeedbackTimer = undefined;
-        this.snapshotFeedbackMessage = undefined;
-        this.snapshotActionStatus = "idle";
+        this.clearSnapshotFeedback();
       }, SNAPSHOT_SUCCESS_DURATION_MS);
     } catch (error) {
       if (token !== this.snapshotActionToken || !this.open) return;
@@ -918,6 +1079,11 @@ export class RingViewDialog extends LitElement {
   }
 
   private resetSnapshotAction(): void {
+    this.dismissMenu(false);
+    this.download?.abort();
+    this.download = undefined;
+    window.clearTimeout(this.downloadFeedbackTimer);
+    this.clearViewerFeedback("download");
     this.finishPendingSnapshotUpdate("cancelled");
     this.clearSnapshotFeedback();
     this.snapshotActionToken += 1;
@@ -1448,7 +1614,7 @@ export class RingViewDialog extends LitElement {
     if (this.viewerFeedback?.source === source) this.viewerFeedback = undefined;
   }
 
-  private renderMedia(): TemplateResult {
+  private renderMedia(pill: TemplateResult | typeof nothing): TemplateResult {
     const entity = this.activeEntity();
     const entityId = this.activeEntityId();
     const session = this.session;
@@ -1620,6 +1786,9 @@ export class RingViewDialog extends LitElement {
             )
           : nothing}
         ${this.renderStateLayer(unavailable, useRecordingVideo)}
+        ${!this.inline && (pill !== nothing || this.ringing)
+          ? html`<div class="video-status">${this.renderRingIndicator()}${pill}</div>`
+          : nothing}
       </div>
     `;
   }
@@ -1805,6 +1974,7 @@ export class RingViewDialog extends LitElement {
 
   private selectMode(mode: CameraMode): void {
     if (!this.config) return;
+    this.dismissMenu(false);
     if (mode === this.mode) {
       if (this.inline && !this.inlineStarted) {
         this.inlineStarted = true;
@@ -2649,6 +2819,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private handleBackdrop = (event: PointerEvent): void => {
+    if (this.menuOpen) return this.dismissMenu();
     if (event.target === event.currentTarget) this.close();
   };
 
@@ -2665,6 +2836,12 @@ export class RingViewDialog extends LitElement {
 
   private handleKeyDown = (event: KeyboardEvent): void => {
     if (this.inline) return;
+    if (this.menuOpen && (event.key === "Escape" || event.key === "Tab")) {
+      event.preventDefault();
+      event.stopPropagation();
+      this.dismissMenu();
+      return;
+    }
     if (event.key === "Escape") {
       if (document.fullscreenElement) return;
       event.preventDefault();
@@ -2725,6 +2902,8 @@ export class RingViewDialog extends LitElement {
   }
 
   private detachGlobalListeners(): void {
+    this.headerObserver?.disconnect();
+    this.headerObserver = undefined;
     document.removeEventListener("visibilitychange", this.handleVisibilityChange);
     window.removeEventListener("pagehide", this.handlePageHide);
     window.removeEventListener("pageshow", this.handlePageShow);
@@ -2732,6 +2911,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private handleWindowBlur = (): void => {
+    this.dismissMenu(false);
     this.cancelDoorHold();
     this.cancelTalkPress();
   };

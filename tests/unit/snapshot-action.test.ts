@@ -102,6 +102,11 @@ describe("snapshot action", () => {
 
   it("captures with the configured snapshot camera and generated filename", async () => {
     const { callService, dialog } = await mount();
+    const trigger = dialog.shadowRoot!.querySelector<HTMLButtonElement>(".more")!;
+    expect(dialog.shadowRoot!.querySelector("#viewer-menu")?.hasAttribute("hidden")).toBe(true);
+    trigger.click();
+    await dialog.updateComplete;
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
     const messages: string[] = [];
     dialog.addEventListener("hass-notification", (event) => {
       messages.push((event as CustomEvent<{ message: string }>).detail.message);
@@ -110,7 +115,7 @@ describe("snapshot action", () => {
     const button = dialog.shadowRoot?.querySelector<HTMLButtonElement>(
       ".snapshot-action",
     );
-    expect(button?.getAttribute("aria-label")).toBe("Take snapshot");
+    expect(button?.getAttribute("aria-label")).toBe("Save to Home Assistant");
     button?.click();
     await Promise.resolve();
     await dialog.updateComplete;
@@ -138,7 +143,7 @@ describe("snapshot action", () => {
       dialog.shadowRoot?.querySelector(".snapshot-action")?.getAttribute(
         "aria-label",
       ),
-    ).toBe("Take snapshot");
+    ).toBe("Save to Home Assistant");
     expect(dialog.shadowRoot?.querySelector(".snapshot-feedback")).toBeNull();
   });
 
@@ -323,5 +328,51 @@ describe("snapshot action", () => {
     await idle.dialog.updateComplete;
     expect(liveTab?.getAttribute("aria-selected")).toBe("true");
     expect(idle.dialog.shadowRoot?.querySelector(".snapshot-action")).not.toBeNull();
+  });
+});
+
+describe("viewer downloads", () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it.each([401, 403, 500, 200])("rejects denied, failed or non-image responses (%s)", async status => {
+    const { dialog, hass, callService } = await mount({ mode: "last_recording" });
+    const fetchWithAuth = vi.fn(async () => new Response("<html>", { status }));
+    dialog.hass = { ...hass, fetchWithAuth };
+    await dialog.updateComplete;
+    const root = dialog.shadowRoot!;
+    root.querySelector<HTMLButtonElement>(".more")!.click();
+    await dialog.updateComplete;
+    root.querySelector<HTMLButtonElement>(".download-action")!.click();
+    await vi.waitFor(() => expect(root.querySelector(".viewer-feedback-layer")?.textContent)
+      .toContain("Could not download"));
+    expect(fetchWithAuth).toHaveBeenCalledWith("/api/camera_proxy/camera.snapshot",
+      expect.objectContaining({ cache: "no-store" }));
+    expect(callService).not.toHaveBeenCalled();
+    expect(root.querySelector(".snapshot-action")).toBeNull();
+    expect(root.querySelector("#viewer-menu")?.hasAttribute("hidden")).toBe(true);
+  });
+
+  it("cancels downloads on close and guards against repeated clicks", async () => {
+    const { dialog, hass, callService } = await mount();
+    let signal: AbortSignal | undefined;
+    const fetchWithAuth = vi.fn((_path: string, init?: RequestInit) => new Promise<Response>((_, reject) => {
+      signal = init?.signal ?? undefined;
+      signal?.addEventListener("abort", () => reject(new Error("cancelled")));
+    }));
+    dialog.hass = { ...hass, fetchWithAuth };
+    await dialog.updateComplete;
+    const button = dialog.shadowRoot!.querySelector<HTMLButtonElement>(".download-action")!;
+    button.click();
+    button.click();
+    expect(fetchWithAuth).toHaveBeenCalledOnce();
+    dialog.close();
+    expect(signal?.aborted).toBe(true);
+    await dialog.updateComplete;
+    expect(callService).not.toHaveBeenCalled();
+    expect(dialog.shadowRoot!.querySelector(".viewer-feedback-layer")).toBeNull();
   });
 });

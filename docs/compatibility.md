@@ -123,11 +123,12 @@ window can reconnect through Home Assistant's native player.
 
 ### Native WebRTC reconnect indicator
 
-In Chromium, the native player can draw its buffering arc behind Home Assistant’s
-white spinner while reconnecting. Ring View masks the arc on the browser controls
-layer only while the Home Assistant reconnect overlay contains a spinner. The
-video, microphone, and bottom controls keep their normal behavior. If the
-frontend changes its overlay markup, the duplicate indicator may reappear.
+During a native WebRTC restart, Ring View keeps HA's poster and hides its
+known reconnect overlay inside the card's WebRTC player. A scoped mask
+suppresses Chromium's own loading arc during that interval, including on the
+dashboard's separate video. The mask leaves the bottom control strip intact.
+Browser fullscreen and external players can still show their own indicators.
+Changes to the HA overlay or browser controls may require adjusting this rule.
 
 ## Why use an internal component?
 

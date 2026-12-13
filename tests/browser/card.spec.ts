@@ -389,7 +389,8 @@ test("shows one snapshot action only after Live starts", async ({ page }) => {
     };
   });
   await page.getByRole("button", { name: "Open fullscreen camera viewer" }).click();
-  await page.locator("ring-view-dialog .snapshot-action").click();
+  await page.getByRole("button", { name: "More actions" }).click();
+  await page.getByRole("menuitem", { name: "Save to Home Assistant" }).click();
   const feedback = page.locator("ring-view-dialog .snapshot-error-layer .state-card");
   const mediaFrame = page.locator("ring-view-dialog .media-frame");
   const visitorDock = page.locator("ring-view-dialog .visitor-action-dock");
@@ -849,14 +850,14 @@ test("keeps card and viewer geometry identical across provider profiles", async 
     await expect(viewer.locator(".media-badge[data-status], .state-layer")).toHaveCount(0);
     await expect(viewer.locator("ring-view-activity-time.media-badge")).toBeVisible();
     await expect(viewer.locator(".pip-action")).toHaveCount(0);
-    await expect(viewer.locator(".chrome-action")).toHaveCount(1);
+    await expect(viewer.locator(".chrome-action")).toHaveCount(2);
 
     const selectors = {
       dialog: "ring-view-dialog .dialog",
       media: "ring-view-dialog .media-frame",
       modes: "ring-view-dialog .mode-switch",
-      title: "ring-view-dialog .header-copy",
-      headerActions: "ring-view-dialog .header-actions",
+      title: "ring-view-dialog .viewer-heading",
+      headerActions: "ring-view-dialog .viewer-actions",
       chromeAction: "ring-view-dialog .chrome-action.close",
       visitor: "ring-view-dialog .visitor-action-dock",
     };
@@ -1269,7 +1270,9 @@ test("keeps the camera and controls visible after orientation changes", async ({
       const dialogBox = await dialog.boundingBox();
       expect(dialogBox?.width).toBeGreaterThanOrEqual(viewport.width - 2);
       expect(dialogBox?.height).toBeGreaterThanOrEqual(viewport.height - 2);
-      expect(mediaBox?.height).toBeGreaterThanOrEqual(viewport.height - 2);
+      const header = (await dialog.locator(".viewer-header").boundingBox())!;
+      expect(header.height).toBe(50);
+      expect(mediaBox?.height).toBeGreaterThanOrEqual(viewport.height - header.height - 2);
     }
   }
 });
@@ -1589,7 +1592,7 @@ test("places the optional camera name at the top left in both views", async ({
     throw new Error("Viewer header geometry unavailable");
   }
   expect(headingBox.x + headingBox.width).toBeLessThanOrEqual(modeBox.x - 8);
-  expect(modeBox.x + modeBox.width).toBeLessThanOrEqual(closeBox.x - 8);
+  expect(closeBox.x + closeBox.width).toBeLessThanOrEqual(headingBox.x - 8);
   await expect(heading).toHaveCSS("font-size", "20px");
 });
 
@@ -1707,7 +1710,7 @@ test("shows accessible activity time below the name without overlapping controls
   expect(dialogActivityBox.x + dialogActivityBox.width).toBeLessThanOrEqual(
     modeBox.x - 8,
   );
-  expect(modeBox.x + modeBox.width).toBeLessThanOrEqual(closeBox.x - 8);
+  expect(closeBox.x + closeBox.width).toBeLessThanOrEqual(headingBox.x - 8);
 });
 
 test("uses the top-left activity position when the camera name is hidden", async ({
@@ -2230,4 +2233,41 @@ test("automatically shows official recording age in the card and fullscreen view
       (document.querySelector("ring-view") as HTMLElement & { hass: HomeAssistant }).hass;
   });
   await expect(page.locator("ring-view-dialog ring-view-activity-time span")).toHaveText("8 min ago");
+});
+
+test("expanded menu downloads a current still in Recording and keeps HA save separate", async ({ page }) => {
+  const requests: string[] = [];
+  await page.route("**/api/camera_proxy/**", async route => {
+    requests.push(new URL(route.request().url()).pathname);
+    await route.fulfill({ contentType: "image/png", body: Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64") });
+  });
+  await page.goto("/demo/?name=1&snapshot_button=1&autoplay=0");
+  await page.locator(".preview").click();
+  const dialog = page.getByRole("dialog");
+  const more = dialog.getByRole("button", { name: "More actions" });
+  await more.click();
+  const download = dialog.getByRole("menuitem", { name: /Download snapshot/ });
+  await expect(download).toBeFocused();
+  await expect(dialog.getByRole("menuitem")).toHaveCount(1);
+  const started = page.waitForEvent("download");
+  await download.click();
+  expect((await started).suggestedFilename()).toMatch(/^entrance_.*\.png$/);
+  expect(requests).toEqual(["/api/camera_proxy/camera.device_snapshot"]);
+  await expect(more).toBeFocused();
+  await dialog.getByRole("tab", { name: "Live" }).click();
+  await more.focus();
+  await page.keyboard.press("ArrowDown");
+  await expect(download).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(dialog.getByRole("menuitem", { name: "Save to Home Assistant" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(more).toBeFocused();
+  await expect(dialog.getByRole("menu")).toBeHidden();
+  await more.click();
+  await dialog.locator(".menu-dismiss").click({ position: { x: 4, y: 120 } });
+  await expect(more).toBeFocused();
+  expect(await page.evaluate(() => window.demoDoorCalls ?? [])).toHaveLength(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
 });

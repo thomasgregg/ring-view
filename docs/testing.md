@@ -21,12 +21,12 @@ trace snapshots) can grant simulated user activation. The attached proof records
 no activation at startup, playback, or after the moving frames; other recovery
 tests retain normal failure traces.
 
-## Viewer beta 2
+## Viewer beta 3
 
 1. Reload two interactive cards with Recording selected. Use automatic playback on one and on-demand on the other. The first should offer PiP once the video is eligible. The second should stay idle until tapped. Tap the picture directly, without changing tabs, then compare.
-2. On each surface, delay startup and verify a single compact loading badge. Verify that the age returns on readiness, 4 px under the camera name at normal widths. Check the history icon for recordings and the pulse for motion or Ding. Test hidden names, unavailable timestamps and narrow columns with PiP. Switching modes should keep the name and tabs still. Confirm the green Live badge disappears on failure, suspension and Resume. Check English, German and French, including reduced motion and a short dashboard card.
+2. On each surface, delay startup and verify a single compact loading badge. Verify that the age returns on readiness, 4 px under the dashboard name at normal widths and in the upper left of expanded video. Check the history icon for recordings and the pulse for motion or Ding. Test hidden names, unavailable timestamps and narrow columns with PiP. Switching modes should keep the name and tabs still. Confirm the green Live badge disappears on failure, suspension and Resume. Check English, German and French, including reduced motion and a short dashboard card.
 3. On a PiP-capable dashboard using HA native talkback, observe first Talk and recovery. Confirm a fresh image, one audible source, no extra session and no green Live during a detected empty-video interval. A permission prompt alone should not change the video status.
-4. Force a real native reconnect. Check the center of the image for duplicate rings. The existing Chromium suppression remains intentional in this build. Record the browser, frontend, provider and whether the same player recovered. Keep camera images and signed URLs private.
+4. Force a real native reconnect. Check for a single Reconnecting badge, a retained poster where available and no central ring. Repeat on first Talk, later holds and a genuine interruption. Record the browser, frontend, provider and whether the same player recovered. Keep camera images and signed URLs private.
 
 ## Picture-in-picture checks
 
@@ -100,7 +100,7 @@ interrupted microphone permission, and insecure-connection guidance.
 Browser tests check that **Talk**, **Open** and **Unlock** fit in English, German and French. They compare the rendered text width with the available space, check the full tooltips and accessible names, and verify that the inline card switches to icons at 319 px.
 
 The WebRTC reconnect test stalls a video request in Chromium and checks the
-rendered pixels before, during and after the Home Assistant spinner appears.
+rendered pixels before, during and after the Home Assistant reconnect overlay mounts. During the overlay neither loading ring should be visible.
 It also checks that the original video element and its controls stay in place.
 
 The browser suite additionally covers the unobstructed on-demand image start
@@ -183,7 +183,7 @@ Verify each item on current stable Home Assistant and, where practical, the prev
 23. Enable manual snapshots with `/media/ring-view`. Confirm the camera button
     is absent while on-demand is idle, appears after selecting Live, saves one
     timestamped JPEG per tap, and reports success without changing the selected
-    dashboard preview source. Success should use only the green icon. On a
+    dashboard preview source. In the viewer check **⋮ → Save to Home Assistant** and its confirmation. Verify that **Download snapshot** downloads a still to the browser in either mode and makes no service call. On a
     phone, verify error feedback uses the common centered status display and
     never covers the bottom Talk or door controls.
 24. If a Ring-MQTT snapshot camera is configured, confirm it is targeted first.

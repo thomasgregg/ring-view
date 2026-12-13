@@ -46,9 +46,12 @@ Active talkback stops when the tab is hidden.
 
 ## Reading the status badge
 
-The interactive card and expanded viewer use the same compact display.
-A single badge sits just under the name or at the upper left when the name
-is hidden. A history icon shows recording age. A pulse icon shows the age
+On the dashboard, one badge sits below the name or at the upper left with
+the name hidden. In the expanded viewer the badge is on the video below the
+themed top bar. The mode switch stays centered and PiP moves into **⋮** when
+space is tight. Escape closes the menu first.
+
+A history icon shows recording age. A pulse icon shows the age
 of the selected activity. **Loading…** temporarily replaces the age while a
 recording starts. **Connecting…** means Live is starting.
 **Reconnecting…** indicates an automatic retry or a detected interruption
@@ -57,10 +60,12 @@ reports readiness. The badge does not measure camera latency. A red
 **Disconnected** indicator can appear when the Ring View WebRTC connection
 drops or Live fails. A missing player component has its own explanation.
 
-Ring View keeps explicit Resume, Retry and error messages. During a native
-WebRTC restart, Home Assistant can still display its own central spinner over
-the last frame. Ring View keeps its Chromium double-spinner safeguard.
-A microphone request by itself does not change the video badge.
+Ring View keeps explicit Resume, Retry and error messages. On first Talk,
+Home Assistant can restart the WebRTC session to add the microphone. Ring View
+keeps the available last frame and shows **Reconnecting…** while the video is
+interrupted. The badge returns to Live when video is ready. Permission alone
+does not change the badge. A center spinner can still come from browser
+fullscreen, a different player or an unsupported frontend layout.
 
 ## Picture-in-picture
 
@@ -162,7 +167,7 @@ an operation result. Configuration warnings stay in the visual editor.
 | Reconnecting, followed by Retry/error | Check Home Assistant connectivity and Ring Live availability. Repeated failures after session teardown can match the [known backend defect](backend-patch.md). |
 | Live plays but the Talk button is missing | Check **Enable two-way audio** and the **Live camera** entity. With Automatic, an unsupported one-way feed has no Talk button. For official Ring, select its **Live view** camera. |
 | Talk is visible but disabled | Wait for Live to connect and check the button’s status. Native audio needs active WebRTC, HTTPS in this card, and microphone permission. Reopen Live after changing settings. |
-| Snapshot button is missing | Enable it under **Snapshots**, then start Live. It is intentionally hidden in Recording, on the passive dashboard, and while an on-demand card is idle. |
+| Snapshot button is missing | Enable it under **Snapshots**, then start Live. In the expanded viewer look under **⋮ → Save to Home Assistant**. It is intentionally hidden in Recording, on the passive dashboard, and while an on-demand card is idle. |
 | Snapshot button is disabled | Confirm that the configured device snapshot camera or Live camera is available and that Home Assistant is connected. |
 | Snapshot cannot be saved | Start with `/media/ring-view`. For Home Assistant Container, mount `/media`. Custom folders may need `allowlist_external_dirs`. The editor can validate the path format, but only Home Assistant can test server write access. |
 | Snapshot works with Ring-MQTT but not the official Live camera | Keep the Ring-MQTT camera configured as `snapshot_entity`. Ring View prefers it automatically. The official fallback can save only the still image exposed by that entity, not pixels from the active WebRTC player, so it may be unavailable or show the latest recording. |

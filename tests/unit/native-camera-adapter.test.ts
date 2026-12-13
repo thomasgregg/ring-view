@@ -300,15 +300,18 @@ it.each(["streams", "loadedmetadata", "loadeddata", "resize"])(
       };
       for (let i = 0; i < 3; i++) {
         readyState = 0;
+        source.poster = "data:image/jpeg;base64,AA==";
         source.srcObject = null;
         source.dispatchEvent(new Event("emptied"));
         replace();
         expect(display.srcObject).toBe(source.srcObject);
         display.dispatchEvent(new Event("resize"));
         expect(restarting).toEqual([true]);
+        expect(display.poster).toBe(source.poster);
         readyState = 4;
         display.dispatchEvent(new Event("loadeddata"));
         expect(restarting).toEqual([true, false]);
+        expect(display.hasAttribute("poster")).toBe(false);
         restarting.length = 0;
         expect(source.muted).toBe(true);
         expect(display.muted).toBe(false);
