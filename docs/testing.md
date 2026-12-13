@@ -1,7 +1,11 @@
 # Testing and development
 
-Node.js 20 or newer is required. Install the project dependencies with
-`npm install`.
+Use Node.js 22.12 or newer to match the Node 22 validation environment.
+Vite also supports Node 20.19 or newer in the 20.x series. Install the locked
+dependencies with `npm ci`. For browser tests, run
+`npx playwright install chromium webkit` (add `--with-deps` on Linux if needed).
+For the [blueprint checks](#recording-timestamps-and-notification-freshness),
+use a Python virtual environment with the test dependencies installed.
 
 The production artifact is `dist/ring-view.js`. The browser suite uses a local
 demo harness with mocked camera elements for interface behavior and renderer
@@ -60,9 +64,14 @@ Run before every release:
 ```bash
 npm run check
 npm test
+python tests/notification_timestamp_test.py
 npm run test:browser
 npm run build
 ```
+
+The command above runs all browser projects. The [Validate workflow](../.github/workflows/validate.yml)
+runs the desktop suite and the phone tests for native talkback, French and
+picture-in-picture.
 
 Language tests verify that every translation file is registered, has the same keys as English, and preserves placeholders such as `{name}` and `{time}`. To add a language, copy `src/translations/en.json` to the new language code, translate its values, and register it in `src/localize.ts`. Check the editor and viewer with a regional locale, for example `/demo/?lang=fr-CA&activity=1`.
 
@@ -123,18 +132,19 @@ Add the custom card alongside—not in place of—the existing native `picture-e
 
 ```yaml
 type: custom:ring-view
-recording_entity: camera.front_door
+recording_entity: camera.front_door_last_recording
 live_entity: camera.front_door_live_view
+show_name: true
 name: Entrance test
 ```
 
 Verify each item on current stable Home Assistant and, where practical, the previous two monthly releases:
 
 1. The dashboard preview remains a still and no Ring live session starts.
-2. The viewer opens on **Recording** and visible motion plays through the MJPEG fallback.
+2. The viewer opens on **Last recording**. Verify that video advances using the recording URL when available. Test the Home Assistant camera fallback separately with a camera that supplies no playable URL.
 3. **Live** starts a real Ring WebRTC/HLS session with the same startup behavior as Home Assistant’s native viewer.
 4. Switching to **Recording** closes the live session.
-5. Closing, browser Back, dashboard navigation, and hiding the tab close the live session.
+5. With PiP off, verify that closing the viewer or navigating away tears down Live and hiding the tab suspends playback. Repeat with [PiP active](#picture-in-picture-checks) to check continued playback.
 6. Rapid repeated switching never leaves two active media renderers.
 7. iOS and Android Companion apps both play recording and live views.
 8. Fullscreen recordings follow **Start recordings muted** and interactive-card
@@ -149,7 +159,7 @@ Verify each item on current stable Home Assistant and, where practical, the prev
 14. A configured Ring-MQTT snapshot uses its `timestamp`, falls back when unavailable, and never adds a third viewer tab.
 15. Rotating without a frontend reload preserves the current player and moving video.
 16. If the Companion app reloads during rotation (the HA logo appears), the restored viewer attempts automatic muted playback once. Confirm visible motion without a tap, then enable incoming audio and try a new talk press. If the automatic connection fails, a centered **Resume live view** button offers one manual attempt without a retry loop.
-17. If the browser blocks playback, the centered **Play** button remains available without a connection-error timeout. Tapping it resumes the existing session.
+17. If the browser blocks Live playback, the centered **Play** button remains available without a connection-error timeout. Tapping it resumes the existing session.
 18. Losing the Home Assistant connection or reloading while talking immediately releases the microphone. After resuming, speech is sent only after a fresh talk press.
 19. Automatic recovery waits while the page is hidden or Home Assistant is offline; closing or switching mode cancels it. Check both a full frontend reload and a persisted page-cache return. The automated tests simulate page-cache events; actual Companion behavior still needs device validation.
 20. Start a recording, switch to another app, and return twice. The replacement
@@ -236,8 +246,14 @@ Run them in a Python environment with the dependencies in
 `tests/requirements-blueprint.txt` installed:
 
 ```sh
+python -m pip install -r tests/requirements-blueprint.txt
 python tests/notification_timestamp_test.py
 ```
+
+On a phone, verify that a new official recording adds **Watch Recording**.
+A Ring-MQTT Ding snapshot should update the image and keep **View Live** as the
+only Ring View action. If no qualifying update arrives within two minutes, the
+first notification should remain unchanged.
 
 Both suites run in the Validate workflow. Template tests do not replace checking
 notifications against an actual Home Assistant installation.

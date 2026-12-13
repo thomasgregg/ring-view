@@ -27,19 +27,23 @@ runs in Home Assistant instead.
 ### Setup
 
 1. Import the blueprint and create an automation from it. If it is already
-   installed, import it again and choose **Overwrite**; existing automations
-   keep their configured inputs.
-2. Under **Ring View sources**, select:
+   installed, import it again and choose **Overwrite**. Check any existing
+   automations for missing required inputs, especially the two playback sources.
+2. Under **Ring View sources**, choose the **Doorbell signal** and
+   **Notification preview camera** for the same door. You can mix providers.
+   Use the official Ding event or Ring-MQTT Ding binary sensor for the signal.
+   Choose the preview based on the action you want.
 
-   - For official Ring: the **Ding event** and matching **Last recording**
-     camera.
-   - For Ring-MQTT: the **Ding binary sensor** and matching **Snapshot** camera.
+   | Preview camera | What the notification adds when a new preview arrives |
+   | --- | --- |
+   | Official **Last recording** | A recording preview and **Watch Recording**. You can also enable the [optional timestamp check](#optional-recording-age-check-home-assistant-202610). |
+   | Ring-MQTT **Snapshot** | A new image. **View Live** remains the only Ring View action. |
 
-3. For Ring-MQTT, set the camera's **Snapshot Mode** to an option that includes
+3. For a Ring-MQTT preview, set the camera's **Snapshot Mode** to an option that includes
    **Ding**. Choose **Interval + Ding** if you also want periodic dashboard
    images.
-4. Choose the phone registered with the Home Assistant **Companion app**.
-5. Set **Dashboard path** to the actual view containing your Ring View card,
+4. Under **Notification delivery**, select the **Phone or tablet** registered with the Home Assistant Companion app.
+5. Set **Ring View dashboard path** to the actual view containing your Ring View card,
    such as `/lovelace/entrance`. Replace the example/test path; the blueprint
    does not create or configure a dashboard for you.
 6. Select the same **Ring View Live camera**
@@ -143,14 +147,12 @@ speakers, or presence logic. Keep those actions explicit in your own
 automations. Neither the blueprint nor a notification grants microphone
 permission or starts transmitting audio.
 
-[Card configuration](configuration.md) · [Talkback help](playback-and-troubleshooting.md)
-
 ### Optional recording-age check (Home Assistant 2026.10+)
 
 For an official Ring recording preview, enable and select the same device's
-**Last recording** timestamp sensor in the blueprint's optional timestamp field.
-A changed recording ID must then also have a valid recording timestamp no
-more than five seconds before the doorbell press or ahead of the current time.
+**Last recording** timestamp sensor in **Ring View sources → Last recording timestamp (optional)**.
+A changed recording ID must then also have a valid recording timestamp between
+five seconds before the doorbell press and five seconds after the current time.
 The five seconds are a comparison tolerance, not a delay. The immediate alert
 and Live action are sent first; the check runs within the existing preview
 wait. If the selected sensor is unavailable, no recording preview is attached
@@ -158,3 +160,5 @@ until it becomes valid within that wait. Leave the field empty to retain the
 recording-ID check alone; Ring-MQTT snapshot previews retain their existing
 checks. The timestamp does not prove that the camera serves the corresponding
 clip, so the recording-ID check remains in place.
+
+[Card configuration](configuration.md) · [Talkback help](playback-and-troubleshooting.md)

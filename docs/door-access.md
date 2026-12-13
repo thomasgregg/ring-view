@@ -4,19 +4,14 @@
 
 ## Overview
 
-Door access is an opt-in feature in `0.6.0`. It lets a Ring View camera viewer
-operate a Home Assistant `lock.*` entity—for example, a Nuki lock—without
-leaving the camera view.
+Select a Home Assistant lock under **Door access → Door lock** to enable
+the door control. By default, you can hold **Unlock** in fullscreen Live
+for 1.6 seconds. Choose **Open door** for a lock that can release the latch.
+You can also enable the control on an interactive dashboard card.
 
-The feature is deliberately disabled until a lock entity is selected. Existing
-cards keep their current layout and behavior.
-
-The design has three priorities:
-
-1. Keep the visitor and the door action in the same visual context.
-2. Make an accidental door operation difficult without slowing down routine use.
-3. Keep Talk and door access visually related while making each action clearly
-   independent.
+Entering [picture-in-picture](playback-and-troubleshooting.md#picture-in-picture)
+cancels a hold in progress. Select **Return to viewer** to use the door control
+again. A command already sent to Home Assistant cannot be recalled.
 
 ## Viewer design
 
@@ -116,8 +111,9 @@ icon shows the physical door state. Without one, it shows the configured action.
 | Yes | Unknown, unavailable, or missing | Warning | Configured action plus **Status unknown** | Yes, unless the lock itself is unsafe or unavailable. |
 
 The contact reports only whether the door leaf is physically open. It does not
-say whether a closed door is locked or unlocked; the action text continues to
-make that distinction.
+say whether a closed door is locked or unlocked. Ring View checks the lock
+state separately. For example, an unlocked door can still offer **Open**
+if the lock supports releasing the latch.
 
 The physical-state icon takes priority for as long as a contact is configured.
 Progress is therefore communicated by the text, color, and hold fill without
@@ -135,9 +131,9 @@ temporarily suggesting that the door has physically moved.
 | State | Text and feedback | Can operate? |
 | --- | --- | --- |
 | Ready | **Unlock** or **Open**. The tooltip and accessible name indicate when a hold is required. | Yes. |
-| Holding | Warm progress fill advances from left to right. Releasing cancels. | In progress; no service call until complete. |
+| Holding | A fill in your theme’s primary color advances from left to right. Releasing cancels. | In progress; no service call until complete. |
 | Working | **Unlocking…** or **Opening…** and repeat calls are blocked. | No. |
-| Success | Brief green **Unlocked** or **Door opened** state, also announced to assistive technology. | No until the success feedback clears. |
+| Success | Brief green **Unlocked** or **Door opened** state, also announced to assistive technology. | No while success is shown or the lock already reports the requested state. |
 | Error | Returns to the configured action and shows a concise error in the centered viewer status display. | Yes; retry is available. |
 | Lock unavailable | Disabled with **Door unavailable**. | No. |
 | Lock jammed | Disabled with **Lock jammed**. | No. |
@@ -177,7 +173,7 @@ capabilities.
 
 The full editor order is:
 
-1. Cameras
+1. Recording source, Ring-MQTT recording (when applicable) and Live camera
 2. Dashboard card
 3. Fullscreen viewer
 4. Snapshots
@@ -238,8 +234,7 @@ show_action_button_labels: true
 - Touch targets meet the existing Ring View mobile sizing.
 - Reduced-motion preferences remove non-essential animation while preserving the
   hold progress and state meaning.
-- Focus is returned safely when the viewer closes, and no door call is allowed
-  to continue from a stale or hidden viewer.
+- Closing the viewer restores focus and cancels any unfinished hold.
 
 ## Behavior guarantees
 

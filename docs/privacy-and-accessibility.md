@@ -13,9 +13,19 @@ The card supports keyboard activation, Escape to close, focus trapping and resto
 
 ## Security and privacy
 
-- Ring View communicates only with Home Assistant-provided entities, endpoints, and frontend components.
-- It includes no Ring authentication, direct Ring requests, external scripts, remote fonts, telemetry, or analytics.
-- Camera tokens, authenticated URLs, and `video_url` values are never copied into configuration, browser storage, or logs.
+- Home Assistant supplies the entities and media addresses. The browser can
+  load a signed recording URL directly from the media host. Treat these links
+  as sensitive when sharing screenshots or network traces.
+- Ring View adds no Ring login, external scripts, remote fonts, telemetry or
+  analytics. It does not save camera tokens or signed media URLs in the card
+  configuration or browser storage, or write them to its logs.
+- The expanded viewer and notification links use the Live and recording entity
+  IDs and view mode in the dashboard URL. Those names can reveal camera
+  locations if you share the link.
+- The [notification blueprint](notifications.md#public-snapshot-privacy) uses
+  authenticated previews by default. **External image address** writes a JPEG
+  under `/config/www`. Anyone with its URL can view it. Clearing the setting
+  leaves the last file in place.
 - Microphone access is requested only after the user presses **Talk**.
   Releasing stops the native HA microphone track. The Ring View provider mutes its track between holds and releases it on session teardown.
 - Door access calls only the standard Home Assistant service for the configured
@@ -27,7 +37,7 @@ The card supports keyboard activation, Escape to close, focus trapping and resto
   dashboard and entity.
 - Interactive dashboard controls are opt-in. **Door control location** defaults
   to fullscreen only; choosing dashboard and fullscreen deliberately exposes it
-  inline. A Live-only action cannot run until the inline Live picture is ready.
+  inline. A Live-only action on the card waits for the inline Live picture.
   Home Assistant edit and card-picker previews never connect or expose visitor
   actions.
 - Inline media stops before fullscreen opens, suspends when its card or tab is
@@ -50,4 +60,4 @@ The card supports keyboard activation, Escape to close, focus trapping and resto
 
 ## A note on privacy & legality
 
-Camera surveillance is regulated differently around the world. In many countries (including Germany and much of the EU), **recording public streets, sidewalks, or your neighbor's property may be restricted or unlawful**—home-camera use that extends even partially into a public space or neighboring property can fall outside the GDPR's household exemption. Before positioning a camera, check your local laws, use privacy zones or masking where your camera or platform supports them, and be transparent with visitors where required. Ring View only displays what the Ring integration makes available through Home Assistant—the legal responsibility for how your camera is positioned and what it records remains with you. See the [European Data Protection Board's video-device guidelines](https://www.edpb.europa.eu/documents/guideline/guidelines-32019-on-processing-of-personal-data-through-video-devices_en) for further guidance.
+Camera surveillance is regulated differently around the world. In many countries (including Germany and much of the EU), **recording public streets, sidewalks, or your neighbor's property may be restricted or unlawful**—home-camera use that extends even partially into a public space or neighboring property can fall outside the GDPR's household exemption. Before positioning a camera, check your local laws, use privacy zones or masking where your camera or platform supports them, and be transparent with visitors where required. Consider what the camera captures before saving snapshots or sharing notification previews. See the [European Data Protection Board's video-device guidelines](https://www.edpb.europa.eu/documents/guideline/guidelines-32019-on-processing-of-personal-data-through-video-devices_en) for further guidance.
