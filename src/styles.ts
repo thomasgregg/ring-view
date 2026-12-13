@@ -26,10 +26,13 @@ const pictureStyles = css`
   }
 
   .picture-badge {
-    inset: 10px 10px auto auto;
-    border-radius: 50%;
-    width: 44px;
-    height: 44px;
+    inset: var(--ha-space-2, 8px) var(--ha-space-2, 8px) auto auto;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: var(--ha-border-radius-circle, 50%);
+    background-color: rgba(0, 0, 0, 0.45);
+    width: 42px;
+    height: 42px;
     pointer-events: none;
   }
 
@@ -62,42 +65,50 @@ const badgeStyles = css`
     pointer-events: none;
   }
 
-  /* The unboxed title starts at the badge content, inside its curved edge. */
+  /* HA frontend 20261125.5 ha-camera-stream-badge. The title and
+     badge share HA's font size. The title aligns with the status dot. */
   .header-copy .camera-identity :is(.name, h2) {
     margin: 0;
     padding: 0;
-    font-size: 15px;
-    line-height: 20px;
+    font-size: var(--ha-font-size-s, 12px);
+    line-height: max(14px, 1em);
     font-weight: 600;
-    color: #fff;
+    color: var(--ha-color-white, #fff);
     text-shadow: 0 1px 4px #000d;
   }
 
   .header-copy .camera-identity:has(.media-badge) :is(.name, h2) {
-    margin-inline-start: 9px;
-    margin-bottom: 3px;
+    margin-inline-start: calc(var(--ha-space-2, 8px) + 1px);
   }
 
-  .media-badge {
+  .media-badge, .status-note, .ring-alert {
     display: inline-flex;
     align-items: center;
     justify-self: start;
-    gap: 6px;
+    gap: var(--ha-space-1, 4px);
     box-sizing: border-box;
     min-width: 0;
     max-width: 100%;
-    height: 24px;
-    padding: 0 9px;
-    border-radius: 14px;
-    background: rgba(0, 0, 0, 0.55);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 500;
-    line-height: 16px;
-    white-space: nowrap;
+    min-height: 28px;
+    padding-inline: var(--ha-space-2, 8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: var(--ha-border-radius-pill, 9999px);
+    background-color: rgba(0, 0, 0, 0.45);
+    color: var(--ha-color-white, #fff);
+    font-size: var(--ha-font-size-s, 12px);
+    font-weight: var(--ha-font-weight-medium, 500);
+    line-height: 1;
     pointer-events: none;
+  }
+
+  .media-badge { height: 28px; white-space: nowrap; }
+
+  /* One line stays at native height. Longer feedback can wrap. */
+  .status-note, .ring-alert {
+    padding-block: 4px;
+    line-height: max(16px, 1.3em);
+    overflow-wrap: anywhere;
+    border-radius: 14px;
   }
 
   @media (hover: hover) {
@@ -228,7 +239,7 @@ export const cardStyles = css`
 
   .header-copy {
     position: absolute;
-    inset: 12px auto auto 16px;
+    inset: var(--ha-space-2, 8px) auto auto var(--ha-space-2, 8px);
     max-width: calc(100% - 76px);
   }
 
@@ -251,29 +262,16 @@ export const cardStyles = css`
 
   .ring-alert {
     position: absolute;
-    inset: auto 12px 12px;
-    display: flex;
-    min-height: 42px;
-    align-items: center;
+    inset: auto var(--ha-space-2, 8px) var(--ha-space-2, 8px);
+    justify-self: stretch;
     justify-content: center;
-    gap: 9px;
-    padding: 7px 13px;
-    box-sizing: border-box;
-    border: 1px solid rgba(255, 255, 255, 0.42);
-    border-radius: 999px;
-    color: #fff;
-    background: rgba(198, 40, 40, 0.9);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 18px;
-    pointer-events: none;
+    background-color: rgba(198, 40, 40, 0.9);
   }
 
   .ring-alert svg {
-    width: 20px;
-    height: 20px;
-    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    flex: none;
     fill: currentColor;
   }
 
@@ -389,13 +387,6 @@ export const dialogStyles = css`
     max-width: 100%;
   }
 
-  :host(:not([inline])) .media-badge {
-    height: 28px;
-    padding: 0 10px;
-    font-size: 13px;
-    line-height: 18px;
-  }
-
   .media-badge > span {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -407,20 +398,20 @@ export const dialogStyles = css`
     height: 8px;
     flex: none;
     border-radius: 50%;
-    background: currentColor;
+    background: rgba(255, 255, 255, 0.8);
   }
 
-  .media-badge[data-status="live"]::before { background: #15c766; }
-  .media-badge[data-status="disconnected"]::before { background: #ff6259; }
+  .media-badge[data-status="live"]::before { background: var(--ha-color-green-60, #00ac49); }
+  .media-badge[data-status="disconnected"]::before { background: var(--ha-color-red-60, #ff6259); }
 
   @media (prefers-reduced-motion: no-preference) {
     .media-badge:is([data-status="connecting"], [data-status="reconnecting"], [data-status="loading"])::before {
-      animation: badge-pulse 1.4s ease-in-out infinite;
+      animation: badge-pulse 1.2s ease-in-out infinite;
     }
   }
 
   @keyframes badge-pulse {
-    50% { opacity: 0.4; }
+    50% { opacity: 0.3; }
   }
 
   h2 {
@@ -1328,7 +1319,11 @@ export const dialogStyles = css`
       minmax(0, 1fr) auto
       minmax(var(--ring-view-header-actions-width), 1fr);
     min-height: 64px;
-    padding: 10px 10px 14px;
+    /* Match HA's visible inset without shrinking the 44/48px hit areas
+       or moving the switcher away from the horizontal center. */
+    --face-inset: max(0px, (var(--ring-view-control-size) - 42px) / 2);
+    --target-inset: max(0px, var(--ha-space-2, 8px) - var(--face-inset));
+    padding: var(--target-inset) var(--target-inset) 14px;
     background: linear-gradient(#000c, transparent);
   }
 
@@ -1351,7 +1346,8 @@ export const dialogStyles = css`
   :host([inline]) .header-copy {
     position: relative;
     inset: auto;
-    margin-inline-start: 6px;
+    margin-block-start: var(--face-inset);
+    margin-inline-start: var(--face-inset);
   }
 
   :host([inline]) .mode-switch {
@@ -1376,23 +1372,9 @@ export const dialogStyles = css`
     gap: var(--camera-gap);
   }
 
-  /* Align to the painted 42px circle inside the 44/48px hit target.
-     Leave the existing badge typography, height and padding untouched. */
-  :host([inline]) .header-copy .camera-identity:has(h2 + .media-badge) {
-    margin-block-start: max(0px, (var(--ring-view-control-size) - 42px) / 2);
-    height: 42px;
-    grid-template-rows: 16px auto;
-    align-content: space-between;
-  }
-  :host([inline]) .header-copy .camera-identity:has(.media-badge) h2 {
-    font-size: 14px;
-    line-height: 16px;
-    margin-bottom: 0;
-  }
-
   :host([inline]) .visitor-controls {
     right: 8px;
-    bottom: 8px;
+    bottom: calc(var(--ha-space-2, 8px) - 3px);
     left: 8px;
   }
 
@@ -1457,13 +1439,6 @@ export const dialogStyles = css`
   }
 
   /* Width alone chooses the anchor, independent of status and locale. */
-  @container viewer-title (width < 96px) {
-    .header-copy .camera-identity .media-badge { font-size: 11px; gap: 4px; padding-inline: 5px; }
-    .header-copy .camera-identity:has(.media-badge) :is(.name, h2) {
-      margin-inline-start: 5px;
-      font-size: 14px;
-    }
-  }
   @container viewer-title (width < 52px) {
     .header-copy .camera-identity {
       position: absolute;
@@ -1526,13 +1501,12 @@ export const dialogStyles = css`
       --ring-view-control-size: min(44px, calc((100cqw - 36px) / 5));
       grid-template-columns: max-content max-content;
       justify-content: space-between;
-      padding-inline: 8px;
       gap: 4px;
     }
 
     :host([inline]) .header.has-pip.camera-actions-two .header-copy {
       position: absolute;
-      inset: 10px auto auto 8px;
+      inset: var(--target-inset) auto auto var(--target-inset);
       width: 0;
     }
 
@@ -1564,12 +1538,6 @@ export const dialogStyles = css`
 
     :host([inline]) .visitor-action > span {
       display: none;
-    }
-  }
-
-  @container ring-view-inline (max-height: 144px) {
-    :host([inline]) .media-badge {
-      height: 20px;
     }
   }
 
@@ -1691,12 +1659,10 @@ export const dialogStyles = css`
     max-width: calc(100% - 32px);
     z-index: 4;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 6px;
     pointer-events: none;
   }
-
-
 
   /* HA owns the clickable Live indicator. Short status belongs beside it.
      Long messages and crowded zoom controls get the next clear line. */
@@ -1711,25 +1677,15 @@ export const dialogStyles = css`
   }
 
   .status-note {
-    display: inline-flex;
     width: max-content;
-    box-sizing: border-box;
-    min-width: 0;
     max-width: min(100%, 340px);
-    align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
-    border-radius: 14px;
-    color: #fff;
-    background: rgba(0, 0, 0, 0.68);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    pointer-events: none;
     text-align: start;
-    overflow-wrap: anywhere;
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 18px;
+  }
+
+  @media (forced-colors: none) {
+    .status-note:is([data-tone="error"], [data-tone="warning"]) {
+      background-color: rgba(0, 0, 0, 0.68);
+    }
   }
 
   .status-note svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
@@ -1740,9 +1696,6 @@ export const dialogStyles = css`
     top: max(100% + 4px, var(--ring-view-control-size) + 4px);
     left: 0;
     max-width: 228px;
-    padding: 4px 8px;
-    font-size: 12px;
-    line-height: 16px;
   }
 
   @container viewer-title (width < 52px) {
@@ -1755,14 +1708,6 @@ export const dialogStyles = css`
     :host([inline]) .header-copy:has(.status-note) .camera-identity { display: none; }
     :host([inline]) .header-copy:has(.status-note) .status-note { top: calc(var(--ring-view-control-size) + 2px); }
   }
-
-  .recording-pip {
-    position: absolute;
-    z-index: 5;
-    bottom: 64px;
-    right: max(5px, env(safe-area-inset-right));
-  }
-  .recording-pip .pip-action { width: 48px; height: 48px; }
 
   /* HA frontend 20261125.5: ha-camera-player .control, ha-icon-button
      and plain neutral ha-button. Keep a single real button for pointer

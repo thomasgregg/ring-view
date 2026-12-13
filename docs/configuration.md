@@ -293,7 +293,7 @@ camera and never expose Talk or door actions.
 
 ### Control visibility
 
-The dashboard combines the optional name and current status or age on one background. With names hidden, only the status or age appears. With neither, the corner is clear. In native expanded Live, the Talk and door controls follow the player’s visibility. A tap on the picture reveals hidden controls. A separate press is required to use one. The existing location, mode, text label and hold settings still apply. The card adds no new setting.
+The dashboard shows the optional camera name above the status or age badge. Both use HA’s small text size. With names hidden, only the status or age appears. With neither, the corner is clear. In native expanded Live, the Talk and door controls follow the player’s visibility. A tap on the picture reveals hidden controls. A separate press is required to use one. The existing location, mode, text label and hold settings still apply. The card adds no new setting.
 
 ### Picture-in-picture
 
@@ -303,7 +303,7 @@ Open **Card appearance → Show picture-in-picture button** below **Show Talk an
 show_pip_button: false
 ```
 
-The setting does not change the browser’s own playback controls. To restore the button, turn the switch on or remove the line. On a supported player, start the video, select the PiP button beside **Expand** on the dashboard, or directly below it in narrow layouts. In the expanded viewer use the bottom right in [native Live](compatibility.md#expanded-live-viewer) or just above the recording controls. Fallback Live keeps the header or **⋮**. Use **Return to viewer** on the card to bring it back. [Dashboard navigation and troubleshooting](playback-and-troubleshooting.md#picture-in-picture)
+The setting does not change the browser’s own playback controls. To restore the button, turn the switch on or remove the line. On a supported player, start the video, select the PiP button beside **Expand** on the dashboard, or directly below it in narrow layouts. In [native expanded Live](compatibility.md#expanded-live-viewer), use the bottom right. For expanded recordings and fallback Live, use the header or **⋮** on compact screens. Use **Return to viewer** on the card to bring it back. [Dashboard navigation and troubleshooting](playback-and-troubleshooting.md#picture-in-picture)
 
 ### Settings that control different parts of the experience
 

@@ -738,7 +738,6 @@ export class RingViewDialog extends LitElement {
   };
 
   private renderPictureAction(inMenu = false): TemplateResult {
-    const onVideo = this.inline || this.mode === "last_recording";
     const waiting = this.mediaStatus !== "ready" || !this.pip.visible;
     const label = localize(this.hass, waiting ? "viewer.pip_waiting"
       : this.pip.active ? "viewer.pip_exit" : "viewer.pip_enter");
@@ -748,8 +747,8 @@ export class RingViewDialog extends LitElement {
         class=${classMap({
           "pip-action": true,
           "icon-button": !inMenu,
-          "camera-control": !inMenu && onVideo,
-          "chrome-action": !inMenu && !onVideo,
+          "camera-control": !inMenu && this.inline,
+          "chrome-action": !inMenu && !this.inline,
         })}
         role=${inMenu ? "menuitem" : nothing}
         title=${label}
@@ -866,7 +865,7 @@ export class RingViewDialog extends LitElement {
           }
         }}
       >
-        ${this.inline ? nothing : this.renderViewerHeader(title, showTitle, showPip && this.mode !== "last_recording")}
+        ${this.inline ? nothing : this.renderViewerHeader(title, showTitle, showPip)}
         <div class="body">
           ${this.renderMedia(pill, feedback)}
           ${this.inline ? html`<header
@@ -1993,11 +1992,9 @@ export class RingViewDialog extends LitElement {
         ${!this.inline && (pill !== nothing || this.ringing || feedback !== nothing)
           ? html`<div class="video-status"
               ?data-native=${this.nativeViewer && this.mediaStatus === "ready"}>
-              ${this.renderRingIndicator()}${pill}${feedback}
+              ${pill}${this.renderRingIndicator()}${feedback}
             </div>`
           : nothing}
-        ${!this.inline && this.mode === "last_recording" && this.shouldShowPictureAction()
-          ? html`<div class="recording-pip">${this.renderPictureAction()}</div>` : nothing}
         ${this.inline ? nothing : this.renderVisitorActions()}
       </div>
     `;

@@ -22,7 +22,7 @@ for (const inline of [true, false]) {
     });
     const recording = await measure();
     if (inline) {
-      expect(recording.gap).toBe(2);
+      expect(recording.gap).toBe(0);
       expect(recording.height + recording.gap + recording.badgeHeight).toBe(42);
       expect(recording.left + 9).toBe(recording.x);
     } else {
@@ -30,7 +30,7 @@ for (const inline of [true, false]) {
       expect(recording.left - frame.x).toBe(8);
       expect(recording.y + recording.height + recording.gap - frame.y).toBe(8);
     }
-    expect(recording.badgeHeight).toBe(inline ? 24 : 28);
+    expect(recording.badgeHeight).toBe(28);
     const badge = dialog.locator(".media-badge");
     const titlePixels = async () => {
       // Exclude changing badge content from the isolated title raster check.
@@ -54,7 +54,7 @@ for (const inline of [true, false]) {
     const live = await measure();
     const badgeBox = await badge.boundingBox();
     expect(badgeBox!.y).toBeGreaterThanOrEqual(live.y + live.height);
-    expect(badgeBox!.height).toBe(inline ? 24 : 28);
+    expect(badgeBox!.height).toBe(28);
     const livePixels = await titlePixels();
     console.log(JSON.stringify({ inline, recording, connecting, live }));
     expect(connecting).toEqual(recording);

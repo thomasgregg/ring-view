@@ -105,6 +105,33 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("distinguishes a microphone request from a real video restart on first Talk", async () => {
+  const { dialog, adapter, player, press, release } = await openNative();
+  const badge = () => dialog.shadowRoot!.querySelector(".media-badge")?.getAttribute("data-status");
+  expect(badge()).toBe("live");
+  press();
+  await dialog.updateComplete;
+  expect(player.microphoneState).toBe("connecting");
+  expect(badge()).toBe("live");
+  emit(adapter, "native-video-restarting", true);
+  await dialog.updateComplete;
+  expect(badge()).toBe("reconnecting");
+  player.completePermission();
+  await dialog.updateComplete;
+  expect(badge()).toBe("reconnecting");
+  emit(adapter, "native-video-restarting", false);
+  await dialog.updateComplete;
+  expect(badge()).toBe("live");
+  release();
+  press();
+  player.completePermission();
+  await dialog.updateComplete;
+  expect(badge()).toBe("live");
+  release();
+  expect(player.microphoneState).toBe("off");
+  expect(TestCameraStream.active).toBe(1);
+});
+
 it("stops native Talk on external PiP entry and cancels pending permission", async () => {
   const { stream, player, press } = await openNative();
   const video = document.createElement("video");

@@ -445,16 +445,34 @@ test("native inline PiP keeps the original WebRTC video through navigation and r
   await expect(host).toHaveCount(0);
 });
 
-test("expanded recording PiP uses the lower right and clears browser transport", async ({ page }) => {
+test("expanded recording PiP stays in the header, with overflow on compact screens", async ({ page }) => {
   await page.goto("/demo/?delay=0&snapshot_button=1&autoplay=1");
   await page.locator(".preview").click();
   await installVideo(page);
   const dialog = page.getByRole("dialog");
-  await expect(dialog.locator(".viewer-header .pip-action")).toHaveCount(0);
-  const frame = (await dialog.locator(".media-frame").boundingBox())!;
-  const pip = (await dialog.locator(".recording-pip .pip-action").boundingBox())!;
-  expect(frame.x + frame.width - pip.x - pip.width).toBeCloseTo(5, 0);
-  expect(frame.y + frame.height - pip.y - pip.height).toBeCloseTo(64, 0);
+  const header = dialog.locator(".viewer-header");
+  const pip = header.locator(".pip-action");
+  const more = header.locator(".more");
+  await expect(dialog.locator(".media-frame .pip-action")).toHaveCount(0);
+  await expect(dialog.locator(".pip-action")).toHaveCount(1);
+  await expect(pip).toHaveClass(/chrome-action/);
+  const box = (await pip.boundingBox())!;
+  const trigger = (await more.boundingBox())!;
+  expect(box.y).toBe(trigger.y);
+  expect(box.x + box.width).toBeLessThanOrEqual(trigger.x - 8);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(header.locator("#viewer-menu .pip-action")).toHaveCount(1);
+  await more.click();
+  await expect(pip).toBeVisible();
+  await pip.click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const marker = page.locator(".preview .picture-badge");
+  await expect(marker).toHaveCSS("height", "42px");
+  await expect(marker).toHaveCSS("right", "8px");
+  await expect(marker).toHaveCSS("top", "8px");
+  await page.getByRole("button", { name: "Return to viewer" }).click();
+  await expect(dialog.getByRole("tab", { name: "Last recording" })).toHaveAttribute("aria-selected", "true");
+  await expect(dialog.locator(".media-frame .pip-action")).toHaveCount(0);
 });
 
 test("square dashboard keeps the same anchors with all three camera actions", async ({ page }) => {

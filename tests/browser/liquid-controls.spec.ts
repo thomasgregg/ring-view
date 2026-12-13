@@ -432,8 +432,9 @@ test("wraps long transient feedback in one calm left-aligned message surface", a
   const copy = layer.locator("span");
   await expect(layer).toHaveAttribute("role", "status");
   await expect(layer).toHaveAttribute("aria-live", "polite");
-  await expect(card).toHaveCSS("background-color", "rgba(0, 0, 0, 0.68)");
-  await expect(card).toHaveCSS("border-top-width", "0px");
+  await expect(card).toHaveCSS("background-color", "rgba(0, 0, 0, 0.45)");
+  await expect(card).toHaveCSS("border-top-width", "1px");
+  await expect(card).toHaveCSS("font-size", "12px");
   await expect(card).toHaveCSS("box-shadow", "none");
   await expect(copy).toHaveCSS("text-align", "start");
   const box = await card.boundingBox();

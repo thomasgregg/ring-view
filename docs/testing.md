@@ -28,9 +28,9 @@ tests retain normal failure traces.
 
 ## Viewer beta 6
 
-- Verify the separate name and badge on passive and interactive cards, short cards, and 330–390 px square cards. Check that Connecting, Live and Talking share a fixed origin. With all utilities present, confirm the switch remains centered on square cards and PiP below Expand stays clear of door controls.
+- Verify the separate name and badge on passive and interactive cards, short cards, and 330–390 px square cards. Check that Connecting, Live and Talking share a fixed origin and 28 px height. With no name and default theme spacing, measure 8 px to the top and left of the picture. Verify a 42 px PiP marker and the 28 px single-line doorbell alert on passive cards. With all utilities present, confirm the switch remains centered on square cards and PiP below Expand stays clear of door controls.
 - Verify native Talk and door height before and after the player loads. Compare the badge centers while transmitting. Verify Live stays at the same top inset during zoom and reset. Hover over Talk and the door control. Check that the native status stays visible while other HA controls fade, during a microphone request, while transmitting and during a door hold. Move away and release, then check normal auto-hide. Verify the name and badge span the button face and a bell never moves a control. Check that Talk and simulated door holds have no pale flash in either layout. Zoom and rotate the phone and verify fallback wrapping when space runs out.
-- In both recording views, try the poster, playing, paused and seeking states. Check the image dimensions and playback timestamp. Denied frame extraction must never download a current camera still. Check cancellation on mode switch, close and source removal. Verify that recording PiP clears the timeline.
+- In both recording views, try the poster, playing, paused and seeking states. Check the image dimensions and playback timestamp. Denied frame extraction must never download a current camera still. Check cancellation on mode switch, close and source removal. Verify expanded recording PiP appears only in the header or its compact menu. Check PiP return and verify that the recording tab remains selected.
 - Confirm that one-tap Live save and dashboard scroll gestures still work.
 
 ## Viewer beta 5

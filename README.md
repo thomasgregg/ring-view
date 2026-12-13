@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **0.16.0-beta.9** keeps the native Live badge visible during Talk and door interactions. The dashboard name and badge align with the camera controls. A doorbell alert leaves the switcher and buttons in place. Last recording now offers frame downloads in both interactive views. Expanded recording PiP sits above the timeline at the lower right. Native Live keeps its own controls. See [viewer compatibility](docs/compatibility.md#expanded-live-viewer) and the [viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **0.16.0-beta.10** matches HA’s 28 px status badge across views. The dashboard name uses the same text size. Expanded recording PiP is back in the header, or in **⋮** on narrow screens. Native Live keeps its own controls. See [viewer compatibility](docs/compatibility.md#expanded-live-viewer) and the [viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 
@@ -244,7 +244,7 @@ Common starting points:
 ### Picture-in-picture
 
 1. Start **Live** or **Last recording** on the interactive card or in fullscreen.
-2. On the dashboard, look beside or below **Expand**. In the expanded viewer, look at the lower right of the video. Fallback Live uses the header or **⋮**. It dims while the video loads and disappears if the player cannot provide a compatible video.
+2. On the dashboard, look beside or below **Expand**. In expanded native Live, look at the lower right of the video. Expanded recordings and fallback Live use the header or **⋮**. It dims while the video loads and disappears if the player cannot provide a compatible video.
 3. Select **Return to viewer** on the camera card to bring the video back. The expanded viewer minimizes while the video floats. Entering picture-in-picture releases the microphone and cancels an unfinished door hold.
 
 **Switching dashboards?** Start in fullscreen to keep the same session when

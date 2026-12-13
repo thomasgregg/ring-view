@@ -63,7 +63,7 @@ reports readiness. The badge does not measure camera latency. A red
 drops or Live fails. A missing player component has its own explanation.
 
 Ring View keeps explicit Resume, Retry and error messages. On first Talk,
-Home Assistant can restart the WebRTC session to add the microphone. Ring View
+Home Assistant can [restart the WebRTC session](https://github.com/home-assistant/frontend/blob/20261125.5/src/components/ha-web-rtc-player.ts#L174-L202) to add the microphone. Subsequent holds can reuse the audio sender while the same session stays open. Ring View
 keeps the available last frame and shows **Reconnecting…** while the video is
 interrupted. The badge returns to Live when video is ready. Permission alone
 does not change the badge. A center spinner can still come from browser
@@ -75,7 +75,7 @@ A recording age can appear on a still before playback starts. With on-demand
 startup, tap the picture to load the recording. The card checks for PiP again
 when video data becomes available, even if the first metadata lacked a width.
 
-Start the video, then choose PiP beside or below **Expand** on the dashboard. In expanded Live, look beside fullscreen, or in the header or **⋮** for fallback Live. In expanded Last recording look above the timeline at bottom right. The interactive card replaces the video and controls with
+Start the video, then choose PiP beside or below **Expand** on the dashboard. In expanded Live, look beside fullscreen, or in the header or **⋮** for fallback Live. In expanded Last recording, use the header or **⋮** on compact screens. The interactive card replaces the video and controls with
 **Return to viewer**. If the expanded viewer was open, it minimizes.
 Select **Return to viewer** to restore the video where you started.
 The browser sends the same event for

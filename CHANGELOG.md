@@ -2,6 +2,13 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.10] - 2026-12-13
+
+- Use HA’s 28 px status badge and small text size across previews, dashboard playback and expanded views. Match the dashboard camera name to the badge text. Let longer feedback wrap.
+- Align dashboard badges and visible utility buttons to the native 8 px edge spacing. Retain the centered switcher and extra clearance for the browser’s audio controls. Match the minimized PiP marker to the 42 px buttons.
+- Restore expanded recording PiP to the header, with overflow on narrow screens. Keep dashboard and native Live PiP in place.
+- Cover the distinction between microphone permission and a video interruption during first Talk.
+
 ## [0.16.0-beta.9] - 2026-12-13
 
 - Keep HA’s own status badge visible in expanded Live when the mouse is over Talk or the door action, during microphone requests and transmission, and while operating the door. HA retains its connection warnings and controls timeout.

@@ -1598,7 +1598,7 @@ test("keeps a long inline camera name clear of header controls at every card wid
     name: "Open fullscreen camera viewer",
   });
   await expect(heading).toBeVisible();
-  await expect(heading).toHaveCSS("font-size", "15px");
+  await expect(heading).toHaveCSS("font-size", "12px");
   await expect(heading).toHaveCSS("text-overflow", "ellipsis");
 
   for (const width of [320, 340, 360, 480, 720]) {
@@ -1668,7 +1668,7 @@ test("shows accessible activity time below the name without overlapping controls
   if (!previewBox || !nameBox || !activityBox) {
     throw new Error("Card activity geometry unavailable");
   }
-  expect(activityBox.y - nameBox.y - nameBox.height).toBe(3);
+  expect(activityBox.y - nameBox.y - nameBox.height).toBe(0);
   expect(activityBox.x + 9).toBe(nameBox.x);
   expect(activityBox.x + activityBox.width).toBeLessThanOrEqual(
     previewBox.x + previewBox.width - 12,
@@ -1721,8 +1721,8 @@ test("uses the top-left activity position when the camera name is hidden", async
   if (!previewBox || !activityBox) {
     throw new Error("Nameless card activity geometry unavailable");
   }
-  expect(activityBox.x - previewBox.x).toBe(16);
-  expect(activityBox.y - previewBox.y).toBe(12);
+  expect(activityBox.x - previewBox.x).toBe(8);
+  expect(activityBox.y - previewBox.y).toBe(8);
 
   await preview.click();
   const dialog = page.locator("ring-view-dialog[open]:not([inline])");
@@ -1730,7 +1730,7 @@ test("uses the top-left activity position when the camera name is hidden", async
   await expect(dialogActivity).toBeVisible();
   const modeSwitch = dialog.getByRole("tablist", { name: "Camera view" });
   await expect(dialog.locator("h2")).toHaveCount(0);
-  await expect(dialogActivity).toHaveCSS("font-size", "13px");
+  await expect(dialogActivity).toHaveCSS("font-size", "12px");
   const [dialogBox, dialogActivityBox, modeBox] = await Promise.all([
     dialog.locator(".dialog").boundingBox(),
     dialogActivity.boundingBox(),

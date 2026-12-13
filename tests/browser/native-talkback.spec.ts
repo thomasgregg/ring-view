@@ -428,6 +428,8 @@ test("native Live stays anchored through zoom and reset, wrapping only Talking o
   await page.mouse.down();
   await mic.dispatchEvent("test-grant");
   await expect(talking).toHaveText("Talking");
+  await expect(talking).toHaveCSS("height", "28px");
+  await expect(talking).toHaveCSS("font-size", "12px");
   const anchor = (await live.boundingBox())!;
   const resize = (width: string, height: number) => controls.evaluate((el, size) => {
     el.style.cssText = "flex: none; width:" + size.width + "; height:" + size.height + "px";
@@ -512,6 +514,7 @@ test("native idle hides hit areas, leaves holds intact and cannot trigger the do
   await page.mouse.move(1, 1);
   await expect(dock).toHaveCSS("opacity", "1");
   await expect(page.locator(".status-note")).toContainText("Requesting microphone");
+  await expect(page.locator(".status-note")).toHaveCSS("height", "28px");
   const nativeBadge = player.locator("ha-camera-stream-badge");
   await expect(nativeBadge).toHaveCSS("opacity", "1");
   await mic.dispatchEvent("test-grant");
@@ -603,7 +606,7 @@ test("camera controls share HA's inner hover layer, hit geometry and flash-free 
 });
 
 
-test("dashboard name and untouched badge fit the native face, and a bell never shifts controls", async ({ page }) => {
+test("dashboard name and native-size badge fit the native face, and a bell never shifts controls", async ({ page }) => {
   for (const mode of ["live", "recording"]) {
     await page.goto("/demo/?dashboard=interactive&dashboard_start=" + mode
       + "&snapshot_button=1&live_platform=generic&doorbell=1&name=1&activity=1&activity_age=125&camera_name=Entrance");
@@ -620,7 +623,8 @@ test("dashboard name and untouched badge fit the native face, and a bell never s
       const face = (await button.boundingBox())!;
       expect(name.y).toBeCloseTo(face.y + face.height / 2 - 21, 0);
       expect(pill.y + pill.height).toBeCloseTo(face.y + face.height / 2 + 21, 0);
-      expect(pill.height).toBe(24);
+      expect(pill.height).toBe(28);
+      await expect(card.locator("h2")).toHaveCSS("font-size", await badge.evaluate(el => getComputedStyle(el).fontSize));
       expect(name.y + name.height).toBeLessThanOrEqual(pill.y);
     }
     const switcher = card.locator(".mode-switch");
@@ -647,4 +651,50 @@ test("dashboard name and untouched badge fit the native face, and a bell never s
       expect(await paint(bell)).toEqual(hovered);
     }
   }
+});
+
+test("dashboard matches HA badge and visible button insets with the name hidden", async ({ page }) => {
+  await page.goto("/demo/?dashboard=interactive&dashboard_start=live&live_platform=generic&snapshot_button=1");
+  const card = page.locator("ring-view-dialog[inline]");
+  const badge = card.locator(".media-badge");
+  await expect(badge).toHaveText("Live");
+  await expect(card.locator("h2")).toHaveCount(0);
+  await expect(badge).toHaveCSS("height", "28px");
+  await expect(badge).toHaveCSS("font-size", "12px");
+  await expect(badge).toHaveCSS("padding-left", "8px");
+  await expect(badge).toHaveCSS("gap", "4px");
+  await expect(badge).toHaveCSS("border-top-color", "rgba(255, 255, 255, 0.15)");
+  await expect(badge).toHaveCSS("background-color", "rgba(0, 0, 0, 0.45)");
+  for (const [width, height] of [[320, 320], [374, 374], [480, 140], [640, 360]] as const) {
+    await page.locator("#card-root").evaluate((root, box) => {
+      root.style.cssText = "width:" + box.width + "px;height:" + box.height + "px";
+    }, { width, height });
+    const video = (await card.locator(".media-frame").boundingBox())!;
+    const pill = (await badge.boundingBox())!;
+    const expand = card.locator(".expand");
+    const box = (await expand.boundingBox())!;
+    const inset = await expand.evaluate(el => parseFloat(getComputedStyle(el, "::before").top));
+    expect(pill.x - video.x).toBeCloseTo(8, 0);
+    expect(pill.y - video.y).toBeCloseTo(8, 0);
+    expect(box.y + inset - video.y).toBeCloseTo(8, 0);
+    expect(video.x + video.width - box.x - box.width + inset).toBeCloseTo(8, 0);
+    expect(box.height - 2 * inset).toBe(42);
+    const tabs = (await card.locator(".mode-switch").boundingBox())!;
+    expect(tabs.x + tabs.width / 2).toBeCloseTo(video.x + video.width / 2, 0);
+  }
+});
+
+test("passive dashboard uses native badge sizing for age and a doorbell alert", async ({ page }) => {
+  await page.goto("/demo/?activity=1&name=1&doorbell=1&activity_age=125");
+  const preview = page.locator("ring-view .preview");
+  await expect(preview.locator(".media-badge")).toHaveCSS("height", "28px");
+  await expect(preview.locator(".name")).toHaveCSS("font-size", "12px");
+  await page.evaluate(() => window.demoSetEntityState("binary_sensor.front_door_ding", "on"));
+  const alert = preview.locator(".ring-alert");
+  await expect(alert).toHaveCSS("height", "28px");
+  await expect(alert).toHaveCSS("font-size", "12px");
+  const card = (await preview.boundingBox())!;
+  const box = (await alert.boundingBox())!;
+  expect(box.x - card.x).toBeCloseTo(8, 0);
+  expect(card.y + card.height - box.y - box.height).toBeCloseTo(8, 0);
 });
