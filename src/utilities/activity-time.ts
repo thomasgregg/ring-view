@@ -176,7 +176,7 @@ export function formatActivityTime(
     timeStyle: "short",
   }).format(timestamp);
   return {
-    relative: localize(hass, recording ? "recording_time.relative" : "activity.relative", { time: relative }),
+    relative,
     accessible: localize(hass, recording ? "recording_time.accessible" : "activity.accessible", {
       time: spokenRelative,
     }),

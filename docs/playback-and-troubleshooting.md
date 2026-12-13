@@ -47,11 +47,15 @@ Active talkback stops when the tab is hidden.
 ## Reading the status badge
 
 The interactive card and expanded viewer use the same compact display.
-**Loading…** appears while preparing a recording. Its age stays under the
-camera name when available. **Connecting…** means Live is starting.
+A single badge sits just under the name or at the upper left when the name
+is hidden. A history icon shows recording age. A pulse icon shows the age
+of the selected activity. **Loading…** temporarily replaces the age while a
+recording starts. **Connecting…** means Live is starting.
 **Reconnecting…** indicates an automatic retry or a detected interruption
 of the active native video. The green **Live** badge appears when the player
-reports readiness. It is not a continuous measurement of camera latency.
+reports readiness. The badge does not measure camera latency. A red
+**Disconnected** indicator can appear when the Ring View WebRTC connection
+drops or Live fails. A missing player component has its own explanation.
 
 Ring View keeps explicit Resume, Retry and error messages. During a native
 WebRTC restart, Home Assistant can still display its own central spinner over

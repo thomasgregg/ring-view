@@ -844,9 +844,10 @@ test("keeps card and viewer geometry identical across provider profiles", async 
       ).toBeVisible();
     }
     // The central layer no longer signals pending media. Wait for the
-    // recording badge and the temporary PiP action to leave both fixtures.
+    // recording age to replace Loading and the temporary PiP action to leave.
     const viewer = page.locator("ring-view-dialog");
-    await expect(viewer.locator(".media-badge, .state-layer")).toHaveCount(0);
+    await expect(viewer.locator(".media-badge[data-status], .state-layer")).toHaveCount(0);
+    await expect(viewer.locator("ring-view-activity-time.media-badge")).toBeVisible();
     await expect(viewer.locator(".pip-action")).toHaveCount(0);
     await expect(viewer.locator(".chrome-action")).toHaveCount(1);
 
@@ -1660,7 +1661,7 @@ test("shows accessible activity time below the name without overlapping controls
   const activity = page.locator(
     "ring-view > ha-card ring-view-activity-time span",
   );
-  await expect(activity).toHaveText(/^\s*Activity · 2 min.*ago/i);
+  await expect(activity).toHaveText(/^\s*2 min.*ago/i);
   await expect(activity).toHaveAttribute(
     "aria-label",
     "Last activity, 2 minutes ago",
@@ -1673,12 +1674,12 @@ test("shows accessible activity time below the name without overlapping controls
   const [previewBox, nameBox, activityBox] = await Promise.all([
     preview.boundingBox(),
     name.boundingBox(),
-    activity.boundingBox(),
+    page.locator("ring-view > ha-card ring-view-activity-time.media-badge").boundingBox(),
   ]);
   if (!previewBox || !nameBox || !activityBox) {
     throw new Error("Card activity geometry unavailable");
   }
-  expect(nameBox.y + nameBox.height).toBeLessThanOrEqual(activityBox.y);
+  expect(activityBox.y - nameBox.y - nameBox.height).toBe(4);
   expect(activityBox.x).toBe(nameBox.x);
   expect(activityBox.x + activityBox.width).toBeLessThanOrEqual(
     previewBox.x + previewBox.width - 12,
@@ -1687,7 +1688,8 @@ test("shows accessible activity time below the name without overlapping controls
   await preview.click();
   const dialog = page.locator("ring-view-dialog[open]:not([inline])");
   const heading = dialog.getByRole("heading", { name: cameraName });
-  const dialogActivity = dialog.locator("ring-view-activity-time span");
+  const dialogActivity = dialog.locator("ring-view-activity-time.media-badge");
+  await expect(dialogActivity).toBeVisible();
   const modeSwitch = dialog.getByRole("tablist", { name: "Camera view" });
   const close = dialog.getByRole("button", { name: "Close camera viewer" });
   const [headingBox, dialogActivityBox, modeBox, closeBox] = await Promise.all([
@@ -1725,7 +1727,7 @@ test("uses the top-left activity position when the camera name is hidden", async
   await expect(activity).toBeVisible();
   const [previewBox, activityBox] = await Promise.all([
     preview.boundingBox(),
-    activity.boundingBox(),
+    page.locator("ring-view > ha-card ring-view-activity-time.media-badge").boundingBox(),
   ]);
   if (!previewBox || !activityBox) {
     throw new Error("Nameless card activity geometry unavailable");
@@ -1735,7 +1737,8 @@ test("uses the top-left activity position when the camera name is hidden", async
 
   await preview.click();
   const dialog = page.locator("ring-view-dialog[open]:not([inline])");
-  const dialogActivity = dialog.locator("ring-view-activity-time span");
+  const dialogActivity = dialog.locator("ring-view-activity-time.media-badge");
+  await expect(dialogActivity).toBeVisible();
   const modeSwitch = dialog.getByRole("tablist", { name: "Camera view" });
   await expect(dialog.locator("h2")).toHaveCount(0);
   await expect(dialogActivity).toHaveCSS("font-size", "13px");
@@ -1875,7 +1878,7 @@ test("localizes activity text without letting a longer format reach the controls
   const card = page.locator("ring-view");
   const activity = card.locator("ring-view-activity-time span");
   const modes = card.getByRole("tablist", { name: "Kameraansicht" });
-  await expect(activity).toHaveText(/^\s*Aktivität · vor 2 Std/i);
+  await expect(activity).toHaveText(/^\s*vor 2 Std/i);
   await expect(activity).toHaveAttribute(
     "aria-label",
     "Letzte Aktivität, vor 2 Stunden",
@@ -2217,7 +2220,7 @@ test("automatically shows official recording age in the card and fullscreen view
     };
     card.setConfig({ recording_entity: "camera.latest_recording", live_entity: "camera.live_view", autoplay_recording: false });
   });
-  await expect(page.locator("ring-view > ha-card ring-view-activity-time span")).toContainText("Recorded 8 min ago");
+  await expect(page.locator("ring-view > ha-card ring-view-activity-time span")).toHaveText("8 min ago");
   await page.locator("ring-view .preview").click();
   // The demo manager retains its original fixture; supply the updated registry
   // as Home Assistant's application manager would in a real installation.
@@ -2226,5 +2229,5 @@ test("automatically shows official recording age in the card and fullscreen view
     (element as HTMLElement & { hass: HomeAssistant }).hass =
       (document.querySelector("ring-view") as HTMLElement & { hass: HomeAssistant }).hass;
   });
-  await expect(page.locator("ring-view-dialog ring-view-activity-time span")).toContainText("Recorded 8 min ago");
+  await expect(page.locator("ring-view-dialog ring-view-activity-time span")).toHaveText("8 min ago");
 });

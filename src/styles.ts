@@ -41,6 +41,47 @@ const pictureStyles = css`
   }
 `;
 
+// Use the same pill for preview age, recording age and stream state.
+// Its intrinsic width must never influence the center column.
+const badgeStyles = css`
+  .header-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 4px;
+    min-width: 0;
+  }
+
+  .media-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 6px;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.55);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    ring-view-activity-time.media-badge { pointer-events: auto; }
+  }
+
+  @media (forced-colors: active) {
+    .media-badge { border: 1px solid CanvasText; }
+  }
+`;
+
 export const cardStyles = css`
   :host {
     --ring-view-focus-color: rgba(255, 255, 255, 0.92);
@@ -146,16 +187,12 @@ export const cardStyles = css`
     font-size: 14px;
   }
 
+  ${badgeStyles}
+
   .header-copy {
     position: absolute;
     inset: 12px auto auto 16px;
-    display: grid;
-    min-width: 0;
     max-width: calc(100% - 76px);
-    overflow: hidden;
-    --ring-view-activity-color: rgba(255, 255, 255, 0.84);
-    --ring-view-activity-font-size: 12px;
-    --ring-view-activity-line-height: 16px;
   }
 
   .name {
@@ -296,7 +333,7 @@ export const dialogStyles = css`
     z-index: 5;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
+    align-items: start;
     min-height: 72px;
     padding: 14px 16px 18px 20px;
     box-sizing: border-box;
@@ -305,82 +342,48 @@ export const dialogStyles = css`
     pointer-events: none;
   }
 
+  ${badgeStyles}
+
   .header-copy {
     grid-column: 1;
     grid-row: 1;
-    display: grid;
-    align-content: center;
-    min-width: 0;
+    container: viewer-title / inline-size;
+    position: relative;
     max-width: 100%;
-    overflow: hidden;
-    --ring-view-activity-color: rgba(255, 255, 255, 0.84);
-    --ring-view-activity-font-size: 13px;
-    --ring-view-activity-line-height: 18px;
   }
 
-  .subtitle-slot {
-    display: grid;
-    height: var(--ring-view-activity-line-height, 18px);
-    line-height: var(--ring-view-activity-line-height, 18px);
-  }
-
-  /* Separate from the title column, which can disappear to make room
-     for controls. Never let a status label steal a tap or shift the tabs. */
-  .media-badge {
-    position: absolute;
-    top: calc(100% - 10px);
-    left: max(20px, env(safe-area-inset-left));
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    box-sizing: border-box;
+  :host(:not([inline])) .media-badge {
     height: 28px;
     padding: 0 10px;
-    border-radius: 14px;
-    background: rgba(0, 0, 0, 0.55);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    color: #fff;
     font-size: 13px;
-    font-weight: 500;
     line-height: 18px;
-    white-space: nowrap;
-    pointer-events: none;
   }
 
-  .media-badge::before {
+  .media-badge > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .media-badge[data-status]::before {
     content: "";
     width: 8px;
     height: 8px;
+    flex: none;
     border-radius: 50%;
     background: currentColor;
-    animation: badge-pulse 1.4s ease-in-out infinite;
   }
 
-  .media-badge[data-status="live"]::before {
-    background: #15c766;
-    animation: none;
+  .media-badge[data-status="live"]::before { background: #15c766; }
+  .media-badge[data-status="disconnected"]::before { background: #ff6259; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .media-badge:is([data-status="connecting"], [data-status="reconnecting"], [data-status="loading"])::before {
+      animation: badge-pulse 1.4s ease-in-out infinite;
+    }
   }
 
   @keyframes badge-pulse {
     50% { opacity: 0.4; }
-  }
-
-  :host([inline]) .media-badge {
-    left: 16px;
-    height: 24px;
-    padding: 0 8px;
-    font-size: 12px;
-  }
-
-  @media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
-    :host(:not([inline])) .media-badge {
-      left: calc(16px + env(safe-area-inset-left));
-    }
-  }
-
-  @media (forced-colors: active) {
-    .media-badge { border: 1px solid CanvasText; }
   }
 
   h2 {
@@ -1262,7 +1265,7 @@ export const dialogStyles = css`
   }
 
   @media (max-width: 360px) {
-    .header.camera-actions-two .header-copy {
+    .header.camera-actions-two:not(.has-pip) .header-copy h2 {
       display: none;
     }
   }
@@ -1286,10 +1289,6 @@ export const dialogStyles = css`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .media-badge::before {
-      animation: none;
-    }
-
     .talk-action.active {
       transform: none;
     }
@@ -1441,7 +1440,8 @@ export const dialogStyles = css`
   }
 
   :host([inline]) .header-copy {
-    position: static;
+    position: relative;
+    inset: auto;
   }
 
   :host([inline]) .mode-switch {
@@ -1475,11 +1475,6 @@ export const dialogStyles = css`
     line-height: 20px;
   }
 
-  :host([inline]) .header-copy {
-    --ring-view-activity-font-size: 12px;
-    --ring-view-activity-line-height: 16px;
-  }
-
   :host([inline]) .visitor-controls {
     right: 8px;
     bottom: 8px;
@@ -1511,19 +1506,41 @@ export const dialogStyles = css`
     gap: 8px;
   }
 
-  :host .header.has-pip :is(.header-actions, .mode-switch, .header-copy) {
+  :host .header.has-pip :is(.header-actions, .mode-switch) {
     position: static;
     transform: none;
   }
 
   :host .header.has-pip .header-copy {
-    container-type: inline-size;
-    container-name: pip-title;
+    position: relative;
+    inset: auto;
   }
 
-  @container pip-title (width < 56px) {
-    .header-copy > * {
-      visibility: hidden;
+  @container viewer-title (width < 108px) {
+    .header-copy .media-badge {
+      padding-inline: 5px;
+      gap: 4px;
+    }
+  }
+
+  /* When the first column cannot hold a readable timestamp, keep the
+     badge clear of the buttons instead of cutting the time in half. */
+  @container viewer-title (width < 84px) {
+    .header-copy .media-badge:not([data-status="live"]) {
+      position: absolute;
+      top: calc(var(--ring-view-control-size) + 4px);
+      max-width: 200px;
+      width: max-content;
+    }
+  }
+
+  @container viewer-title (width < 56px) {
+    .header-copy h2 { display: none; }
+    .header-copy .media-badge {
+      position: absolute;
+      top: calc(var(--ring-view-control-size) + 4px);
+      max-width: 200px;
+      width: max-content;
     }
   }
 
@@ -1582,7 +1599,9 @@ export const dialogStyles = css`
     }
 
     :host([inline]) .header.has-pip.camera-actions-two .header-copy {
-      display: none;
+      position: absolute;
+      inset: 10px auto auto 8px;
+      width: 0;
     }
 
     :host([inline]) .header.has-pip.camera-actions-two .mode-switch {
@@ -1633,7 +1652,6 @@ export const dialogStyles = css`
 
   @container ring-view-inline (max-height: 144px) {
     :host([inline]) .media-badge {
-      top: calc(100% - 13px);
       height: 20px;
     }
   }

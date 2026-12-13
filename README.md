@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **0.16.0-beta.1** introduces compact playback status and addresses native stream replacement and first-load PiP readiness. The [viewer plan](docs/expanded-viewer-beta.md) lists later work, including the expanded header and zoom. This branch still uses the existing expanded controls.
+> **0.16.0-beta.2** puts recording age and playback status in one badge just below the camera name on the dashboard and in the viewer. It retains the fixes for native stream replacement and first-load PiP readiness. The [viewer plan](docs/expanded-viewer-beta.md) lists later work, including the expanded header and zoom. This branch still uses the existing expanded controls.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 
@@ -88,10 +88,10 @@ and enable the **Last recording** timestamp sensor for your camera. This sensor
 is disabled by default and requires a supported camera with a Ring subscription.
 
 Ring View automatically finds the enabled sensor on the same device as the
-recording camera and shows **Recorded … ago** on the card and in the viewer.
+recording camera and shows a history icon with the age (for example **3 min ago**).
 If Ring View cannot identify the sensor, select it under **Card appearance →
 Last activity timestamp**. An explicit selection takes precedence. Ding and
-motion sources keep their activity labels. Ring-MQTT setups can keep using
+motion sources use a pulse icon. Hover for the exact time. Ring-MQTT setups can keep using
 their existing sources.
 
 The timestamp shows when Ring created the latest recording available for

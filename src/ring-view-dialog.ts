@@ -180,6 +180,7 @@ export class RingViewDialog extends LitElement {
   @state() private loadedPoster?: string;
   @state() private mode: CameraMode = "last_recording";
   @state() private nativeRestarting = false;
+  @state() private liveDisconnected = false;
   @state() private mediaStatus: MediaStatus = "idle";
   @state() private session = 0;
   @state() private suspended = false;
@@ -544,7 +545,8 @@ export class RingViewDialog extends LitElement {
     const showTitle = this.config.show_name;
     const activityId = activityEntityId(this.hass, this.config);
     const badge = this.mediaBadge();
-    const showActivity = this.mode === "last_recording" && activityId
+    const showActivity = !badge && this.mode === "last_recording" && !this.ringing
+      && (this.mediaStatus === "idle" || this.mediaStatus === "ready") && activityId
       ? resolveActivityTimestamp(this.hass, activityId)
         !== undefined
       : false;
@@ -593,22 +595,21 @@ export class RingViewDialog extends LitElement {
               "camera-actions-two": cameraActionCount === 2,
             })}
           >
-            ${showTitle || showActivity
+            ${showTitle || showActivity || badge
               ? html`
                   <div class="header-copy">
                     ${showTitle
                       ? html`<h2 id="ring-view-dialog-title">${title}</h2>`
                       : nothing}
-                    <div class="subtitle-slot">
-                    ${showActivity
-                      ? html`
-                          <ring-view-activity-time
+                    ${badge
+                      ? html`<span class="media-badge" data-status=${badge.state} aria-hidden="true"
+                          ><span>${localize(this.hass, badge.label)}</span></span>`
+                      : showActivity
+                        ? html`<ring-view-activity-time class="media-badge"
                             .hass=${this.hass}
                             .entityId=${activityId}
-                          ></ring-view-activity-time>
-                        `
-                      : nothing}
-                    </div>
+                          ></ring-view-activity-time>`
+                        : nothing}
                   </div>
                 `
               : nothing}
@@ -648,10 +649,6 @@ export class RingViewDialog extends LitElement {
               </button>
             </div>
             ${this.renderModeSwitch()}
-            ${badge ? html`
-              <span class="media-badge" data-status=${badge.state} aria-hidden="true"
-                >${localize(this.hass, badge.label)}</span>
-            ` : nothing}
           </header>
           ${this.renderVisitorActions()}
         </div>
@@ -670,7 +667,7 @@ export class RingViewDialog extends LitElement {
   // Keep the compact visual label independent of detailed audio, recording
   // preparation and recovery announcements in the single polite live region.
   private mediaBadge(): {
-    state: "connecting" | "reconnecting" | "loading" | "live";
+    state: "connecting" | "reconnecting" | "loading" | "live" | "disconnected";
     label: TranslationKey;
     announcement?: TranslationKey;
   } | undefined {
@@ -681,6 +678,13 @@ export class RingViewDialog extends LitElement {
       return {
         state: "loading", label: "viewer.badge_loading",
         announcement: this.recordingPreparationActive ? undefined : "viewer.loading_recording",
+      };
+    }
+    if (this.mediaStatus === "error" || (this.liveDisconnected
+      && ["pending", "ready", "awaiting-resume"].includes(this.mediaStatus))) {
+      return {
+        state: "disconnected", label: "viewer.badge_disconnected",
+        announcement: this.mediaStatus === "ready" ? "talkback.temporarily_disconnected" : undefined,
       };
     }
     if (this.mediaStatus === "retrying"
@@ -1211,6 +1215,9 @@ export class RingViewDialog extends LitElement {
     }
     if (!event.detail.ready) {
       this.cancelTalkPress();
+    }
+    if (this.activeTalkback === "ring_view") {
+      this.liveDisconnected = Boolean(event.detail.disconnected);
     }
     this.talkbackReason = event.detail.reason;
     this.talkbackReady = event.detail.ready;
@@ -1838,6 +1845,7 @@ export class RingViewDialog extends LitElement {
 
   private startMedia(): void {
     this.nativeRestarting = false;
+    this.liveDisconnected = false;
     if (!this.open || this.suspended) {
       this.mediaStatus = "idle";
       return;
@@ -1924,6 +1932,7 @@ export class RingViewDialog extends LitElement {
     this.newestRecordingMarker = undefined;
     this.cancelTalkPress();
     this.retryCount = 0;
+    this.liveDisconnected = false;
     // Audio policy is explicit and context-specific. A browser may still
     // require a user gesture for audible autoplay, but Ring View must not
     // silently replace the configured preference with its own mute decision.
@@ -2471,6 +2480,7 @@ export class RingViewDialog extends LitElement {
 
   private handleLiveResumeRequired = (event: Event): void => {
     if (!this.acceptsMediaEvent(event) || this.mode !== "live") return;
+    this.liveDisconnected = this.hass?.connection?.connected === false;
     this.waitForLiveResume();
   };
 

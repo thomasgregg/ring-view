@@ -20,6 +20,7 @@ type MicrophoneState =
   | "unsupported";
 
 export interface RingTalkbackState {
+  disconnected?: boolean;
   ready: boolean;
   requesting: boolean;
   talking: boolean;
@@ -833,7 +834,9 @@ export class RingViewRingWebRtcPlayer extends LitElement {
       this.showStatusMessage("");
     } else if (this.connectionState === "disconnected") {
       this.cancelActivePress();
-      this.showStatusMessage(localize(this.hass, "talkback.temporarily_disconnected"));
+      if (!this.externalControls) {
+        this.showStatusMessage(localize(this.hass, "talkback.temporarily_disconnected"));
+      }
     } else if (this.connectionState === "failed") {
       this.fail(localize(this.hass, "viewer.live_failed"));
     }
@@ -883,6 +886,7 @@ export class RingViewRingWebRtcPlayer extends LitElement {
 
   private dispatchTalkbackState(): void {
     const detail: RingTalkbackState = {
+      disconnected: this.connectionState === "disconnected",
       ready:
         this.connectionState === "connected"
         && this.readyDispatched

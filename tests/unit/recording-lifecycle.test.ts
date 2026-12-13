@@ -124,6 +124,40 @@ describe("recording player lifecycle", () => {
     vi.restoreAllMocks();
   });
 
+  it.each([true, false])("replaces Loading with age without restarting the video (inline=%s)", async (inline) => {
+    const dialog = document.createElement("ring-view-dialog");
+    const sensor = { entity_id: "sensor.activity", state: new Date(Date.now() - 180000).toISOString(), attributes: {} };
+    dialog.hass = { ...hass, states: { ...hass.states, [sensor.entity_id]: sensor } };
+    document.body.append(dialog);
+    const options = { mode: "last_recording" as const, config: normalizeConfig({
+      live_entity: "camera.live", recording_entity: "camera.recording",
+      last_activity_entity: sensor.entity_id, show_name: true, name: "Entrance",
+    }) };
+    if (inline) {
+      dialog.showInline({ ...options, start: "last_recording" });
+      dialog.setInlineVisible(true);
+    } else {
+      dialog.showDialog(options);
+    }
+    await flush();
+    const root = dialog.shadowRoot!;
+    const title = root.querySelector("h2");
+    const video = root.querySelector("video.video-fallback")!;
+    expect(root.querySelectorAll(".media-badge")).toHaveLength(1);
+    expect(root.querySelector(".media-badge")?.textContent).toBe("Loading…");
+    expect(root.querySelector("ring-view-activity-time")).toBeNull();
+    video.dispatchEvent(new Event("canplay"));
+    await flush();
+    expect(root.querySelectorAll(".media-badge")).toHaveLength(1);
+    const age = root.querySelector("ring-view-activity-time");
+    expect(age?.shadowRoot?.querySelector("span")?.textContent?.trim()).toBe("3 min ago");
+    dialog.hass = { ...hass, states: { ...hass.states, [sensor.entity_id]: { ...sensor, state: "unavailable" } } };
+    await flush();
+    expect(root.querySelector(".media-badge, .subtitle-slot")).toBeNull();
+    expect(root.querySelector("h2")).toBe(title);
+    expect(root.querySelector("video.video-fallback")).toBe(video);
+  });
+
   it("hides native video chrome until the recording can play", async () => {
     const { dialog, video } = await mount();
     expect(video().classList.contains("pending")).toBe(true);

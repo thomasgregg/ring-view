@@ -438,7 +438,7 @@ export class RingView extends LitElement {
                     : nothing}
                   ${activity
                     ? html`
-                        <ring-view-activity-time
+                        <ring-view-activity-time class="media-badge"
                           aria-hidden="true"
                           .hass=${this.hass}
                           .entityId=${activityId}

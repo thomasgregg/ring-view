@@ -2,6 +2,14 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.2] - 2026-12-13
+
+### Viewer beta 2
+
+- One badge now shows recording age, activity age or playback status. Removing the subtitle closes the gap below the camera name on the dashboard and in the expanded viewer.
+- A history icon marks recording age and a pulse marks activity. The exact timestamp remains available on hover, with descriptive labels for screen readers. A missing timestamp leaves no empty badge.
+- A red Disconnected indicator covers interrupted Ring View WebRTC sessions and failed Live playback. Recovery and explicit Retry and Resume actions remain available.
+
 ## [0.16.0-beta.1] - 2026-12-13
 
 ### Viewer beta 1

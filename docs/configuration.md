@@ -156,15 +156,18 @@ Ring **Last recording** timestamp sensor on the selected recording camera's
 device when `last_activity_entity` is unset. Enable that sensor in Home
 Assistant's entity settings; it is disabled by default. Discovery uses registry
 metadata and requires a single matching sensor, so renamed entities work.
-An explicit source always takes precedence. Recording sensors show **Recorded …
-ago**; activity sources retain their activity wording. Older versions and
+An explicit source always takes precedence. The history icon means recording age.
+A pulse icon marks activity such as motion or a doorbell press. Hover over the
+time for the exact date and time. Screen readers also identify the source. Older versions and
 Ring-MQTT continue to work without this sensor.
 
 Open **Card appearance** and choose **Last activity timestamp** to show compact
-relative text such as **2 min. ago**. When the camera name is visible, the time
+relative text such as **2 min ago**. When the camera name is visible, the time
 appears directly below it. When the name is hidden, the time takes the same
 top-left position without leaving an empty line. The option works in the
-dashboard card and fullscreen viewer.
+dashboard card and fullscreen viewer. A single badge switches between age and
+playback status. If the timestamp is missing or invalid, the age badge disappears
+without reserving a line. No new setting is needed.
 
 For sensor, event, and input-datetime entities, the selected entity's state must
 contain a complete date and time. Ring View accepts ISO 8601 values, Home

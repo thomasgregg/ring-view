@@ -57,19 +57,20 @@ describe("automatic restored live recovery", () => {
 
   it("shows Live only after readiness and removes it when the player becomes unavailable", async () => {
     const { dialog, adapter } = await restore();
-    const subtitleSlot = dialog.shadowRoot?.querySelector(".subtitle-slot");
-    expect(subtitleSlot).not.toBeNull();
+    const heading = dialog.shadowRoot?.querySelector("h2");
+    expect(heading).not.toBeNull();
+    expect(dialog.shadowRoot?.querySelector(".subtitle-slot")).toBeNull();
     expect(dialog.shadowRoot?.querySelector(".media-badge")?.textContent).toBe("Connecting…");
     expect(dialog.shadowRoot?.querySelector(".spinner")).toBeNull();
     expect(dialog.shadowRoot?.querySelector("ring-view-activity-time")).toBeNull();
     adapter()?.dispatchEvent(new CustomEvent("native-media-ready"));
     await dialog.updateComplete;
     expect(dialog.shadowRoot?.querySelector(".media-badge")?.textContent).toBe("Live");
-    expect(dialog.shadowRoot?.querySelector(".subtitle-slot")).toBe(subtitleSlot);
+    expect(dialog.shadowRoot?.querySelector("h2")).toBe(heading);
     adapter()?.dispatchEvent(new CustomEvent("native-media-error", { detail: "component-unavailable" }));
     await dialog.updateComplete;
     expect(dialog.shadowRoot?.querySelector(".media-badge")).toBeNull();
-    expect(dialog.shadowRoot?.querySelector(".subtitle-slot")).toBe(subtitleSlot);
+    expect(dialog.shadowRoot?.querySelector("h2")).toBe(heading);
   });
 
   it("tracks only the selected WebRTC video through a same-element restart", async () => {

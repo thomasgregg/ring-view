@@ -6,17 +6,17 @@ This document describes the target experience across the beta series. The pull r
 
 | Surface | Retain | Change |
 | --- | --- | --- |
-| Passive dashboard | Existing preview, tap behavior and startup policy | No gesture interception or new player on load |
+| Passive dashboard | Existing preview, tap behavior and startup policy | Show the same compact age badge. Keep gestures and startup unchanged. |
 | Interactive dashboard | Overlaid controls, camera name, centered mode switch, PiP when eligible and expand | Replace the Live subtitle and central media loader with a compact status badge. Leave scrolling and card sizing alone. |
 | Expanded desktop | Ring View session, keyboard handling, playback and actions | Rounded themed dialog with a separate header. Keep the entire top right of the video available for zoom. |
 | Expanded mobile | Full-screen presentation, Back, touch and safe areas | Compact header, landscape height budget and responsive overflow. No bottom sheet or horizontal scrolling. |
 | Picture-in-picture | Existing ownership, handoff and permission restrictions | Always show the full source frame. Keep an existing session alive across zoom and window changes. |
 
-The card name follows the configured name or camera fallback. Respect name visibility and activity-time settings. Never insert a sample camera name, an entity quality label or a recording age as the title. Recording age belongs below the name in both views. A live badge replaces duplicate Live text. Preserve localized relative time, hidden metadata and missing-timestamp behavior.
+The card name follows the configured name or camera fallback. Respect name visibility and activity-time settings. Never insert a sample camera name, an entity quality label or a recording age as the title. Use one badge for recording age, activity age or playback status. Omit the separate subtitle. Use a history icon for recording age and a pulse for activity, with localized text such as **3 min ago**. Preserve localized relative time, hidden metadata and missing-timestamp behavior.
 
 ## Header and actions
 
-- Put Close on the left, followed by a truncating title and optional recording subtitle. Anchor the history/red Live switch to the geometric center of the whole header. Use equal flexible columns around an intrinsic center, symmetric insets and no width dependency on the title or action count.
+- Put Close on the left, followed by a truncating title with no reserved subtitle. Anchor the history/red Live switch to the geometric center of the whole header. Use equal flexible columns around an intrinsic center, symmetric insets and no width dependency on the title or action count.
 - Put eligible PiP and a three-dot menu on the right. Move PiP into overflow before squeezing the center or shrinking tap targets. Allow the title to truncate or use a second row on very narrow screens. Keep focus visible, restore focus on dismissal, close the menu before the viewer on Escape, and support keyboard operation.
 - Prefer Home Assistant icon and dropdown primitives when registered. Its more-info header has no dedicated centered mode slot. Own the layout and provide themed fallbacks for older or lazy-loaded frontends. Do not mount a second more-info dialog or depend on private shadow DOM for positioning.
 - Download snapshot retrieves an authorized full-resolution camera still using HA's authenticated camera proxy. Revoke temporary object URLs and handle missing access, unavailable cameras and failures. Describe this as a current camera still even if playback is showing a past recording. Never imply that it saves a zoom crop or a historical frame.
@@ -35,7 +35,7 @@ The card name follows the configured name or camera fallback. Respect name visib
 | Offline, unavailable or failed | Distinguish disconnected and unavailable where known | Retain actionable errors, retry, fallback and resume. Do not leave an indefinite connecting label. |
 | Resume required or permission denied | Existing explicit action or explanation | No green Live claim for unavailable playback. A microphone-only failure must leave working video intact. |
 
-Place the badge below the dashboard name or at the upper left of expanded video. Aim for 28 px height, an 8 px dot, translucent dark background, high contrast, reduced motion and a single polite announcement path. Preserve doorbell priority. Use English, German and French. The native camera badge is version-dependent and its information action belongs to the surrounding HA player. Use an equivalent noninteractive fallback if the action or element cannot be provided.
+In beta 2 the badge sits 4 px below the name in both views, or at the upper left with the name hidden. On very narrow cards place it below the controls if necessary. Keep it on the video when the expanded header lands. Use a 24 px dashboard badge (20 px on very short cards), 28 px in the viewer, an 8 px dot, translucent dark background, high contrast, reduced motion and a single polite announcement path. Preserve doorbell priority. Use English, German and French. The native camera badge is version-dependent and its information action belongs to the surrounding HA player. Use an equivalent noninteractive fallback if the action or element cannot be provided.
 
 ### Player boundaries
 
