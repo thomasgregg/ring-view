@@ -4568,9 +4568,11 @@ let A = class extends P {
           let n;
           try {
             await Promise.race([
-              window.loadCardHelpers?.().then((r) => r.importMoreInfoControl?.("camera")),
+              window.loadCardHelpers?.().then(async (r) => {
+                r.importMoreInfoControl && (await r.importMoreInfoControl("camera"), await customElements.whenDefined("ha-camera-player"));
+              }),
               new Promise((r) => {
-                n = window.setTimeout(r, 1500);
+                n = window.setTimeout(r, 3e3);
               })
             ]);
           } catch {

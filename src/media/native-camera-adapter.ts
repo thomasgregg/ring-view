@@ -532,8 +532,14 @@ export class RingViewNativeCameraAdapter extends LitElement {
         let timer: number | undefined;
         try {
           await Promise.race([
-            window.loadCardHelpers?.().then(helpers => helpers.importMoreInfoControl?.("camera")),
-            new Promise<void>(resolve => { timer = window.setTimeout(resolve, 1500); }),
+            window.loadCardHelpers?.().then(async helpers => {
+              if (!helpers.importMoreInfoControl) return;
+              // HA starts a dynamic import and returns void. Its return value
+              // does not tell us when the player is registered.
+              await helpers.importMoreInfoControl("camera");
+              await customElements.whenDefined("ha-camera-player");
+            }),
+            new Promise<void>(resolve => { timer = window.setTimeout(resolve, 3000); }),
           ]);
         } catch {
           // Older frontends can still render the bare camera stream.

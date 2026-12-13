@@ -57,7 +57,8 @@ if (!customElements.get("ha-camera-stream")) {
 
 Object.defineProperty(window, "loadCardHelpers", {
   configurable: true,
-  value: async () => ({ importMoreInfoControl: async () => undefined }),
+  // The default fixture supplies only ha-camera-stream, with no lazy viewer loader.
+  value: async () => ({}),
 });
 
 installDemoDialogManager((event) => {

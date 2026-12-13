@@ -58,7 +58,7 @@ async function openNativeLive(page: Page, language = "en", doorAction?: "open" |
     }, { once: true });
   }, doorAction);
   if (viewer) await page.evaluate(() => {
-    customElements.define("ha-camera-player", class extends HTMLElement {
+    class CameraPlayer extends HTMLElement {
       readonly updateComplete = Promise.resolve();
       readonly stream = document.createElement("ha-camera-stream") as HTMLElement & {
         stateObj: unknown; toggleMicrophone(): Promise<void>;
@@ -68,6 +68,11 @@ async function openNativeLive(page: Page, language = "en", doorAction?: "open" |
         this.attachShadow({ mode: "open" }).append(this.stream);
       }
       async toggleMicrophone() { await this.stream.toggleMicrophone(); }
+    }
+    window.loadCardHelpers = async () => ({
+      importMoreInfoControl() {
+        window.setTimeout(() => customElements.define("ha-camera-player", CameraPlayer), 100);
+      },
     });
   });
   await page.locator("ring-view .preview").click();
