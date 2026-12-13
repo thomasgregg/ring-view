@@ -566,16 +566,16 @@ describe("card stream lifecycle", () => {
     expect(activity?.shadowRoot?.textContent).toContain("5 min ago");
   });
 
-  it("keeps the card and viewer name hidden while preserving a dialog label", async () => {
+  it("uses the recording friendly name to label the viewer when the card name is hidden", async () => {
     const card = await mount();
     expect(card.shadowRoot?.querySelector(".name")).toBeNull();
     card.shadowRoot?.querySelector<HTMLElement>(".preview")?.click();
     await flush();
     const dialog = getDialog();
     const section = dialog?.shadowRoot?.querySelector<HTMLElement>(".dialog");
-    expect(dialog?.shadowRoot?.querySelector("h2")).toBeNull();
-    expect(section?.getAttribute("aria-label")).toBe("Camera view");
-    expect(section?.hasAttribute("aria-labelledby")).toBe(false);
+    expect(dialog?.shadowRoot?.querySelector(".viewer-heading h2")?.textContent).toBe("camera.recording");
+    expect(section?.getAttribute("aria-labelledby")).toBe("ring-view-dialog-title");
+    expect(section?.hasAttribute("aria-label")).toBe(false);
   });
 
   it("starts from the unobstructed image when recording autoplay is disabled", async () => {

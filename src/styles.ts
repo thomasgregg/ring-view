@@ -1612,9 +1612,12 @@ export const dialogStyles = css`
   .viewer-actions { justify-content: flex-end; }
 
   .viewer-heading h2 {
-    color: inherit;
+    /* HA more-info .title .main inside ha-dialog-header. */
+    color: var(--primary-text-color, inherit);
+    font-size: var(--ha-font-size-xl, 20px);
+    font-weight: var(--ha-font-weight-medium, 500);
+    line-height: var(--ha-line-height-condensed, 1.2);
     text-shadow: none;
-    line-height: 26px;
   }
 
   .viewer-header .mode-switch {
@@ -1870,7 +1873,6 @@ export const dialogStyles = css`
       position: absolute;
       inset: auto 12px 4px;
       text-align: center;
-      font-size: 16px;
     }
   }
 

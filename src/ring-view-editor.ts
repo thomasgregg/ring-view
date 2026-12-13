@@ -352,14 +352,7 @@ function configSchema(
       iconPath: mdiPaletteOutline,
       schema: [
         { name: "show_name", selector: { boolean: {} } },
-        ...(config.show_name
-          ? [
-            {
-              name: "name",
-              selector: { text: {} },
-            } satisfies ConfigFormSchema,
-          ]
-          : []),
+        { name: "name", selector: { text: {} } },
         {
           name: "last_activity_entity",
           selector: {

@@ -401,12 +401,42 @@ describe("recording frames", () => {
     });
     root.querySelector(".media-frame")!.append(video);
     const drawImage = vi.fn();
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage } as unknown as CanvasRenderingContext2D);
+    const read = vi.fn();
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage, getImageData: read } as unknown as CanvasRenderingContext2D);
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    root.querySelector<HTMLButtonElement>(".more")!.click();
+    await dialog.updateComplete;
+    expect(read).toHaveBeenCalledOnce();
+    drawImage.mockClear();
     const frame = root.querySelector<HTMLButtonElement>(".frame-action")!;
     expect(frame.disabled).toBe(false);
-    return { dialog, frame, root, drawImage, video, click, fetchWithAuth, callService };
+    return { dialog, frame, root, drawImage, video, click, fetchWithAuth, callService, read };
   }
+
+  it("checks the decoder on each opening and hides unreadable or seeking recording frames", async () => {
+    const { dialog, root, video, read, click, fetchWithAuth, callService } = await recording();
+    const reopen = async () => {
+      const trigger = root.querySelector<HTMLButtonElement>(".more")!;
+      trigger.click();
+      await dialog.updateComplete;
+      trigger.click();
+      await dialog.updateComplete;
+    };
+    read.mockImplementationOnce(() => { throw new DOMException("Tainted canvas", "SecurityError"); });
+    await reopen();
+    expect(root.querySelector(".frame-action")).toBeNull();
+    expect(root.querySelector(".download-action")?.textContent?.trim()).toBe("Download snapshot");
+    expect(root.querySelector(".status-note")).toBeNull();
+    Object.defineProperty(video, "seeking", { configurable: true, value: true });
+    await reopen();
+    expect(root.querySelector(".frame-action")).toBeNull();
+    Object.defineProperty(video, "seeking", { value: false });
+    await reopen();
+    expect(root.querySelector(".frame-action")).not.toBeNull();
+    expect(click).not.toHaveBeenCalled();
+    expect(fetchWithAuth).not.toHaveBeenCalled();
+    expect(callService).not.toHaveBeenCalled();
+  });
 
   it("does not substitute a current camera still for a blocked recording", async () => {
     const { frame, root, drawImage, video, fetchWithAuth, callService, click, dialog } = await recording();
@@ -416,13 +446,13 @@ describe("recording frames", () => {
     frame.click();
     await dialog.updateComplete;
     expect(drawImage).toHaveBeenCalledWith(video, 0, 0);
-    await vi.waitFor(() => expect(root.querySelector(".status-note")?.textContent).toContain("Cannot capture this frame"));
+    await vi.waitFor(() => expect(root.querySelector(".status-note")?.textContent).toContain("Could not save this recording image"));
     expect(click).not.toHaveBeenCalled();
     expect(fetchWithAuth).not.toHaveBeenCalled();
     expect(callService).not.toHaveBeenCalled();
   });
 
-  it.each(["close", "switch", "replace"])("discards a delayed JPEG on %s and prevents duplicates", async action => {
+  it.each(["close", "switch", "replace", "change URL"])("discards a delayed JPEG on %s and prevents duplicates", async action => {
     const { dialog, frame, root, drawImage, video, click, callService } = await recording();
     let finish!: BlobCallback;
     vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(cb => { finish = cb; });
@@ -432,6 +462,7 @@ describe("recording frames", () => {
     if (action === "close") dialog.close();
     if (action === "switch") root.querySelector<HTMLButtonElement>(".mode-button.live")!.click();
     if (action === "replace") video.remove();
+    if (action === "change URL") Object.defineProperty(video, "currentSrc", { value: "/next.mp4" });
     await dialog.updateComplete;
     finish(new Blob(["jpeg"], { type: "image/jpeg" }));
     await Promise.resolve();

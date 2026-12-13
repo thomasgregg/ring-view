@@ -2,6 +2,12 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.11] - 2026-12-13
+
+- Show the camera name in the expanded header in both modes, using Home Assistant’s More info typography. Keep the dashboard name optional and the name field editable.
+- Use **Download snapshot** for the latest camera still everywhere. Offer **Download image from recording** only when the browser can read the video. Check without changing playback.
+- Hide the temporary native Play overlay during the first WebRTC Talk handover. Restore manual playback if automatic resume fails.
+
 ## [0.16.0-beta.10] - 2026-12-13
 
 - Use HA’s 28 px status badge and small text size across previews, dashboard playback and expanded views. Match the dashboard camera name to the badge text. Let longer feedback wrap.

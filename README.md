@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **0.16.0-beta.10** matches HA’s 28 px status badge across views. The dashboard name uses the same text size. Expanded recording PiP is back in the header, or in **⋮** on narrow screens. Native Live keeps its own controls. See [viewer compatibility](docs/compatibility.md#expanded-live-viewer) and the [viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **0.16.0-beta.11** keeps the camera name in the expanded header, checks whether recording images can be saved and hides the brief Play overlay during the first Talk connection. See [viewer compatibility](docs/compatibility.md#expanded-live-viewer) and the [viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 
@@ -261,13 +261,14 @@ This applies to both the interactive card and fullscreen viewer.
 
 ### Save a snapshot
 
-Enable **Snapshots → Show snapshot button** and play **Last recording**. Pause
-at the moment you want. Open the dashboard camera button or **⋮** in the
-expanded viewer, then choose **Download frame**. Browser restrictions can
-prevent frame capture on some sources.
+**Download image from recording** saves the moment shown in **Last recording**.
+Enable **Snapshots → Show snapshot button**, play the recording, pause at the
+moment you want, then open the dashboard camera menu or **⋮** in the expanded
+viewer. The option appears only when the browser allows image capture. Some
+Ring recordings allow playback only.
 
-**Download current snapshot** in Last recording and **Download snapshot** in Live
-request the latest available camera still. This image may be older than Live
+**Download snapshot** requests the latest available camera still in either mode.
+This image may be older than Live
 and is independent of the recording. The expanded viewer offers this download
 even when the dashboard camera button is off.
 

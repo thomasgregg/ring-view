@@ -217,7 +217,7 @@ test("places recording sound choices beside the playback behavior they control",
   });
 });
 
-test("reveals the camera name only when enabled and keeps activity nearby", async ({
+test("allows editing the expanded name independently of dashboard visibility", async ({
   page,
 }) => {
   await expect(page.locator("ring-view")).toBeAttached();
@@ -285,6 +285,7 @@ test("reveals the camera name only when enabled and keeps activity nearby", asyn
   expect(appearance).toEqual({
     hiddenNameFields: [
       "show_name",
+      "name",
       "last_activity_entity",
       "show_action_button_labels",
       "show_pip_button",
@@ -1729,7 +1730,7 @@ test("uses the top-left activity position when the camera name is hidden", async
   const dialogActivity = dialog.locator("ring-view-activity-time.media-badge");
   await expect(dialogActivity).toBeVisible();
   const modeSwitch = dialog.getByRole("tablist", { name: "Camera view" });
-  await expect(dialog.locator("h2")).toHaveCount(0);
+  await expect(dialog.locator(".viewer-heading h2")).toHaveText("Entrance");
   await expect(dialogActivity).toHaveCSS("font-size", "12px");
   const [dialogBox, dialogActivityBox, modeBox] = await Promise.all([
     dialog.locator(".dialog").boundingBox(),
@@ -1884,11 +1885,24 @@ test("localizes activity text without letting a longer format reach the controls
   expect(activityBox.x + activityBox.width).toBeLessThanOrEqual(modeBox.x - 8);
 });
 
-test("hides the camera name from both views when disabled", async ({ page }) => {
+test("keeps the native-sized expanded title when the dashboard name is hidden", async ({ page }) => {
   await expect(page.locator("ring-view .name")).toHaveCount(0);
   await page.getByRole("button", { name: /Open Entrance viewer/ }).click();
-  await expect(page.getByRole("dialog", { name: "Camera view" })).toBeVisible();
-  await expect(page.locator("ring-view-dialog h2")).toHaveCount(0);
+  const dialog = page.getByRole("dialog", { name: "Entrance" });
+  const title = dialog.locator(".viewer-heading h2");
+  await expect(title).toBeVisible();
+  await expect(title).toHaveCSS("font-size", "20px");
+  await expect(title).toHaveCSS("font-weight", "500");
+  await dialog.evaluate(el => {
+    el.style.setProperty("--ha-font-size-xl", "21px");
+    el.style.setProperty("--ha-font-weight-medium", "550");
+    el.style.setProperty("--ha-line-height-condensed", "1.25");
+  });
+  await dialog.getByRole("tab", { name: "Live" }).click();
+  await expect(title).toHaveText("Entrance");
+  await expect(title).toHaveCSS("font-size", "21px");
+  await expect(title).toHaveCSS("font-weight", "550");
+  await expect(title).toHaveCSS("line-height", "26.25px");
 });
 
 test("supports restored playback and card appearance choices", async ({ page }) => {
@@ -2234,11 +2248,10 @@ test("expanded menu downloads a current still in Recording and keeps HA save sep
   const dialog = page.getByRole("dialog");
   const more = dialog.getByRole("button", { name: "More actions" });
   await more.click();
-  const download = dialog.getByRole("menuitem", { name: "Download current snapshot", exact: true });
+  const download = dialog.getByRole("menuitem", { name: "Download snapshot", exact: true });
   await expect(download.locator("small")).toHaveCount(0);
   await expect(download).toBeFocused();
-  await expect(dialog.getByRole("menuitem", { name: "Play recording first" })).toBeDisabled();
-  await expect(dialog.getByRole("menuitem")).toHaveCount(2);
+  await expect(dialog.getByRole("menuitem")).toHaveCount(1);
   const started = page.waitForEvent("download");
   await download.click();
   expect((await started).suggestedFilename()).toMatch(/^entrance_.*\.png$/);
@@ -2283,7 +2296,7 @@ for (const inline of [false, true]) {
     });
     const trigger = card.getByRole("button", { name: inline ? "Recording snapshots" : "More actions" });
     await trigger.click();
-    const frame = card.getByRole("menuitem", { name: "Download frame" });
+    const frame = card.getByRole("menuitem", { name: "Download image from recording" });
     await expect(frame).toBeEnabled();
     const download = page.waitForEvent("download");
     await frame.click();
@@ -2292,3 +2305,47 @@ for (const inline of [false, true]) {
     await expect(video).toHaveJSProperty("paused",true);
   });
 }
+
+
+// Synthetic red 32x24 WebM. A cross-origin <video> plays without CORS
+// but makes the canvas unreadable. Exercise the browser's real restriction.
+test("blocked recording export leaves only the working snapshot in both menus", async ({ page }) => {
+  const clip = Buffer.from(
+    "GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAJoEU2bdLpNu4tTq4QVSalmU6yBoU27"
+    + "i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggElTbuMU6uEHFO7a1OsggJS7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAA"
+    + "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    + "AAAVSalmsirXsYMPQkBNgI1MYXZmNjIuMTIuMTAwV0GNTGF2ZjYyLjEyLjEwMESJiECncAAAAAAAFlSua8iuAQAAAAAA"
+    + "AD/XgQFzxYhcyin6MS4ARJyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhDuaygDgkLCBILqBGJqBAlWwhFW5gQESVMNn"
+    + "/HNzoGPAgGfImkWjh0VOQ09ERVJEh41MYXZmNjIuMTIuMTAwc3PWY8CLY8WIXMop+jEuAERnyKFFo4dFTkNPREVSRIeU"
+    + "TGF2YzYyLjI4LjEwMCBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAzLjAwMDAwMDAwMAAfQ7Z1QKbngQCjvoEA"
+    + "AIAQAwCdASogABgAAEcIhYWImYSIAgICdaoD+AP6AghZLpBw/v1u8//kb+PnRv/I4//8Sp7jieP//EaAo7CBA+gA8QEA"
+    + "BRCsABgMUU+Q25RwQ3sA/u1N3/GmPPwPQDvf/1v5L+38l/cB/MPWoACjr4EH0ADRAQAFEKwAGAAqV/QMALXMAP7tTd/x"
+    + "pjz8D0A73/9b+S/t/Jf3AfzD1qAAHFO7a5G7j7OBALeK94EB8YIBpvCBAw==", "base64");
+  await page.route("https://media.example.test/clip.webm", route =>
+    route.fulfill({ contentType: "video/webm", body: clip }));
+  await page.goto("/demo/?snapshot_button=1&recording_muted=1");
+  await page.locator("ring-view").evaluate(element => {
+    const el = element as import("../../src/ring-view").RingView;
+    const hass = el.hass!;
+    const recording = hass.states["camera.latest_recording"]!;
+    recording.attributes.video_url = "https://media.example.test/clip.webm";
+    el.setConfig({ name: "Entrance", show_name: false, show_snapshot_button: true,
+      dashboard_behavior: "interactive", dashboard_start: "last_recording",
+      recording_entity: recording.entity_id, live_entity: "camera.live_view",
+      recording_muted: true, snapshot_entity: "camera.device_snapshot" });
+    el.hass = { ...hass };
+  });
+  for (const inline of [true, false]) {
+    const view = page.getByRole(inline ? "region" : "dialog", { name: inline ? "Camera view" : "Entrance" });
+    const video = view.locator("video.video-fallback");
+    await expect(video).toHaveJSProperty("videoWidth", 32);
+    await video.evaluate(el => (el as HTMLVideoElement).pause());
+    await view.getByRole("button", { name: inline ? "Recording snapshots" : "More actions" }).click();
+    await expect(view.getByRole("menuitem", { name: "Download snapshot", exact: true })).toBeFocused();
+    await expect(view.getByRole("menuitem")).toHaveCount(1);
+    await expect(view.locator(".status-note")).toHaveCount(0);
+    await expect(video).toHaveJSProperty("paused", true);
+    await page.keyboard.press("Escape");
+    if (inline) await view.getByRole("button", { name: "Open fullscreen camera viewer" }).click();
+  }
+});

@@ -698,3 +698,39 @@ test("passive dashboard uses native badge sizing for age and a doorbell alert", 
   expect(box.x - card.x).toBeCloseTo(8, 0);
   expect(card.y + card.height - box.y - box.height).toBeCloseTo(8, 0);
 });
+
+test("expanded Talk hides only the native Play flash and preserves a real resume action", async ({ page }) => {
+  const { button, mic } = await openNativeLive(page, "en", undefined, true);
+  const viewer = page.locator("ha-camera-player");
+  await viewer.evaluate(el => {
+    const root = el.shadowRoot!;
+    const video = document.createElement("video");
+    root.querySelector("ha-camera-stream")!.shadowRoot!.append(video);
+    const play = document.createElement("ha-icon-button");
+    play.className = "control pinned play";
+    play.textContent = "Play";
+    root.querySelector(".player")!.append(play);
+  });
+  const video = viewer.locator("video");
+  const play = viewer.locator(".control.pinned.play");
+  await video.dispatchEvent("emptied");
+  await expect(play).toBeVisible();
+  await button.focus();
+  await page.keyboard.down("Space");
+  await expect(mic).toHaveJSProperty("microphoneState", "connecting");
+  await expect(play).toBeVisible();
+  await video.dispatchEvent("emptied");
+  await expect(play).toBeHidden();
+  await mic.dispatchEvent("test-grant");
+  await page.keyboard.up("Space");
+  await expect(mic).toHaveJSProperty("stops", 1);
+  await video.dispatchEvent("play");
+  await expect(play).toBeVisible();
+  await page.keyboard.down("Space");
+  await video.dispatchEvent("emptied");
+  await expect(play).toBeHidden();
+  await video.dispatchEvent("loadeddata");
+  await expect(play).toBeVisible({ timeout: 1500 });
+  await page.keyboard.up("Space");
+  await expect(mic).toHaveJSProperty("stops", 2);
+});

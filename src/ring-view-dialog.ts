@@ -518,7 +518,7 @@ export class RingViewDialog extends LitElement {
     </button>`;
   }
 
-  private renderViewerHeader(title: string, showTitle: boolean, showPip: boolean) {
+  private renderViewerHeader(title: string, showPip: boolean) {
     const overflowPip = showPip && this.compactHeader;
     const canDownload = Boolean(this.hass?.fetchWithAuth && this.snapshotEntityId());
     const hasMenu = overflowPip || canDownload || this.shouldShowSnapshotAction() || this.recordingSnapshots;
@@ -535,7 +535,7 @@ export class RingViewDialog extends LitElement {
                 stroke-width="2" stroke-linecap="round"></path>
             </svg>
           </button>
-          ${showTitle ? html`<h2 id="ring-view-dialog-title" title=${title}>${title}</h2>` : nothing}
+          <h2 id="ring-view-dialog-title" title=${title}>${title}</h2>
         </div>
         ${this.renderModeSwitch()}
         <div class="viewer-actions">
@@ -555,26 +555,23 @@ export class RingViewDialog extends LitElement {
 
   private renderSnapshotMenu(overflowPip = false) {
     const canDownload = Boolean(this.hass?.fetchWithAuth && this.snapshotEntityId());
-    const recording = this.mode === "last_recording";
-    const label = this.download ? "snapshot.downloading"
-      : recording ? "snapshot.download_current" : "snapshot.download";
-    const waiting = this.mediaStatus !== "ready" || !this.recordingStarted;
+    const label = this.download ? "snapshot.downloading" : "snapshot.download";
     return html`<div role="menu" id="viewer-menu"
       aria-label=${localize(this.hass, this.inline ? "snapshot.options" : "viewer.actions")}
       ?hidden=${!this.menuOpen} @keydown=${this.handleMenuKeys}>
       ${overflowPip ? this.renderPictureAction(true) : nothing}
-      ${this.recordingSnapshots ? html`
-        <button type="button" role="menuitem" class="frame-action"
-          ?disabled=${waiting || !!this.download} @click=${this.downloadFrame}>
-          ${this.headerIcon(mdiImageOutline)}
-          <span>${localize(this.hass, waiting ? "snapshot.play_first" : "snapshot.frame")}</span>
-        </button>` : nothing}
       ${canDownload ? html`
         <button type="button" role="menuitem" class="download-action"
           ?disabled=${Boolean(this.download) || this.hass?.connection?.connected === false}
           @click=${this.downloadSnapshot}>
           ${this.headerIcon(mdiDownload)}
           <span>${localize(this.hass, label)}</span>
+        </button>` : nothing}
+      ${this.recordingSnapshots && (this.frameAvailable || !canDownload) ? html`
+        <button type="button" role="menuitem" class="frame-action"
+          ?disabled=${!this.frameAvailable || !!this.download} @click=${this.downloadFrame}>
+          ${this.headerIcon(mdiImageOutline)}
+          <span>${localize(this.hass, this.frameAvailable ? "snapshot.frame" : "snapshot.frame_unavailable")}</span>
         </button>` : nothing}
       ${this.renderSnapshotAction()}
     </div>`;
@@ -615,6 +612,7 @@ export class RingViewDialog extends LitElement {
 
   private dismissMenu(restore = true): void {
     if (!this.menuOpen) return;
+    this.frameAvailable = false;
     this.menuOpen = false;
     if (restore) this.renderRoot.querySelector<HTMLButtonElement>(".more")?.focus({ preventScroll: true });
   }
@@ -623,6 +621,8 @@ export class RingViewDialog extends LitElement {
     if (this.menuOpen) return this.dismissMenu();
     this.cancelDoorHold();
     this.cancelTalkPress();
+    // Check once per opening, never during render or continuous playback.
+    this.frameAvailable = this.recordingSnapshots && this.canExportFrame();
     this.menuOpen = true;
     void this.updateComplete.then(() => {
       if (this.menuOpen) this.menuItems()[0]?.focus({ preventScroll: true });
@@ -697,6 +697,34 @@ export class RingViewDialog extends LitElement {
     this.downloadFeedbackTimer = window.setTimeout(() => this.clearViewerFeedback("download"), 4000);
   }
 
+  private frameAvailable = false;
+
+  private recordingVideo(): HTMLVideoElement | undefined {
+    return this.renderRoot.querySelector<HTMLVideoElement>("video.video-fallback")
+      ?? this.renderRoot.querySelector("ring-view-native-camera-adapter")?.pictureSource?.video;
+  }
+
+  private canExportFrame(): boolean {
+    if (!this.recordingStarted || this.mediaStatus !== "ready") return false;
+    const video = this.recordingVideo();
+    if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight || video.seeking) return false;
+    // A playable signed URL may taint a canvas. Probe one pixel of the
+    // actual decoder, including redirects, without reloading or fetching it.
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    try {
+      const ctx = canvas.getContext("2d");
+      if (!ctx || !canvas.toBlob) return false;
+      ctx.drawImage(video, 0, 0, 1, 1, 0, 0, 1, 1);
+      ctx.getImageData(0, 0, 1, 1);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      canvas.width = canvas.height = 0;
+    }
+  }
+
   // Capture the decoded frame at the click, not a poster or camera_proxy.
   // Never change crossOrigin on the playing video: a signed recording
   // can be playable while the browser disallows canvas export.
@@ -704,15 +732,14 @@ export class RingViewDialog extends LitElement {
     this.dismissMenu();
     if (!this.open || !this.recordingSnapshots || !this.hass || !this.config
       || this.download || this.mediaStatus !== "ready" || !this.recordingStarted) return;
-    const source = () => this.renderRoot.querySelector<HTMLVideoElement>("video.video-fallback")
-      ?? this.renderRoot.querySelector("ring-view-native-camera-adapter")?.pictureSource?.video;
-    const video = source();
+    const video = this.recordingVideo();
     if (!video || video.readyState < 2 || !video.videoWidth || !video.videoHeight || video.seeking) {
       this.downloadError("snapshot.frame_failed");
       return;
     }
     const request = new AbortController();
     const session = this.session;
+    const source = video.currentSrc;
     const canvas = document.createElement("canvas");
     this.clearViewerFeedback("download");
     this.download = request;
@@ -726,7 +753,8 @@ export class RingViewDialog extends LitElement {
       const filename = buildSnapshotFilename(this.hass, this.config).split("/").pop()!
         .replace(/\.jpg$/i, `_frame_${time}ms.jpg`);
       const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", 0.95));
-      if (this.download !== request || !this.open || session !== this.session || video !== source()) return;
+      if (this.download !== request || !this.open || session !== this.session || video !== this.recordingVideo()
+        || source !== video.currentSrc) return;
       if (!blob?.size) throw new Error("Frame encoding failed");
       this.saveImage(blob, filename);
     } catch {
@@ -807,7 +835,7 @@ export class RingViewDialog extends LitElement {
   protected render() {
     if (!this.open || !this.hass || !this.config) return nothing;
     const title = this.dialogTitle();
-    const showTitle = this.config.show_name;
+    const showTitle = !this.inline || this.config.show_name;
     const activityId = activityEntityId(this.hass, this.config);
     const badge = this.mediaBadge();
     const feedback = this.renderFeedback();
@@ -865,7 +893,7 @@ export class RingViewDialog extends LitElement {
           }
         }}
       >
-        ${this.inline ? nothing : this.renderViewerHeader(title, showTitle, showPip)}
+        ${this.inline ? nothing : this.renderViewerHeader(title, showPip)}
         <div class="body">
           ${this.renderMedia(pill, feedback)}
           ${this.inline ? html`<header
@@ -3067,7 +3095,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private dialogTitle(): string {
-    if (this.config?.name) return this.config.name;
+    if (this.config?.name?.trim()) return this.config.name.trim();
     return friendlyName(
       this.hass?.states[this.config!.recording_entity],
       localize(this.hass, "common.camera"),

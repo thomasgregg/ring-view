@@ -41,7 +41,7 @@ const reconnectMask = css`
     linear-gradient(transparent calc(100% - 64px), black calc(100% - 64px));
 `;
 
-const restartEvents = ["emptied", "loadeddata", "playing", "resize"] as const;
+const restartEvents = ["emptied", "pause", "play", "loadeddata", "playing", "resize", "error"] as const;
 const NATIVE_TAG = "ha-camera-stream";
 const LOAD_TIMEOUT_MS = 8_000;
 const NATIVE_LAYOUT_STYLE_ID = "ring-view-native-layout";
@@ -207,10 +207,39 @@ export class RingViewNativeCameraAdapter extends LitElement {
     this.restartingVideo = undefined;
   }
 
+  private playGuardTimer?: number;
+
+  private clearPlayGuard = (): void => {
+    window.clearTimeout(this.playGuardTimer);
+    this.playGuardTimer = undefined;
+    this.controlsPlayer?.removeAttribute("data-rv-talk-handover");
+  };
+
+  // HA sets paused on emptied, including while replacing a WebRTC stream
+  // to add the first microphone sender. Let HA resume its own video. If
+  // autoplay fails, the real Play control must still become accessible.
+  private guardTalkHandover(video: HTMLVideoElement): void {
+    if (!this.controlsPlayer || !this.holding || !this.micInUse()
+      || this.streamType !== "web_rtc" || this.playGuardTimer !== undefined) return;
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return;
+    this.controlsPlayer.setAttribute("data-rv-talk-handover", "");
+    this.playGuardTimer = window.setTimeout(this.clearPlayGuard, 6000);
+  }
+
   private observeRestart = (event: Event): void => {
     const video = event.currentTarget;
     if (!this.ready || !(video instanceof HTMLVideoElement)
       || video !== this.pictureSource?.video) return;
+    if (event.type === "emptied" || event.type === "pause") this.guardTalkHandover(video);
+    if (event.type === "pause") return;
+    if (event.type === "playing" || event.type === "play" || event.type === "error") {
+      this.clearPlayGuard();
+      if (event.type !== "playing") return;
+    }
+    if (event.type === "loadeddata" && this.playGuardTimer !== undefined) {
+      window.clearTimeout(this.playGuardTimer);
+      this.playGuardTimer = window.setTimeout(this.clearPlayGuard, 350);
+    }
     if (event.type === "emptied") {
       // HA can keep its loaded flag across WebRTC restarts. Ignore late
       // emptied events and background candidates, including HLS upgrades.
@@ -543,6 +572,9 @@ export class RingViewNativeCameraAdapter extends LitElement {
     // badge visible during interactions, leaving all other controls to HA.
     const alignment = document.createElement("style");
     alignment.textContent = `
+      :host([data-rv-talk-handover]) .player > ha-icon-button.control.pinned.play {
+        display: none;
+      }
       .player > .overlay > .row:first-child > ha-camera-stream-badge {
         align-self: flex-start;
       }
@@ -626,6 +658,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
   }
 
   private unwatchControls(): void {
+    this.clearPlayGuard();
     this.controlsObserver?.disconnect();
     this.controlsObserver = undefined;
     this.releaseBadgeLayout?.();
@@ -808,6 +841,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
   };
 
   private detachEventListeners(): void {
+    this.clearPlayGuard();
     this.mediaObserver?.disconnect();
     this.mediaObserver = undefined;
     this.observedMedia.forEach(this.unobserveMedia);

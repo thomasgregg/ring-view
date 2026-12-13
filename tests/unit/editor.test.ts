@@ -596,6 +596,7 @@ describe("visual editor", () => {
     );
     expect(cardAppearance?.schema?.map((field) => field.name)).toEqual([
       "show_name",
+      "name",
       "last_activity_entity",
       "show_action_button_labels",
       "show_pip_button",
@@ -680,7 +681,7 @@ describe("visual editor", () => {
     ]);
   });
 
-  it("reveals the camera name only when name display is enabled", async () => {
+  it("keeps the expanded title editable when the dashboard name is hidden", async () => {
     const editor = document.createElement("ring-view-editor");
     editor.hass = hass;
     editor.setConfig({
@@ -703,6 +704,7 @@ describe("visual editor", () => {
 
     expect(appearanceFields()).toEqual([
       "show_name",
+      "name",
       "last_activity_entity",
       "show_action_button_labels",
       "show_pip_button",
@@ -754,6 +756,7 @@ describe("visual editor", () => {
 
     expect(appearanceFields()).toEqual([
       "show_name",
+      "name",
       "last_activity_entity",
       "show_action_button_labels",
       "show_pip_button",

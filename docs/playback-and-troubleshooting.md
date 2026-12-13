@@ -63,7 +63,7 @@ reports readiness. The badge does not measure camera latency. A red
 drops or Live fails. A missing player component has its own explanation.
 
 Ring View keeps explicit Resume, Retry and error messages. On first Talk,
-Home Assistant can [restart the WebRTC session](https://github.com/home-assistant/frontend/blob/20261125.5/src/components/ha-web-rtc-player.ts#L174-L202) to add the microphone. Subsequent holds can reuse the audio sender while the same session stays open. Ring View
+Home Assistant can [restart the WebRTC session](https://github.com/home-assistant/frontend/blob/20261125.5/src/components/ha-web-rtc-player.ts#L174-L202) to add the microphone. Subsequent holds can reuse the audio sender while the same session stays open. During that handover, expanded Live briefly suppresses the native Play overlay. If autoplay fails, Play becomes available again. Ring View
 keeps the available last frame and shows **Reconnecting…** while the video is
 interrupted. The badge returns to Live when video is ready. Permission alone
 does not change the badge. A center spinner can still come from browser
@@ -157,7 +157,7 @@ The temporary backend patch does not bypass this restriction.
 
 The upper-left status area shows the stream state and one message about a current action. A working video can stay Live while Talk requires HTTPS. In native Live, that reminder fades with the controls. A service failure takes priority over routine confirmation. Temporary messages clear on their own.
 
-Persistent camera failures keep Retry and alternative playback actions available in the center. A doorbell alert takes priority over ordinary activity. Configuration warnings stay in the visual editor. In Last recording, **Download frame** captures the displayed frame. **Download current snapshot** uses the camera’s latest still. **Save to Home Assistant** uses the configured snapshot service.
+Persistent camera failures keep Retry and alternative playback actions available in the center. A doorbell alert takes priority over ordinary activity. Configuration warnings stay in the visual editor. In Last recording, **Download image from recording** captures the displayed frame when browser permissions allow it. **Download snapshot** uses the camera’s latest available still in both modes. **Save to Home Assistant** uses the configured snapshot service.
 
 | What you see | What to check |
 | --- | --- |
@@ -165,7 +165,7 @@ Persistent camera failures keep Retry and alternative playback actions available
 | Reconnecting, followed by Retry/error | Check Home Assistant connectivity and Ring Live availability. Repeated failures after session teardown can match the [known backend defect](backend-patch.md). |
 | Live plays but the Talk button is missing | Check **Enable two-way audio** and the **Live camera** entity. With Automatic, an unsupported one-way feed has no Talk button. For official Ring, select its **Live view** camera. |
 | Talk is visible but disabled | Wait for Live to connect and check the button’s status. Native audio needs active WebRTC, HTTPS in this card, and microphone permission. Reopen Live after changing settings. |
-| Snapshot button is missing | Enable it under **Snapshots**. In Last recording use the interactive camera menu or expanded **⋮**. Start playback for **Download frame**. Saving to Home Assistant requires Live. Passive cards open the viewer. |
+| Snapshot button is missing | Enable it under **Snapshots**. In Last recording use the interactive camera menu or expanded **⋮**. Start playback and reopen the menu for **Download image from recording**. A recording hosted on another site may play without allowing image export. Saving to Home Assistant requires Live. Passive cards open the viewer. |
 | Frame download failed | Pause on a decoded frame after seeking. Some browsers block canvas export on cross-origin video. The current snapshot is a different image. |
 | Snapshot button is disabled | Confirm that the configured device snapshot camera or Live camera is available and that Home Assistant is connected. |
 | Snapshot cannot be saved | Start with `/media/ring-view`. For Home Assistant Container, mount `/media`. Custom folders may need `allowlist_external_dirs`. The editor can validate the path format, but only Home Assistant can test server write access. |

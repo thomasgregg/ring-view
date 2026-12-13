@@ -52,8 +52,8 @@ For a new card, choose **Recording source** and **Live camera**. Home Assistant 
 | `door_control_visibility` | Door access → Show control in | `live_only` | `live_only`, `all_views` | Appears after selecting a lock. Shows the door action only in Live by default, or also over recordings. |
 | `door_hold_to_activate` | Door access → Require hold to activate | `true` | `true`, `false` | Appears after selecting a lock. Requires a 1.6-second press-and-hold confirmation. Disable for one-tap operation. |
 | `door_control_location` | Door access → Door control location | `viewer_only` | `viewer_only`, `dashboard_and_viewer` | Appears with a lock in interactive mode. Choose where to show the door action. |
-| `show_name` | Card appearance → Show camera name | `false` | `true`, `false` | Shows the camera name at the top left of both the dashboard card and viewer, and reveals the optional custom-name field. |
-| `name` | Card appearance → Camera name | Not set | Text | Appears when **Show camera name** is on. If left blank, Ring View uses the recording source’s friendly name. |
+| `show_name` | Card appearance → Show camera name | `false` | `true`, `false` | Shows the name above the dashboard badge. The expanded header always identifies the camera. |
+| `name` | Card appearance → Camera name | Not set | Text | Sets the expanded title and the optional dashboard name. If left blank, Ring View uses the recording source’s friendly name. |
 | `last_activity_entity` | Card appearance → Last activity timestamp | Not set | `sensor.*`, `event.*`, `input_datetime.*`, or `binary_sensor.*` entity ID | When blank, Ring View looks for an enabled official Ring recording timestamp. Select a source to override discovery or show activity from Ring-MQTT. |
 | `show_action_button_labels` | Card appearance → Show Talk and door button text | `true` | `true`, `false` | Shows **Talk**, **Open** or **Unlock** beside the icons. Disable for icon-only controls on the dashboard and in fullscreen. Tooltips and screen readers retain the full instructions, including any required hold. |
 | `show_pip_button` | Card appearance → Show picture-in-picture button | `true` | `true`, `false` | Shows the button for Live and recordings on the interactive card and in fullscreen on supported players. [How to use it](#picture-in-picture). |
@@ -191,14 +191,14 @@ configuration warning instead.
 Open **⋮** in the expanded viewer. On an interactive dashboard, enable
 **Snapshots → Show snapshot button** and use the camera icon in Last recording.
 
-- **Download frame** captures the decoded recording at the click, at the video’s
-  original dimensions. Pause to choose the exact moment. A poster has no decoded
-  frame, so start playback first. The filename includes the playback offset in
-  milliseconds. If a browser blocks reading the video or no frame is available,
-  the card reports the error and never substitutes another image. Capturing a
-  frame does not start Live, make a camera request or write to Home Assistant.
-- **Download current snapshot** in Last recording and **Download snapshot** in
-  Live request the latest camera still through the authenticated camera proxy.
+- **Download image from recording** saves a JPEG of the displayed video at its
+  original dimensions. Pause to choose a moment. The filename includes the playback
+  offset in milliseconds. Open the menu after playback starts. The card checks
+  whether the browser allows reading the video before offering the action.
+  Many signed cross-origin recordings allow playback only. On these sources,
+  the menu offers the separate camera snapshot when available. Ring View never
+  substitutes a different image, reloads the recording or opens a second stream.
+- **Download snapshot** in either mode requests the latest camera still through the authenticated camera proxy.
   The expanded viewer offers this independently of the snapshot button setting.
   Availability depends on camera access and frontend download support.
 - **Save to Home Assistant** is available in Live when **Snapshots → Show snapshot
