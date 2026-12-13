@@ -340,9 +340,21 @@ test("anchors dashboard visitor actions to the bottom of a short card", async ({
   );
   const card = page.locator("ring-view");
   const dock = card.locator(".visitor-action-dock");
-  const [cardBox, dockBox] = await Promise.all([card.boundingBox(), dock.boundingBox()]);
-  if (!cardBox || !dockBox) throw new Error("Dashboard visitor geometry unavailable");
-  expect(cardBox.y + cardBox.height - (dockBox.y + dockBox.height)).toBe(8);
+  // The demo card can extend below the viewport. Exercise the actual
+  // container dimensions, including both sides of the transport cutoff.
+  for (const [width, height, bottom] of [
+    [423, 184, 8], [333, 219, 8], [333, 220, 48], [333, 333, 48], [460, 333, 8],
+  ] as const) {
+    await card.evaluate((el, size) => {
+      el.style.width = size.width + "px";
+      el.style.height = size.height + "px";
+    }, { width, height });
+    const [cardBox, dockBox] = await Promise.all([card.boundingBox(), dock.boundingBox()]);
+    if (!cardBox || !dockBox) throw new Error("Dashboard visitor geometry unavailable");
+    expect(cardBox.height).toBe(height);
+    expect(cardBox.width).toBe(width);
+    expect(cardBox.y + cardBox.height - (dockBox.y + dockBox.height)).toBe(bottom);
+  }
 });
 
 test("keeps a short-card recording error readable and uses the shared Retry style", async ({
