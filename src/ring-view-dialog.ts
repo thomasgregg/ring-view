@@ -1328,6 +1328,7 @@ export class RingViewDialog extends LitElement {
                     "camera-control": true,
                     "talk-action": true,
                     active: this.talkbackTalking,
+                    holding: this.talkPointerId !== undefined || this.talkKey !== undefined || this.talkbackRequesting,
                   })}
                   type="button"
                   aria-label=${talk.full}
@@ -2179,8 +2180,7 @@ export class RingViewDialog extends LitElement {
 
   private startMedia(): void {
     this.nativeViewer = false;
-    const frame = this.renderRoot?.querySelector<HTMLElement>(".media-frame");
-    for (const key of ["end", "center", "room", "next-row"]) frame?.style.removeProperty("--badge-" + key);
+    this.clearBadgeLayout();
     this.nativeControlsHidden = false;
     this.nativeRestarting = false;
     this.liveDisconnected = false;
@@ -2582,11 +2582,17 @@ export class RingViewDialog extends LitElement {
       && (!event || (event.currentTarget instanceof HTMLElement && event.currentTarget.isConnected));
   }
 
-  private handleBadgeLayout = (event: CustomEvent<{
+  private clearBadgeLayout(): void {
+    const frame = this.renderRoot?.querySelector<HTMLElement>(".media-frame");
+    for (const key of ["end", "center", "room", "next-row"]) frame?.style.removeProperty("--badge-" + key);
+  }
+
+  private handleBadgeLayout = (event: CustomEvent<null | {
     end: number; room: number; center: number; next: number;
   }>): void => {
     const adapter = this.renderRoot.querySelector("ring-view-native-camera-adapter");
     if (this.inline || !adapter || event.currentTarget !== adapter || !this.acceptsMediaEvent(event)) return;
+    if (!event.detail) return this.clearBadgeLayout();
     const frame = adapter.parentElement!;
     const { end, room, center, next } = event.detail;
     // Keep the overview and reset button clear on zoomed phones.

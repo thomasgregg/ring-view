@@ -66,7 +66,18 @@ async function openNativeLive(page: Page, language = "en", doorAction?: "open" |
       set stateObj(value: unknown) { this.stream.stateObj = value; }
       connectedCallback() {
         const root = this.attachShadow({ mode: "open" });
-        root.innerHTML = '<div class="player" style="height:100%"><div class="overlay" style="position:absolute;inset:8px;pointer-events:none"><ha-camera-stream-badge style="display:block;width:69px;height:28px"></ha-camera-stream-badge></div></div>';
+        root.innerHTML = `
+          <style>
+            .player { height: 100%; }
+            .overlay { position: absolute; inset: 8px; pointer-events: none; }
+            .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+            ha-camera-stream-badge { display: block; width: 69px; height: 28px; opacity: 0; transition: opacity 60ms linear; }
+            ha-camera-stream-badge.visible { opacity: 1; pointer-events: auto; }
+          </style>
+          <div class="player"><div class="overlay"><div class="row">
+            <ha-camera-stream-badge class="visible"></ha-camera-stream-badge>
+            <div class="group"></div>
+          </div></div></div>`;
         root.querySelector(".player")!.append(this.stream);
       }
       async toggleMicrophone() { await this.stream.toggleMicrophone(); }
@@ -407,12 +418,52 @@ test("native WebRTC retains the poster without either central spinner while reco
   }
 });
 
+test("native Live stays anchored through zoom and reset, wrapping only Talking on crowded rows", async ({ page }) => {
+  const { button, mic } = await openNativeLive(page, "en", undefined, true);
+  const player = page.locator("ha-camera-player .player");
+  const live = player.locator("ha-camera-stream-badge");
+  const controls = player.locator(".group");
+  const talking = page.locator(".status-note");
+  await button.hover();
+  await page.mouse.down();
+  await mic.dispatchEvent("test-grant");
+  await expect(talking).toHaveText("Talking");
+  const anchor = (await live.boundingBox())!;
+  const resize = (width: string, height: number) => controls.evaluate((el, size) => {
+    el.style.cssText = "flex: none; width:" + size.width + "; height:" + size.height + "px";
+  }, { width, height });
+  const aligned = async () => {
+    expect(await live.boundingBox()).toEqual(anchor);
+    await expect.poll(async () => (await talking.boundingBox())!.y).toBeCloseTo(anchor.y, 0);
+    await expect.poll(async () => (await talking.boundingBox())!.x).toBeCloseTo(anchor.x + anchor.width + 6, 0);
+  };
+  await aligned();
+  for (const height of [64, 42]) {
+    await resize("114px", height);
+    await aligned();
+  }
+  await resize("calc(100% - 135px)", 64);
+  const group = (await controls.boundingBox())!;
+  await expect.poll(async () => (await talking.boundingBox())!.y).toBeGreaterThan(group.y + group.height);
+  expect(await live.boundingBox()).toEqual(anchor);
+  await resize("0px", 0);
+  await aligned();
+  await page.mouse.up();
+});
+
 test("native idle hides hit areas, leaves holds intact and cannot trigger the door", async ({ page }) => {
   const { button, mic } = await openNativeLive(page, "en", "open", true);
   const dock = page.locator("ring-view-dialog .visitor-controls");
   const door = dock.locator(".door-action");
   const player = page.locator("ha-camera-player .player");
-  const idle = (value: boolean) => player.evaluate((el, hidden) => el.classList.toggle("idle", hidden), value);
+  const idle = (value: boolean) => player.evaluate((el, hidden) => {
+    el.classList.toggle("idle", hidden);
+    el.querySelector("ha-camera-stream-badge")!.classList.toggle("visible", !hidden);
+  }, value);
+  const holdSurface = (action: Locator) => action.evaluate(el => {
+    const css = getComputedStyle(el, "::before");
+    return { shadow: css.boxShadow, hover: css.backgroundImage.includes("0.1") };
+  });
   await page.mouse.move(1, 1);
   await idle(true);
   await expect(dock).toHaveCSS("opacity", "0");
@@ -425,6 +476,7 @@ test("native idle hides hit areas, leaves holds intact and cannot trigger the do
   await expect(dock).toHaveCSS("opacity", "1");
   await button.hover();
   await page.mouse.down();
+  expect(await holdSurface(button)).toEqual({ shadow: "none", hover: false });
   await idle(true);
   await page.mouse.move(1, 1);
   await expect(dock).toHaveCSS("opacity", "1");
@@ -432,8 +484,16 @@ test("native idle hides hit areas, leaves holds intact and cannot trigger the do
   await mic.dispatchEvent("test-grant");
   await expect(page.locator(".status-note")).toContainText("Talking");
   const liveBadge = (await player.locator("ha-camera-stream-badge").boundingBox())!;
+  const talkingX = async () => (await page.locator(".status-note").boundingBox())!.x;
+  await expect.poll(talkingX).toBeCloseTo(liveBadge.x, 0);
+  // A disconnect can bring back HA's badge without revealing the controls.
+  const nativeBadge = player.locator("ha-camera-stream-badge");
+  await nativeBadge.evaluate(el => el.classList.add("visible"));
+  await expect.poll(talkingX).toBeCloseTo(liveBadge.x + liveBadge.width + 6, 0);
+  await expect(nativeBadge).toHaveCSS("opacity", "1");
+  await nativeBadge.evaluate(el => el.classList.remove("visible"));
+  await expect.poll(talkingX).toBeCloseTo(liveBadge.x, 0);
   const talkingBadge = (await page.locator(".status-note").boundingBox())!;
-  expect(talkingBadge.x - liveBadge.x - liveBadge.width).toBeCloseTo(6, 0);
   expect(talkingBadge.y + talkingBadge.height / 2).toBeCloseTo(liveBadge.y + liveBadge.height / 2, 0);
   await page.mouse.up();
   await expect(mic).toHaveJSProperty("microphoneState", "off");
@@ -442,6 +502,7 @@ test("native idle hides hit areas, leaves holds intact and cannot trigger the do
   await expect(dock).toHaveCSS("opacity", "1");
   await door.hover();
   await page.mouse.down();
+  expect(await holdSurface(door)).toEqual({ shadow: "none", hover: false });
   await idle(true);
   await expect(door).toHaveClass(/holding/);
   await expect(dock).toHaveCSS("opacity", "1");

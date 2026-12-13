@@ -2,6 +2,12 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.8] - 2026-12-13
+
+- Keep the native Live badge at the top left during zoom and reset. The badge still opens stream information.
+- Move Talking to the same corner once Live fades out. Leave space when HA shows a connection warning. Wrap below the zoom controls on narrow screens.
+- Remove the pale press highlight on Talk and door actions in both layouts. Keep hover, keyboard focus, active Talk color and door progress.
+
 ## [0.16.0-beta.7] - 2026-12-13
 
 - Keep the same end padding on labeled Talk and door buttons in narrow dashboard columns and expanded view. Measure spacing from the visible edges.

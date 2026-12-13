@@ -56,6 +56,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("limits badge alignment to the embedded player and cleans it up on close", async () => {
+  const { dialog, player } = await start();
+  const alignment = () => Array.from(player!.shadowRoot!.querySelectorAll("style"))
+    .filter(style => style.textContent?.includes("ha-camera-stream-badge"));
+  expect(alignment()).toHaveLength(1);
+  dialog.close();
+  await dialog.updateComplete;
+  expect(alignment()).toHaveLength(0);
+});
+
 it("uses the HA viewer with one stream, one status, native controls and cancellable Talk", async () => {
   const { dialog, player, adapter } = await start();
   expect(player!.hasAttribute("fill")).toBe(true);

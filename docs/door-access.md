@@ -32,7 +32,7 @@ Tooltips and screen readers give the full instructions for each action.
 - In dashboard Live, a pair of labeled controls reserves the bottom 48 px for the browser’s playback buttons on cards 320–459 px wide and at least 220 px tall. The row stays in place during connection. Single actions, icon-only layouts and shorter cards keep the compact placement.
 - In native expanded Live, moving over the video or tapping it reveals the controls. When the player goes idle, the actions fade with it. Hover, keyboard focus, holding, permission requests, transmission and door operations keep actions visible. The idle controls cannot receive pointer presses. In a narrow viewer the actions move above the audio and fullscreen row.
 - Dashboard, recording and fallback playback keep their controls visible. Location and mode settings still determine which actions are available.
-- With a mouse, hovering adds Home Assistant’s 10% highlight inside the rim. Pressing uses the theme’s neutral active color and keeps the button at full size. Touch-only screens skip hover.
+- With a mouse, hovering adds Home Assistant’s 10% highlight inside the rim. Holding removes the highlight and keeps the button at full size. The door shows hold progress and Talk uses the theme’s action color while transmitting. Touch-only screens skip hover.
 - Both actions keep 16 px of horizontal padding on each side, including on 320–343 px dashboard cards. The inset and border occupy 4 px, leaving 12 px of clear space at each end. The Talk label stays in place when transmission starts.
 - Active Talk and the door confirmation fill use your Home Assistant theme’s
   primary color. Door progress moves from left to right. Green indicates

@@ -1685,10 +1685,10 @@ export const dialogStyles = css`
     top: var(--badge-next-row, 56px);
   }
   .video-status[data-native]:has(.status-note[data-speaking]):not(:has(.ring-indicator)) {
-    left: var(--badge-end, 78px);
+    left: var(--badge-end, var(--ha-space-2, 8px));
     top: var(--badge-center, 22px);
     transform: translateY(-50%);
-    max-width: var(--badge-room, calc(100% - 92px));
+    max-width: var(--badge-room, calc(100% - 16px));
   }
 
   .status-note {
@@ -1784,16 +1784,17 @@ export const dialogStyles = css`
       background-clip: padding-box, border-box;
     }
     @media (hover: hover) {
-      .camera-control:enabled:hover:not(.active, .working, .success, .error, .contact-open) {
+      .camera-control:enabled:hover:not(.active, .working, .success, .error, .contact-open, .holding, .visitor-action:active) {
         --camera-highlight: color-mix(in srgb, currentColor 10%, transparent);
       }
     }
     @media (prefers-reduced-motion: no-preference) {
-      .camera-control::before {
+      .camera-control.icon-button::before {
         transition: box-shadow var(--ha-animation-duration-fast, 100ms) ease-out;
       }
     }
-    .camera-control:enabled:active:not(.active, .working, .success, .error, .contact-open)::before {
+    /* Hold actions show their own progress or transmission color. */
+    .camera-control.icon-button:enabled:active:not(.active, .working, .success, .error, .contact-open)::before {
       box-shadow: inset 0 0 0 24px var(--ha-color-fill-neutral-normal-active, rgba(255,255,255,0.18));
     }
     .camera-control:focus-visible::before {

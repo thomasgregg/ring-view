@@ -135,7 +135,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
   private eventRoot?: ShadowRoot;
   private mediaObserver?: MutationObserver;
   private controlsObserver?: MutationObserver;
-  private badgeObserver?: ResizeObserver;
+  private releaseBadgeLayout?: () => void;
   private controlsPlayer?: HTMLElement;
   private controlsHidden = false;
   private observedMedia = new Set<HTMLImageElement | HTMLVideoElement>();
@@ -519,31 +519,58 @@ export class RingViewNativeCameraAdapter extends LitElement {
     this.requestUpdate();
   }
 
-  // HA exposes no controls-visibility event. Mirror only its idle marker,
-  // never modify the player or run a competing hide timer. Unknown markup
-  // (including external playback) keeps the action buttons visible.
+  // HA owns visibility and timing. Its badge can stay visible while the
+  // controls are idle (connecting, disconnected or unavailable).
   private watchControls(player: HTMLElement): void {
     if (player === this.controlsPlayer) return;
     this.unwatchControls();
     const root = player.shadowRoot;
     if (!root) return;
     this.controlsPlayer = player;
+
+    // Frontend 20261125.5 centers the badge in the growing minimap row.
+    // Scope the single layout rule to this embedded player's shadow root.
+    const alignment = document.createElement("style");
+    alignment.textContent = `
+      .player > .overlay > .row:first-child > ha-camera-stream-badge {
+        align-self: flex-start;
+      }
+    `;
+    root.append(alignment);
+
     let badge: Element | null = null;
     let group: Element | null = null;
     const measure = () => {
-      if (this.controlsPlayer !== player || !player.isConnected || !badge) return;
+      if (this.controlsPlayer !== player || !player.isConnected) return;
+      const bounds = badge?.getBoundingClientRect();
+      if (!badge || !bounds?.width || !bounds.height) {
+        this.dispatchEvent(new CustomEvent("native-badge-layout", { detail: null }));
+        return;
+      }
       const frame = this.getBoundingClientRect();
-      const bounds = badge.getBoundingClientRect();
-      if (!bounds.width || !bounds.height) return;
-      const end = bounds.right - frame.left + 6;
-      const room = (group?.getBoundingClientRect().left ?? frame.right) - frame.left - end - 8;
+      // Reserve space as soon as the badge starts appearing and until it
+      // finishes fading. Opacity changes alone never fire ResizeObserver.
+      const visible = badge.classList.contains("visible") || getComputedStyle(badge).opacity !== "0";
+      const end = (visible ? bounds.right + 6 : bounds.left) - frame.left;
+      const controls = group?.getBoundingClientRect();
+      const limit = !visible && this.controlsHidden ? frame.right : controls?.left ?? frame.right;
       this.dispatchEvent(new CustomEvent("native-badge-layout", {
-        detail: { end, room, center: bounds.top - frame.top + bounds.height / 2,
-          next: Math.max(bounds.bottom, group?.getBoundingClientRect().bottom ?? 0) - frame.top + 6 },
+        detail: { end, room: limit - frame.left - end - 8,
+          center: bounds.top - frame.top + bounds.height / 2,
+          next: Math.max(bounds.bottom, controls?.bottom ?? 0) - frame.top + 6 },
       }));
     };
-    if (window.ResizeObserver) this.badgeObserver = new ResizeObserver(measure);
-    const sync = () => {
+    const resize = window.ResizeObserver ? new ResizeObserver(measure) : undefined;
+    const detach = () => {
+      resize?.disconnect();
+      badge?.removeEventListener("transitionend", measure);
+      badge?.removeEventListener("transitioncancel", measure);
+    };
+    this.releaseBadgeLayout = () => {
+      detach();
+      alignment.remove();
+    };
+    const sync = (records?: MutationRecord[]) => {
       if (this.controlsPlayer !== player || !player.isConnected) return;
       const surface = root.querySelector(".player");
       const hidden = Boolean(surface?.classList.contains("idle") && surface.querySelector(".overlay"));
@@ -551,12 +578,18 @@ export class RingViewNativeCameraAdapter extends LitElement {
       const current = surface?.querySelector("ha-camera-stream-badge") ?? null;
       const controls = current?.nextElementSibling ?? null;
       if (badge !== current || group !== controls) {
-        this.badgeObserver?.disconnect();
+        detach();
         badge = current;
         group = controls;
-        if (badge) this.badgeObserver?.observe(badge);
-        if (group) this.badgeObserver?.observe(group);
-        this.badgeObserver?.observe(player);
+        if (badge) {
+          badge.addEventListener("transitionend", measure);
+          badge.addEventListener("transitioncancel", measure);
+          resize?.observe(badge);
+        }
+        if (group) resize?.observe(group);
+        resize?.observe(player);
+        measure();
+      } else if (records?.some(record => record.target === badge || record.target === surface)) {
         measure();
       }
     };
@@ -574,10 +607,10 @@ export class RingViewNativeCameraAdapter extends LitElement {
   }
 
   private unwatchControls(): void {
-    this.badgeObserver?.disconnect();
-    this.badgeObserver = undefined;
     this.controlsObserver?.disconnect();
     this.controlsObserver = undefined;
+    this.releaseBadgeLayout?.();
+    this.releaseBadgeLayout = undefined;
     this.controlsPlayer = undefined;
     this.setControlsHidden(false);
   }
