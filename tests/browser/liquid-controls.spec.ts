@@ -330,6 +330,22 @@ test("keeps portrait, landscape, and desktop controls in distinct stable zones",
   }
 });
 
+// The hit target extends 3 px beyond the visible face. On labeled
+// narrow cards the full hit target must also clear the audio controls.
+async function expectVisitorInset(dock: Locator, cardBottom: number, transport: boolean) {
+  for (const selector of [".talk-action", ".door-action"]) {
+    const button = dock.locator(selector);
+    const box = (await button.boundingBox())!;
+    const face = await pseudoStyle(button, "::before");
+    const inset = parseFloat(face.bottom!);
+    expect(box.height).toBe(48);
+    expect(box.height - parseFloat(face.top!) - inset).toBe(42);
+    const targetGap = cardBottom - box.y - box.height;
+    expect(targetGap).toBe(transport ? 48 : 5);
+    expect(targetGap + inset).toBe(transport ? 51 : 8);
+  }
+}
+
 test("anchors dashboard visitor actions to the bottom of a short card", async ({
   page,
 }) => {
@@ -342,8 +358,8 @@ test("anchors dashboard visitor actions to the bottom of a short card", async ({
   const dock = card.locator(".visitor-action-dock");
   // The demo card can extend below the viewport. Exercise the actual
   // container dimensions, including both sides of the transport cutoff.
-  for (const [width, height, bottom] of [
-    [423, 184, 8], [333, 219, 8], [333, 220, 48], [333, 333, 48], [460, 333, 8],
+  for (const [width, height, transport] of [
+    [423, 184, false], [333, 219, false], [333, 220, true], [333, 333, true], [460, 333, false],
   ] as const) {
     await card.evaluate((el, size) => {
       el.style.width = size.width + "px";
@@ -353,7 +369,7 @@ test("anchors dashboard visitor actions to the bottom of a short card", async ({
     if (!cardBox || !dockBox) throw new Error("Dashboard visitor geometry unavailable");
     expect(cardBox.height).toBe(height);
     expect(cardBox.width).toBe(width);
-    expect(cardBox.y + cardBox.height - (dockBox.y + dockBox.height)).toBe(bottom);
+    await expectVisitorInset(dock, cardBox.y + cardBox.height, transport);
   }
 });
 
@@ -619,6 +635,6 @@ test("uses compact icon-only visitor actions across viewer layouts and the dashb
   await expect(card.locator(".talk-action span")).toHaveCount(0);
   await expect(card.locator(".door-action-copy")).toHaveCount(0);
   expect(dockBox.width).toBe(98);
-  expect(cardBox.y + cardBox.height - (dockBox.y + dockBox.height)).toBe(8);
+  await expectVisitorInset(dock, cardBox.y + cardBox.height, false);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(423);
 });
