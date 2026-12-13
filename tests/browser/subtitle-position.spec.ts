@@ -22,7 +22,8 @@ for (const inline of [true, false]) {
     });
     const recording = await measure();
     if (inline) {
-      expect(recording.gap).toBe(3);
+      expect(recording.gap).toBe(2);
+      expect(recording.height + recording.gap + recording.badgeHeight).toBe(42);
       expect(recording.left + 9).toBe(recording.x);
     } else {
       const frame = (await dialog.locator(".media-frame").boundingBox())!;

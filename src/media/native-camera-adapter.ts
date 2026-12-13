@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing, type PropertyValues } from "lit";
+import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
 import type { HassEntity, HomeAssistant } from "../types";
@@ -102,7 +102,6 @@ export class RingViewNativeCameraAdapter extends LitElement {
   `;
 
   @property({ attribute: false }) public expandedLive = false;
-  @property({ attribute: false }) public pinStatusBadge = false;
   private useViewer = false;
   @property({ attribute: false }) public persistentLive = false;
   private live?: InlineLive;
@@ -265,7 +264,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
       // HA owns the viewport, gestures, status and media controls. Its single
       // stream still feeds our hold-to-talk and PiP lifecycle.
       return keyed(this.streamGeneration, html`
-        <ha-camera-player fill ?data-ring-view-visitor=${this.pinStatusBadge}
+        <ha-camera-player fill
           .stateObj=${this.stateObj}
           .allowExoPlayer=${this.allowExoPlayer}
           @camera-stream-status-changed=${this.handleViewerStatus}
@@ -476,10 +475,8 @@ export class RingViewNativeCameraAdapter extends LitElement {
     this.dispatchEvent(new Event("native-live-resume"));
   };
 
-  protected updated(changed: PropertyValues): void {
+  protected updated(): void {
     if (!this.isConnected) return;
-    // A badge-only update needs no new stream inspection or event binding.
-    if (this.controlsPlayer && changed.size === 1 && changed.has("pinStatusBadge")) return;
     const root = this.persistentLive && !this.useLocalPlayer && applicationRoot();
     if (root && this.renderRoot.querySelector("video")) {
       this.attachLive(root);
@@ -522,6 +519,15 @@ export class RingViewNativeCameraAdapter extends LitElement {
     this.requestUpdate();
   }
 
+  // A reactive property would reassign stateObj on every pointer crossing.
+  // Some players rebuild the stream on that setter, losing the active mic.
+  private badgePinned = false;
+  public set pinStatusBadge(pinned: boolean) {
+    if (this.badgePinned === pinned) return;
+    this.badgePinned = pinned;
+    this.controlsPlayer?.toggleAttribute("data-ring-view-visitor", pinned);
+  }
+
   // HA owns visibility and timing. Its badge can stay visible while the
   // controls are idle (connecting, disconnected or unavailable).
   private watchControls(player: HTMLElement): void {
@@ -530,6 +536,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
     const root = player.shadowRoot;
     if (!root) return;
     this.controlsPlayer = player;
+    player.toggleAttribute("data-ring-view-visitor", this.badgePinned);
 
     // Frontend 20261125.5 centers the badge in the growing minimap row.
     // The visitor dock is outside HA's hover region. Keep only the real
@@ -558,7 +565,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
       const frame = this.getBoundingClientRect();
       // Reserve space as soon as the badge starts appearing and until it
       // finishes fading. Opacity changes alone never fire ResizeObserver.
-      const visible = this.pinStatusBadge || badge.classList.contains("visible")
+      const visible = this.badgePinned || badge.classList.contains("visible")
         || getComputedStyle(badge).opacity !== "0";
       const end = (visible ? bounds.right + 6 : bounds.left) - frame.left;
       const controls = group?.getBoundingClientRect();
@@ -577,6 +584,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
     };
     this.releaseBadgeLayout = () => {
       detach();
+      player.removeAttribute("data-ring-view-visitor");
       alignment.remove();
     };
     const sync = (records?: MutationRecord[]) => {

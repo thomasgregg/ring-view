@@ -1381,7 +1381,8 @@ export const dialogStyles = css`
   :host([inline]) .header-copy .camera-identity:has(h2 + .media-badge) {
     margin-block-start: max(0px, (var(--ring-view-control-size) - 42px) / 2);
     height: 42px;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: 16px auto;
+    align-content: space-between;
   }
   :host([inline]) .header-copy .camera-identity:has(.media-badge) h2 {
     font-size: 14px;

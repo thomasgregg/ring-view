@@ -3769,7 +3769,8 @@ const ki = V`
   :host([inline]) .header-copy .camera-identity:has(h2 + .media-badge) {
     margin-block-start: max(0px, (var(--ring-view-control-size) - 42px) / 2);
     height: 42px;
-    grid-template-rows: 1fr auto;
+    grid-template-rows: 16px auto;
+    align-content: space-between;
   }
   :host([inline]) .header-copy .camera-identity:has(.media-badge) h2 {
     font-size: 14px;
@@ -4445,7 +4446,7 @@ async function yt() {
 }
 let x = class extends M {
   constructor() {
-    super(...arguments), this.expandedLive = !1, this.pinStatusBadge = !1, this.useViewer = !1, this.persistentLive = !1, this.useLocalPlayer = !1, this.controls = !0, this.muted = !0, this.allowExoPlayer = !0, this.fitMode = "cover", this.passiveSurface = !1, this.nativeTalkback = !1, this.streamGeneration = 0, this.holding = !1, this.nativeCapability = !0, this.releaseGeneration = 0, this.nativeAvailable = !!customElements.get(ee), this.controlsHidden = !1, this.observedMedia = /* @__PURE__ */ new Set(), this.handledStreamEvents = /* @__PURE__ */ new WeakSet(), this.ready = !1, this.observeRestart = (e) => {
+    super(...arguments), this.expandedLive = !1, this.useViewer = !1, this.persistentLive = !1, this.useLocalPlayer = !1, this.controls = !0, this.muted = !0, this.allowExoPlayer = !0, this.fitMode = "cover", this.passiveSurface = !1, this.nativeTalkback = !1, this.streamGeneration = 0, this.holding = !1, this.nativeCapability = !0, this.releaseGeneration = 0, this.nativeAvailable = !!customElements.get(ee), this.controlsHidden = !1, this.observedMedia = /* @__PURE__ */ new Set(), this.handledStreamEvents = /* @__PURE__ */ new WeakSet(), this.ready = !1, this.observeRestart = (e) => {
       const t = e.currentTarget;
       !this.ready || !(t instanceof HTMLVideoElement) || t !== this.pictureSource?.video || (e.type === "emptied" ? t.readyState < HTMLMediaElement.HAVE_CURRENT_DATA && (this.streamType === "web_rtc" || t === this.lastVideo && this.lastVideoSource) && this.setVideoRestarting(t) : t === this.restartingVideo && !t.error && t.videoWidth > 0 && t.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && this.setVideoRestarting());
     }, this.notifyVideoChange = () => {
@@ -4479,7 +4480,7 @@ let x = class extends M {
       typeof t.toggleMicrophone != "function" || !t.microphoneState || !this.isConnected || !t.isConnected || (this.microphone = t, (!this.holding || document.hidden) && this.micInUse() && this.stopTalking(), this.reportTalkback());
     }, this.handleDisconnect = () => {
       this.stopTalking(), this.dispatchEvent(new Event("native-live-resume"));
-    }, this.unobserveMedia = (e) => {
+    }, this.badgePinned = !1, this.unobserveMedia = (e) => {
       if (e instanceof HTMLVideoElement)
         for (const t of jt)
           e.removeEventListener(t, this.observeRestart);
@@ -4564,7 +4565,7 @@ let x = class extends M {
         .muted=${this.muted} ?controls=${this.controls}
         @click=${this.handleSurfaceClick}
         @loadeddata=${this.displayReady} @playing=${this.displayReady} @resize=${this.displayReady}></video>` : this.useViewer ? He(this.streamGeneration, h`
-        <ha-camera-player fill ?data-ring-view-visitor=${this.pinStatusBadge}
+        <ha-camera-player fill
           .stateObj=${this.stateObj}
           .allowExoPlayer=${this.allowExoPlayer}
           @camera-stream-status-changed=${this.handleViewerStatus}
@@ -4657,25 +4658,25 @@ let x = class extends M {
   unwatchConnection() {
     this.watchedConnection?.removeEventListener?.("disconnected", this.handleDisconnect), this.watchedConnection = void 0;
   }
-  updated(e) {
-    if (!this.isConnected || this.controlsPlayer && e.size === 1 && e.has("pinStatusBadge")) return;
-    const t = this.persistentLive && !this.useLocalPlayer && Ot();
-    if (t && this.renderRoot.querySelector("video")) {
-      this.attachLive(t);
+  updated() {
+    if (!this.isConnected) return;
+    const e = this.persistentLive && !this.useLocalPlayer && Ot();
+    if (e && this.renderRoot.querySelector("video")) {
+      this.attachLive(e);
       return;
     }
     if (this.live && this.releaseLive(), this.nativeTalkback && this.connection !== this.watchedConnection) {
-      const n = !!this.watchedConnection;
-      this.unwatchConnection(), this.watchedConnection = this.connection, this.connection?.addEventListener?.("disconnected", this.handleDisconnect), (n || this.connection?.connected === !1) && this.handleDisconnect();
+      const i = !!this.watchedConnection;
+      this.unwatchConnection(), this.watchedConnection = this.connection, this.connection?.addEventListener?.("disconnected", this.handleDisconnect), (i || this.connection?.connected === !1) && this.handleDisconnect();
     }
     if (!this.nativeAvailable) return;
     if (this.useViewer) {
-      const n = this.renderRoot.querySelector("ha-camera-player");
-      n && this.bindViewer(n);
+      const i = this.renderRoot.querySelector("ha-camera-player");
+      i && this.bindViewer(i);
       return;
     }
-    const i = this.renderRoot.querySelector(ee);
-    i && this.attachEventListeners(i);
+    const t = this.renderRoot.querySelector(ee);
+    t && this.attachEventListeners(t);
   }
   async bindViewer(e) {
     if (await e.updateComplete, !this.isConnected || e !== this.renderRoot.querySelector("ha-camera-player")) return;
@@ -4686,6 +4687,9 @@ let x = class extends M {
     }
     this.stopTalking(), this.unwatchControls(), this.useViewer = !1, this.dispatchEvent(new CustomEvent("native-viewer", { detail: !1 })), this.requestUpdate();
   }
+  set pinStatusBadge(e) {
+    this.badgePinned !== e && (this.badgePinned = e, this.controlsPlayer?.toggleAttribute("data-ring-view-visitor", e));
+  }
   // HA owns visibility and timing. Its badge can stay visible while the
   // controls are idle (connecting, disconnected or unavailable).
   watchControls(e) {
@@ -4693,7 +4697,7 @@ let x = class extends M {
     this.unwatchControls();
     const t = e.shadowRoot;
     if (!t) return;
-    this.controlsPlayer = e;
+    this.controlsPlayer = e, e.toggleAttribute("data-ring-view-visitor", this.badgePinned);
     const i = document.createElement("style");
     i.textContent = `
       .player > .overlay > .row:first-child > ha-camera-stream-badge {
@@ -4712,7 +4716,7 @@ let x = class extends M {
         this.dispatchEvent(new CustomEvent("native-badge-layout", { detail: null }));
         return;
       }
-      const u = this.getBoundingClientRect(), m = this.pinStatusBadge || n.classList.contains("visible") || getComputedStyle(n).opacity !== "0", b = (m ? p.right + 6 : p.left) - u.left, w = r?.getBoundingClientRect(), A = !m && this.controlsHidden ? u.right : w?.left ?? u.right;
+      const u = this.getBoundingClientRect(), m = this.badgePinned || n.classList.contains("visible") || getComputedStyle(n).opacity !== "0", b = (m ? p.right + 6 : p.left) - u.left, w = r?.getBoundingClientRect(), A = !m && this.controlsHidden ? u.right : w?.left ?? u.right;
       this.dispatchEvent(new CustomEvent("native-badge-layout", {
         detail: {
           end: b,
@@ -4725,7 +4729,7 @@ let x = class extends M {
       s?.disconnect(), n?.removeEventListener("transitionend", o), n?.removeEventListener("transitioncancel", o);
     };
     this.releaseBadgeLayout = () => {
-      c(), i.remove();
+      c(), e.removeAttribute("data-ring-view-visitor"), i.remove();
     };
     const l = (p) => {
       if (this.controlsPlayer !== e || !e.isConnected) return;
@@ -4912,9 +4916,6 @@ x.styles = V`
 R([
   _({ attribute: !1 })
 ], x.prototype, "expandedLive", 2);
-R([
-  _({ attribute: !1 })
-], x.prototype, "pinStatusBadge", 2);
 R([
   _({ attribute: !1 })
 ], x.prototype, "persistentLive", 2);

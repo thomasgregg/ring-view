@@ -56,6 +56,25 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("pins the native status without reassigning the camera or disturbing the microphone", async () => {
+  const { dialog, adapter, player } = await start();
+  const camera = vi.fn();
+  Object.defineProperty(player!, "stateObj", { set: camera });
+  const dock = dialog.shadowRoot!.querySelector(".visitor-controls")!;
+  for (const type of ["pointerenter", "pointerleave", "pointerenter"]) {
+    dock.dispatchEvent(Object.assign(new Event(type), { pointerType: "mouse" }));
+    await dialog.updateComplete;
+    await adapter.updateComplete;
+    expect(player!.hasAttribute("data-ring-view-visitor")).toBe(type === "pointerenter");
+  }
+  expect(camera).not.toHaveBeenCalled();
+  expect(player!.mic.microphoneState).toBe("off");
+  expect(TestCameraStream.active).toBe(1);
+  dialog.close();
+  await dialog.updateComplete;
+  expect(player!.hasAttribute("data-ring-view-visitor")).toBe(false);
+});
+
 it("limits badge alignment to the embedded player and cleans it up on close", async () => {
   const { dialog, player } = await start();
   const alignment = () => Array.from(player!.shadowRoot!.querySelectorAll("style"))
