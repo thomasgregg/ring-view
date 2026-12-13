@@ -21,6 +21,11 @@ trace snapshots) can grant simulated user activation. The attached proof records
 no activation at startup, playback, or after the moving frames; other recovery
 tests retain normal failure traces.
 
+## Viewer beta 7
+
+- Compare dashboard and expanded buttons against the [camera player](https://github.com/home-assistant/frontend/blob/20261125.5/src/components/camera/ha-camera-player.ts), [icon button](https://github.com/home-assistant/frontend/blob/20261125.5/src/components/ha-icon-button.ts) and [neutral button](https://github.com/home-assistant/frontend/blob/20261125.5/src/components/ha-button.ts) from HA Core 2026.12.2. Check the 42 px surface, 22 px glyph, rim and blur. At default spacing, measure 8 px between painted edges.
+- Check 319, 320, 333, 343 and 344 px dashboard widths with English, German and French. Verify 12 px of clearance inside each end of the rim when labels are shown. Check keyboard focus, touch without hover, a stationary pointer, moving off the button, disabled controls and simulated holds. Active Talk and door progress must retain their own colors.
+
 ## Viewer beta 6
 
 - Verify the separate name and badge on passive and interactive cards, short cards, and 330–390 px square cards. Check that Connecting, Live and Talking share a fixed origin. With all utilities present, confirm the switch remains centered on square cards and PiP below Expand stays clear of door controls.

@@ -2,6 +2,11 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.7] - 2026-12-13
+
+- Keep the same end padding on labeled Talk and door buttons in narrow dashboard columns and expanded view. Measure spacing from the visible edges.
+- Use one camera surface for the visitor actions, dashboard camera buttons and expanded recording PiP. Match HA’s hover highlight and themed press without shrinking the button. Preserve the larger touch targets, focus indication and hold feedback.
+
 ## [0.16.0-beta.6] - 2026-12-13
 
 ### Viewer beta 6

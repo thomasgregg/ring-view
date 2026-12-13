@@ -509,7 +509,7 @@ export class RingViewDialog extends LitElement {
   private renderRecordingTrigger() {
     if (!this.recordingSnapshots) return nothing;
     const label = localize(this.hass, "snapshot.options");
-    return html`<button class="icon-button chrome-action more snapshot-camera" type="button"
+    return html`<button class="icon-button camera-control more snapshot-camera" type="button"
       aria-haspopup="menu" aria-expanded=${String(this.menuOpen)}
       aria-controls="viewer-menu" aria-label=${label} title=${label}
       @click=${this.toggleMenu} @keydown=${this.handleMenuTrigger}>
@@ -743,7 +743,11 @@ export class RingViewDialog extends LitElement {
     return html`
       <button
         type="button"
-        class=${inMenu ? "pip-action" : "icon-button chrome-action pip-action"}
+        class=${classMap({
+          "pip-action": true,
+          "icon-button": !inMenu,
+          "camera-control": !inMenu && (this.inline || this.mode === "last_recording"),
+        })}
         role=${inMenu ? "menuitem" : nothing}
         title=${label}
         aria-label=${label}
@@ -892,7 +896,7 @@ export class RingViewDialog extends LitElement {
                     </div>
                   `
                 : nothing}
-              <button class="icon-button chrome-action expand" type="button"
+              <button class="icon-button camera-control expand" type="button"
                 aria-label=${localize(this.hass, "viewer.expand_aria")}
                 title=${localize(this.hass, "viewer.expand_aria")} @click=${this.expand}>
                 ${this.icon(mdiFullscreen)}
@@ -1050,6 +1054,7 @@ export class RingViewDialog extends LitElement {
       <button
         class=${classMap({
           "icon-button": this.inline,
+          "camera-control": this.inline,
           "snapshot-action": true,
           "snapshot-camera": icon === mdiCameraOutline,
           working,
@@ -1318,6 +1323,7 @@ export class RingViewDialog extends LitElement {
                 <button
                   class=${classMap({
                     "visitor-action": true,
+                    "camera-control": true,
                     "talk-action": true,
                     active: this.talkbackTalking,
                   })}
@@ -1345,6 +1351,7 @@ export class RingViewDialog extends LitElement {
                 <button
                   class=${classMap({
                     "visitor-action": true,
+                    "camera-control": true,
                     "door-action": true,
                     "contact-open": contactOpen,
                     "contact-unknown": contactUnknown,

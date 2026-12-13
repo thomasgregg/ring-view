@@ -498,12 +498,7 @@ export const dialogStyles = css`
     transition: color 140ms ease, opacity 140ms ease;
   }
 
-  .snapshot-action,
-  .chrome-action {
-    background: var(--ring-view-control-surface);
-  }
-
-  .icon-button::before,
+  .viewer-header .icon-button::before,
   .mode-button::before {
     content: "";
     position: absolute;
@@ -521,28 +516,20 @@ export const dialogStyles = css`
     z-index: 1;
   }
 
-  .icon-button:hover:not(:disabled)::before,
-  .mode-button:hover::before {
-    background: rgba(255, 255, 255, 0.13);
+  @media (hover: hover) {
+    .mode-button:hover:where(:enabled:not([aria-selected="true"]))::before {
+      background: color-mix(in srgb, currentColor 10%, transparent);
+    }
   }
 
-  .icon-button:active:not(:disabled)::before,
+  .viewer-header .icon-button:active::before,
   .mode-button:active::before {
-    background: rgba(255, 255, 255, 0.18);
-    transform: scale(0.92);
+    background: var(--ha-color-fill-neutral-normal-active, rgba(255, 255, 255, 0.18));
   }
 
   .icon-button:disabled {
     color: rgba(255, 255, 255, 0.38);
     cursor: default;
-  }
-
-  .icon-button:disabled:hover:not(.chrome-action) {
-    background: transparent;
-  }
-
-  .icon-button:disabled::before {
-    background: transparent;
   }
 
   .snapshot-action.working svg {
@@ -631,14 +618,8 @@ export const dialogStyles = css`
     background: transparent;
   }
 
-  .mode-button[aria-selected="true"]::before,
-  .icon-button.pip-action[aria-pressed="true"]::before {
+  .mode-button[aria-selected="true"]::before {
     background: rgba(255, 255, 255, 0.17);
-  }
-
-  .mode-button[aria-selected="true"]:hover::before,
-  .icon-button.pip-action[aria-pressed="true"]:hover::before {
-    background: rgba(255, 255, 255, 0.22);
   }
 
   .mode-button.live[aria-selected="true"] {
@@ -743,7 +724,7 @@ export const dialogStyles = css`
     max-width: 100%;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: max(2px, calc(var(--ha-space-2, 8px) - 6px));
     padding: 0;
     overflow: visible;
     border: 0;
@@ -764,14 +745,13 @@ export const dialogStyles = css`
     align-items: center;
     justify-content: center;
     --action-gap: 8px;
-    --action-icon-size: 23px;
     gap: var(--action-gap);
     padding: 0 16px;
     overflow: hidden;
     border: 0;
     border-radius: 999px;
     color: #fff;
-    background-color: var(--ring-view-control-surface);
+    background: transparent;
     font-size: 15px;
     font-weight: 600;
     line-height: 20px;
@@ -783,16 +763,6 @@ export const dialogStyles = css`
     -webkit-tap-highlight-color: transparent;
     pointer-events: auto;
     transition: color 140ms ease, opacity 140ms ease, transform 100ms ease;
-  }
-
-  .visitor-action::before {
-    content: "";
-    position: absolute;
-    inset: 4px;
-    z-index: 0;
-    border-radius: calc((var(--ring-view-primary-size) - 8px) / 2);
-    background: transparent;
-    transition: background 140ms ease, box-shadow 140ms ease, transform 100ms ease;
   }
 
   .visitor-action > * {
@@ -807,25 +777,9 @@ export const dialogStyles = css`
     text-overflow: ellipsis;
   }
 
-  .visitor-action:hover:not(:disabled)::before {
-    background: rgba(255, 255, 255, 0.13);
-  }
-
-  .visitor-action:active:not(:disabled)::before {
-    transform: scale(0.97);
-  }
-
-  .door-action:active::before {
-    transform: none;
-  }
-
   .visitor-action:focus-visible {
     z-index: 2;
     outline: none;
-  }
-
-  .visitor-action:focus-visible::before {
-    box-shadow: 0 0 0 3px var(--ring-view-focus-color);
   }
 
   .visitor-action:disabled {
@@ -833,13 +787,7 @@ export const dialogStyles = css`
     cursor: default;
   }
 
-  .visitor-action:disabled::before {
-    background: transparent;
-  }
-
   .visitor-action svg {
-    width: var(--action-icon-size);
-    height: var(--action-icon-size);
     flex: 0 0 auto;
   }
 
@@ -848,7 +796,6 @@ export const dialogStyles = css`
   }
 
   .visitor-action.talk-action.active::before,
-  .visitor-action.talk-action.active:hover::before,
   .visitor-action.door-action.working::before {
     background: var(--ring-view-action-color);
   }
@@ -1035,9 +982,6 @@ export const dialogStyles = css`
 
   .mode-switch,
   .ring-indicator,
-  .snapshot-action,
-  .chrome-action,
-  .visitor-action,
   .action-button {
     background-image: linear-gradient(
       180deg,
@@ -1155,12 +1099,6 @@ export const dialogStyles = css`
 
     .camera-actions {
       display: flex;
-    }
-
-    .header-actions .chrome-action {
-      position: relative;
-      inset: auto;
-      background-color: var(--ring-view-control-surface);
     }
 
     .body {
@@ -1295,9 +1233,8 @@ export const dialogStyles = css`
   @media (forced-colors: active) {
     .mode-switch,
     .ring-indicator,
-    .snapshot-action,
+    .camera-control,
     .chrome-action,
-    .visitor-action,
     .status-note,
     .action-button {
       border: 1px solid ButtonText;
@@ -1331,7 +1268,6 @@ export const dialogStyles = css`
 
     .mode-button[aria-selected="true"]::before,
     .visitor-action.talk-action.active::before,
-    .visitor-action.talk-action.active:hover::before,
     .visitor-action.door-action.working::before,
     .door-action.holding::after {
       background: Highlight;
@@ -1389,6 +1325,7 @@ export const dialogStyles = css`
 
   :host([inline]) .header {
     --ring-view-header-actions-width: var(--ring-view-control-size);
+    --camera-gap: max(2px, calc(var(--ha-space-2, 8px) + 42px - var(--ring-view-control-size)));
     display: grid;
     grid-template-columns:
       minmax(0, 1fr) auto
@@ -1404,13 +1341,13 @@ export const dialogStyles = css`
 
   :host([inline]) .header.camera-actions-one {
     --ring-view-header-actions-width: calc(
-      2 * var(--ring-view-control-size) + 8px
+      2 * var(--ring-view-control-size) + var(--camera-gap)
     );
   }
 
   :host([inline]) .header.camera-actions-two {
     --ring-view-header-actions-width: calc(
-      3 * var(--ring-view-control-size) + 16px
+      3 * var(--ring-view-control-size) + 2 * var(--camera-gap)
     );
   }
 
@@ -1431,19 +1368,14 @@ export const dialogStyles = css`
     width: auto;
     min-height: var(--ring-view-control-size);
     flex-direction: row;
-    gap: 8px;
+    gap: var(--camera-gap);
     background: transparent;
     transform: none;
   }
 
   :host([inline]) .camera-actions {
     display: flex;
-  }
-
-  :host([inline]) .header-actions .expand {
-    position: relative;
-    inset: auto;
-    background-color: var(--ring-view-control-surface);
+    gap: var(--camera-gap);
   }
 
   :host([inline]) h2 {
@@ -1496,11 +1428,11 @@ export const dialogStyles = css`
      action would displace it, put PiP directly below Expand. */
   @container ring-view-inline (320px <= width < 430px) and (height >= 190px) {
     :host([inline]) .header.has-pip.camera-actions-two {
-      --ring-view-header-actions-width: calc(2 * var(--ring-view-control-size) + 8px);
+      --ring-view-header-actions-width: calc(2 * var(--ring-view-control-size) + var(--camera-gap));
     }
     :host([inline]) .header.has-pip.camera-actions-two .camera-actions .pip-action {
       position: absolute;
-      inset: calc(100% + 6px) auto auto calc(100% + 8px);
+      inset: calc(100% + var(--camera-gap)) auto auto calc(100% + var(--camera-gap));
     }
   }
 
@@ -1550,10 +1482,7 @@ export const dialogStyles = css`
     transform: translateY(1px);
   }
 
-  .pip-action svg {
-    width: 22px;
-    height: 22px;
-  }
+  .viewer-header .pip-action svg { width: 22px; height: 22px; }
 
   @media (forced-colors: active) {
     :host .header.has-pip .pip-action[aria-pressed="true"] {
@@ -1593,13 +1522,6 @@ export const dialogStyles = css`
       :host([inline]) .header.has-pip.camera-actions-two {
         --ring-view-control-size: min(48px, calc((100cqw - 36px) / 5));
       }
-    }
-  }
-
-  /* A narrow dashboard column can still use the desktop font size. */
-  @container ring-view-inline (min-width: 320px) and (width < 344px) {
-    :host([inline]) .visitor-action-dock:not(.icon-only) .visitor-action {
-      padding-inline: 10px;
     }
   }
 
@@ -1715,9 +1637,13 @@ export const dialogStyles = css`
   }
 
   .viewer-header .icon-button:disabled { opacity: 0.4; }
-  .viewer-header .icon-button:enabled:hover::before,
-  .viewer-header .more[aria-expanded="true"]::before,
-  .viewer-header .mode-button:hover::before {
+  @media (hover: hover) {
+    .viewer-header .icon-button:enabled:hover::before,
+    .viewer-header .mode-button:hover::before {
+      background: color-mix(in srgb, currentColor 10%, transparent);
+    }
+  }
+  .viewer-header .more[aria-expanded="true"]::before {
     background: color-mix(in srgb, currentColor 9%, transparent);
   }
 
@@ -1802,30 +1728,6 @@ export const dialogStyles = css`
     :host([inline]) .header-copy:has(.status-note) .status-note { top: calc(var(--ring-view-control-size) + 2px); }
   }
 
-  /* Match the HA player surface, preserving 48px hit areas and the
-     original 40px progress fill inside the hairline border. */
-  :host .visitor-action { --action-icon-size: 22px; }
-  @media (forced-colors: none) {
-    :host .visitor-action {
-      background: none;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-    :host .visitor-action::before {
-      inset: 3px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 999px;
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
-    }
-    :host .visitor-action:not(.active, .working, .success, .error, .contact-open)::before {
-      background: rgba(0, 0, 0, 0.45);
-    }
-    :host .visitor-action:enabled:hover:not(.active, .working, .success, .error, .contact-open)::before {
-      background: rgba(0, 0, 0, 0.58);
-    }
-  }
-
   .recording-pip {
     position: absolute;
     z-index: 5;
@@ -1833,9 +1735,27 @@ export const dialogStyles = css`
     right: max(5px, env(safe-area-inset-right));
   }
   .recording-pip .pip-action { width: 48px; height: 48px; }
-  .recording-pip .pip-action svg, :host([inline]) .header-actions .icon-button svg {
-    width: 22px;
-    height: 22px;
+
+  /* HA frontend 20261125.5: ha-camera-player .control, ha-icon-button
+     and plain neutral ha-button. Keep a single real button for pointer
+     capture, accessible labels and holds. Only the painted face is inset. */
+  .camera-control {
+    --camera-inset: 3px;
+    --camera-radius: var(--ha-border-radius-pill, 999px);
+    --camera-highlight: transparent;
+  }
+  .icon-button.camera-control { --camera-inset: max(0px, 50% - 21px); }
+  .icon-button.camera-control, .icon-only .visitor-action {
+    --camera-radius: var(--ha-border-radius-circle, 50%);
+  }
+  .camera-control svg { width: 22px; height: 22px; }
+  .camera-control::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+    inset: var(--camera-inset);
+    border-radius: var(--camera-radius);
   }
   @media (forced-colors: none) {
     :host([inline]) .header .mode-switch {
@@ -1843,33 +1763,43 @@ export const dialogStyles = css`
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
     }
-    :host([inline]) .header .header-actions .icon-button, .recording-pip .icon-button {
-      background: none;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
+    .camera-control:where(:enabled:not(.active, .working, .success, .error, .contact-open)) {
+      color: var(--ha-color-white, #fff);
     }
-    :host([inline]) .header-actions .icon-button::after, .recording-pip .icon-button::after {
-      content: "";
-      position: absolute;
-      inset: max(0px, 50% - 21px);
-      border: 1px solid rgba(255,255,255,0.15);
-      background: rgba(0,0,0,0.45);
-      border-radius: 50%;
+    .camera-control::before {
+      background-color: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      pointer-events: none;
+      /* HA paints hover immediately inside the rim. Only the press layer
+         transitions. An inset shadow keeps it underneath the hold fill. */
+      background-image: linear-gradient(var(--camera-highlight), var(--camera-highlight)), none;
+      background-clip: padding-box, border-box;
     }
-    :host([inline]) .header-actions .icon-button::before, .recording-pip .icon-button::before {
-      z-index: 1;
+    @media (hover: hover) {
+      .camera-control:enabled:hover:not(.active, .working, .success, .error, .contact-open) {
+        --camera-highlight: color-mix(in srgb, currentColor 10%, transparent);
+      }
     }
-    :host([inline]) .header-actions .icon-button > svg, .recording-pip .icon-button > svg { z-index: 2; }
+    @media (prefers-reduced-motion: no-preference) {
+      .camera-control::before {
+        transition: box-shadow var(--ha-animation-duration-fast, 100ms) ease-out;
+      }
+    }
+    .camera-control:enabled:active:not(.active, .working, .success, .error, .contact-open)::before {
+      box-shadow: inset 0 0 0 24px var(--ha-color-fill-neutral-normal-active, rgba(255,255,255,0.18));
+    }
+    .camera-control:focus-visible::before {
+      box-shadow: none;
+      outline: var(--wa-focus-ring, 2px solid var(--primary-color, var(--ring-view-focus-color)));
+      outline-offset: -5px;
+    }
   }
 
   .visitor-controls[data-native] {
     bottom: 58px;
     transition: opacity var(--ha-animation-duration-normal, 200ms) ease-in-out;
   }
-  .visitor-controls[data-native] .visitor-action-dock, :host([inline]) .visitor-action-dock.icon-only { gap: max(2px, calc(var(--ha-space-2, 8px) - 6px)); }
   @container viewer (width >= 320px) {
     .visitor-controls[data-native]:has(.icon-only) {
       bottom: calc(var(--ha-space-2, 8px) - 3px);

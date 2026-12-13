@@ -168,13 +168,17 @@ async function expectLabel(button: Locator, text: string, instruction: string) {
     const left = icon.left - box.left;
     const right = box.right - node.getBoundingClientRect().right;
     const style = getComputedStyle(control);
+    const face = getComputedStyle(control, "::before");
+    const inset = parseFloat(face.left) + parseFloat(face.borderLeftWidth);
     return {
+      clearance: Math.min(left, right) - inset,
       overflow: node.scrollWidth - node.clientWidth,
       imbalance: Math.abs(left - right),
       extraSpace: left + right - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
       padding: [style.paddingLeft, style.paddingRight],
     };
   });
+  expect(layout.clearance, text).toBeGreaterThanOrEqual(11.9);
   expect(layout.overflow, text).toBeLessThanOrEqual(0);
   expect(layout.imbalance, text).toBeLessThanOrEqual(1);
   expect(layout.padding[0]).toBe(layout.padding[1]);
@@ -286,7 +290,7 @@ for (const [language, talk, open, unlock, requesting, release] of [
     });
     const button = card.locator(".talk-action");
     const door = card.locator(".door-action");
-    for (const width of [371, 334, 333, 320, 319]) {
+    for (const width of [371, 344, 343, 334, 333, 320, 319]) {
       await page.locator("#card-root").evaluate((el, w) => {
         el.style.width = `${w}px`;
         el.style.height = "280px";
@@ -443,4 +447,54 @@ test("native idle hides hit areas, leaves holds intact and cannot trigger the do
   await expect(dock).toHaveCSS("opacity", "1");
   await page.mouse.up();
   expect(await page.evaluate(() => window.demoDoorCalls ?? [])).toHaveLength(0);
+});
+
+test("camera controls share HA's inner hover layer, hit geometry and neutral press", async ({ page }) => {
+  await page.goto("/demo/?dashboard=interactive&dashboard_start=live&two_way_audio=1&door=1&dashboard_door=1&door_action=open&snapshot_button=1");
+  const card = page.locator("ring-view");
+  await page.locator("#card-root").evaluate(el => {
+    el.style.cssText = "width:333px;height:333px;--ha-color-fill-neutral-normal-active:rgb(8, 24, 48)";
+  });
+  const player = card.locator("ring-view-ring-webrtc-player");
+  await player.evaluate(el => {
+    el.dispatchEvent(new CustomEvent("ring-webrtc-ready"));
+    el.dispatchEvent(new CustomEvent("ring-talkback-state", {
+      detail: { ready: true, requesting: false, talking: false },
+    }));
+  });
+  const canHover = await page.evaluate(() => matchMedia("(hover: hover)").matches);
+  const surface = (button: Locator) => button.evaluate(el => {
+    const css = getComputedStyle(el, "::before");
+    return {
+      diameter: el.getBoundingClientRect().height - parseFloat(css.top) - parseFloat(css.bottom),
+      rim: css.borderTopColor, fill: css.backgroundColor, transform: css.transform,
+      highlighted: css.backgroundImage.includes("0.1"), press: css.boxShadow,
+    };
+  });
+  const talk = card.locator(".talk-action");
+  const door = card.locator(".door-action");
+  await expectLabel(talk, "Talk", "Hold to talk");
+  await expectLabel(door, "Open", "Hold to open");
+  for (const button of [talk, door, card.locator(".expand"), card.locator(".snapshot-action")]) {
+    await expect(button).toBeEnabled();
+    const before = await button.boundingBox();
+    await button.hover();
+    expect(await surface(button)).toMatchObject({
+      diameter: 42, rim: "rgba(255, 255, 255, 0.15)", fill: "rgba(0, 0, 0, 0.45)",
+      highlighted: canHover, transform: "none",
+    });
+    expect(await button.boundingBox()).toEqual(before);
+  }
+  // Exercise press feedback on a non-actuating control. Release off the target.
+  const expand = card.locator(".expand");
+  await expand.hover();
+  await page.mouse.down();
+  try {
+    await expect.poll(async () => (await surface(expand)).press).toContain("rgb(8, 24, 48)");
+    expect((await surface(expand)).transform).toBe("none");
+  } finally {
+    await page.mouse.move(0, 0);
+    await page.mouse.up();
+  }
+  expect((await surface(expand)).highlighted).toBe(false);
 });

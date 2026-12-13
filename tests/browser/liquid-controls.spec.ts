@@ -60,7 +60,7 @@ test("uses separate utility surfaces and always keeps dashboard enlarge", async 
     await expect(rail).toHaveCSS("box-shadow", "none");
   }
   for (const control of [snapshot, enlarge]) {
-    const face = await pseudoStyle(control, "::after");
+    const face = await pseudoStyle(control, "::before");
     expect(face.backgroundColor).toBe("rgba(0, 0, 0, 0.45)");
     expect(parseFloat(face.top!)).toBe((expectedSize - 42) / 2);
     await expect(control.locator("svg")).toHaveCSS("width", "22px");
@@ -81,7 +81,7 @@ test("uses separate utility surfaces and always keeps dashboard enlarge", async 
   }
   expect(enlargeBox.x).toBeGreaterThan(cardBox.x + cardBox.width / 2);
   expect(enlargeBox.y - cardBox.y).toBeLessThanOrEqual(16);
-  expect(Math.abs(snapshotBox.x + snapshotBox.width + 8 - enlargeBox.x))
+  expect(Math.abs(snapshotBox.x + 42 + 8 - enlargeBox.x))
     .toBeLessThanOrEqual(1);
 
   await enlarge.click();
@@ -114,9 +114,8 @@ test("keeps selected, hover, and keyboard focus states inside their hit targets"
   await expect(live).toHaveCSS("border-top-width", "0px");
 
   await recording.hover();
-  await page.waitForTimeout(180);
-  expect((await pseudoStyle(recording, "::before")).backgroundColor)
-    .toBe("rgba(255, 255, 255, 0.13)");
+  await expect.poll(async () => (await pseudoStyle(recording, "::before")).backgroundColor)
+    .toMatch(/^(rgba\(255, 255, 255, 0.1\)|color\(srgb 1 1 1 \/ 0.1\))$/);
   await recording.click();
   await page.waitForTimeout(180);
   expect((await pseudoStyle(recording, "::before")).boxShadow).toBe("none");
@@ -516,7 +515,7 @@ test("retains accessible touch targets at an exceptionally narrow width", async 
   expect(talkBox.height).toBe(48);
   expect(doorBox.width).toBe(48);
   expect(doorBox.height).toBe(48);
-  expect(dockBox.width).toBe(104);
+  expect(dockBox.width).toBe(98);
   expect(dockBox.x).toBeGreaterThanOrEqual(8);
   expect(dockBox.x + dockBox.width).toBeLessThanOrEqual(272);
   await expect(talk.locator("span")).toHaveCSS("display", "none");
@@ -572,8 +571,8 @@ test("uses compact icon-only visitor actions across viewer layouts and the dashb
     expect(talkBox.height).toBe(48);
     expect(doorBox.width).toBe(48);
     expect(doorBox.height).toBe(48);
-    expect(dockBox.width).toBe(104);
-    expect(doorBox.x - (talkBox.x + talkBox.width)).toBe(8);
+    expect(dockBox.width).toBe(98);
+    expect(doorBox.x - (talkBox.x + talkBox.width) + 6).toBe(8);
     expect(dockBox.x).toBeGreaterThanOrEqual(8);
     expect(dockBox.x + dockBox.width).toBeLessThanOrEqual(viewport.width - 8);
     expect(dockBox.y + dockBox.height).toBeLessThanOrEqual(viewport.height);

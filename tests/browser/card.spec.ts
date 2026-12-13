@@ -490,14 +490,14 @@ test("keeps the inline action dock consistently sized across card widths", async
   expect(narrow.labelDisplay).toBe("none");
   expect(narrow.talkWidth).toBe(48);
   expect(narrow.doorWidth).toBe(48);
-  expect(narrow.dockWidth).toBe(104);
-  expect(narrow.gap).toBe(8);
+  expect(narrow.dockWidth).toBe(98);
+  expect(narrow.gap + 6).toBe(8);
   expect(compact.labelDisplay).not.toBe("none");
   expect(compact.talkWidth).toBeGreaterThan(48);
   expect(compact.doorWidth).toBeGreaterThan(48);
-  expect(compact.dockWidth).toBeCloseTo(compact.talkWidth + compact.doorWidth + 8, 0);
+  expect(compact.dockWidth).toBeCloseTo(compact.talkWidth + compact.doorWidth + 2, 0);
   expect(compact.dockWidth).toBeLessThanOrEqual(360);
-  expect(compact.gap).toBeCloseTo(8, 0);
+  expect(compact.gap + 6).toBeCloseTo(8, 0);
   expect(compact.height).toBeGreaterThanOrEqual(44);
   expect(roomy.font).toBe(compact.font);
   expect(roomy.height).toBe(compact.height);
@@ -975,12 +975,12 @@ test("renders labelled Talk and door access as independent action pills", async 
     await expect(control).toHaveCSS("padding-left", "16px");
     await expect(control).toHaveCSS("padding-right", "16px");
   }
-  expect(doorBox.x - (talkBox.x + talkBox.width)).toBeCloseTo(8, 0);
+  expect(doorBox.x - (talkBox.x + talkBox.width) + 6).toBeCloseTo(8, 0);
 
   const dockBox = await dock.boundingBox();
   const viewport = page.viewportSize();
   if (!dockBox || !viewport) throw new Error("Action dock geometry unavailable");
-  expect(dockBox.width).toBeCloseTo(talkBox.width + doorBox.width + 8, 0);
+  expect(dockBox.width).toBeCloseTo(talkBox.width + doorBox.width + 2, 0);
   expect(dockBox.x).toBeGreaterThanOrEqual(0);
   expect(dockBox.x + dockBox.width).toBeLessThanOrEqual(viewport.width);
 });
@@ -1793,7 +1793,7 @@ test("keeps name, Live badge, modes, and fullscreen action separate at responsiv
     expect(activityBox.x + activityBox.width).toBeLessThanOrEqual(modeBox.x - 8);
     expect(modeBox.x + modeBox.width).toBeLessThanOrEqual(snapshotBox.x - 8);
     expect(
-      Math.abs(snapshotBox.x + snapshotBox.width + 8 - expandBox.x),
+      Math.abs(snapshotBox.x + 42 + 8 - expandBox.x),
     ).toBeLessThanOrEqual(1);
     expect(expandBox.x + expandBox.width).toBeLessThanOrEqual(
       cardBox.x + cardBox.width,
@@ -1819,9 +1819,9 @@ test("keeps name, Live badge, modes, and fullscreen action separate at responsiv
     throw new Error("Ringing responsive geometry unavailable at 320px");
   }
   expect(modeBox.x + modeBox.width).toBeLessThanOrEqual(bellBox.x - 8);
-  expect(Math.abs(bellBox.x + bellBox.width + 8 - snapshotBox.x))
+  expect(Math.abs(bellBox.x + 42 + 8 - snapshotBox.x))
     .toBeLessThanOrEqual(1);
-  expect(Math.abs(snapshotBox.x + snapshotBox.width + 8 - expandBox.x))
+  expect(Math.abs(snapshotBox.x + 42 + 8 - expandBox.x))
     .toBeLessThanOrEqual(1);
   expect(expandBox.x).toBe(expandBeforeRing.x);
 });

@@ -28,16 +28,11 @@ Tooltips and screen readers give the full instructions for each action.
 | German | Sprechen | Öffnen | Entriegeln |
 | French | Parler | Ouvrir | Déverrouiller |
 
-- In the dashboard and expanded view, icon-only actions use the native player’s 42 px circular surface, thin border, 22 px icon and translucent black background. Each target remains 48 px high. The two circles have an 8 px visual gap in the default native player. Text labels widen the same shape.
+- In the dashboard and expanded view, icon-only actions use the native player’s 42 px circular surface, thin border, 22 px icon and translucent black background. Each target remains 48 px high. The default gap between the visible buttons is 8 px in both views. Text labels widen the same shape.
 - In native expanded Live, moving over the video or tapping it reveals the controls. When the player goes idle, the actions fade with it. Hover, keyboard focus, holding, permission requests, transmission and door operations keep actions visible. The idle controls cannot receive pointer presses. In a narrow viewer the actions move above the audio and fullscreen row.
 - Dashboard, recording and fallback playback keep their controls visible. Location and mode settings still determine which actions are available.
-- Each control owns its complete glass surface and inset interaction state, so
-  hover, keyboard focus, active Talk, and door progress remain clearly
-  associated with the correct action.
-- Each button fits its translated text. Both use 16 pixels of padding on
-  each side, reduced to 10 on dashboard cards 320–343 pixels wide. The Talk
-  label stays the same throughout the hold. The microphone icon and button
-  color change when transmission starts.
+- With a mouse, hovering adds Home Assistant’s 10% highlight inside the rim. Pressing uses the theme’s neutral active color and keeps the button at full size. Touch-only screens skip hover.
+- Both actions keep 16 px of horizontal padding on each side, including on 320–343 px dashboard cards. The inset and border occupy 4 px, leaving 12 px of clear space at each end. The Talk label stays in place when transmission starts.
 - Active Talk and the door confirmation fill use your Home Assistant theme’s
   primary color. Door progress moves from left to right. Green indicates
   success and red indicates an error.

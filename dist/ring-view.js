@@ -18,7 +18,7 @@ let ni = class {
     return this.cssText;
   }
 };
-const qi = (e) => new ni(typeof e == "string" ? e : e + "", void 0, ot), I = (e, ...t) => {
+const qi = (e) => new ni(typeof e == "string" ? e : e + "", void 0, ot), V = (e, ...t) => {
   const i = e.length === 1 ? e[0] : t.reduce((n, r, o) => n + ((s) => {
     if (s._$cssResult$ === !0) return s.cssText;
     if (typeof s == "number") return s;
@@ -1566,7 +1566,7 @@ let me = class extends P {
     this.refreshTimer !== void 0 && (window.clearTimeout(this.refreshTimer), this.refreshTimer = void 0);
   }
 };
-me.styles = I`
+me.styles = V`
     svg {
       width: 15px;
       height: 15px;
@@ -1913,37 +1913,37 @@ function Ve(e) {
 function Zn(e) {
   return oe(e);
 }
-function D(e, t) {
+function I(e, t) {
   return mi(e, t);
 }
 function Yn(e, t, i) {
   const n = t.recording_entity, r = t.snapshot_entity;
-  if (!r) return D(e, t);
+  if (!r) return I(e, t);
   const o = e.states[n], s = e.states[r], d = !w(o), l = !w(s);
   if (d && !l)
-    return D(e, t);
+    return I(e, t);
   if (l && !d) return r;
   if (d && l) {
     const u = Ve(o), p = Ve(s);
     if (u !== void 0 && p !== void 0)
-      return u !== p ? p > u ? r : D(e, t) : t.preview_fallback === "snapshot" ? r : D(e, t);
+      return u !== p ? p > u ? r : I(e, t) : t.preview_fallback === "snapshot" ? r : I(e, t);
     if (i !== void 0)
-      return i === "snapshot" ? r : D(e, t);
+      return i === "snapshot" ? r : I(e, t);
   }
-  return t.preview_fallback === "snapshot" ? r : D(e, t);
+  return t.preview_fallback === "snapshot" ? r : I(e, t);
 }
 function Jn(e, t, i, n) {
   switch (t.preview_source) {
     case "live":
       return t.live_entity;
     case "snapshot":
-      return t.snapshot_entity ?? D(e, t);
+      return t.snapshot_entity ?? I(e, t);
     case "newest":
       return Yn(e, t, n);
     case "default":
-      return i === "live" ? t.live_entity : D(e, t);
+      return i === "live" ? t.live_entity : I(e, t);
     default:
-      return D(e, t);
+      return I(e, t);
   }
 }
 const Xn = "/media/ring-view";
@@ -2396,7 +2396,7 @@ function Vr(e, t) {
     e === "live" ? "common.live" : "common.last_recording"
   );
 }
-const ki = I`
+const ki = V`
   .picture-return, .picture-badge {
     position: absolute;
     display: flex;
@@ -2435,7 +2435,7 @@ const ki = I`
     flex-shrink: 0;
     fill: currentColor;
   }
-`, Ai = I`
+`, Ai = V`
   .header-copy {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -2499,7 +2499,7 @@ const ki = I`
   @media (forced-colors: active) {
     .media-badge { border: 1px solid CanvasText; }
   }
-`, zr = I`
+`, zr = V`
   :host {
     --ring-view-focus-color: rgba(255, 255, 255, 0.92);
     display: block;
@@ -2672,7 +2672,7 @@ const ki = I`
       display: none;
     }
   }
-`, Hr = I`
+`, Hr = V`
   ${ki}
 
   :host([inline]) .dialog[inert] {
@@ -2886,12 +2886,7 @@ const ki = I`
     transition: color 140ms ease, opacity 140ms ease;
   }
 
-  .snapshot-action,
-  .chrome-action {
-    background: var(--ring-view-control-surface);
-  }
-
-  .icon-button::before,
+  .viewer-header .icon-button::before,
   .mode-button::before {
     content: "";
     position: absolute;
@@ -2909,28 +2904,20 @@ const ki = I`
     z-index: 1;
   }
 
-  .icon-button:hover:not(:disabled)::before,
-  .mode-button:hover::before {
-    background: rgba(255, 255, 255, 0.13);
+  @media (hover: hover) {
+    .mode-button:hover:where(:enabled:not([aria-selected="true"]))::before {
+      background: color-mix(in srgb, currentColor 10%, transparent);
+    }
   }
 
-  .icon-button:active:not(:disabled)::before,
+  .viewer-header .icon-button:active::before,
   .mode-button:active::before {
-    background: rgba(255, 255, 255, 0.18);
-    transform: scale(0.92);
+    background: var(--ha-color-fill-neutral-normal-active, rgba(255, 255, 255, 0.18));
   }
 
   .icon-button:disabled {
     color: rgba(255, 255, 255, 0.38);
     cursor: default;
-  }
-
-  .icon-button:disabled:hover:not(.chrome-action) {
-    background: transparent;
-  }
-
-  .icon-button:disabled::before {
-    background: transparent;
   }
 
   .snapshot-action.working svg {
@@ -3019,14 +3006,8 @@ const ki = I`
     background: transparent;
   }
 
-  .mode-button[aria-selected="true"]::before,
-  .icon-button.pip-action[aria-pressed="true"]::before {
+  .mode-button[aria-selected="true"]::before {
     background: rgba(255, 255, 255, 0.17);
-  }
-
-  .mode-button[aria-selected="true"]:hover::before,
-  .icon-button.pip-action[aria-pressed="true"]:hover::before {
-    background: rgba(255, 255, 255, 0.22);
   }
 
   .mode-button.live[aria-selected="true"] {
@@ -3131,7 +3112,7 @@ const ki = I`
     max-width: 100%;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: max(2px, calc(var(--ha-space-2, 8px) - 6px));
     padding: 0;
     overflow: visible;
     border: 0;
@@ -3152,14 +3133,13 @@ const ki = I`
     align-items: center;
     justify-content: center;
     --action-gap: 8px;
-    --action-icon-size: 23px;
     gap: var(--action-gap);
     padding: 0 16px;
     overflow: hidden;
     border: 0;
     border-radius: 999px;
     color: #fff;
-    background-color: var(--ring-view-control-surface);
+    background: transparent;
     font-size: 15px;
     font-weight: 600;
     line-height: 20px;
@@ -3171,16 +3151,6 @@ const ki = I`
     -webkit-tap-highlight-color: transparent;
     pointer-events: auto;
     transition: color 140ms ease, opacity 140ms ease, transform 100ms ease;
-  }
-
-  .visitor-action::before {
-    content: "";
-    position: absolute;
-    inset: 4px;
-    z-index: 0;
-    border-radius: calc((var(--ring-view-primary-size) - 8px) / 2);
-    background: transparent;
-    transition: background 140ms ease, box-shadow 140ms ease, transform 100ms ease;
   }
 
   .visitor-action > * {
@@ -3195,25 +3165,9 @@ const ki = I`
     text-overflow: ellipsis;
   }
 
-  .visitor-action:hover:not(:disabled)::before {
-    background: rgba(255, 255, 255, 0.13);
-  }
-
-  .visitor-action:active:not(:disabled)::before {
-    transform: scale(0.97);
-  }
-
-  .door-action:active::before {
-    transform: none;
-  }
-
   .visitor-action:focus-visible {
     z-index: 2;
     outline: none;
-  }
-
-  .visitor-action:focus-visible::before {
-    box-shadow: 0 0 0 3px var(--ring-view-focus-color);
   }
 
   .visitor-action:disabled {
@@ -3221,13 +3175,7 @@ const ki = I`
     cursor: default;
   }
 
-  .visitor-action:disabled::before {
-    background: transparent;
-  }
-
   .visitor-action svg {
-    width: var(--action-icon-size);
-    height: var(--action-icon-size);
     flex: 0 0 auto;
   }
 
@@ -3236,7 +3184,6 @@ const ki = I`
   }
 
   .visitor-action.talk-action.active::before,
-  .visitor-action.talk-action.active:hover::before,
   .visitor-action.door-action.working::before {
     background: var(--ring-view-action-color);
   }
@@ -3423,9 +3370,6 @@ const ki = I`
 
   .mode-switch,
   .ring-indicator,
-  .snapshot-action,
-  .chrome-action,
-  .visitor-action,
   .action-button {
     background-image: linear-gradient(
       180deg,
@@ -3543,12 +3487,6 @@ const ki = I`
 
     .camera-actions {
       display: flex;
-    }
-
-    .header-actions .chrome-action {
-      position: relative;
-      inset: auto;
-      background-color: var(--ring-view-control-surface);
     }
 
     .body {
@@ -3683,9 +3621,8 @@ const ki = I`
   @media (forced-colors: active) {
     .mode-switch,
     .ring-indicator,
-    .snapshot-action,
+    .camera-control,
     .chrome-action,
-    .visitor-action,
     .status-note,
     .action-button {
       border: 1px solid ButtonText;
@@ -3719,7 +3656,6 @@ const ki = I`
 
     .mode-button[aria-selected="true"]::before,
     .visitor-action.talk-action.active::before,
-    .visitor-action.talk-action.active:hover::before,
     .visitor-action.door-action.working::before,
     .door-action.holding::after {
       background: Highlight;
@@ -3777,6 +3713,7 @@ const ki = I`
 
   :host([inline]) .header {
     --ring-view-header-actions-width: var(--ring-view-control-size);
+    --camera-gap: max(2px, calc(var(--ha-space-2, 8px) + 42px - var(--ring-view-control-size)));
     display: grid;
     grid-template-columns:
       minmax(0, 1fr) auto
@@ -3792,13 +3729,13 @@ const ki = I`
 
   :host([inline]) .header.camera-actions-one {
     --ring-view-header-actions-width: calc(
-      2 * var(--ring-view-control-size) + 8px
+      2 * var(--ring-view-control-size) + var(--camera-gap)
     );
   }
 
   :host([inline]) .header.camera-actions-two {
     --ring-view-header-actions-width: calc(
-      3 * var(--ring-view-control-size) + 16px
+      3 * var(--ring-view-control-size) + 2 * var(--camera-gap)
     );
   }
 
@@ -3819,19 +3756,14 @@ const ki = I`
     width: auto;
     min-height: var(--ring-view-control-size);
     flex-direction: row;
-    gap: 8px;
+    gap: var(--camera-gap);
     background: transparent;
     transform: none;
   }
 
   :host([inline]) .camera-actions {
     display: flex;
-  }
-
-  :host([inline]) .header-actions .expand {
-    position: relative;
-    inset: auto;
-    background-color: var(--ring-view-control-surface);
+    gap: var(--camera-gap);
   }
 
   :host([inline]) h2 {
@@ -3884,11 +3816,11 @@ const ki = I`
      action would displace it, put PiP directly below Expand. */
   @container ring-view-inline (320px <= width < 430px) and (height >= 190px) {
     :host([inline]) .header.has-pip.camera-actions-two {
-      --ring-view-header-actions-width: calc(2 * var(--ring-view-control-size) + 8px);
+      --ring-view-header-actions-width: calc(2 * var(--ring-view-control-size) + var(--camera-gap));
     }
     :host([inline]) .header.has-pip.camera-actions-two .camera-actions .pip-action {
       position: absolute;
-      inset: calc(100% + 6px) auto auto calc(100% + 8px);
+      inset: calc(100% + var(--camera-gap)) auto auto calc(100% + var(--camera-gap));
     }
   }
 
@@ -3938,10 +3870,7 @@ const ki = I`
     transform: translateY(1px);
   }
 
-  .pip-action svg {
-    width: 22px;
-    height: 22px;
-  }
+  .viewer-header .pip-action svg { width: 22px; height: 22px; }
 
   @media (forced-colors: active) {
     :host .header.has-pip .pip-action[aria-pressed="true"] {
@@ -3981,13 +3910,6 @@ const ki = I`
       :host([inline]) .header.has-pip.camera-actions-two {
         --ring-view-control-size: min(48px, calc((100cqw - 36px) / 5));
       }
-    }
-  }
-
-  /* A narrow dashboard column can still use the desktop font size. */
-  @container ring-view-inline (min-width: 320px) and (width < 344px) {
-    :host([inline]) .visitor-action-dock:not(.icon-only) .visitor-action {
-      padding-inline: 10px;
     }
   }
 
@@ -4103,9 +4025,13 @@ const ki = I`
   }
 
   .viewer-header .icon-button:disabled { opacity: 0.4; }
-  .viewer-header .icon-button:enabled:hover::before,
-  .viewer-header .more[aria-expanded="true"]::before,
-  .viewer-header .mode-button:hover::before {
+  @media (hover: hover) {
+    .viewer-header .icon-button:enabled:hover::before,
+    .viewer-header .mode-button:hover::before {
+      background: color-mix(in srgb, currentColor 10%, transparent);
+    }
+  }
+  .viewer-header .more[aria-expanded="true"]::before {
     background: color-mix(in srgb, currentColor 9%, transparent);
   }
 
@@ -4190,30 +4116,6 @@ const ki = I`
     :host([inline]) .header-copy:has(.status-note) .status-note { top: calc(var(--ring-view-control-size) + 2px); }
   }
 
-  /* Match the HA player surface, preserving 48px hit areas and the
-     original 40px progress fill inside the hairline border. */
-  :host .visitor-action { --action-icon-size: 22px; }
-  @media (forced-colors: none) {
-    :host .visitor-action {
-      background: none;
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-    :host .visitor-action::before {
-      inset: 3px;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 999px;
-      -webkit-backdrop-filter: blur(8px);
-      backdrop-filter: blur(8px);
-    }
-    :host .visitor-action:not(.active, .working, .success, .error, .contact-open)::before {
-      background: rgba(0, 0, 0, 0.45);
-    }
-    :host .visitor-action:enabled:hover:not(.active, .working, .success, .error, .contact-open)::before {
-      background: rgba(0, 0, 0, 0.58);
-    }
-  }
-
   .recording-pip {
     position: absolute;
     z-index: 5;
@@ -4221,9 +4123,27 @@ const ki = I`
     right: max(5px, env(safe-area-inset-right));
   }
   .recording-pip .pip-action { width: 48px; height: 48px; }
-  .recording-pip .pip-action svg, :host([inline]) .header-actions .icon-button svg {
-    width: 22px;
-    height: 22px;
+
+  /* HA frontend 20261125.5: ha-camera-player .control, ha-icon-button
+     and plain neutral ha-button. Keep a single real button for pointer
+     capture, accessible labels and holds. Only the painted face is inset. */
+  .camera-control {
+    --camera-inset: 3px;
+    --camera-radius: var(--ha-border-radius-pill, 999px);
+    --camera-highlight: transparent;
+  }
+  .icon-button.camera-control { --camera-inset: max(0px, 50% - 21px); }
+  .icon-button.camera-control, .icon-only .visitor-action {
+    --camera-radius: var(--ha-border-radius-circle, 50%);
+  }
+  .camera-control svg { width: 22px; height: 22px; }
+  .camera-control::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+    inset: var(--camera-inset);
+    border-radius: var(--camera-radius);
   }
   @media (forced-colors: none) {
     :host([inline]) .header .mode-switch {
@@ -4231,33 +4151,43 @@ const ki = I`
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
     }
-    :host([inline]) .header .header-actions .icon-button, .recording-pip .icon-button {
-      background: none;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
+    .camera-control:where(:enabled:not(.active, .working, .success, .error, .contact-open)) {
+      color: var(--ha-color-white, #fff);
     }
-    :host([inline]) .header-actions .icon-button::after, .recording-pip .icon-button::after {
-      content: "";
-      position: absolute;
-      inset: max(0px, 50% - 21px);
-      border: 1px solid rgba(255,255,255,0.15);
-      background: rgba(0,0,0,0.45);
-      border-radius: 50%;
+    .camera-control::before {
+      background-color: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      pointer-events: none;
+      /* HA paints hover immediately inside the rim. Only the press layer
+         transitions. An inset shadow keeps it underneath the hold fill. */
+      background-image: linear-gradient(var(--camera-highlight), var(--camera-highlight)), none;
+      background-clip: padding-box, border-box;
     }
-    :host([inline]) .header-actions .icon-button::before, .recording-pip .icon-button::before {
-      z-index: 1;
+    @media (hover: hover) {
+      .camera-control:enabled:hover:not(.active, .working, .success, .error, .contact-open) {
+        --camera-highlight: color-mix(in srgb, currentColor 10%, transparent);
+      }
     }
-    :host([inline]) .header-actions .icon-button > svg, .recording-pip .icon-button > svg { z-index: 2; }
+    @media (prefers-reduced-motion: no-preference) {
+      .camera-control::before {
+        transition: box-shadow var(--ha-animation-duration-fast, 100ms) ease-out;
+      }
+    }
+    .camera-control:enabled:active:not(.active, .working, .success, .error, .contact-open)::before {
+      box-shadow: inset 0 0 0 24px var(--ha-color-fill-neutral-normal-active, rgba(255,255,255,0.18));
+    }
+    .camera-control:focus-visible::before {
+      box-shadow: none;
+      outline: var(--wa-focus-ring, 2px solid var(--primary-color, var(--ring-view-focus-color)));
+      outline-offset: -5px;
+    }
   }
 
   .visitor-controls[data-native] {
     bottom: 58px;
     transition: opacity var(--ha-animation-duration-normal, 200ms) ease-in-out;
   }
-  .visitor-controls[data-native] .visitor-action-dock, :host([inline]) .visitor-action-dock.icon-only { gap: max(2px, calc(var(--ha-space-2, 8px) - 6px)); }
   @container viewer (width >= 320px) {
     .visitor-controls[data-native]:has(.icon-only) {
       bottom: calc(var(--ha-space-2, 8px) - 3px);
@@ -4373,7 +4303,7 @@ const ki = I`
     .viewer-header .mode-button:focus-visible { outline: 3px solid Highlight; }
     .viewer-header .mode-button[aria-selected="true"]::before { background: Highlight; }
   }
-`, Or = I`
+`, Or = V`
   :host {
     display: block;
     min-width: 0;
@@ -4410,7 +4340,7 @@ function Ur(e, t) {
     } catch {
     }
 }
-const V = lt(class extends ht {
+const D = lt(class extends ht {
   constructor(e) {
     if (super(e), e.type !== di.ATTRIBUTE || e.name !== "class" || e.strings?.length > 2) throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.");
   }
@@ -4466,7 +4396,7 @@ var Wr = Object.defineProperty, Kr = Object.getOwnPropertyDescriptor, R = (e, t,
     (s = e[o]) && (r = (n ? s(t, i, r) : s(r)) || r);
   return n && r && Wr(t, i, r), r;
 };
-const Bt = () => /\b(?:HeadlessChrome|Chrome|Chromium)\//.test(navigator.userAgent), Si = I`
+const Bt = () => /\b(?:HeadlessChrome|Chrome|Chromium)\//.test(navigator.userAgent), Si = V`
   mask-image:
     radial-gradient(circle at 50% calc(50% - 12px), transparent 37px, black 38px),
     linear-gradient(transparent calc(100% - 64px), black calc(100% - 64px));
@@ -4923,7 +4853,7 @@ let A = class extends P {
     );
   }
 };
-A.styles = I`
+A.styles = V`
     :host {
       display: block;
       width: 100%;
@@ -5155,7 +5085,7 @@ let S = class extends P {
       ` : c}
       ${!this.externalControls && i && this.readyDispatched && !this.playbackBlocked ? h`<div class="talkback-controls">
         <button
-          class=${V({ "talk-button": !0, active: e })}
+          class=${D({ "talk-button": !0, active: e })}
           type="button"
           aria-label=${r.full}
           title=${r.full}
@@ -5405,7 +5335,7 @@ let S = class extends P {
     return h`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${e}></path></svg>`;
   }
 };
-S.styles = I`
+S.styles = V`
     :host {
       --action-icon-size: 23px;
       position: absolute;
@@ -6216,7 +6146,7 @@ let g = class extends P {
   renderRecordingTrigger() {
     if (!this.recordingSnapshots) return c;
     const e = a(this.hass, "snapshot.options");
-    return h`<button class="icon-button chrome-action more snapshot-camera" type="button"
+    return h`<button class="icon-button camera-control more snapshot-camera" type="button"
       aria-haspopup="menu" aria-expanded=${String(this.menuOpen)}
       aria-controls="viewer-menu" aria-label=${e} title=${e}
       @click=${this.toggleMenu} @keydown=${this.handleMenuTrigger}>
@@ -6304,7 +6234,11 @@ let g = class extends P {
     return h`
       <button
         type="button"
-        class=${e ? "pip-action" : "icon-button chrome-action pip-action"}
+        class=${D({
+      "pip-action": !0,
+      "icon-button": !e,
+      "camera-control": !e && (this.inline || this.mode === "last_recording")
+    })}
         role=${e ? "menuitem" : c}
         title=${i}
         aria-label=${i}
@@ -6369,7 +6303,7 @@ let g = class extends P {
         <div class="body">
           ${this.renderMedia(d, r)}
           ${this.inline ? h`<header
-            class=${V({
+            class=${D({
       header: !0,
       "has-pip": p,
       "camera-actions-one": m === 1,
@@ -6392,7 +6326,7 @@ let g = class extends P {
                       ${p ? this.renderPictureAction() : c}
                     </div>
                   ` : c}
-              <button class="icon-button chrome-action expand" type="button"
+              <button class="icon-button camera-control expand" type="button"
                 aria-label=${a(this.hass, "viewer.expand_aria")}
                 title=${a(this.hass, "viewer.expand_aria")} @click=${this.expand}>
                 ${this.icon(Di)}
@@ -6504,8 +6438,9 @@ let g = class extends P {
     const e = this.snapshotEntityId(), t = this.hass?.connection?.connected !== !1, i = this.snapshotActionStatus === "working", n = i || !e || !t, r = t ? e ? this.snapshotActionStatus === "working" ? "snapshot.saving" : this.snapshotActionStatus === "success" ? "snapshot.saved" : this.snapshotActionStatus === "error" ? this.snapshotFeedbackMessage ? void 0 : "snapshot.failed" : this.inline ? "snapshot.take" : "snapshot.save_ha" : "snapshot.unavailable" : "snapshot.connection_failed", o = r ? a(this.hass, r) : this.snapshotFeedbackMessage, s = this.snapshotActionStatus === "working" ? At : this.snapshotActionStatus === "success" ? Ne : this.snapshotActionStatus === "error" ? ye : re;
     return h`
       <button
-        class=${V({
+        class=${D({
       "icon-button": this.inline,
+      "camera-control": this.inline,
       "snapshot-action": !0,
       "snapshot-camera": s === re,
       working: i,
@@ -6608,7 +6543,7 @@ let g = class extends P {
         ?data-resume=${this.mediaStatus === "playback-blocked" || this.mediaStatus === "awaiting-resume"}
         ?data-idle=${this.visitorIdle}>
         <div
-          class=${V({
+          class=${D({
       "visitor-action-dock": !0,
       "door-only": e && !t,
       "talk-only": t && !e,
@@ -6619,8 +6554,9 @@ let g = class extends P {
         >
           ${t ? h`
                 <button
-                  class=${V({
+                  class=${D({
       "visitor-action": !0,
+      "camera-control": !0,
       "talk-action": !0,
       active: this.talkbackTalking
     })}
@@ -6644,8 +6580,9 @@ let g = class extends P {
               ` : c}
           ${e ? h`
                 <button
-                  class=${V({
+                  class=${D({
       "visitor-action": !0,
+      "camera-control": !0,
       "door-action": !0,
       "contact-open": s,
       "contact-unknown": d,
@@ -6873,7 +6810,7 @@ let g = class extends P {
                 .defaultPlaybackRate=${1}
                 .playbackRate=${1}
                 .src=${m}
-                class=${V({
+                class=${D({
         "video-fallback": !0,
         pending: this.mediaStatus === "pending"
       })}
@@ -6910,7 +6847,7 @@ let g = class extends P {
       const n = this.shouldShowDoorControl() || this.shouldShowTalkControl();
       return h`
         <div
-          class=${V({
+          class=${D({
         "state-layer": !0,
         "doorbell-alert-layer": !0,
         "with-visitor-controls": n

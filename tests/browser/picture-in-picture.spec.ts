@@ -1,3 +1,4 @@
+import { mdiPictureInPictureBottomRightOutline } from "@mdi/js";
 import { expect, test, type Page } from "@playwright/test";
 
 // Browser layout tests use the same video/event contract on both engines,
@@ -68,8 +69,10 @@ async function checkGeometry(page: Page, snapshot: boolean) {
   expect(result.aligned, JSON.stringify(result)).toBe(true);
   expect(result.titleClear).toBe(true);
   expect(result.gaps.every(g => g >= 0)).toBe(true);
-  expect(result.gaps.at(-1)).toBeCloseTo(8, 0);
-  if (snapshot) expect(result.gaps.at(-2)).toBeCloseTo(8, 0);
+  const inset = (result.sizes[0]! - 42) / 2;
+  for (const gap of result.gaps.slice(snapshot ? -2 : -1)) {
+    expect(gap + 2 * inset).toBeCloseTo(8, 0);
+  }
   for (const glyph of result.glyphs) {
     expect(glyph.dx).toBeLessThanOrEqual(0.51);
     expect(glyph.dy).toBeLessThanOrEqual(0.51);
@@ -103,10 +106,10 @@ for (const [lang, label] of [["en","Enter picture-in-picture"], ["de","Bild-in-B
       await checkGeometry(page, true);
     }
     await page.mouse.move(0, 0);
-    await expect.poll(() => trigger.evaluate(el =>
-      getComputedStyle(el, "::before").backgroundColor ===
-        getComputedStyle(el.closest(".header")!.querySelector(".mode-button.live")!, "::before").backgroundColor
-    )).toBe(true);
+    // HA uses the outline glyph for active PiP and retains the camera surface.
+    await expect(trigger.locator("path")).toHaveAttribute("d", mdiPictureInPictureBottomRightOutline);
+    expect(await trigger.evaluate(el => getComputedStyle(el, "::before").backgroundColor))
+      .toBe("rgba(0, 0, 0, 0.45)");
     const before = await checkGeometry(page, true);
     await page.evaluate(() => window.demoSetEntityState("binary_sensor.front_door_ding", "on"));
     await expect(page.locator(".ring-indicator")).toBeVisible();
