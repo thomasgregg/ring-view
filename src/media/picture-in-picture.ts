@@ -26,6 +26,12 @@ export function supportsPictureInPicture(): boolean {
     && typeof HTMLVideoElement.prototype.requestPictureInPicture === "function");
 }
 
+// Some renderers report metadata before the first nonzero videoWidth
+// and never send a separate resize when that frame becomes playable.
+const pictureReadinessEvents = [
+  "loadedmetadata", "loadeddata", "canplay", "playing", "resize", "emptied", "error",
+] as const;
+
 export class PictureInPicture {
   private dashboard?: DashboardPicture;
   private source?: PictureSource;
@@ -64,10 +70,9 @@ export class PictureInPicture {
       this.reset(Boolean(video));
       video?.addEventListener("enterpictureinpicture", this.enter);
       video?.addEventListener("leavepictureinpicture", this.leave);
-      video?.addEventListener("loadedmetadata", this.refresh);
-      video?.addEventListener("resize", this.refresh);
-      video?.addEventListener("emptied", this.refresh);
-      video?.addEventListener("error", this.refresh);
+      for (const name of pictureReadinessEvents) {
+        video?.addEventListener(name, this.refresh);
+      }
     }
     this.source = source;
     this.refresh();
@@ -176,10 +181,9 @@ export class PictureInPicture {
     this.waiting = false;
     video.removeEventListener("enterpictureinpicture", this.enter);
     video.removeEventListener("leavepictureinpicture", this.leave);
-    video.removeEventListener("loadedmetadata", this.refresh);
-    video.removeEventListener("resize", this.refresh);
-    video.removeEventListener("emptied", this.refresh);
-    video.removeEventListener("error", this.refresh);
+    for (const name of pictureReadinessEvents) {
+      video.removeEventListener(name, this.refresh);
+    }
     if (!parked) void closeWindow(video).catch(() => undefined);
     this.end(!replacingVideo);
     this.dashboard?.close();

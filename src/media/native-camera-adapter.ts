@@ -123,6 +123,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
   private ready = false;
 
   private lastVideo?: HTMLVideoElement;
+  private lastVideoSource?: HTMLVideoElement["srcObject"];
 
   public get pictureSource(): PictureSource | undefined {
     if (this.live) {
@@ -164,7 +165,11 @@ export class RingViewNativeCameraAdapter extends LitElement {
 
   private notifyVideoChange = (): void => {
     const video = this.pictureSource?.video;
-    if (video === this.lastVideo) return;
+    // A native WebRTC restart can keep the same video and dimensions.
+    // The persistent dashboard display still needs the replacement stream.
+    const source = video?.srcObject;
+    if (video === this.lastVideo && source === this.lastVideoSource) return;
+    this.lastVideoSource = source;
     this.lastVideo = video;
     this.dispatchEvent(new CustomEvent("native-video-changed"));
   };
@@ -451,6 +456,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
           this.observedMedia.add(element);
           element.addEventListener("load", this.handleObservedMediaDimensions);
           element.addEventListener("loadedmetadata", this.handleObservedMediaDimensions);
+          element.addEventListener("loadeddata", this.handleObservedMediaDimensions);
           element.addEventListener("resize", this.handleObservedMediaDimensions);
           element.addEventListener("error", this.handleObservedMediaDimensions);
         }
@@ -516,6 +522,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
     this.observedMedia.forEach((media) => {
       media.removeEventListener("load", this.handleObservedMediaDimensions);
       media.removeEventListener("loadedmetadata", this.handleObservedMediaDimensions);
+      media.removeEventListener("loadeddata", this.handleObservedMediaDimensions);
       media.removeEventListener("resize", this.handleObservedMediaDimensions);
       media.removeEventListener("error", this.handleObservedMediaDimensions);
     });
@@ -530,6 +537,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
     );
     this.eventHost = undefined;
     this.lastVideo = undefined;
+    this.lastVideoSource = undefined;
     this.eventRoot?.removeEventListener(
       "streams",
       this.handleStreams as EventListener,
@@ -594,6 +602,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
       if (!media.isConnected) {
         media.removeEventListener("load", this.handleObservedMediaDimensions);
         media.removeEventListener("loadedmetadata", this.handleObservedMediaDimensions);
+        media.removeEventListener("loadeddata", this.handleObservedMediaDimensions);
         media.removeEventListener("resize", this.handleObservedMediaDimensions);
         media.removeEventListener("error", this.handleObservedMediaDimensions);
         this.observedMedia.delete(media);

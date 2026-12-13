@@ -254,3 +254,57 @@ describe("native camera adapter", () => {
     expect(controlClick.defaultPrevented).toBe(false);
   });
 });
+
+it.each(["streams", "loadedmetadata", "loadeddata", "resize"])(
+  "follows a replacement stream on the same persistent video after %s",
+  async signal => {
+    const app = document.createElement("home-assistant");
+    const root = app.attachShadow({ mode: "open" });
+    document.body.append(app);
+    Object.defineProperty(document, "pictureInPictureEnabled", { configurable: true, value: true });
+    Object.defineProperty(HTMLVideoElement.prototype, "requestPictureInPicture", {
+      configurable: true, value: vi.fn(),
+    });
+    try {
+      const adapter = document.createElement("ring-view-native-camera-adapter");
+      adapter.persistentLive = true;
+      adapter.stateObj = recording;
+      adapter.muted = false;
+      document.body.append(adapter);
+      await flush();
+      const display = adapter.shadowRoot!.querySelector("video")!;
+      const player = root.querySelector("ring-view-native-camera-adapter")!;
+      const host = player.shadowRoot!.querySelector("ha-camera-stream")!;
+      const source = document.createElement("video");
+      Object.defineProperties(source, { videoWidth: { value: 640 }, videoHeight: { value: 480 } });
+      Object.assign(host, { videoElement: source });
+      const first = {} as MediaStream;
+      source.srcObject = first;
+      host.shadowRoot!.append(source);
+      await flush();
+      expect(display.srcObject).toBe(first);
+      const replace = () => {
+        source.srcObject = {} as MediaStream;
+        if (signal === "streams") {
+          host.dispatchEvent(new CustomEvent("streams", { detail: { hasVideo: true } }));
+        } else source.dispatchEvent(new Event(signal));
+      };
+      for (let i = 0; i < 3; i++) {
+        source.srcObject = null;
+        source.dispatchEvent(new Event("emptied"));
+        replace();
+        expect(display.srcObject).toBe(source.srcObject);
+        expect(source.muted).toBe(true);
+        expect(display.muted).toBe(false);
+        expect(TestCameraStream.active).toBe(1);
+      }
+      adapter.remove();
+      replace();
+      expect(display.srcObject).toBeNull();
+      expect(TestCameraStream.active).toBe(0);
+    } finally {
+      Reflect.deleteProperty(document, "pictureInPictureEnabled");
+      Reflect.deleteProperty(HTMLVideoElement.prototype, "requestPictureInPicture");
+    }
+  },
+);

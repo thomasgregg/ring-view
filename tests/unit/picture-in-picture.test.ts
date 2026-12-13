@@ -414,3 +414,21 @@ it("immediately replaces inline controls with Return to viewer without unloading
   expect(root.querySelector(".dialog")!.hasAttribute("inert")).toBe(false);
   expect(root.querySelector(".picture-return")).toBeNull();
 });
+
+it.each(["loadeddata", "canplay", "playing"])(
+  "exposes initial recording PiP when width first becomes available at %s without switching modes",
+  async signal => {
+    const first = await mount("last_recording", true, 0);
+    const second = await mount("last_recording", true, 0);
+    expect(first.button()?.disabled ?? true).toBe(true);
+    Object.defineProperty(first.video, "videoWidth", { configurable: true, value: 640 });
+    first.video.dispatchEvent(new Event(signal));
+    await flush();
+    expect(first.button()?.disabled).toBe(false);
+    expect(second.button()?.disabled ?? true).toBe(true);
+    first.button()!.click();
+    await flush();
+    expect(owner).toBe(first.video);
+    expect(second.request).not.toHaveBeenCalled();
+  },
+);
