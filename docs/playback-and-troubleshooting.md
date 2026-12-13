@@ -46,11 +46,10 @@ Active talkback stops when the tab is hidden.
 
 ## Reading the status badge
 
-On the dashboard, one badge sits below the name or at the upper left with
-the name hidden. In the expanded viewer the badge is on the video below the
+On the dashboard, one badge groups the name and status or age. Hide the name to show only the status or age. In the expanded viewer the badge is on the video below the
 themed top bar. The mode switch stays centered. [Native expanded Live](compatibility.md#expanded-live-viewer) uses HA’s own status badge and media controls. For other players PiP moves into **⋮** when space is tight. Escape closes the menu first.
 
-If Talk says **Microphone access requires HTTPS**, open the dashboard through the secure Home Assistant Cloud URL or a trusted HTTPS address. A local HTTP page can show video while the browser blocks microphone capture. Allow microphone access for the secure origin when prompted.
+If Talk says **Talk requires HTTPS**, open the dashboard through the secure Home Assistant Cloud URL or a trusted HTTPS address. A local HTTP page can show video while the browser blocks microphone capture. Allow microphone access for the secure origin when prompted.
 
 If a restored Live camera is unavailable during startup, the viewer shows **Reconnecting…** for up to 30 seconds. When the camera and connection return, the visible viewer tries once with audio muted. Persistent failures retain Retry and the recording option. A genuine outage during normal operation can still show an immediate error.
 
@@ -120,7 +119,7 @@ Live starts without requesting the microphone. Hold **Talk** and start speaking 
 the button lights up and the slash disappears from the microphone. The first native activation can briefly reconnect
 video. If the permission dialog interrupted the hold, release and press again
 after granting access. HLS or MJPEG can still show video but cannot carry
-speech back. Check the centered message and the Talk tooltip for details.
+speech back. Check the upper-left status area and the Talk tooltip for details.
 [Provider selection and microphone requirements](configuration.md#talkback-provider)
 
 ### “Microphone access requires HTTPS”
@@ -156,12 +155,9 @@ The temporary backend patch does not bypass this restriction.
 
 ## Connection failures
 
-Ring View uses one centered viewer message for operational information and
-failures, including media recovery, snapshot and door failures, microphone
-problems, muted playback, and short connection interruptions. Persistent
-camera failures add Retry or an alternate-view action in the same location.
-The ringing alert stays near the header because it is an incoming event, not
-an operation result. Configuration warnings stay in the visual editor.
+The upper-left status area shows the stream state and one message about a current action. A working video can stay Live while Talk requires HTTPS. In native Live, that reminder fades with the controls. A service failure takes priority over routine confirmation. Temporary messages clear on their own.
+
+Persistent camera failures keep Retry and alternative playback actions available in the center. A doorbell alert takes priority over ordinary activity. Configuration warnings stay in the visual editor. The **Download snapshot** menu item retrieves a current still even while a recording is playing. **Save to Home Assistant** uses the configured snapshot service.
 
 | What you see | What to check |
 | --- | --- |

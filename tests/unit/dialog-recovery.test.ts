@@ -202,7 +202,7 @@ describe("automatic restored live recovery", () => {
     if (action === "timeout") {
       await vi.advanceTimersByTimeAsync(10_001);
       const error = dialog.shadowRoot!.querySelector(".unavailable-state")!;
-      expect(error.textContent).toContain("Camera entity is unavailable.");
+      expect(dialog.shadowRoot!.querySelector(".media-badge")?.textContent).toBe("Unavailable");
       expect(error.textContent).not.toContain("camera.live");
       expect(error.querySelectorAll("button")).toHaveLength(2);
     }

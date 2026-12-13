@@ -28,8 +28,9 @@ Tooltips and screen readers give the full instructions for each action.
 | German | Sprechen | Öffnen | Entriegeln |
 | French | Parler | Ouvrir | Déverrouiller |
 
-- Both actions use the same 48-pixel height, fully rounded shape, typography,
-  and translucent surface, with an eight-pixel gap between them.
+- In expanded view, icon-only actions use the native player’s 42 px circular surface, thin border, 22 px icon and translucent black background. Each target remains 48 px high. The two circles have an 8 px visual gap in the default native player. Text labels widen the same shape.
+- In native expanded Live, moving over the video or tapping it reveals the controls. When the player goes idle, the actions fade with it. Hover, keyboard focus, holding, permission requests, transmission and door operations keep actions visible. The idle controls cannot receive pointer presses. In a narrow viewer the actions move above the audio and fullscreen row.
+- Dashboard, recording and fallback playback keep their controls visible. Location and mode settings still determine which actions are available.
 - Each control owns its complete glass surface and inset interaction state, so
   hover, keyboard focus, active Talk, and door progress remain clearly
   associated with the correct action.
@@ -64,10 +65,9 @@ Door access appears only when `door_entity` is configured.
 - On an interactive card, the Live-only door action stays disabled until the
   current Live picture is ready and hides if Live fails. Talk and door
   controls keep their action labels while connecting. Each icon and label
-  stays dimmed until that control is available. The center message, tooltips
+  stays dimmed until that control is available. The upper-left status area, tooltips
   and screen reader instructions indicate connection status.
-- On an exceptionally short interactive card, a central connection, Ding, or
-  error message temporarily takes visual priority instead of overlapping the
+- On an exceptionally short interactive card, a Ding or blocking error temporarily takes visual priority instead of overlapping the
   bottom actions. The actions return when the message clears or more height is
   available.
 - **Live and recordings** is an explicit option for households that need the
@@ -124,7 +124,7 @@ temporarily suggesting that the door has physically moved.
 | Ready or holding | Configured unlock/open action icon | Current closed/open/warning physical-state icon |
 | Working | Loading icon | Current physical-state icon until the sensor changes |
 | Success | Check icon | Current physical-state icon until the sensor changes |
-| Error | Warning icon | Current physical-state icon; the error text appears in the centered viewer status display |
+| Error | Warning icon | Current physical-state icon; the error text appears in the upper-left status area |
 
 ### Action states and feedback
 
@@ -134,15 +134,14 @@ temporarily suggesting that the door has physically moved.
 | Holding | A fill in your theme’s primary color advances from left to right. Releasing cancels. | In progress; no service call until complete. |
 | Working | **Unlocking…** or **Opening…** and repeat calls are blocked. | No. |
 | Success | Brief green **Unlocked** or **Door opened** state, also announced to assistive technology. | No while success is shown or the lock already reports the requested state. |
-| Error | Returns to the configured action and shows a concise error in the centered viewer status display. | Yes; retry is available. |
+| Error | Returns to the configured action and shows a concise error in the upper-left status area. | Yes; retry is available. |
 | Lock unavailable | Disabled with **Door unavailable**. | No. |
 | Lock jammed | Disabled with **Lock jammed**. | No. |
 | Unsupported open action | Disabled with **Open unsupported** and a configuration warning. | No. |
 
-Success is intentionally shown in the control itself rather than in a second
-toast, keeping the interface calm and avoiding duplicate feedback.
-Failures use the same temporary centered message as snapshot and talkback
-failures. The action control remains visible and immediately retryable.
+The control shows its current action state. The upper-left status area confirms
+a successful command or explains a failure. Command success confirms that HA
+accepted the request. A configured contact sensor reports physical door state.
 
 ## Home Assistant behavior
 

@@ -21,6 +21,12 @@ trace snapshots) can grant simulated user activation. The attached proof records
 no activation at startup, playback, or after the moving frames; other recovery
 tests retain normal failure traces.
 
+## Viewer beta 5
+
+- In native expanded Live, verify that idle, mouse leave and touch toggle hide the buttons. Verify that a reveal tap over the former door position cannot call the door service, even with hold disabled. Check hover, keyboard focus, active holds and pending permissions. Verify that hiding and showing controls preserves the stream.
+- On dashboard previews and interactive cards, compare the left edges of the title, clock and Live dot. Check narrow widths, icon-only mode and hidden names. Confirm one-line download and separate HA save.
+- Check feedback for HTTP, denied microphone permission, failed door operations and snapshot errors. Check that the warning and success areas leave the native stream badge clickable. Repeat with forced colors and reduced motion.
+
 ## Viewer beta 4
 
 - Compare normal expanded Live with HA camera More Info. Check one stream, one badge, zoom by double-click and pinch, drag, reset, audio, PiP return and fullscreen exit. Check the first and second microphone hold, including a release during permission prompts. Use a test camera and simulated door services.
@@ -31,7 +37,7 @@ tests retain normal failure traces.
 ## Viewer beta 3
 
 1. Reload two interactive cards with Recording selected. Use automatic playback on one and on-demand on the other. The first should offer PiP once the video is eligible. The second should stay idle until tapped. Tap the picture directly, without changing tabs, then compare.
-2. On each surface, delay startup and verify a single compact loading badge. Verify that the age returns on readiness, 4 px under the dashboard name at normal widths and in the upper left of expanded video. Check the history icon for recordings and the pulse for motion or Ding. Test hidden names, unavailable timestamps and narrow columns with PiP. Switching modes should keep the name and tabs still. Confirm the green Live badge disappears on failure, suspension and Resume. Check English, German and French, including reduced motion and a short dashboard card.
+2. On each surface, delay startup and verify a single compact loading badge. Verify that the age returns on readiness, aligned under the dashboard name at normal widths and in the upper left of expanded video. Check the history icon for recordings and the pulse for motion or Ding. Test hidden names, unavailable timestamps and narrow columns with PiP. Switching modes should keep the name and tabs still. Confirm the green Live badge disappears on failure, suspension and Resume. Check English, German and French, including reduced motion and a short dashboard card.
 3. On a PiP-capable dashboard using HA native talkback, observe first Talk and recovery. Confirm a fresh image, one audible source, no extra session and no green Live during a detected empty-video interval. A permission prompt alone should not change the video status.
 4. Force a real native reconnect. Check for a single Reconnecting badge, a retained poster where available and no central ring. Repeat on first Talk, later holds and a genuine interruption. Record the browser, frontend, provider and whether the same player recovered. Keep camera images and signed URLs private.
 
@@ -191,7 +197,7 @@ Verify each item on current stable Home Assistant and, where practical, the prev
     is absent while on-demand is idle, appears after selecting Live, saves one
     timestamped JPEG per tap, and reports success without changing the selected
     dashboard preview source. In the viewer check **⋮ → Save to Home Assistant** and its confirmation. Verify that **Download snapshot** downloads a still to the browser in either mode and makes no service call. On a
-    phone, verify error feedback uses the common centered status display and
+    phone, verify error feedback uses the common upper-left status area and
     never covers the bottom Talk or door controls.
 24. If a Ring-MQTT snapshot camera is configured, confirm it is targeted first.
     Press the snapshot action and confirm its same-device Take Snapshot button
@@ -202,7 +208,7 @@ Verify each item on current stable Home Assistant and, where practical, the prev
     Also verify the button does not collide with the mode or fullscreen controls
     at the narrowest supported card width.
 25. Force a door-service failure and a microphone-permission failure. Confirm
-    both reuse the same centered viewer status display as snapshot failures,
+    both reuse the same upper-left status area as snapshot failures,
     remain clear of the bottom visitor actions, and disappear without leaving a
     second pill or toast behind.
 26. Set `recording_entity` to a renamed Ring-MQTT Event Select and choose a

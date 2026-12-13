@@ -65,7 +65,9 @@ async function openNativeLive(page: Page, language = "en", doorAction?: "open" |
       };
       set stateObj(value: unknown) { this.stream.stateObj = value; }
       connectedCallback() {
-        this.attachShadow({ mode: "open" }).append(this.stream);
+        const root = this.attachShadow({ mode: "open" });
+        root.innerHTML = '<div class="player" style="height:100%"><div class="overlay"></div></div>';
+        root.querySelector(".player")!.append(this.stream);
       }
       async toggleMicrophone() { await this.stream.toggleMicrophone(); }
     }
@@ -399,4 +401,42 @@ test("native WebRTC retains the poster without either central spinner while reco
   } finally {
     finish();
   }
+});
+
+test("native idle hides hit areas, leaves holds intact and cannot trigger the door", async ({ page }) => {
+  const { button, mic } = await openNativeLive(page, "en", "open", true);
+  const dock = page.locator("ring-view-dialog .visitor-controls");
+  const door = dock.locator(".door-action");
+  const player = page.locator("ha-camera-player .player");
+  const idle = (value: boolean) => player.evaluate((el, hidden) => el.classList.toggle("idle", hidden), value);
+  await page.mouse.move(1, 1);
+  await idle(true);
+  await expect(dock).toHaveCSS("opacity", "0");
+  await expect(button).toHaveCSS("pointer-events", "none");
+  await expect(door).toHaveCSS("pointer-events", "none");
+  const box = (await door.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  expect(await page.evaluate(() => window.demoDoorCalls ?? [])).toHaveLength(0);
+  await idle(false);
+  await expect(dock).toHaveCSS("opacity", "1");
+  await button.hover();
+  await page.mouse.down();
+  await idle(true);
+  await page.mouse.move(1, 1);
+  await expect(dock).toHaveCSS("opacity", "1");
+  await expect(page.locator(".status-note")).toContainText("Requesting microphone");
+  await mic.dispatchEvent("test-grant");
+  await expect(page.locator(".status-note")).toContainText("Talking");
+  await page.mouse.up();
+  await expect(mic).toHaveJSProperty("microphoneState", "off");
+  await expect(dock).toHaveCSS("opacity", "0");
+  await idle(false);
+  await expect(dock).toHaveCSS("opacity", "1");
+  await door.hover();
+  await page.mouse.down();
+  await idle(true);
+  await expect(door).toHaveClass(/holding/);
+  await expect(dock).toHaveCSS("opacity", "1");
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.demoDoorCalls ?? [])).toHaveLength(0);
 });

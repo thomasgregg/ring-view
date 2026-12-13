@@ -487,7 +487,7 @@ describe("Ring WebRTC player", () => {
     expect(MockPeerConnection.instances).toHaveLength(2);
   });
 
-  it("routes external session messages through the shared viewer state layer", async () => {
+  it("routes external session messages through the shared status area", async () => {
     const subscribeMessage = vi.fn(async () => vi.fn());
     const dialog = document.createElement("ring-view-dialog");
     dialog.hass = {
@@ -533,7 +533,7 @@ describe("Ring WebRTC player", () => {
     await dialog.updateComplete;
 
     const feedback = dialog.shadowRoot?.querySelector(
-      ".session-message-layer .state-card",
+      ".status-note[data-source=session] span",
     );
     expect(feedback?.textContent).toContain("Microphone permission denied.");
     expect(feedback?.parentElement?.getAttribute("role")).toBe("alert");
@@ -545,7 +545,7 @@ describe("Ring WebRTC player", () => {
       composed: true,
     }));
     await dialog.updateComplete;
-    expect(dialog.shadowRoot?.querySelector(".session-message-layer")).toBeNull();
+    expect(dialog.shadowRoot?.querySelector(".status-note[data-source=session]")).toBeNull();
     dialog.close();
   });
 

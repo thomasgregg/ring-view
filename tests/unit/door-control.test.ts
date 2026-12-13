@@ -283,7 +283,7 @@ describe("door control", () => {
     await dialog.updateComplete;
 
     const feedback = dialog.shadowRoot?.querySelector(
-      ".door-error-layer .state-card",
+      ".status-note[data-source=door] span",
     );
     expect(feedback?.textContent).toContain("unlock the door");
     expect(feedback?.parentElement?.getAttribute("role")).toBe("alert");

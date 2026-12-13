@@ -378,7 +378,7 @@ describe("native Hold to talk in the viewer", () => {
     vi.stubGlobal("isSecureContext", false);
     const { dialog, stream, button, player, press } = await openNative();
     expect(button.title).toContain("HTTPS");
-    expect(dialog.shadowRoot!.querySelector(".talk-reason")?.textContent).toContain("HTTPS");
+    expect(dialog.shadowRoot!.querySelector(".status-note[data-tone=warning]")?.textContent).toContain("HTTPS");
     expect(button.disabled).toBe(true);
     press();
     vi.stubGlobal("isSecureContext", true);
@@ -387,7 +387,7 @@ describe("native Hold to talk in the viewer", () => {
     await dialog.updateComplete;
     expect(button.disabled).toBe(true);
     expect(button.title).toContain("WebRTC");
-    expect(dialog.shadowRoot!.querySelector(".talk-reason")).toBeNull();
+    expect(dialog.shadowRoot!.querySelector(".status-note[data-tone=warning]")?.textContent).toContain("WebRTC");
     expect(player.starts).toBe(0);
   });
 });

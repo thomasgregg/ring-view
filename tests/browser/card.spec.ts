@@ -371,7 +371,7 @@ test("shows one snapshot action only after Live starts", async ({ page }) => {
   await expect(snapshot).toBeVisible();
   await snapshot.click();
   await expect(page.getByRole("button", { name: "Snapshot saved" })).toBeVisible();
-  await expect(page.locator(".snapshot-error-layer")).toHaveCount(0);
+  await expect(page.locator(".status-note[data-source=snapshot][data-tone=error]")).toHaveCount(0);
 
   await page.locator("ring-view").evaluate((element) => {
     const card = element as HTMLElement & {
@@ -391,7 +391,7 @@ test("shows one snapshot action only after Live starts", async ({ page }) => {
   await page.getByRole("button", { name: "Open fullscreen camera viewer" }).click();
   await page.getByRole("button", { name: "More actions" }).click();
   await page.getByRole("menuitem", { name: "Save to Home Assistant" }).click();
-  const feedback = page.locator("ring-view-dialog .snapshot-error-layer .state-card");
+  const feedback = page.locator("ring-view-dialog .status-note[data-source=snapshot]");
   const mediaFrame = page.locator("ring-view-dialog .media-frame");
   const visitorDock = page.locator("ring-view-dialog .visitor-action-dock");
   await expect(feedback).toHaveText(
@@ -406,18 +406,10 @@ test("shows one snapshot action only after Live starts", async ({ page }) => {
   if (!feedbackBox || !frameBox || !visitorBox) {
     throw new Error("Snapshot feedback geometry unavailable");
   }
-  expect(
-    Math.abs(
-      feedbackBox.x + feedbackBox.width / 2
-      - (frameBox.x + frameBox.width / 2),
-    ),
-  ).toBeLessThan(2);
-  expect(
-    Math.abs(
-      feedbackBox.y + feedbackBox.height / 2
-      - (frameBox.y + frameBox.height / 2),
-    ),
-  ).toBeLessThan(2);
+  expect(feedbackBox.x).toBeGreaterThanOrEqual(frameBox.x + 8);
+  expect(feedbackBox.x).toBeLessThan(frameBox.x + frameBox.width / 2);
+  expect(feedbackBox.y).toBeGreaterThanOrEqual(frameBox.y + 8);
+  expect(feedbackBox.y).toBeLessThan(frameBox.y + frameBox.height / 2);
   expect(feedbackBox.y + feedbackBox.height).toBeLessThan(visitorBox.y);
 
   const calls = await page.evaluate(() => window.demoDoorCalls ?? []);
@@ -956,8 +948,10 @@ test("renders labelled Talk and door access as independent action pills", async 
   await expect(dock).toHaveCSS("box-shadow", "none");
   await expect(dock).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(dock).toHaveCSS("pointer-events", "none");
-  await expect(talk).toHaveCSS("background-color", "rgba(0, 0, 0, 0.3)");
-  await expect(door).toHaveCSS("background-color", "rgba(0, 0, 0, 0.3)");
+  for (const action of [talk, door]) {
+    expect(await action.evaluate(el => getComputedStyle(el, "::before").backgroundColor))
+      .toBe("rgba(0, 0, 0, 0.45)");
+  }
   await expect(talk).toHaveCSS("pointer-events", "auto");
   await expect(door).toHaveCSS("pointer-events", "auto");
   const divider = dock.locator(".visitor-action-divider");
@@ -1016,7 +1010,7 @@ test("requires a complete hold before opening the configured door", async ({ pag
   await expect(page.getByRole("button", { name: "Door opened" })).toBeVisible();
 });
 
-test("shows door failures in the shared centered viewer message", async ({ page }) => {
+test("shows door failures in the shared upper-left status area", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(
     "/demo/?mode=live&door=1&door_action=open&door_hold=0&live_platform=generic",
@@ -1036,7 +1030,7 @@ test("shows door failures in the shared centered viewer message", async ({ page 
 
   await door.click();
   const feedback = page.locator(
-    "ring-view-dialog .door-error-layer .state-card",
+    "ring-view-dialog .status-note[data-source=door] span",
   );
   const mediaFrame = page.locator("ring-view-dialog .media-frame");
   const visitorDock = page.locator("ring-view-dialog .visitor-action-dock");
@@ -1051,18 +1045,10 @@ test("shows door failures in the shared centered viewer message", async ({ page 
   if (!feedbackBox || !frameBox || !visitorBox) {
     throw new Error("Door feedback geometry unavailable");
   }
-  expect(
-    Math.abs(
-      feedbackBox.x + feedbackBox.width / 2
-      - (frameBox.x + frameBox.width / 2),
-    ),
-  ).toBeLessThan(2);
-  expect(
-    Math.abs(
-      feedbackBox.y + feedbackBox.height / 2
-      - (frameBox.y + frameBox.height / 2),
-    ),
-  ).toBeLessThan(2);
+  expect(feedbackBox.x).toBeGreaterThanOrEqual(frameBox.x + 8);
+  expect(feedbackBox.x).toBeLessThan(frameBox.x + frameBox.width / 2);
+  expect(feedbackBox.y).toBeGreaterThanOrEqual(frameBox.y + 8);
+  expect(feedbackBox.y).toBeLessThan(frameBox.y + frameBox.height / 2);
   expect(feedbackBox.y + feedbackBox.height).toBeLessThan(visitorBox.y);
 });
 
@@ -1226,7 +1212,7 @@ test("shows an immediate unavailable state if the active entity changes", async 
     window.demoSetEntityState("camera.live_view", "unavailable"),
   );
   await expect(
-    page.getByRole("status").getByText("Camera entity is unavailable."),
+    page.locator(".media-badge[data-status=disconnected]").getByText("Unavailable"),
   ).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.demoActiveStreams)).toBe(0);
 });
@@ -1302,7 +1288,7 @@ test("keeps the global viewer open when a responsive layout removes the card", a
     window.demoSetEntityState("camera.live_view", "unavailable"),
   );
   await expect(
-    page.getByRole("status").getByText("Camera entity is unavailable."),
+    page.locator(".media-badge[data-status=disconnected]").getByText("Unavailable"),
   ).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.demoActiveStreams)).toBe(0);
   await page.getByRole("button", { name: "Close camera viewer" }).click();
@@ -1612,7 +1598,7 @@ test("keeps a long inline camera name clear of header controls at every card wid
     name: "Open fullscreen camera viewer",
   });
   await expect(heading).toBeVisible();
-  await expect(heading).toHaveCSS("font-size", "16px");
+  await expect(heading).toHaveCSS("font-size", "14px");
   await expect(heading).toHaveCSS("text-overflow", "ellipsis");
 
   for (const width of [320, 340, 360, 480, 720]) {
@@ -1682,7 +1668,7 @@ test("shows accessible activity time below the name without overlapping controls
   if (!previewBox || !nameBox || !activityBox) {
     throw new Error("Card activity geometry unavailable");
   }
-  expect(activityBox.y - nameBox.y - nameBox.height).toBe(4);
+  expect(activityBox.y - nameBox.y - nameBox.height).toBe(0);
   expect(activityBox.x).toBe(nameBox.x);
   expect(activityBox.x + activityBox.width).toBeLessThanOrEqual(
     previewBox.x + previewBox.width - 12,
@@ -2247,7 +2233,8 @@ test("expanded menu downloads a current still in Recording and keeps HA save sep
   const dialog = page.getByRole("dialog");
   const more = dialog.getByRole("button", { name: "More actions" });
   await more.click();
-  const download = dialog.getByRole("menuitem", { name: /Download snapshot/ });
+  const download = dialog.getByRole("menuitem", { name: "Download snapshot", exact: true });
+  await expect(download.locator("small")).toHaveCount(0);
   await expect(download).toBeFocused();
   await expect(dialog.getByRole("menuitem")).toHaveCount(1);
   const started = page.waitForEvent("download");

@@ -51,6 +51,50 @@ const badgeStyles = css`
     min-width: 0;
   }
 
+  .camera-identity {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-self: start;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    text-align: start;
+    pointer-events: none;
+  }
+
+  /* One background and one content inset. The first glyph of the name
+     aligns with the history icon or Live dot, not the curve of a pill. */
+  .camera-identity:has(.name, h2) {
+    padding: 5px 9px;
+    background: rgba(0, 0, 0, 0.55);
+    border-radius: 14px;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: #fff;
+  }
+
+  .camera-identity:has(.name, h2):has(.media-badge) {
+    padding-bottom: 1px;
+  }
+
+  .header-copy .camera-identity :is(.name, h2) {
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: 600;
+    color: inherit;
+    text-shadow: none;
+  }
+
+  .header-copy .camera-identity:has(.name, h2) .media-badge {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    padding: 0;
+    gap: 5px;
+  }
+
   .media-badge {
     display: inline-flex;
     align-items: center;
@@ -78,7 +122,8 @@ const badgeStyles = css`
   }
 
   @media (forced-colors: active) {
-    .media-badge { border: 1px solid CanvasText; }
+    .media-badge, .camera-identity:has(.name, h2) { border: 1px solid CanvasText; }
+    .camera-identity:has(.name, h2) .media-badge { border: 0; }
   }
 `;
 
@@ -700,18 +745,6 @@ export const dialogStyles = css`
     pointer-events: none;
   }
 
-  .talk-reason {
-    max-width: 100%;
-    padding: 5px 10px;
-    color: #fff;
-    background: rgba(0, 0, 0, 0.76);
-    border-radius: 12px;
-    font-size: 13px;
-    line-height: 1.25;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-
   .visitor-action-dock {
     display: flex;
     height: var(--ring-view-primary-size);
@@ -938,31 +971,6 @@ export const dialogStyles = css`
     width: min(440px, 100%);
   }
 
-  .viewer-feedback-layer {
-    z-index: 6;
-    padding: 76px 24px;
-    background: transparent;
-    pointer-events: none;
-  }
-
-  .viewer-feedback-layer .state-card {
-    width: auto;
-    max-width: min(430px, 100%);
-    min-height: 44px;
-    justify-content: center;
-    padding: 11px 15px;
-    box-sizing: border-box;
-    border-radius: 22px;
-    background: var(--ring-view-message-surface);
-    pointer-events: auto;
-  }
-
-  .viewer-feedback-layer .state-title {
-    font-size: 14px;
-    line-height: 19px;
-    text-align: left;
-  }
-
   .doorbell-alert-layer {
     z-index: 6;
     background: transparent;
@@ -1038,7 +1046,6 @@ export const dialogStyles = css`
   .snapshot-action,
   .chrome-action,
   .visitor-action,
-  .viewer-feedback-layer .state-card,
   .action-button {
     background-image: linear-gradient(
       180deg,
@@ -1245,12 +1252,6 @@ export const dialogStyles = css`
     }
   }
 
-  @media (max-width: 360px) {
-    .header.camera-actions-two:not(.has-pip) .header-copy h2 {
-      display: none;
-    }
-  }
-
   @media (max-width: 319px) {
     .visitor-action {
       min-width: var(--ring-view-primary-size);
@@ -1305,7 +1306,7 @@ export const dialogStyles = css`
     .snapshot-action,
     .chrome-action,
     .visitor-action,
-    .viewer-feedback-layer .state-card,
+    .status-note,
     .action-button {
       border: 1px solid ButtonText;
       color: ButtonText;
@@ -1497,31 +1498,22 @@ export const dialogStyles = css`
     inset: auto;
   }
 
-  @container viewer-title (width < 108px) {
-    .header-copy .media-badge {
-      padding-inline: 5px;
-      gap: 4px;
-    }
-  }
-
-  /* When the first column cannot hold a readable timestamp, keep the
-     badge clear of the buttons instead of cutting the time in half. */
-  @container viewer-title (width < 84px) {
-    .header-copy .media-badge:not([data-status="live"]) {
+  /* Keep the whole identity together, even beside three camera actions. */
+  @container viewer-title (width < 98px) {
+    .header-copy .camera-identity:has(.media-badge:not([data-status="live"])) {
       position: absolute;
-      top: calc(var(--ring-view-control-size) + 4px);
-      max-width: 200px;
+      inset: calc(var(--ring-view-control-size) + 4px) auto auto 0;
+      max-width: 180px;
       width: max-content;
     }
+    .header-copy .camera-identity:has([data-status="live"]) { padding-inline: 5px; }
   }
-
   @container viewer-title (width < 56px) {
-    .header-copy h2 { display: none; }
-    .header-copy .media-badge {
+    .header-copy .camera-identity:has([data-status="live"]) {
       position: absolute;
-      top: calc(var(--ring-view-control-size) + 4px);
-      max-width: 200px;
+      inset: calc(var(--ring-view-control-size) + 4px) auto auto 0;
       width: max-content;
+      max-width: 180px;
     }
   }
 
@@ -1730,6 +1722,7 @@ export const dialogStyles = css`
   .viewer-header ha-svg-icon { --mdc-icon-size: 24px; pointer-events: none; }
 
   .video-status {
+    flex-wrap: wrap;
     position: absolute;
     top: 12px;
     left: max(16px, env(safe-area-inset-left));
@@ -1741,7 +1734,112 @@ export const dialogStyles = css`
     pointer-events: none;
   }
 
-  .video-status[data-native] { top: 56px; }
+
+  .video-status[data-native] {
+    top: 56px;
+    left: var(--ha-space-2, 8px);
+  }
+
+  .status-note {
+    display: inline-flex;
+    width: max-content;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: min(100%, 340px);
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 14px;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.68);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    pointer-events: none;
+    text-align: start;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+  }
+
+  .status-note svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+  .status-note[data-tone="error"] svg { color: #ff8179; }
+  .status-note[data-tone="warning"] svg { color: #ffd273; }
+  :host([inline]) .status-note {
+    position: absolute;
+    top: max(100% + 4px, var(--ring-view-control-size) + 4px);
+    left: 0;
+    max-width: 228px;
+    padding: 4px 8px;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  @container viewer-title (width < 98px) {
+    :host([inline]) .header-copy:has(.media-badge:not([data-status="live"])) .status-note { top: calc(var(--ring-view-control-size) + 56px); }
+  }
+  @container viewer-title (width < 56px) {
+    :host([inline]) .header-copy:has([data-status="live"]) .status-note { top: calc(var(--ring-view-control-size) + 56px); }
+  }
+  @container ring-view-inline (width >= 380px) {
+    :host([inline]) .status-note { max-width: 336px; }
+  }
+  @container ring-view-inline (height < 180px) {
+    :host([inline]) .header-copy:has(.status-note) .camera-identity { display: none; }
+    :host([inline]) .header-copy:has(.status-note) .status-note { top: calc(var(--ring-view-control-size) + 2px); }
+  }
+
+  /* Match the HA player surface, preserving 48px hit areas and the
+     original 40px progress fill inside the hairline border. */
+  :host(:not([inline])) .visitor-action { --action-icon-size: 22px; }
+  @media (forced-colors: none) {
+    :host(:not([inline])) .visitor-action {
+      background: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    :host(:not([inline])) .visitor-action::before {
+      inset: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 999px;
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    :host(:not([inline])) .visitor-action:not(.active, .working, .success, .error, .contact-open)::before {
+      background: rgba(0, 0, 0, 0.45);
+    }
+    :host(:not([inline])) .visitor-action:enabled:hover:not(.active, .working, .success, .error, .contact-open)::before {
+      background: rgba(0, 0, 0, 0.58);
+    }
+  }
+
+  .visitor-controls[data-native] {
+    bottom: 58px;
+    transition: opacity var(--ha-animation-duration-normal, 200ms) ease-in-out;
+  }
+  .visitor-controls[data-native] .visitor-action-dock { gap: max(2px, calc(var(--ha-space-2, 8px) - 6px)); }
+  @container viewer (width >= 320px) {
+    .visitor-controls[data-native]:has(.icon-only) {
+      bottom: calc(var(--ha-space-2, 8px) - 3px);
+    }
+  }
+  @container viewer (width >= 540px) {
+    .visitor-controls[data-native] { bottom: calc(var(--ha-space-2, 8px) - 3px); }
+  }
+  .visitor-controls[data-idle]:not(:has(:focus-visible)),
+  .status-note[data-idle] { opacity: 0; }
+  .visitor-controls[data-idle]:not(:has(:focus-visible)) .visitor-action { pointer-events: none; }
+  @media (hover: hover) {
+    /* Moving over our sibling buttons makes HA see pointerleave. */
+    .media-frame .visitor-controls[data-idle]:hover { opacity: 1; }
+    .media-frame .visitor-controls[data-idle]:hover .visitor-action { pointer-events: auto; }
+    .media-frame:has(.visitor-controls:hover) .status-note[data-idle] { opacity: 1; }
+  }
+  .media-frame:has(.visitor-controls :focus-visible) .status-note[data-idle] { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .visitor-controls[data-native] { transition: none; }
+  }
+
   .video-status .ring-indicator { width: 28px; height: 28px; }
   .video-status .ring-indicator svg { width: 18px; height: 18px; }
   .menu-dismiss { position: absolute; inset: 0; z-index: 9; }
@@ -1786,8 +1884,7 @@ export const dialogStyles = css`
   }
   #viewer-menu button:focus-visible { outline: 2px solid var(--ring-view-focus-color); outline-offset: -2px; }
   #viewer-menu :is(svg, ha-svg-icon) { flex-shrink: 0; }
-  #viewer-menu :is(svg, ha-svg-icon, small) { color: var(--secondary-text-color, #757575); }
-  #viewer-menu small { display: block; font-size: 12px; margin-top: 2px; }
+  #viewer-menu :is(svg, ha-svg-icon) { color: var(--secondary-text-color, #757575); }
 
   @media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
     :host(:not([inline])) .dialog {

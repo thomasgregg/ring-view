@@ -2,6 +2,16 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.5] - 2026-12-13
+
+### Viewer beta 5
+
+- Align the name with the clock, activity icon or Live dot on one translucent dashboard background. Preserve name visibility and a compact status-only badge.
+- Match the expanded Talk and door controls to HA’s 42 px camera buttons and 22 px icons. Retain the 48 px targets, optional labels and hold progress.
+- Follow native Live controls when idle. Keep actions reachable on hover, keyboard focus, microphone requests, transmission and door operation. Keep dashboard, recordings and fallback player controls available.
+- Bring Talk, door, snapshot and PiP feedback to the upper left. Keep the stream status independent, remove the extra HTTPS banner and clear expired snapshot errors. Persistent playback failures retain recovery actions.
+- Use one line for **Download snapshot**. **Save to Home Assistant** remains separate.
+
 ## [0.16.0-beta.4] - 2026-12-13
 
 ### Viewer beta 4

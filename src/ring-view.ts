@@ -432,7 +432,7 @@ export class RingView extends LitElement {
               </div>`}
           ${this.config.show_name || activity
             ? html`
-                <div class="header-copy">
+                <div class="header-copy"><div class="camera-identity">
                   ${this.config.show_name
                     ? html`<div class="name">${name}</div>`
                     : nothing}
@@ -446,7 +446,7 @@ export class RingView extends LitElement {
                         ></ring-view-activity-time>
                       `
                     : nothing}
-                </div>
+                </div></div>
               `
             : nothing}
           ${minimized ? html`<span class="picture-badge">${returnIcon}</span>` : nothing}

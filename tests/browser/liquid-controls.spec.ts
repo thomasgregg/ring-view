@@ -140,7 +140,10 @@ test("keeps the door target stable while a straight-edged hold fill advances", a
   expect(dockBox?.width).toBe(initialBox?.width);
   expect(dockBox?.height).toBe(48);
   await expect(dock).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(door).toHaveCSS("background-color", "rgba(0, 0, 0, 0.3)");
+  const face = await pseudoStyle(door, "::before");
+  expect(face.backgroundColor).toBe("rgba(0, 0, 0, 0.45)");
+  expect(face.top).toBe("3px");
+  await expect(door.locator("svg")).toHaveCSS("width", "22px");
 
   if (!initialBox) throw new Error("Door target geometry unavailable");
   await page.mouse.move(
@@ -410,20 +413,21 @@ test("wraps long transient feedback in one calm left-aligned message surface", a
     }));
   });
 
-  const layer = page.locator(".session-message-layer");
-  const card = layer.locator(".state-card");
-  const copy = layer.locator(".state-title");
+  const layer = page.locator(".status-note[data-source=session]");
+  const card = layer;
+  const copy = layer.locator("span");
   await expect(layer).toHaveAttribute("role", "status");
   await expect(layer).toHaveAttribute("aria-live", "polite");
-  await expect(card).toHaveCSS("background-color", "rgba(10, 10, 10, 0.78)");
+  await expect(card).toHaveCSS("background-color", "rgba(0, 0, 0, 0.68)");
   await expect(card).toHaveCSS("border-top-width", "0px");
   await expect(card).toHaveCSS("box-shadow", "none");
-  await expect(copy).toHaveCSS("text-align", "left");
+  await expect(copy).toHaveCSS("text-align", "start");
   const box = await card.boundingBox();
   if (!box) throw new Error("Transient message geometry unavailable");
-  expect(box.x).toBeGreaterThanOrEqual(18);
-  expect(box.x + box.width).toBeLessThanOrEqual(372);
-  expect(box.height).toBeGreaterThan(44);
+  expect(box.x).toBeGreaterThanOrEqual(16);
+  expect(box.x + box.width).toBeLessThanOrEqual(374);
+  expect(box.height).toBeGreaterThan(28);
+  expect(box.y).toBeLessThan(160);
   expect(await video.evaluate((element: HTMLVideoElement) => element.controls)).toBe(true);
 });
 
@@ -534,8 +538,12 @@ test("uses compact icon-only visitor actions across viewer layouts and the dashb
 
     await expect(dock).toHaveClass(/icon-only/);
     await expect(dock).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(talk).toHaveCSS("background-color", "rgba(0, 0, 0, 0.3)");
-    await expect(door).toHaveCSS("background-color", "rgba(0, 0, 0, 0.3)");
+    for (const action of [talk, door]) {
+      const face = await pseudoStyle(action, "::before");
+      expect(face.backgroundColor).toBe("rgba(0, 0, 0, 0.45)");
+      expect(face.top).toBe("3px");
+      expect(face.left).toBe("3px");
+    }
     await expect(talk.locator("span")).toHaveCount(0);
     await expect(door.locator(".door-action-copy")).toHaveCount(0);
     await expect(talk).toHaveAttribute("title", /Connecting|Hold to talk/);

@@ -286,6 +286,10 @@ state. Automatic Live starts only while the card is visible and is muted by
 default. Home Assistant edit and card-picker previews never connect to the
 camera and never expose Talk or door actions.
 
+### Control visibility
+
+The dashboard combines the optional name and current status or age on one background. With names hidden, only the status or age appears. With neither, the corner is clear. In native expanded Live, the Talk and door controls follow the player’s visibility. A tap on the picture reveals hidden controls. A separate press is required to use one. The existing location, mode, text label and hold settings still apply. The card adds no new setting.
+
 ### Picture-in-picture
 
 Open **Card appearance → Show picture-in-picture button** below **Show Talk and door button text**. The switch is on by default and applies to Live and recordings in both the interactive card and fullscreen viewer. To hide Ring View’s button on a wall tablet, add this line to that card’s YAML.
@@ -377,7 +381,7 @@ door_hold_to_activate: true
 **Door control location** offers **Fullscreen viewer only** or **Dashboard
 and fullscreen**. On the dashboard, a Live-only action keeps its **Open** or
 **Unlock** label and stays dimmed and disabled until the current Live player
-connects. The center message shows connection progress. If Live fails, the
+connects. The upper-left badge shows connection progress. If Live fails, the
 action disappears and the Retry control and mode tabs remain available.
 
 On an exceptionally short interactive card, Ring View temporarily prioritizes

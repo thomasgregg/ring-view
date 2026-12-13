@@ -200,7 +200,7 @@ describe("snapshot action", () => {
     expect(callService).toHaveBeenCalledTimes(1);
     expect(callService.mock.calls[0]?.slice(0, 2)).toEqual(["button", "press"]);
     expect(
-      dialog.shadowRoot?.querySelector(".snapshot-error-layer .state-title")
+      dialog.shadowRoot?.querySelector(".status-note[data-source=snapshot] span")
         ?.textContent?.trim(),
     ).toBe("The snapshot request timed out.");
   });
@@ -216,7 +216,7 @@ describe("snapshot action", () => {
 
     expect(callService).not.toHaveBeenCalled();
     expect(
-      dialog.shadowRoot?.querySelector(".snapshot-error-layer .state-title")
+      dialog.shadowRoot?.querySelector(".status-note[data-source=snapshot] span")
         ?.textContent?.trim(),
     ).toBe("The Ring-MQTT snapshot refresh control is unavailable.");
   });
@@ -278,9 +278,11 @@ describe("snapshot action", () => {
       ),
     ).toBe("Home Assistant cannot write to the snapshot folder.");
     expect(
-      dialog.shadowRoot?.querySelector(".snapshot-error-layer .state-title")
+      dialog.shadowRoot?.querySelector(".status-note[data-source=snapshot] span")
         ?.textContent?.trim(),
     ).toBe("Home Assistant cannot write to the snapshot folder.");
+    await vi.advanceTimersByTimeAsync(3001);
+    expect(dialog.shadowRoot?.querySelector(".status-note[data-source=snapshot]")).toBeNull();
   });
 
   it("prevents a second request while the first is pending", async () => {
@@ -347,7 +349,7 @@ describe("viewer downloads", () => {
     root.querySelector<HTMLButtonElement>(".more")!.click();
     await dialog.updateComplete;
     root.querySelector<HTMLButtonElement>(".download-action")!.click();
-    await vi.waitFor(() => expect(root.querySelector(".viewer-feedback-layer")?.textContent)
+    await vi.waitFor(() => expect(root.querySelector(".status-note")?.textContent)
       .toContain("Could not download"));
     expect(fetchWithAuth).toHaveBeenCalledWith("/api/camera_proxy/camera.snapshot",
       expect.objectContaining({ cache: "no-store" }));
@@ -373,6 +375,6 @@ describe("viewer downloads", () => {
     expect(signal?.aborted).toBe(true);
     await dialog.updateComplete;
     expect(callService).not.toHaveBeenCalled();
-    expect(dialog.shadowRoot!.querySelector(".viewer-feedback-layer")).toBeNull();
+    expect(dialog.shadowRoot!.querySelector(".status-note")).toBeNull();
   });
 });

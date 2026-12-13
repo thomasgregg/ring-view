@@ -134,6 +134,9 @@ export class RingViewNativeCameraAdapter extends LitElement {
   private eventHost?: HTMLElement;
   private eventRoot?: ShadowRoot;
   private mediaObserver?: MutationObserver;
+  private controlsObserver?: MutationObserver;
+  private controlsPlayer?: HTMLElement;
+  private controlsHidden = false;
   private observedMedia = new Set<HTMLImageElement | HTMLVideoElement>();
   private lastAspectRatio?: { ratio: number; kind: "image" | "video" };
   private handledStreamEvents = new WeakSet<Event>();
@@ -242,6 +245,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
     this.unwatchConnection();
     this.releaseLive();
     this.detachEventListeners();
+    this.unwatchControls();
     this.replaceChildren();
     super.disconnectedCallback();
   }
@@ -501,15 +505,52 @@ export class RingViewNativeCameraAdapter extends LitElement {
     if (!this.isConnected || player !== this.renderRoot.querySelector("ha-camera-player")) return;
     const stream = player.shadowRoot?.querySelector<HTMLElement>(NATIVE_TAG);
     if (stream) {
+      this.watchControls(player);
       this.attachEventListeners(stream);
       return;
     }
     // A changed or opaque HA player cannot support the adapter's safety
     // and teardown hooks. Fall back before reporting it usable.
     this.stopTalking();
+    this.unwatchControls();
     this.useViewer = false;
     this.dispatchEvent(new CustomEvent("native-viewer", { detail: false }));
     this.requestUpdate();
+  }
+
+  // HA exposes no controls-visibility event. Mirror only its idle marker,
+  // never modify the player or run a competing hide timer. Unknown markup
+  // (including external playback) keeps the action buttons visible.
+  private watchControls(player: HTMLElement): void {
+    if (player === this.controlsPlayer) return;
+    this.unwatchControls();
+    const root = player.shadowRoot;
+    if (!root) return;
+    this.controlsPlayer = player;
+    const sync = () => {
+      if (this.controlsPlayer !== player || !player.isConnected) return;
+      const surface = root.querySelector(".player");
+      const hidden = Boolean(surface?.classList.contains("idle") && surface.querySelector(".overlay"));
+      this.setControlsHidden(hidden);
+    };
+    this.controlsObserver = new MutationObserver(sync);
+    this.controlsObserver.observe(root, {
+      attributes: true, attributeFilter: ["class"], childList: true, subtree: true,
+    });
+    sync();
+  }
+
+  private setControlsHidden(hidden: boolean): void {
+    if (this.controlsHidden === hidden) return;
+    this.controlsHidden = hidden;
+    this.dispatchEvent(new CustomEvent("native-controls-hidden", { detail: hidden }));
+  }
+
+  private unwatchControls(): void {
+    this.controlsObserver?.disconnect();
+    this.controlsObserver = undefined;
+    this.controlsPlayer = undefined;
+    this.setControlsHidden(false);
   }
 
   private async loadNativeComponent(): Promise<void> {

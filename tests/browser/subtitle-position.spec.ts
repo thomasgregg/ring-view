@@ -22,7 +22,7 @@ for (const inline of [true, false]) {
     });
     const recording = await measure();
     if (inline) {
-      expect(recording.gap).toBe(4);
+      expect(recording.gap).toBe(0);
       expect(recording.left).toBe(recording.x);
     } else {
       const frame = (await dialog.locator(".media-frame").boundingBox())!;
@@ -34,7 +34,7 @@ for (const inline of [true, false]) {
     const titlePixels = async () => {
       // Exclude changing badge content from the isolated title raster check.
       await badge.evaluate((element) => { (element as HTMLElement).style.visibility = "hidden"; });
-      const pixels = await page.screenshot({ clip: { x: recording.x, y: recording.y, width: 80, height: recording.height }, animations: "disabled" });
+      const pixels = await page.screenshot({ clip: { x: recording.x, y: recording.y, width: 46, height: recording.height }, animations: "disabled" });
       await badge.evaluate((element) => { (element as HTMLElement).style.visibility = ""; });
       return pixels;
     };

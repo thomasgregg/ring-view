@@ -21,7 +21,9 @@ class Player extends HTMLElement {
   });
   connectedCallback() {
     if (Player.opaque) return;
-    this.attachShadow({ mode: "open" }).append(this.stream);
+    const root = this.attachShadow({ mode: "open" });
+    root.innerHTML = '<div class="player"><div class="overlay"></div></div>';
+    root.querySelector(".player")!.append(this.stream);
     this.stream.shadowRoot!.append(this.mic);
   }
   async toggleMicrophone() { await this.mic.toggleMicrophone(); }
@@ -103,4 +105,51 @@ it("falls back when the embedded stream cannot be observed", async () => {
   expect(player).toBeNull();
   expect(adapter.shadowRoot!.querySelector("ha-camera-stream")).not.toBeNull();
   expect(TestCameraStream.active).toBe(1);
+});
+
+it("mirrors HA idle, pins active Talk and shows actions if native markup disappears", async () => {
+  const { dialog, player } = await start();
+  const surface = player!.shadowRoot!.querySelector(".player")!;
+  const root = dialog.shadowRoot!;
+  const sync = async () => {
+    await Promise.resolve();
+    await dialog.updateComplete;
+    return root.querySelector(".visitor-controls")!.hasAttribute("data-idle");
+  };
+  signal(player!.stream, "stream-type-changed", { type: "web_rtc" });
+  signal(player!.stream, "camera-stream-status-changed", { type: "web_rtc", connecting: false });
+  expect(await sync()).toBe(false);
+  surface.classList.add("idle");
+  expect(await sync()).toBe(true);
+  surface.classList.remove("idle");
+  expect(await sync()).toBe(false);
+  const talk = root.querySelector<HTMLButtonElement>(".talk-action")!;
+  talk.dispatchEvent(new KeyboardEvent("keydown", { key: " " }));
+  surface.classList.add("idle");
+  expect(await sync()).toBe(false);
+  expect(root.querySelector(".status-note")?.textContent).toContain("Talking");
+  talk.dispatchEvent(new KeyboardEvent("keyup", { key: " " }));
+  expect(await sync()).toBe(true);
+  expect(player!.mic.microphoneState).toBe("off");
+  surface.querySelector(".overlay")!.remove();
+  expect(await sync()).toBe(false);
+  expect(TestCameraStream.active).toBe(1);
+});
+
+it("keeps a native Live stream and puts the HTTPS hint in the status area", async () => {
+  const { dialog, player } = await start({ show_action_button_labels: false });
+  vi.stubGlobal("isSecureContext", false);
+  signal(player!.stream, "stream-type-changed", { type: "web_rtc" });
+  signal(player!.stream, "camera-stream-status-changed", { type: "web_rtc", connecting: false });
+  await dialog.updateComplete;
+  const root = dialog.shadowRoot!;
+  expect(root.querySelector(".video-status .status-note")?.textContent).toContain("Talk requires HTTPS");
+  expect(root.querySelector(".talk-action")?.getAttribute("aria-label")).toContain("Microphone access requires HTTPS.");
+  expect(root.querySelector(".visitor-controls")!.textContent).not.toContain("HTTPS");
+  expect(root.querySelector(".state-layer, .talk-reason, .media-badge")).toBeNull();
+  player!.shadowRoot!.querySelector(".player")!.classList.add("idle");
+  await Promise.resolve();
+  await dialog.updateComplete;
+  expect(root.querySelector(".status-note[data-idle]")).not.toBeNull();
+  expect(player!.mic.microphoneState).toBe("off");
 });
