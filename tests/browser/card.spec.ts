@@ -843,7 +843,12 @@ test("keeps card and viewer geometry identical across provider profiles", async 
         page.getByRole("img", { name: "Synthetic demo camera media" }),
       ).toBeVisible();
     }
-    await expect(page.locator("ring-view-dialog .state-layer")).toHaveCount(0);
+    // The central layer no longer signals pending media. Wait for the
+    // recording badge and the temporary PiP action to leave both fixtures.
+    const viewer = page.locator("ring-view-dialog");
+    await expect(viewer.locator(".media-badge, .state-layer")).toHaveCount(0);
+    await expect(viewer.locator(".pip-action")).toHaveCount(0);
+    await expect(viewer.locator(".chrome-action")).toHaveCount(1);
 
     const selectors = {
       dialog: "ring-view-dialog .dialog",
@@ -851,7 +856,7 @@ test("keeps card and viewer geometry identical across provider profiles", async 
       modes: "ring-view-dialog .mode-switch",
       title: "ring-view-dialog .header-copy",
       headerActions: "ring-view-dialog .header-actions",
-      chromeAction: "ring-view-dialog .chrome-action",
+      chromeAction: "ring-view-dialog .chrome-action.close",
       visitor: "ring-view-dialog .visitor-action-dock",
     };
     const boxes: Record<string, number[]> = {
