@@ -820,7 +820,7 @@ describe("card stream lifecycle", () => {
     expect(TestCameraStream.active).toBe(0);
   });
 
-  it("restores the viewer with the normal unavailable-camera state", async () => {
+  it("waits for the unavailable camera when restoring a Live viewer", async () => {
     history.replaceState(
       null,
       "",
@@ -846,7 +846,8 @@ describe("card stream lifecycle", () => {
 
     const dialog = getDialog();
     expect(dialog?.open).toBe(true);
-    expect(dialog?.shadowRoot?.textContent).toContain("Camera entity is unavailable.");
+    expect(dialog?.shadowRoot?.querySelector('[data-status="reconnecting"]')).not.toBeNull();
+    expect(dialog?.shadowRoot?.querySelector(".unavailable-state")).toBeNull();
     expect(dialog?.shadowRoot?.querySelector("ring-view-native-camera-adapter")).toBeNull();
     expect(TestCameraStream.active).toBe(0);
   });

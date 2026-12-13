@@ -700,6 +700,18 @@ export const dialogStyles = css`
     pointer-events: none;
   }
 
+  .talk-reason {
+    max-width: 100%;
+    padding: 5px 10px;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.76);
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
   .visitor-action-dock {
     display: flex;
     height: var(--ring-view-primary-size);
@@ -1729,6 +1741,7 @@ export const dialogStyles = css`
     pointer-events: none;
   }
 
+  .video-status[data-native] { top: 56px; }
   .video-status .ring-indicator { width: 28px; height: 28px; }
   .video-status .ring-indicator svg { width: 18px; height: 18px; }
   .menu-dismiss { position: absolute; inset: 0; z-index: 9; }

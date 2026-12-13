@@ -17,7 +17,8 @@ The card name follows the configured name or camera fallback. Respect name visib
 ## Header and actions
 
 - Put Close on the left, followed by a truncating title with no reserved subtitle. Anchor the history/red Live switch to the geometric center of the whole header. Use equal flexible columns around an intrinsic center, symmetric insets and no width dependency on the title or action count.
-- Put eligible PiP and a three-dot menu on the right. Move PiP into overflow before squeezing the center or shrinking tap targets. Allow the title to truncate or use a second row on very narrow screens. Keep focus visible, restore focus on dismissal, close the menu before the viewer on Escape, and support keyboard operation.
+- In beta 4, prefer the [native HA Live player](compatibility.md#expanded-live-viewer) with PiP beside fullscreen at the lower right. Keep the three-dot menu in the header. The selected tab outline uses HA’s primary theme color against the raised header.
+- For recording and fallback playback, put eligible PiP and the three-dot menu on the right. Move PiP into overflow before squeezing the center or shrinking tap targets. Allow the title to truncate or use a second row on very narrow screens. Keep focus visible, restore focus on dismissal, close the menu before the viewer on Escape, and support keyboard operation.
 - Prefer Home Assistant icon and dropdown primitives when registered. Its more-info header has no dedicated centered mode slot. Own the layout and provide themed fallbacks for older or lazy-loaded frontends. Do not mount a second more-info dialog or depend on private shadow DOM for positioning.
 - Download snapshot retrieves an authorized full-resolution camera still using HA's authenticated camera proxy. Revoke temporary object URLs and handle missing access, unavailable cameras and failures. Describe this as a current camera still even if playback is showing a past recording. Never imply that it saves a zoom crop or a historical frame.
 - Preserve the distinct configured save-to-HA service, visibility switch, live-only behavior, Ring-MQTT waiting and success/error feedback. Avoid duplicate requests. Show settings or device links only when the target and permission exist. Avoid an empty menu or a redundant settings cog.
@@ -46,6 +47,8 @@ In beta 3 the badge sits 4 px below the dashboard name or at the upper left if h
 5. For #22 test a fresh dashboard with two independent cards. Check actual video availability before any mode switch, including metadata preceding dimensions, cached loads, suspended cards, remounts and renderer replacement. An on-demand poster alone cannot enter video PiP. Do not create a stream just to expose the action.
 
 ## Expanded digital zoom
+
+Beta 4 delegates Live zoom and the viewport indicator to HA on supported sessions. The following items are targets for the full series. Recording zoom, equivalent fallback controls and keyboard parity remain open.
 
 - Support Live and Last recording in the expanded viewer only. Provide 1× to 5× local magnification, anchored pinch, Ctrl/Cmd wheel and double-click or double-tap to 2× and back. Preserve ordinary page scroll outside the viewer and browser shortcuts outside the focused picture.
 - Enable bounded drag when magnified. Compute from intrinsic dimensions and the actual contain/cover rectangle, excluding letterboxing. Preserve the normalized center across rotation, aspect changes and resize. Clamp each axis independently and avoid empty edges or division by zero before metadata.

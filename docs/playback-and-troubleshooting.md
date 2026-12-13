@@ -48,8 +48,11 @@ Active talkback stops when the tab is hidden.
 
 On the dashboard, one badge sits below the name or at the upper left with
 the name hidden. In the expanded viewer the badge is on the video below the
-themed top bar. The mode switch stays centered and PiP moves into **⋮** when
-space is tight. Escape closes the menu first.
+themed top bar. The mode switch stays centered. [Native expanded Live](compatibility.md#expanded-live-viewer) uses HA’s own status badge and media controls. For other players PiP moves into **⋮** when space is tight. Escape closes the menu first.
+
+If Talk says **Microphone access requires HTTPS**, open the dashboard through the secure Home Assistant Cloud URL or a trusted HTTPS address. A local HTTP page can show video while the browser blocks microphone capture. Allow microphone access for the secure origin when prompted.
+
+If a restored Live camera is unavailable during startup, the viewer shows **Reconnecting…** for up to 30 seconds. When the camera and connection return, the visible viewer tries once with audio muted. Persistent failures retain Retry and the recording option. A genuine outage during normal operation can still show an immediate error.
 
 A history icon shows recording age. A pulse icon shows the age
 of the selected activity. **Loading…** temporarily replaces the age while a
@@ -73,8 +76,7 @@ A recording age can appear on a still before playback starts. With on-demand
 startup, tap the picture to load the recording. The card checks for PiP again
 when video data becomes available, even if the first metadata lacked a width.
 
-Start the video, then select **Enter picture-in-picture** beside **Expand**
-or **Close**. The interactive card replaces the video and controls with
+Start the video, then choose PiP beside **Expand** on the dashboard, beside fullscreen in native expanded Live, or in the header or **⋮** on other expanded players. The interactive card replaces the video and controls with
 **Return to viewer**. If the expanded viewer was open, it minimizes.
 Select **Return to viewer** to restore the video where you started.
 The browser sends the same event for

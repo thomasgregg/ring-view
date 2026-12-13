@@ -173,19 +173,54 @@ describe("automatic restored live recovery", () => {
     expect(TestCameraStream.active).toBe(1);
   });
 
-  it.each(["close", "recording", "unavailable"])("cancels queued recovery on %s", async (action) => {
-    const { dialog, hass, adapter, connection, events } = await restore({ connected: false });
+  it.each(["close", "recording"])("cancels queued recovery on %s", async (action) => {
+    const { dialog, adapter, connection, events } = await restore({ connected: false });
     if (action === "close") dialog.close();
     if (action === "recording") dialog.shadowRoot?.querySelector<HTMLButtonElement>("#ring-view-tab-recording")?.click();
-    if (action === "unavailable") {
-      dialog.hass = { ...hass, states: { ...hass.states, "camera.live": { ...hass.states["camera.live"]!, state: "unavailable" } } };
-    }
     await vi.advanceTimersByTimeAsync(0);
     connection.connected = true;
     events.dispatchEvent(new Event("ready"));
     document.dispatchEvent(new Event("visibilitychange"));
     await vi.advanceTimersByTimeAsync(0);
     expect(adapter()?.stateObj?.entity_id).not.toBe("camera.live");
+    expect(connection.removeEventListener).toHaveBeenCalledWith("ready", expect.any(Function));
+  });
+
+  it.each(["ready", "timeout", "close", "recording"])("handles a restarting camera on %s", async action => {
+    const { dialog, hass, adapter, connection, events } = await restore({ connected: false });
+    const offline = { ...hass, states: { ...hass.states, "camera.live": { ...hass.states["camera.live"]!, state: "unavailable" } } };
+    dialog.hass = offline;
+    await vi.advanceTimersByTimeAsync(0);
+    connection.connected = true;
+    events.dispatchEvent(new Event("ready"));
+    await vi.advanceTimersByTimeAsync(20_000);
+    dialog.hass = { ...offline };
+    await vi.advanceTimersByTimeAsync(0);
+    expect(adapter()).toBeNull();
+    expect(dialog.shadowRoot!.querySelector('[data-status="reconnecting"]')).not.toBeNull();
+    expect(dialog.shadowRoot!.querySelector(".unavailable-state, .visitor-controls, .resume-live")).toBeNull();
+    if (action === "timeout") {
+      await vi.advanceTimersByTimeAsync(10_001);
+      const error = dialog.shadowRoot!.querySelector(".unavailable-state")!;
+      expect(error.textContent).toContain("Camera entity is unavailable.");
+      expect(error.textContent).not.toContain("camera.live");
+      expect(error.querySelectorAll("button")).toHaveLength(2);
+    }
+    if (action === "close") dialog.close();
+    if (action === "recording") dialog.shadowRoot!.querySelector<HTMLButtonElement>("#ring-view-tab-recording")!.click();
+    dialog.hass = { ...hass };
+    await vi.advanceTimersByTimeAsync(0);
+    if (action === "ready") {
+      const current = adapter()!;
+      expect(current.muted).toBe(true);
+      current.dispatchEvent(new CustomEvent("native-media-ready"));
+      events.dispatchEvent(new Event("ready"));
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(adapter()).toBe(current);
+      expect(TestCameraStream.active).toBe(1);
+    } else {
+      expect(adapter()?.stateObj?.entity_id).not.toBe("camera.live");
+    }
     expect(connection.removeEventListener).toHaveBeenCalledWith("ready", expect.any(Function));
   });
 

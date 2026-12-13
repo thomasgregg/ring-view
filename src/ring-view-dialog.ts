@@ -181,6 +181,9 @@ export class RingViewDialog extends LitElement {
   @state() private ringing = false;
   @state() private loadedPoster?: string;
   @state() private mode: CameraMode = "last_recording";
+  @state() private nativeViewer = false;
+  @state() private waitingForCamera = false;
+  private cameraWaitTimer?: number;
   @state() private nativeRestarting = false;
   @state() private liveDisconnected = false;
   @state() private mediaStatus: MediaStatus = "idle";
@@ -490,7 +493,7 @@ export class RingViewDialog extends LitElement {
   };
 
   private shouldShowPictureAction(): boolean {
-    if (!this.config?.show_pip_button) return false;
+    if (this.nativeViewer || !this.config?.show_pip_button) return false;
     if (this.mediaStatus === "ready") return this.pip.visible || this.pip.waitingForVideo;
     return (this.mediaStatus === "pending" || this.mediaStatus === "retrying"
       || this.mediaStatus === "playback-blocked" || this.recordingPreparationActive)
@@ -697,6 +700,13 @@ export class RingViewDialog extends LitElement {
     }
     const entity = this.activeEntity();
     if (entityIsUnavailable(entity) && this.mediaStatus !== "error") {
+      if (this.mode === "live" && !this.inline && !this.suspended &&
+        (this.automaticLiveRecovery === "waiting" || this.liveDisconnected || this.backendStarting() ||
+          this.hass?.connection?.connected === false)) {
+        this.waitForCamera();
+        this.tryAutomaticLiveResume();
+        return;
+      }
       this.clearAutomaticLiveRecovery();
       this.pip.reset();
       if (!this.open) return;
@@ -829,6 +839,8 @@ export class RingViewDialog extends LitElement {
     label: TranslationKey;
     announcement?: TranslationKey;
   } | undefined {
+    if (this.waitingForCamera) return { state: "reconnecting", label: "viewer.badge_reconnecting" };
+    if (this.nativeViewer && this.mediaStatus === "ready") return;
     if (this.suspended || (this.inline && !this.inlineStarted)
       || (this.ringing && this.mode !== "live") || entityIsUnavailable(this.activeEntity())) return;
     if (this.mode === "last_recording") {
@@ -1121,6 +1133,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private renderVisitorActions(): TemplateResult | typeof nothing {
+    if (entityIsUnavailable(this.activeEntity()) || this.waitingForCamera) return nothing;
     const showDoor = this.shouldShowDoorControl();
     const showTalk = this.shouldShowTalkControl();
     if (!showDoor && !showTalk) return nothing;
@@ -1145,6 +1158,8 @@ export class RingViewDialog extends LitElement {
 
     return html`
       <div class="visitor-controls">
+        ${showTalk && this.talkbackReason === "talkback.https_required"
+          ? html`<span class="talk-reason">${talk.full}</span>` : nothing}
         <div
           class=${classMap({
             "visitor-action-dock": true,
@@ -1385,8 +1400,9 @@ export class RingViewDialog extends LitElement {
     if (this.activeTalkback === "ring_view") {
       this.liveDisconnected = Boolean(event.detail.disconnected);
     }
-    this.talkbackReason = event.detail.reason;
-    this.talkbackReady = event.detail.ready;
+    const insecure = window.isSecureContext === false;
+    this.talkbackReason = insecure ? "talkback.https_required" : event.detail.reason;
+    this.talkbackReady = !insecure && event.detail.ready;
     this.talkbackRequesting = event.detail.requesting;
     this.talkbackTalking = event.detail.talking;
   };
@@ -1733,6 +1749,8 @@ export class RingViewDialog extends LitElement {
                         .stateObj=${entity}
                         .connection=${this.hass?.connection}
                         @native-live-resume=${this.handleLiveResumeRequired}
+                        .expandedLive=${!this.inline && this.mode === "live" && this.config!.show_pip_button}
+                        @native-viewer=${this.handleNativeViewer}
                         .persistentLive=${this.inline && this.mode === "live" && this.activeTalkback === "home_assistant"}
                         .nativeTalkback=${this.activeTalkback === "home_assistant"}
                         @ring-talkback-state=${this.handleTalkbackState}
@@ -1787,7 +1805,7 @@ export class RingViewDialog extends LitElement {
           : nothing}
         ${this.renderStateLayer(unavailable, useRecordingVideo)}
         ${!this.inline && (pill !== nothing || this.ringing)
-          ? html`<div class="video-status">${this.renderRingIndicator()}${pill}</div>`
+          ? html`<div class="video-status" ?data-native=${this.nativeViewer && this.mediaStatus === "ready"}>${this.renderRingIndicator()}${pill}</div>`
           : nothing}
       </div>
     `;
@@ -1827,13 +1845,12 @@ export class RingViewDialog extends LitElement {
       `;
     }
 
+    if (this.waitingForCamera) return nothing;
     if (unavailable) {
-      const entity = this.activeEntity();
       return html`
         <div class="state-layer blocking-state unavailable-state" role="status">
           <div class="state-card">
-            <div class="state-title">${friendlyName(entity, this.activeEntityId())}</div>
-            <div class="state-detail">
+            <div class="state-title">
               ${localize(this.hass, "viewer.entity_unavailable")}
             </div>
             <div class="state-actions">
@@ -1873,7 +1890,9 @@ export class RingViewDialog extends LitElement {
       `;
     }
 
-    if (this.mediaStatus === "pending" || this.mediaStatus === "retrying") return nothing;
+    // A snapshot can finish while the native viewer module is still loading.
+    if ((this.mediaStatus === "pending" || this.mediaStatus === "retrying")
+      && this.viewerFeedback?.source !== "snapshot" && this.viewerFeedback?.source !== "download") return nothing;
 
     if (this.mediaStatus === "compatibility" && !hasRecordingFallback) {
       return html`
@@ -2014,6 +2033,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private startMedia(): void {
+    this.nativeViewer = false;
     this.nativeRestarting = false;
     this.liveDisconnected = false;
     if (!this.open || this.suspended) {
@@ -2029,6 +2049,11 @@ export class RingViewDialog extends LitElement {
       return;
     }
     if (entityIsUnavailable(this.activeEntity())) {
+      if (!this.inline && this.mode === "live" && this.backendStarting()) {
+        this.waitForCamera();
+        this.tryAutomaticLiveResume();
+        return;
+      }
       this.mediaStatus = "error";
       this.statusAnnouncement = localize(this.hass, "viewer.entity_unavailable");
       return;
@@ -2409,6 +2434,13 @@ export class RingViewDialog extends LitElement {
       && (!event || (event.currentTarget instanceof HTMLElement && event.currentTarget.isConnected));
   }
 
+  private handleNativeViewer = (event: CustomEvent<boolean>): void => {
+    if (!this.inline && this.mode === "live" && this.acceptsMediaEvent(event)
+      && event.currentTarget === this.renderRoot.querySelector("ring-view-native-camera-adapter")) {
+      this.nativeViewer = event.detail;
+    }
+  };
+
   private handleNativeRestart = (event: CustomEvent<boolean>): void => {
     if (this.mode === "live" && this.mediaStatus === "ready" && this.acceptsMediaEvent(event)
       && event.currentTarget === this.renderRoot.querySelector("ring-view-native-camera-adapter")) {
@@ -2668,9 +2700,38 @@ export class RingViewDialog extends LitElement {
     this.statusAnnouncement = localize(this.hass, "viewer.resume_live");
   }
 
+  private backendStarting(): boolean {
+    const state = this.hass?.config?.state;
+    return state === "STARTING" || state === "NOT_RUNNING";
+  }
+
+  // During HA startup the restored URL can precede the camera registry.
+  // Keep the existing single muted attempt, without starting an idle card.
+  private waitForCamera(): void {
+    if (this.waitingForCamera) return;
+    this.cancelDoorHold();
+    this.pip.reset();
+    if (!this.open) return;
+    this.waitForLiveResume();
+    this.automaticLiveRecovery = "waiting";
+    this.waitingForCamera = true;
+    this.statusAnnouncement = localize(this.hass, "viewer.badge_reconnecting");
+    this.cameraWaitTimer = window.setTimeout(() => {
+      if (!this.waitingForCamera) return;
+      this.clearAutomaticLiveRecovery();
+      if (entityIsUnavailable(this.activeEntity())) {
+        this.mediaStatus = "error";
+        this.statusAnnouncement = localize(this.hass, "viewer.entity_unavailable");
+      } else {
+        this.waitForLiveResume();
+      }
+    }, 30_000);
+  }
+
   private prepareAutomaticLiveResume(): void {
     this.waitForLiveResume();
     this.automaticLiveRecovery = "waiting";
+    if (entityIsUnavailable(this.activeEntity())) this.waitForCamera();
     this.tryAutomaticLiveResume();
   }
 
@@ -2707,6 +2768,9 @@ export class RingViewDialog extends LitElement {
   };
 
   private clearAutomaticLiveRecovery(): void {
+    window.clearTimeout(this.cameraWaitTimer);
+    this.cameraWaitTimer = undefined;
+    this.waitingForCamera = false;
     this.automaticLiveRecovery = undefined;
     this.recoveryConnection?.removeEventListener?.("ready", this.handleRecoveryConnectionReady);
     this.recoveryConnection = undefined;

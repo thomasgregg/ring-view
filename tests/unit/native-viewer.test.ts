@@ -1,0 +1,106 @@
+import { afterEach, expect, it, vi } from "vitest";
+import "../../src/ring-view-dialog";
+import { normalizeConfig } from "../../src/config";
+import type { RingViewConfig } from "../../src/types";
+import { TestCameraStream } from "../setup";
+
+function signal(host: EventTarget, name: string, detail: object) {
+  host.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
+}
+
+class Player extends HTMLElement {
+  static opaque = false;
+  readonly stream = document.createElement("ha-camera-stream");
+  readonly updateComplete = Promise.resolve();
+  readonly mic = Object.assign(document.createElement("div"), {
+    microphoneState: "off",
+    async toggleMicrophone(this: HTMLElement & { microphoneState: string }) {
+      this.microphoneState = this.microphoneState === "on" ? "off" : "on";
+      signal(this, "microphone-changed", { state: this.microphoneState });
+    },
+  });
+  connectedCallback() {
+    if (Player.opaque) return;
+    this.attachShadow({ mode: "open" }).append(this.stream);
+    this.stream.shadowRoot!.append(this.mic);
+  }
+  async toggleMicrophone() { await this.mic.toggleMicrophone(); }
+}
+customElements.define("ha-camera-player", Player);
+
+async function start(options: Partial<RingViewConfig> = {}) {
+  vi.stubGlobal("isSecureContext", true);
+  Object.defineProperty(TestCameraStream.prototype, "toggleMicrophone", { configurable: true, value: async () => {} });
+  TestCameraStream.autoLoad = false;
+  const dialog = document.createElement("ring-view-dialog");
+  dialog.hass = {
+    states: { "camera.live": { state: "idle", entity_id: "camera.live", attributes: { supported_features: 2 } } },
+    hassUrl: (path = "") => path,
+    callWS: async () => ({ two_way_audio: true, frontend_stream_types: ["web_rtc"] }) as never,
+  };
+  document.body.append(dialog);
+  dialog.showDialog({ mode: "live", config: normalizeConfig({
+    live_entity: "camera.live", recording_entity: "camera.recording", two_way_audio: true, ...options,
+  }) });
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const adapter = dialog.shadowRoot!.querySelector("ring-view-native-camera-adapter")!;
+  return { dialog, adapter, player: adapter.shadowRoot!.querySelector<Player>("ha-camera-player") };
+}
+
+afterEach(() => {
+  document.body.replaceChildren();
+  Player.opaque = false;
+  Reflect.deleteProperty(TestCameraStream.prototype, "toggleMicrophone");
+  vi.unstubAllGlobals();
+});
+
+it("uses the HA viewer with one stream, one status, native controls and cancellable Talk", async () => {
+  const { dialog, player, adapter } = await start();
+  expect(player!.hasAttribute("fill")).toBe(true);
+  expect(TestCameraStream.active).toBe(1);
+  const root = dialog.shadowRoot!;
+  expect(root.querySelector(".pip-action")).toBeNull();
+  const stream = player!.stream;
+  signal(stream, "camera-stream-status-changed", { type: "web_rtc", connecting: true });
+  await dialog.updateComplete;
+  expect(root.querySelector('[data-status="connecting"]')).not.toBeNull();
+  signal(stream, "camera-capabilities-changed", { capabilities: { two_way_audio: true } });
+  signal(stream, "stream-type-changed", { type: "web_rtc" });
+  signal(stream, "camera-stream-status-changed", { type: "web_rtc", connecting: false });
+  await dialog.updateComplete;
+  expect(root.querySelector(".media-badge")).toBeNull();
+  const talk = root.querySelector<HTMLButtonElement>(".talk-action")!;
+  expect(talk.disabled).toBe(false);
+  talk.dispatchEvent(new KeyboardEvent("keydown", { key: " " }));
+  expect(player!.mic.microphoneState).toBe("on");
+  talk.dispatchEvent(new KeyboardEvent("keyup", { key: " " }));
+  expect(player!.mic.microphoneState).toBe("off");
+  const video = document.createElement("video");
+  stream.shadowRoot!.append(video);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  expect(adapter.pictureSource?.video).toBe(video);
+  talk.dispatchEvent(new KeyboardEvent("keydown", { key: " " }));
+  video.dispatchEvent(new Event("enterpictureinpicture"));
+  expect(player!.mic.microphoneState).toBe("off");
+  expect(TestCameraStream.active).toBe(1);
+  dialog.close();
+  await dialog.updateComplete;
+  expect(TestCameraStream.active).toBe(0);
+});
+
+it.each([{ live_muted: true }, { show_pip_button: false }, { fit_mode: "cover" as const }])(
+  "preserves playback settings via the stream fallback %j", async options => {
+    const { adapter, player } = await start(options);
+    expect(player).toBeNull();
+    expect(adapter.shadowRoot!.querySelector("ha-camera-stream")).not.toBeNull();
+    expect(TestCameraStream.active).toBe(1);
+  },
+);
+
+it("falls back when the embedded stream cannot be observed", async () => {
+  Player.opaque = true;
+  const { adapter, player } = await start();
+  expect(player).toBeNull();
+  expect(adapter.shadowRoot!.querySelector("ha-camera-stream")).not.toBeNull();
+  expect(TestCameraStream.active).toBe(1);
+});

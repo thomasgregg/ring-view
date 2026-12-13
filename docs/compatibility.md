@@ -98,6 +98,12 @@ The implementation currently expects `ha-camera-stream` to expose these properti
 
 These assumptions live only in `src/media/native-camera-adapter.ts`. The adapter checks for the custom element, asks `loadCardHelpers().importMoreInfoControl("camera")` to load it when needed, waits for definition, and reports a compatibility failure instead of leaving a spinner indefinitely. Native talkback additionally uses the frontend’s microphone toggle, microphone state, camera capability and active-stream events. Ring View’s own player prepares its microphone sender at initial negotiation.
 
+### Expanded Live viewer
+
+Ring View can embed the same `ha-camera-player` that HA uses in its camera dialog. This internal element can vary by frontend version. The beta targets the player from frontend 20261125.5. It owns the picture, native status and zoom gestures. Tap or move over the picture to reveal controls. The overview and reset appear at the upper right when zoomed. Audio appears at the lower left when available. PiP and fullscreen appear at the lower right where supported. HA’s video fullscreen contains just its player. Exit fullscreen to use Ring View’s Talk, door and snapshot actions.
+
+This path requires native HA playback, `fit_mode: contain`, `live_muted: false` and `show_pip_button: true` (the defaults). HA handles browser autoplay restrictions. If the component is missing, its stream is inaccessible, playback must start muted (including restored sessions), or the card uses Ring View’s own WebRTC player, the previous controls remain. These cases and recordings keep their existing PiP placement and have no digital zoom in this beta. External app playback may omit the HA overlay. Dashboard gestures are unchanged.
+
 ### Picture-in-picture
 
 The minimum Home Assistant version is unchanged. The adapter checks for

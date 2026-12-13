@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **0.16.0-beta.3** moves the expanded controls into a themed top bar. Close and the camera name are on the left, the mode switch stays centered, and PiP and More actions sit on the right. The dashboard keeps its overlay. Reconnecting uses the video badge. Digital zoom is still planned. See the [viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **0.16.0-beta.4** uses Home Assistant’s camera player for compatible expanded Live sessions. Zoom and pan the picture, reset at the upper right, and use sound, PiP and fullscreen at the bottom. The centered mode switch follows your theme. Talk explains when HTTPS is required. See [viewer compatibility](docs/compatibility.md#expanded-live-viewer) and the [viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 

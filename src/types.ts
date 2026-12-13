@@ -45,6 +45,7 @@ export interface HomeAssistant {
   states: Record<string, HassEntity>;
   entities?: Record<string, HassEntityRegistryEntry>;
   config?: {
+    state?: string;
     time_zone?: string;
   };
   connection?: {

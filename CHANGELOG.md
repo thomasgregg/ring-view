@@ -2,6 +2,15 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.4] - 2026-12-13
+
+### Viewer beta 4
+
+- Use Home Assistant’s camera player for compatible expanded Live sessions. HA provides zoom, pan, overview, reset, stream status, audio, PiP and fullscreen. Keep the existing centered mode switch, snapshot menu and hold actions.
+- Explain the secure connection requirement beside disabled Talk controls, including icon-only layouts.
+- Give restored Live viewers up to 30 seconds for an unavailable camera to return. Retain the single muted recovery attempt and actionable failure screen. Omit the technical entity ID and hide unavailable visitor controls.
+- Preserve dashboard gestures and recording controls. See [compatibility](docs/compatibility.md#expanded-live-viewer) for fallback cases.
+
 ## [0.16.0-beta.3] - 2026-12-13
 
 ### Viewer beta 3

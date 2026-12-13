@@ -21,6 +21,13 @@ trace snapshots) can grant simulated user activation. The attached proof records
 no activation at startup, playback, or after the moving frames; other recovery
 tests retain normal failure traces.
 
+## Viewer beta 4
+
+- Compare normal expanded Live with HA camera More Info. Check one stream, one badge, zoom by double-click and pinch, drag, reset, audio, PiP return and fullscreen exit. Check the first and second microphone hold, including a release during permission prompts. Use a test camera and simulated door services.
+- Test an insecure local origin and a trusted HTTPS origin. Confirm that the HTTPS hint is visible with labels hidden on HTTP and that no microphone request starts there.
+- Simulate an unavailable camera at restore. Verify a bounded wait, one muted recovery, timeout with Retry and alternate mode, and cancellation on close or mode change. Check a normal camera outage separately.
+- Check recording playback, muted startup, hidden PiP, non-contain fit, older frontends and Ring View WebRTC for unchanged fallback behavior.
+
 ## Viewer beta 3
 
 1. Reload two interactive cards with Recording selected. Use automatic playback on one and on-demand on the other. The first should offer PiP once the video is eligible. The second should stay idle until tapped. Tap the picture directly, without changing tabs, then compare.

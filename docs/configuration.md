@@ -294,7 +294,7 @@ Open **Card appearance → Show picture-in-picture button** below **Show Talk an
 show_pip_button: false
 ```
 
-The setting does not change the browser’s own playback controls. To restore the button, turn the switch on or remove the line. On a supported player, start the video, select the button beside **Expand** or **Close**, then use **Return to viewer** on the card to bring it back. [Dashboard navigation and troubleshooting](playback-and-troubleshooting.md#picture-in-picture)
+The setting does not change the browser’s own playback controls. To restore the button, turn the switch on or remove the line. On a supported player, start the video, select the PiP button beside **Expand** on the dashboard or at the bottom right in [native expanded Live](compatibility.md#expanded-live-viewer). For recordings and fallback viewers, use the header or **⋮**. Use **Return to viewer** on the card to bring it back. [Dashboard navigation and troubleshooting](playback-and-troubleshooting.md#picture-in-picture)
 
 ### Settings that control different parts of the experience
 

@@ -3,7 +3,7 @@ import type { RingView } from "../../src/ring-view";
 
 // The HA player double uses the DOM event contract from frontend 20261125.4.
 // Permission stays pending until the test completes it, including on WebKit.
-async function openNativeLive(page: Page, language = "en", doorAction?: "open" | "unlock") {
+async function openNativeLive(page: Page, language = "en", doorAction?: "open" | "unlock", viewer = false) {
   await page.goto(`/demo/?delay=0&lang=${language}`);
   await page.locator("ring-view").evaluate((element, action) => {
     const card = element as RingView;
@@ -32,7 +32,8 @@ async function openNativeLive(page: Page, language = "en", doorAction?: "open" |
     document.addEventListener("test-native-ready", () => {
       const dialog = document.querySelector("ring-view-dialog")!;
       const adapter = dialog.shadowRoot!.querySelector("ring-view-native-camera-adapter")!;
-      const host = adapter.shadowRoot!.querySelector("ha-camera-stream")!;
+      const surface = adapter.shadowRoot!.querySelector("ha-camera-player")?.shadowRoot ?? adapter.shadowRoot!;
+      const host = surface.querySelector("ha-camera-stream")!;
       const mic = Object.assign(document.createElement("span"), {
         microphoneState: "off", starts: 0, stops: 0,
         async toggleMicrophone() {
@@ -56,6 +57,19 @@ async function openNativeLive(page: Page, language = "en", doorAction?: "open" |
       notify(host, "stream-type-changed", { type: "web_rtc" });
     }, { once: true });
   }, doorAction);
+  if (viewer) await page.evaluate(() => {
+    customElements.define("ha-camera-player", class extends HTMLElement {
+      readonly updateComplete = Promise.resolve();
+      readonly stream = document.createElement("ha-camera-stream") as HTMLElement & {
+        stateObj: unknown; toggleMicrophone(): Promise<void>;
+      };
+      set stateObj(value: unknown) { this.stream.stateObj = value; }
+      connectedCallback() {
+        this.attachShadow({ mode: "open" }).append(this.stream);
+      }
+      async toggleMicrophone() { await this.stream.toggleMicrophone(); }
+    });
+  });
   await page.locator("ring-view .preview").click();
   await expect(page.locator("ring-view-dialog ha-camera-stream")).toHaveCount(1);
   await page.evaluate(() => document.dispatchEvent(new Event("test-native-ready")));
@@ -63,6 +77,22 @@ async function openNativeLive(page: Page, language = "en", doorAction?: "open" |
   await expect(button).toBeEnabled();
   return { button, mic: page.locator(".test-microphone") };
 }
+
+test("HA camera viewer keeps a single Talk owner across a hold and mode change", async ({ page }) => {
+  const { button, mic } = await openNativeLive(page, "en", undefined, true);
+  const viewer = page.locator("ring-view-dialog ha-camera-player");
+  await expect(viewer).toBeVisible();
+  await expect(viewer.locator("ha-camera-stream")).toHaveCount(1);
+  await expect(page.locator("ring-view-dialog .pip-action, ring-view-dialog .media-badge")).toHaveCount(0);
+  await button.hover();
+  await page.mouse.down();
+  await mic.dispatchEvent("test-grant");
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await page.mouse.up();
+  await expect(mic).toHaveJSProperty("stops", 1);
+  await page.getByRole("tab", { name: "Last recording" }).click();
+  await expect(viewer).toHaveCount(0);
+});
 
 test("native press, rapid release and second hold update the integrated mic without mounting another player", async ({ page }) => {
   const { button, mic } = await openNativeLive(page);

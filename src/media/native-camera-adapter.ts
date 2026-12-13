@@ -93,6 +93,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
       ${reconnectMask}
     }
 
+    ha-camera-player,
     ha-camera-stream {
       display: block;
       width: 100%;
@@ -100,6 +101,8 @@ export class RingViewNativeCameraAdapter extends LitElement {
     }
   `;
 
+  @property({ attribute: false }) public expandedLive = false;
+  private useViewer = false;
   @property({ attribute: false }) public persistentLive = false;
   private live?: InlineLive;
   private liveListeners?: AbortController;
@@ -252,6 +255,20 @@ export class RingViewNativeCameraAdapter extends LitElement {
         @click=${this.handleSurfaceClick}
         @loadeddata=${this.displayReady} @playing=${this.displayReady} @resize=${this.displayReady}></video>`;
     }
+    if (this.useViewer) {
+      // HA owns the viewport, gestures, status and media controls. Its single
+      // stream still feeds our hold-to-talk and PiP lifecycle.
+      return keyed(this.streamGeneration, html`
+        <ha-camera-player fill
+          .stateObj=${this.stateObj}
+          .allowExoPlayer=${this.allowExoPlayer}
+          @camera-stream-status-changed=${this.handleViewerStatus}
+          @camera-capabilities-changed=${this.handleCameraCapabilities}
+          @stream-type-changed=${this.handleStreamType}
+          @microphone-changed=${this.handleMicrophone}
+        ></ha-camera-player>
+      `);
+    }
     return keyed(this.streamGeneration, html`
       <ha-camera-stream
         .stateObj=${this.stateObj}
@@ -341,6 +358,16 @@ export class RingViewNativeCameraAdapter extends LitElement {
     this.syncDisplay();
   }
 
+  private handleViewerStatus = (event: CustomEvent<{
+    type?: string; connecting?: boolean; disconnected?: string; unavailable?: boolean;
+  }>): void => {
+    this.notifyVideoChange();
+    const status = event.detail;
+    if (status?.type && !status.connecting && !status.disconnected && !status.unavailable) {
+      this.handleReady();
+    }
+  };
+
   private handleCameraCapabilities = (event: CustomEvent): void => {
     if (!this.nativeTalkback) return;
     this.nativeCapability = event.detail?.capabilities?.two_way_audio === true;
@@ -397,7 +424,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
     if (this.live) return this.live.player.startTalking();
     if (!this.nativeTalkback || !this.isConnected || document.hidden || this.holding
       || this.micInUse() || !this.talkbackState().ready) return;
-    const stream = this.renderRoot.querySelector<NativeMicrophone>("ha-camera-stream");
+    const stream = this.renderRoot.querySelector<NativeMicrophone>("ha-camera-player, ha-camera-stream");
     if (!stream?.toggleMicrophone) return;
     this.holding = true;
     const generation = this.releaseGeneration;
@@ -459,17 +486,65 @@ export class RingViewNativeCameraAdapter extends LitElement {
       if (replaced || this.connection?.connected === false) this.handleDisconnect();
     }
     if (!this.nativeAvailable) return;
+    if (this.useViewer) {
+      const player = this.renderRoot.querySelector<LitElement>("ha-camera-player");
+      if (player) void this.bindViewer(player);
+      return;
+    }
     const stream = this.renderRoot.querySelector(NATIVE_TAG) as HTMLElement | null;
     if (!stream) return;
     this.attachEventListeners(stream);
   }
 
+  private async bindViewer(player: LitElement): Promise<void> {
+    await player.updateComplete;
+    if (!this.isConnected || player !== this.renderRoot.querySelector("ha-camera-player")) return;
+    const stream = player.shadowRoot?.querySelector<HTMLElement>(NATIVE_TAG);
+    if (stream) {
+      this.attachEventListeners(stream);
+      return;
+    }
+    // A changed or opaque HA player cannot support the adapter's safety
+    // and teardown hooks. Fall back before reporting it usable.
+    this.stopTalking();
+    this.useViewer = false;
+    this.dispatchEvent(new CustomEvent("native-viewer", { detail: false }));
+    this.requestUpdate();
+  }
+
   private async loadNativeComponent(): Promise<void> {
+    const eligible = this.expandedLive && !this.muted && this.fitMode === "contain";
+    if (eligible) {
+      // ha-camera-stream may be registered long before the More Info module.
+      // Gate the first render so opening the dialog never starts two streams.
+      this.nativeAvailable = false;
+    }
     const available = await ensureNativeCameraAvailable();
     if (!this.isConnected) return;
     if (!available) {
       this.dispatchFailure("component-unavailable");
       return;
+    }
+    // Decide once per session. A late module registration must never swap
+    // a playing stream or undo a user's audio choice.
+    if (eligible) {
+      if (!customElements.get("ha-camera-player")) {
+        let timer: number | undefined;
+        try {
+          await Promise.race([
+            window.loadCardHelpers?.().then(helpers => helpers.importMoreInfoControl?.("camera")),
+            new Promise<void>(resolve => { timer = window.setTimeout(resolve, 1500); }),
+          ]);
+        } catch {
+          // Older frontends can still render the bare camera stream.
+        } finally {
+          window.clearTimeout(timer);
+        }
+      }
+      if (!this.isConnected) return;
+      const player = customElements.get("ha-camera-player");
+      this.useViewer = Boolean(player && typeof player.prototype.toggleMicrophone === "function");
+      if (this.useViewer) this.dispatchEvent(new CustomEvent("native-viewer", { detail: true }));
     }
     this.nativeAvailable = true;
     await this.updateComplete;
@@ -558,6 +633,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
   }
 
   private prepareNativeRoot(root: ShadowRoot): void {
+    if (this.useViewer) return;
     if (root.getElementById(NATIVE_LAYOUT_STYLE_ID)) return;
     const style = document.createElement("style");
     style.id = NATIVE_LAYOUT_STYLE_ID;
@@ -630,7 +706,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
   }
 
   private handleSurfaceClick = (event: MouseEvent): void => {
-    if (!this.passiveSurface || event.detail === 0) return;
+    if (this.useViewer || !this.passiveSurface || event.detail === 0) return;
     const rect = (this.eventHost ?? this).getBoundingClientRect();
     const controlStripHeight = this.controls ? 64 : 0;
     if (event.clientY >= rect.bottom - controlStripHeight) return;
@@ -686,7 +762,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
         this.observedMedia.delete(media);
         return;
       }
-      if (media instanceof HTMLImageElement && media.complete && media.naturalWidth > 0) {
+      if (!this.useViewer && media instanceof HTMLImageElement && media.complete && media.naturalWidth > 0) {
         this.handleReady();
       }
       if (aspectRatioFromMedia(media) === undefined) return;
@@ -703,6 +779,9 @@ export class RingViewNativeCameraAdapter extends LitElement {
     // during Home Assistant's renderer replacement/fallback transitions.
     const preferred = videos[videos.length - 1] ?? images[images.length - 1];
     if (preferred) this.reportMediaAspectRatio(preferred);
+    if (this.useViewer && (this.pictureSource?.video.readyState ?? 0) >= 2) {
+      this.handleReady();
+    }
   }
 
   private handleObservedMediaDimensions = (event: Event): void => {
