@@ -737,6 +737,7 @@ export class RingViewDialog extends LitElement {
   };
 
   private renderPictureAction(inMenu = false): TemplateResult {
+    const onVideo = this.inline || this.mode === "last_recording";
     const waiting = this.mediaStatus !== "ready" || !this.pip.visible;
     const label = localize(this.hass, waiting ? "viewer.pip_waiting"
       : this.pip.active ? "viewer.pip_exit" : "viewer.pip_enter");
@@ -746,7 +747,8 @@ export class RingViewDialog extends LitElement {
         class=${classMap({
           "pip-action": true,
           "icon-button": !inMenu,
-          "camera-control": !inMenu && (this.inline || this.mode === "last_recording"),
+          "camera-control": !inMenu && onVideo,
+          "chrome-action": !inMenu && !onVideo,
         })}
         role=${inMenu ? "menuitem" : nothing}
         title=${label}

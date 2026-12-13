@@ -6230,27 +6230,28 @@ let g = class extends P {
     this.setViewerFeedback("download", a(this.hass, e), "error"), window.clearTimeout(this.downloadFeedbackTimer), this.downloadFeedbackTimer = window.setTimeout(() => this.clearViewerFeedback("download"), 4e3);
   }
   renderPictureAction(e = !1) {
-    const t = this.mediaStatus !== "ready" || !this.pip.visible, i = a(this.hass, t ? "viewer.pip_waiting" : this.pip.active ? "viewer.pip_exit" : "viewer.pip_enter");
+    const t = this.inline || this.mode === "last_recording", i = this.mediaStatus !== "ready" || !this.pip.visible, n = a(this.hass, i ? "viewer.pip_waiting" : this.pip.active ? "viewer.pip_exit" : "viewer.pip_enter");
     return h`
       <button
         type="button"
         class=${D({
       "pip-action": !0,
       "icon-button": !e,
-      "camera-control": !e && (this.inline || this.mode === "last_recording")
+      "camera-control": !e && t,
+      "chrome-action": !e && !t
     })}
         role=${e ? "menuitem" : c}
-        title=${i}
-        aria-label=${i}
+        title=${n}
+        aria-label=${n}
         aria-pressed=${e ? c : String(this.pip.active)}
-        ?disabled=${t}
-        aria-disabled=${String(t || this.pip.busy)}
+        ?disabled=${i}
+        aria-disabled=${String(i || this.pip.busy)}
         @click=${() => {
       this.dismissMenu(), this.syncPictureSource(), this.pip.toggle(this.inline && this.mode === "live");
     }}
       >
         ${this.icon(this.pip.active ? Ge : zi)}
-        ${e ? i : c}
+        ${e ? n : c}
       </button>
     `;
   }
