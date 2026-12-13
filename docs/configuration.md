@@ -43,7 +43,7 @@ For a new card, choose **Recording source** and **Live camera**. Home Assistant 
 | `two_way_audio` | Fullscreen viewer → Enable two-way audio | `false` | `true`, `false` | Enables push-to-talk in Live when a supported provider is available. |
 | `talkback_provider` | Fullscreen viewer → Talkback provider | `auto` | `auto`, `home_assistant`, `ring_view` | Appears when two-way audio is enabled. Automatic prefers native talkback and can fall back to Ring View for official Ring cameras. |
 | `snapshot_entity` | Snapshots → Device snapshot camera | Not set | `camera.*` entity ID | The editor requires a snapshot camera for **Device snapshot** and **Newest snapshot or recording** previews. Also used for Event Select posters and preferred for manual snapshots when available. |
-| `show_snapshot_button` | Snapshots → Show snapshot button | `false` | `true`, `false` | Shows one manual snapshot action while Live is active. |
+| `show_snapshot_button` | Snapshots → Show snapshot button | `false` | `true`, `false` | Enables the recording frame action and dashboard snapshot menu. In Live, enables saving a still to Home Assistant. |
 | `snapshot_directory` | Snapshots → Save folder | `/media/ring-view` | Absolute directory path | Appears when **Show snapshot button** is on. Choose a directory Home Assistant can write to. |
 | `doorbell_entity` | Doorbell features → Doorbell entity | Not set | `event.*` or `binary_sensor.*` entity ID | Shows a 12-second alert for an official Ding event or a Ring-MQTT Ding press, including repeated presses with a newer Ding timestamp. |
 | `door_entity` | Door access → Door lock | Not set | `lock.*` entity ID | Enables door access for the selected Home Assistant lock. |
@@ -163,7 +163,7 @@ Ring-MQTT continue to work without this sensor.
 
 Open **Card appearance** and choose **Last activity timestamp** to show compact
 relative text such as **2 min ago**. On the dashboard the badge sits below the
-camera name, or in the upper left if the name is hidden. In the expanded
+camera name, with the first letter aligned to the badge icon. Hiding the name leaves the badge in the upper left. In the expanded
 viewer, the camera name moves to the top bar and the badge stays on the video.
 The badge switches between age and playback status. Missing timestamps leave
 no empty space.
@@ -188,14 +188,19 @@ configuration warning instead.
 
 ## Saving a manual snapshot
 
-The expanded viewer has two distinct actions in **⋮**.
+Open **⋮** in the expanded viewer. On an interactive dashboard, enable
+**Snapshots → Show snapshot button** and use the camera icon in Last recording.
 
-- **Download snapshot** requests the latest available camera still through
-  Home Assistant's authenticated camera proxy in Recording or Live. It downloads
-  the full image to your device. It does not extract a recording frame, request
-  a fresh Ring-MQTT capture or write a file to Home Assistant. The action requires
-  an available camera and frontend support for authenticated requests. Browser
-  download support varies in Companion apps.
+- **Download frame** captures the decoded recording at the click, at the video’s
+  original dimensions. Pause to choose the exact moment. A poster has no decoded
+  frame, so start playback first. The filename includes the playback offset in
+  milliseconds. If a browser blocks reading the video or no frame is available,
+  the card reports the error and never substitutes another image. Capturing a
+  frame does not start Live, make a camera request or write to Home Assistant.
+- **Download current snapshot** in Last recording and **Download snapshot** in
+  Live request the latest camera still through the authenticated camera proxy.
+  The expanded viewer offers this independently of the snapshot button setting.
+  Availability depends on camera access and frontend download support.
 - **Save to Home Assistant** is available in Live when **Snapshots → Show snapshot
   button** is enabled. The interactive dashboard retains its camera button.
   This action saves a timestamped JPEG through Home Assistant, including the
@@ -203,7 +208,7 @@ The expanded viewer has two distinct actions in **⋮**.
   on success. The expanded viewer shows a confirmation. Errors appear over
   the picture with Talk and door controls still accessible.
 
-Both actions use the same camera selection. The save folder applies only to
+The two current-still actions use the same camera selection. The save folder applies only to
 **Save to Home Assistant**.
 
 Ring View automatically chooses the capture entity:
@@ -298,7 +303,7 @@ Open **Card appearance → Show picture-in-picture button** below **Show Talk an
 show_pip_button: false
 ```
 
-The setting does not change the browser’s own playback controls. To restore the button, turn the switch on or remove the line. On a supported player, start the video, select the PiP button beside **Expand** on the dashboard or at the bottom right in [native expanded Live](compatibility.md#expanded-live-viewer). For recordings and fallback viewers, use the header or **⋮**. Use **Return to viewer** on the card to bring it back. [Dashboard navigation and troubleshooting](playback-and-troubleshooting.md#picture-in-picture)
+The setting does not change the browser’s own playback controls. To restore the button, turn the switch on or remove the line. On a supported player, start the video, select the PiP button beside **Expand** on the dashboard, or directly below it in narrow layouts. In the expanded viewer use the bottom right in [native Live](compatibility.md#expanded-live-viewer) or just above the recording controls. Fallback Live keeps the header or **⋮**. Use **Return to viewer** on the card to bring it back. [Dashboard navigation and troubleshooting](playback-and-troubleshooting.md#picture-in-picture)
 
 ### Settings that control different parts of the experience
 

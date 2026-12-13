@@ -427,7 +427,8 @@ test("wraps long transient feedback in one calm left-aligned message surface", a
   await expect(copy).toHaveCSS("text-align", "start");
   const box = await card.boundingBox();
   if (!box) throw new Error("Transient message geometry unavailable");
-  expect(box.x).toBeGreaterThanOrEqual(16);
+  const liveBadge = (await page.locator(".media-badge[data-status=live]").boundingBox())!;
+  expect(box.x).toBe(liveBadge.x);
   expect(box.x + box.width).toBeLessThanOrEqual(374);
   expect(box.height).toBeGreaterThan(28);
   // Portrait centers the video vertically. Anchor feedback to the picture.

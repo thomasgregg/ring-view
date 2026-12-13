@@ -1504,6 +1504,10 @@ export const dialogStyles = css`
     }
   }
 
+  @container ring-view-inline (320px <= width < 340px) and (height >= 190px) {
+    :host([inline]) .header { --ring-view-control-size: 44px; }
+  }
+
   /* Width alone chooses the anchor, independent of status and locale. */
   @container viewer-title (width < 96px) {
     .header-copy .camera-identity .media-badge { font-size: 11px; gap: 4px; padding-inline: 5px; }

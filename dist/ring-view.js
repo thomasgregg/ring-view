@@ -767,11 +767,11 @@ const un = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "viewer.entity_unavailable": "Kamera-Entität ist nicht verfügbar.",
   "viewer.suspended": "Wiedergabe pausiert, solange dieser Tab ausgeblendet ist.",
   "viewer.actions": "Weitere Aktionen",
-  "snapshot.options": "Aufnahmenbilder",
+  "snapshot.options": "Bilder zur Aufnahme",
   "snapshot.frame": "Einzelbild herunterladen",
   "snapshot.play_first": "Erst Aufnahme abspielen",
   "snapshot.download_current": "Aktuelles Kamerabild laden",
-  "snapshot.frame_failed": "Einzelbild nicht verfügbar. Der Browser kann die Aufnahme schützen.",
+  "snapshot.frame_failed": "Einzelbild nicht verfügbar. Der Browser blockiert möglicherweise den Zugriff.",
   "snapshot.download": "Schnappschuss herunterladen",
   "snapshot.downloading": "Download läuft…",
   "snapshot.download_failed": "Das aktuelle Kamerabild konnte nicht heruntergeladen werden.",
@@ -3890,6 +3890,10 @@ const ki = I`
       position: absolute;
       inset: calc(100% + 6px) auto auto calc(100% + 8px);
     }
+  }
+
+  @container ring-view-inline (320px <= width < 340px) and (height >= 190px) {
+    :host([inline]) .header { --ring-view-control-size: 44px; }
   }
 
   /* Width alone chooses the anchor, independent of status and locale. */

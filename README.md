@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **0.16.0-beta.5** groups the camera name and status in one dashboard badge. In native expanded Live, Talk and door actions follow the player controls and stay visible during holds. The upper-left status area also shows microphone, door and snapshot feedback. See [viewer compatibility](docs/compatibility.md#expanded-live-viewer) and the [viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **0.16.0-beta.6** places the dashboard name above a separate status badge. Last recording now offers frame downloads in both interactive views. Expanded recording PiP sits above the timeline at the lower right. Native Live keeps its own controls. See [viewer compatibility](docs/compatibility.md#expanded-live-viewer) and the [viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 
@@ -244,7 +244,7 @@ Common starting points:
 ### Picture-in-picture
 
 1. Start **Live** or **Last recording** on the interactive card or in fullscreen.
-2. Select the picture-in-picture button beside **Expand** or **Close**. It dims while the video loads and disappears if the player cannot provide a compatible video.
+2. On the dashboard, look beside or below **Expand**. In the expanded viewer, look at the lower right of the video. Fallback Live uses the header or **⋮**. It dims while the video loads and disappears if the player cannot provide a compatible video.
 3. Select **Return to viewer** on the camera card to bring the video back. The expanded viewer minimizes while the video floats. Entering picture-in-picture releases the microphone and cancels an unfinished door hold.
 
 **Switching dashboards?** Start in fullscreen to keep the same session when
@@ -261,9 +261,15 @@ This applies to both the interactive card and fullscreen viewer.
 
 ### Save a snapshot
 
-In the expanded viewer, open **⋮ → Download snapshot** to download the latest
-camera still to your device. This also works while viewing a recording. The
-still can differ from the recording frame or the current Live picture.
+Enable **Snapshots → Show snapshot button** and play **Last recording**. Pause
+at the moment you want. Open the dashboard camera button or **⋮** in the
+expanded viewer, then choose **Download frame**. Browser restrictions can
+prevent frame capture on some sources.
+
+**Download current snapshot** in Last recording and **Download snapshot** in Live
+request the latest available camera still. This image may be older than Live
+and is independent of the recording. The expanded viewer offers this download
+even when the dashboard camera button is off.
 
 Enable **Snapshots → Show snapshot button** to also save a timestamped JPEG on
 Home Assistant. In Live, use the dashboard camera button or **⋮ → Save to Home

@@ -2,6 +2,15 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.6] - 2026-12-13
+
+### Viewer beta 6
+
+- Align the dashboard title with the symbol inside its own separate status badge. Keep Connecting, Live and Talking in the same position. Match camera and visitor controls to HA’s visual size without shrinking the touch targets.
+- Reserve the native bottom row during connection. Align Talking beside HA’s clickable Live badge when there is space.
+- Put expanded recording PiP at the lower right above browser controls. Keep the switch centered on narrow square dashboards by placing PiP below Expand when needed.
+- With the snapshot option enabled, download a decoded recording frame from either interactive view. Keep the current camera image separately labeled. Preserve Live saving and existing configuration.
+
 ## [0.16.0-beta.5] - 2026-12-13
 
 ### Viewer beta 5

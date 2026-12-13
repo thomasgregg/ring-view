@@ -28,7 +28,7 @@ Tooltips and screen readers give the full instructions for each action.
 | German | Sprechen | Öffnen | Entriegeln |
 | French | Parler | Ouvrir | Déverrouiller |
 
-- In expanded view, icon-only actions use the native player’s 42 px circular surface, thin border, 22 px icon and translucent black background. Each target remains 48 px high. The two circles have an 8 px visual gap in the default native player. Text labels widen the same shape.
+- In the dashboard and expanded view, icon-only actions use the native player’s 42 px circular surface, thin border, 22 px icon and translucent black background. Each target remains 48 px high. The two circles have an 8 px visual gap in the default native player. Text labels widen the same shape.
 - In native expanded Live, moving over the video or tapping it reveals the controls. When the player goes idle, the actions fade with it. Hover, keyboard focus, holding, permission requests, transmission and door operations keep actions visible. The idle controls cannot receive pointer presses. In a narrow viewer the actions move above the audio and fullscreen row.
 - Dashboard, recording and fallback playback keep their controls visible. Location and mode settings still determine which actions are available.
 - Each control owns its complete glass surface and inset interaction state, so
@@ -243,7 +243,7 @@ show_action_button_labels: true
 - A configured contact reporting open shows an open-door icon, disables the action, and displays **Door open**.
 - An unknown or unavailable contact shows a warning icon and never blocks the configured action.
 - Talk and door access render as separate, fully rounded controls with an
-  eight-pixel gap when both are shown.
+  eight-pixel visual gap between the icon-only circles in the dashboard and native viewer.
 - A single remaining action renders as one centered control.
 - A short hold never calls a lock service; a completed hold calls it once.
 - One-tap mode calls once per deliberate activation.

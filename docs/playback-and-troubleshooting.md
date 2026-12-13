@@ -46,7 +46,7 @@ Active talkback stops when the tab is hidden.
 
 ## Reading the status badge
 
-On the dashboard, one badge groups the name and status or age. Hide the name to show only the status or age. In the expanded viewer the badge is on the video below the
+On the dashboard, the name appears above a separate status or age badge. Hide the name to show only the status or age. In the expanded viewer the badge is on the video below the
 themed top bar. The mode switch stays centered. [Native expanded Live](compatibility.md#expanded-live-viewer) uses HA’s own status badge and media controls. For other players PiP moves into **⋮** when space is tight. Escape closes the menu first.
 
 If Talk says **Talk requires HTTPS**, open the dashboard through the secure Home Assistant Cloud URL or a trusted HTTPS address. A local HTTP page can show video while the browser blocks microphone capture. Allow microphone access for the secure origin when prompted.
@@ -75,7 +75,7 @@ A recording age can appear on a still before playback starts. With on-demand
 startup, tap the picture to load the recording. The card checks for PiP again
 when video data becomes available, even if the first metadata lacked a width.
 
-Start the video, then choose PiP beside **Expand** on the dashboard, beside fullscreen in native expanded Live, or in the header or **⋮** on other expanded players. The interactive card replaces the video and controls with
+Start the video, then choose PiP beside or below **Expand** on the dashboard. In expanded Live, look beside fullscreen, or in the header or **⋮** for fallback Live. In expanded Last recording look above the timeline at bottom right. The interactive card replaces the video and controls with
 **Return to viewer**. If the expanded viewer was open, it minimizes.
 Select **Return to viewer** to restore the video where you started.
 The browser sends the same event for
@@ -157,7 +157,7 @@ The temporary backend patch does not bypass this restriction.
 
 The upper-left status area shows the stream state and one message about a current action. A working video can stay Live while Talk requires HTTPS. In native Live, that reminder fades with the controls. A service failure takes priority over routine confirmation. Temporary messages clear on their own.
 
-Persistent camera failures keep Retry and alternative playback actions available in the center. A doorbell alert takes priority over ordinary activity. Configuration warnings stay in the visual editor. The **Download snapshot** menu item retrieves a current still even while a recording is playing. **Save to Home Assistant** uses the configured snapshot service.
+Persistent camera failures keep Retry and alternative playback actions available in the center. A doorbell alert takes priority over ordinary activity. Configuration warnings stay in the visual editor. In Last recording, **Download frame** captures the displayed frame. **Download current snapshot** uses the camera’s latest still. **Save to Home Assistant** uses the configured snapshot service.
 
 | What you see | What to check |
 | --- | --- |
@@ -165,7 +165,8 @@ Persistent camera failures keep Retry and alternative playback actions available
 | Reconnecting, followed by Retry/error | Check Home Assistant connectivity and Ring Live availability. Repeated failures after session teardown can match the [known backend defect](backend-patch.md). |
 | Live plays but the Talk button is missing | Check **Enable two-way audio** and the **Live camera** entity. With Automatic, an unsupported one-way feed has no Talk button. For official Ring, select its **Live view** camera. |
 | Talk is visible but disabled | Wait for Live to connect and check the button’s status. Native audio needs active WebRTC, HTTPS in this card, and microphone permission. Reopen Live after changing settings. |
-| Snapshot button is missing | Enable it under **Snapshots**, then start Live. In the expanded viewer look under **⋮ → Save to Home Assistant**. It is intentionally hidden in Recording, on the passive dashboard, and while an on-demand card is idle. |
+| Snapshot button is missing | Enable it under **Snapshots**. In Last recording use the interactive camera menu or expanded **⋮**. Start playback for **Download frame**. Saving to Home Assistant requires Live. Passive cards open the viewer. |
+| Frame download failed | Pause on a decoded frame after seeking. Some browsers block canvas export on cross-origin video. The current snapshot is a different image. |
 | Snapshot button is disabled | Confirm that the configured device snapshot camera or Live camera is available and that Home Assistant is connected. |
 | Snapshot cannot be saved | Start with `/media/ring-view`. For Home Assistant Container, mount `/media`. Custom folders may need `allowlist_external_dirs`. The editor can validate the path format, but only Home Assistant can test server write access. |
 | Snapshot works with Ring-MQTT but not the official Live camera | Keep the Ring-MQTT camera configured as `snapshot_entity`. Ring View prefers it automatically. The official fallback can save only the still image exposed by that entity, not pixels from the active WebRTC player, so it may be unavailable or show the latest recording. |

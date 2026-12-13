@@ -21,6 +21,13 @@ trace snapshots) can grant simulated user activation. The attached proof records
 no activation at startup, playback, or after the moving frames; other recovery
 tests retain normal failure traces.
 
+## Viewer beta 6
+
+- Verify the separate name and badge on passive and interactive cards, short cards, and 330–390 px square cards. Check that Connecting, Live and Talking share a fixed origin. With all utilities present, confirm the switch remains centered on square cards and PiP below Expand stays clear of door controls.
+- Verify native Talk and door height before and after the player loads. Compare the badge centers while transmitting. Zoom and rotate the phone and verify fallback wrapping when space runs out.
+- In both recording views, try the poster, playing, paused and seeking states. Check the image dimensions and playback timestamp. Denied frame extraction must never download a current camera still. Check cancellation on mode switch, close and source removal. Verify that recording PiP clears the timeline.
+- Confirm that one-tap Live save and dashboard scroll gestures still work.
+
 ## Viewer beta 5
 
 - In native expanded Live, verify that idle, mouse leave and touch toggle hide the buttons. Verify that a reveal tap over the former door position cannot call the door service, even with hold disabled. Check hover, keyboard focus, active holds and pending permissions. Verify that hiding and showing controls preserves the stream.

@@ -378,3 +378,64 @@ describe("viewer downloads", () => {
     expect(dialog.shadowRoot!.querySelector(".status-note")).toBeNull();
   });
 });
+
+describe("recording frames", () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  async function recording() {
+    const { dialog, hass, callService } = await mount({ mode: "last_recording" });
+    const fetchWithAuth = vi.fn();
+    dialog.hass = { ...hass, fetchWithAuth };
+    Object.assign(dialog, { mediaStatus: "ready", recordingStarted: true });
+    await dialog.updateComplete;
+    const root = dialog.shadowRoot!;
+    const video = document.createElement("video");
+    video.className = "video-fallback";
+    Object.defineProperties(video, {
+      readyState: { value: 4 }, videoWidth: { value: 640 }, videoHeight: { value: 360 },
+      currentTime: { value: 3.125 },
+    });
+    root.querySelector(".media-frame")!.append(video);
+    const drawImage = vi.fn();
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage } as unknown as CanvasRenderingContext2D);
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const frame = root.querySelector<HTMLButtonElement>(".frame-action")!;
+    expect(frame.disabled).toBe(false);
+    return { dialog, frame, root, drawImage, video, click, fetchWithAuth, callService };
+  }
+
+  it("does not substitute a current camera still for a blocked recording", async () => {
+    const { frame, root, drawImage, video, fetchWithAuth, callService, click, dialog } = await recording();
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(() => {
+      throw new DOMException("Tainted canvas", "SecurityError");
+    });
+    frame.click();
+    await dialog.updateComplete;
+    expect(drawImage).toHaveBeenCalledWith(video, 0, 0);
+    await vi.waitFor(() => expect(root.querySelector(".status-note")?.textContent).toContain("Cannot capture this frame"));
+    expect(click).not.toHaveBeenCalled();
+    expect(fetchWithAuth).not.toHaveBeenCalled();
+    expect(callService).not.toHaveBeenCalled();
+  });
+
+  it.each(["close", "switch", "replace"])("discards a delayed JPEG on %s and prevents duplicates", async action => {
+    const { dialog, frame, root, drawImage, video, click, callService } = await recording();
+    let finish!: BlobCallback;
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(cb => { finish = cb; });
+    frame.click();
+    frame.click();
+    expect(drawImage).toHaveBeenCalledTimes(1);
+    if (action === "close") dialog.close();
+    if (action === "switch") root.querySelector<HTMLButtonElement>(".mode-button.live")!.click();
+    if (action === "replace") video.remove();
+    await dialog.updateComplete;
+    finish(new Blob(["jpeg"], { type: "image/jpeg" }));
+    await Promise.resolve();
+    expect(click).not.toHaveBeenCalled();
+    expect(callService).not.toHaveBeenCalled();
+  });
+});

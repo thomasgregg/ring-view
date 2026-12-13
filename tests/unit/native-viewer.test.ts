@@ -66,6 +66,7 @@ it("uses the HA viewer with one stream, one status, native controls and cancella
   signal(stream, "camera-stream-status-changed", { type: "web_rtc", connecting: true });
   await dialog.updateComplete;
   expect(root.querySelector('[data-status="connecting"]')).not.toBeNull();
+  expect(root.querySelector(".visitor-controls[data-native]")).not.toBeNull();
   signal(stream, "camera-capabilities-changed", { capabilities: { two_way_audio: true } });
   signal(stream, "stream-type-changed", { type: "web_rtc" });
   signal(stream, "camera-stream-status-changed", { type: "web_rtc", connecting: false });
