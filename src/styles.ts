@@ -1826,6 +1826,8 @@ export const dialogStyles = css`
   @container viewer (width >= 540px) {
     .visitor-controls[data-native] { bottom: calc(var(--ha-space-2, 8px) - 3px); }
   }
+  /* Keep the middle of short video frames clear for the player's Resume button. */
+  :host(:not([inline])) .visitor-controls[data-resume] { bottom: var(--ha-space-2, 8px); }
   .visitor-controls[data-idle]:not(:has(:focus-visible)),
   .status-note[data-idle] { opacity: 0; }
   .visitor-controls[data-idle]:not(:has(:focus-visible)) .visitor-action { pointer-events: none; }

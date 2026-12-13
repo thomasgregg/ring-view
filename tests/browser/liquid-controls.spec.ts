@@ -427,7 +427,11 @@ test("wraps long transient feedback in one calm left-aligned message surface", a
   expect(box.x).toBeGreaterThanOrEqual(16);
   expect(box.x + box.width).toBeLessThanOrEqual(374);
   expect(box.height).toBeGreaterThan(28);
-  expect(box.y).toBeLessThan(160);
+  // Portrait centers the video vertically. Anchor feedback to the picture.
+  const frame = (await page.getByRole("dialog").locator(".media-frame").boundingBox())!;
+  expect(box.y - frame.y).toBeGreaterThanOrEqual(10);
+  expect(box.y - frame.y).toBeLessThan(50);
+  expect(box.y + box.height).toBeLessThan(frame.y + frame.height / 2);
   expect(await video.evaluate((element: HTMLVideoElement) => element.controls)).toBe(true);
 });
 

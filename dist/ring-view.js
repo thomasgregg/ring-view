@@ -4199,6 +4199,8 @@ const ki = I`
   @container viewer (width >= 540px) {
     .visitor-controls[data-native] { bottom: calc(var(--ha-space-2, 8px) - 3px); }
   }
+  /* Keep the middle of short video frames clear for the player's Resume button. */
+  :host(:not([inline])) .visitor-controls[data-resume] { bottom: var(--ha-space-2, 8px); }
   .visitor-controls[data-idle]:not(:has(:focus-visible)),
   .status-note[data-idle] { opacity: 0; }
   .visitor-controls[data-idle]:not(:has(:focus-visible)) .visitor-action { pointer-events: none; }
@@ -6431,6 +6433,7 @@ let g = class extends P {
     const i = e ? this.doorActionDisabled() : !0, n = Qe(this.hass, this.doorActionLabelKey()), r = this.doorActionIcon(), o = e ? this.doorContactState() : void 0, s = o === "open", c = o === "unknown", l = a(this.hass, "door.contact_unknown"), v = this.config?.show_action_button_labels ?? !0, u = Qe(this.hass, this.talkbackReason ?? (this.talkbackRequesting ? "talkback.requesting_microphone" : this.talkbackTalking ? "talkback.release_to_stop" : this.talkbackReady ? "talkback.hold_to_talk" : "talkback.connecting_short")), m = c ? `${n.full}. ${l}` : n.full;
     return h`
       <div class="visitor-controls" ?data-native=${this.nativeViewer}
+        ?data-resume=${this.mediaStatus === "playback-blocked" || this.mediaStatus === "awaiting-resume"}
         ?data-idle=${this.visitorIdle}>
         <div
           class=${V({
@@ -6516,7 +6519,7 @@ let g = class extends P {
     )) && (this.mode === "live" || this.config.door_control_visibility === "all_views"));
   }
   shouldShowTalkControl() {
-    return !!(this.mode === "live" && this.config?.two_way_audio && ["pending", "ready", "playback-blocked"].includes(this.mediaStatus) && (this.activeTalkback === "ring_view" || this.activeTalkback === "home_assistant" || this.activeTalkback === "detecting" && this.hass && Ri(this.hass, this.config.live_entity, this.config.talkback_provider)));
+    return !!(this.mode === "live" && this.config?.two_way_audio && ["pending", "ready"].includes(this.mediaStatus) && (this.activeTalkback === "ring_view" || this.activeTalkback === "home_assistant" || this.activeTalkback === "detecting" && this.hass && Ri(this.hass, this.config.live_entity, this.config.talkback_provider)));
   }
   doorEntity() {
     const e = this.config?.door_entity;
@@ -7043,7 +7046,7 @@ let g = class extends P {
     this.isCurrentRecording(e, t) && this.handleMediaReady();
   }
   waitForLiveResume() {
-    this.cancelTalkPress(), this.clearAutomaticLiveRecovery(), this.lifecycle.dispose(), this.releaseInlineLive(), this.session = this.lifecycle.current(), this.automaticLiveRetry = !1, this.mediaStatus = "awaiting-resume", this.talkbackReady = !1, this.talkbackRequesting = !1, this.talkbackTalking = !1, this.statusAnnouncement = a(this.hass, "viewer.resume_live");
+    this.cancelTalkPress(), this.clearAutomaticLiveRecovery(), this.lifecycle.dispose(), this.releaseInlineLive(), this.session = this.lifecycle.current(), this.automaticLiveRetry = !1, this.mediaStatus = "awaiting-resume", this.clearViewerFeedback("session"), this.talkbackReady = !1, this.talkbackRequesting = !1, this.talkbackTalking = !1, this.statusAnnouncement = a(this.hass, "viewer.resume_live");
   }
   backendStarting() {
     const e = this.hass?.config?.state;

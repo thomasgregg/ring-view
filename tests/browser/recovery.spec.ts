@@ -109,6 +109,7 @@ test("falls back to one centered Resume when automatic recovery is blocked by iO
     expect(await page.evaluate(() => window.recovery.state.offers)).toBe(1);
     expect(await page.evaluate(() => window.recovery.state.closed)).toBe(0);
     await expect(page.getByRole("button", { name: "Hold to talk" })).toHaveCount(0);
+    await expect(page.locator("ring-view-dialog .talk-action")).toHaveCount(0);
     await expect(page.locator("ring-view-dialog .state-layer")).toHaveCount(0);
     const box = await resume.boundingBox();
     // The full-screen viewer now has a toolbar above the picture. The

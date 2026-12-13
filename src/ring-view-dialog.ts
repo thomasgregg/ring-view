@@ -1207,6 +1207,7 @@ export class RingViewDialog extends LitElement {
 
     return html`
       <div class="visitor-controls" ?data-native=${this.nativeViewer}
+        ?data-resume=${this.mediaStatus === "playback-blocked" || this.mediaStatus === "awaiting-resume"}
         ?data-idle=${this.visitorIdle}>
         <div
           class=${classMap({
@@ -1322,7 +1323,7 @@ export class RingViewDialog extends LitElement {
     return Boolean(
       this.mode === "live"
       && this.config?.two_way_audio
-      && ["pending", "ready", "playback-blocked"].includes(this.mediaStatus)
+      && ["pending", "ready"].includes(this.mediaStatus)
       // When both possible providers have Talk, render it disabled from
       // the first frame so the door button never appears alone in the middle.
       && (this.activeTalkback === "ring_view" || this.activeTalkback === "home_assistant"
@@ -2742,6 +2743,7 @@ export class RingViewDialog extends LitElement {
     this.session = this.lifecycle.current();
     this.automaticLiveRetry = false;
     this.mediaStatus = "awaiting-resume";
+    this.clearViewerFeedback("session");
     this.talkbackReady = false;
     this.talkbackRequesting = false;
     this.talkbackTalking = false;
