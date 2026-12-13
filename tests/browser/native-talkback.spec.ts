@@ -455,6 +455,12 @@ test("camera controls share HA's inner hover layer, hit geometry and neutral pre
   await page.locator("#card-root").evaluate(el => {
     el.style.cssText = "width:333px;height:333px;--ha-color-fill-neutral-normal-active:rgb(8, 24, 48)";
   });
+  const clearance = async () => {
+    const video = (await card.boundingBox())!;
+    const actions = (await card.locator(".visitor-action-dock").boundingBox())!;
+    return video.y + video.height - actions.y - actions.height;
+  };
+  expect(await clearance()).toBeCloseTo(48, 0);
   const player = card.locator("ring-view-ring-webrtc-player");
   await player.evaluate(el => {
     el.dispatchEvent(new CustomEvent("ring-webrtc-ready"));
@@ -468,6 +474,7 @@ test("camera controls share HA's inner hover layer, hit geometry and neutral pre
     return {
       diameter: el.getBoundingClientRect().height - parseFloat(css.top) - parseFloat(css.bottom),
       rim: css.borderTopColor, fill: css.backgroundColor, transform: css.transform,
+      blur: css.backdropFilter || "none",
       highlighted: css.backgroundImage.includes("0.1"), press: css.boxShadow,
     };
   });
@@ -475,13 +482,14 @@ test("camera controls share HA's inner hover layer, hit geometry and neutral pre
   const door = card.locator(".door-action");
   await expectLabel(talk, "Talk", "Hold to talk");
   await expectLabel(door, "Open", "Hold to open");
+  expect(await clearance()).toBeCloseTo(48, 0);
   for (const button of [talk, door, card.locator(".expand"), card.locator(".snapshot-action")]) {
     await expect(button).toBeEnabled();
     const before = await button.boundingBox();
     await button.hover();
     expect(await surface(button)).toMatchObject({
       diameter: 42, rim: "rgba(255, 255, 255, 0.15)", fill: "rgba(0, 0, 0, 0.45)",
-      highlighted: canHover, transform: "none",
+      highlighted: canHover, transform: "none", blur: "none",
     });
     expect(await button.boundingBox()).toEqual(before);
   }

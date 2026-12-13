@@ -1389,6 +1389,15 @@ export const dialogStyles = css`
     left: 8px;
   }
 
+  /* On narrow Live cards the browser's mute button occupies the end of
+     a labeled pair. Reserve its row before the video connects too.
+     A short card needs the space for the heading and PiP instead. */
+  @container ring-view-inline (320px <= width < 460px) and (height >= 220px) {
+    :host([inline]) .visitor-controls:has(.visitor-action-dock:not(.icon-only, .door-only, .talk-only)) {
+      bottom: 48px;
+    }
+  }
+
   :host([inline]) .state-layer.with-visitor-controls {
     padding: 64px 16px;
   }
@@ -1738,7 +1747,9 @@ export const dialogStyles = css`
 
   /* HA frontend 20261125.5: ha-camera-player .control, ha-icon-button
      and plain neutral ha-button. Keep a single real button for pointer
-     capture, accessible labels and holds. Only the painted face is inset. */
+     capture, accessible labels and holds. Only the painted face is inset.
+     The shipped HA controls compute to backdrop-filter: none. Keep the
+     camera image sharp behind the fill and its inner hover layer. */
   .camera-control {
     --camera-inset: 3px;
     --camera-radius: var(--ha-border-radius-pill, 999px);
@@ -1760,8 +1771,6 @@ export const dialogStyles = css`
   @media (forced-colors: none) {
     :host([inline]) .header .mode-switch {
       background: rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
     }
     .camera-control:where(:enabled:not(.active, .working, .success, .error, .contact-open)) {
       color: var(--ha-color-white, #fff);
@@ -1769,8 +1778,6 @@ export const dialogStyles = css`
     .camera-control::before {
       background-color: rgba(0, 0, 0, 0.45);
       border: 1px solid rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       /* HA paints hover immediately inside the rim. Only the press layer
          transitions. An inset shadow keeps it underneath the hold fill. */
       background-image: linear-gradient(var(--camera-highlight), var(--camera-highlight)), none;

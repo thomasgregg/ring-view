@@ -1,4 +1,4 @@
-var ye = "M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z", Jt = "M10,21H14A2,2 0 0,1 12,23A2,2 0 0,1 10,21M21,19V20H3V19L5,17V11C5,7.9 7.03,5.17 10,4.29C10,4.19 10,4.1 10,4A2,2 0 0,1 12,2A2,2 0 0,1 14,4C14,4.1 14,4.19 14,4.29C16.97,5.17 19,7.9 19,11V17L21,19M17,11A5,5 0 0,0 12,6A5,5 0 0,0 7,11V18H17V11M19.75,3.19L18.33,4.61C20.04,6.3 21,8.6 21,11H23C23,8.07 21.84,5.25 19.75,3.19M1,11H3C3,8.6 3.96,6.3 5.67,4.61L4.25,3.19C2.16,5.25 1,8.07 1,11Z", $i = "M9,12C9,11.19 9.3,10.5 9.89,9.89C10.5,9.3 11.19,9 12,9C12.81,9 13.5,9.3 14.11,9.89C14.7,10.5 15,11.19 15,12C15,12.81 14.7,13.5 14.11,14.11C13.5,14.7 12.81,15 12,15C11.19,15 10.5,14.7 9.89,14.11C9.3,13.5 9,12.81 9,12M5.53,8.44L7.31,10.22L5.53,12L7.31,13.78L5.53,15.56L2,12L5.53,8.44M8.44,18.47L10.22,16.69L12,18.47L13.78,16.69L15.56,18.47L12,22L8.44,18.47M18.47,15.56L16.69,13.78L18.47,12L16.69,10.22L18.47,8.44L22,12L18.47,15.56M15.56,5.53L13.78,7.31L12,5.53L10.22,7.31L8.44,5.53L12,2L15.56,5.53Z", re = "M20,4H16.83L15,2H9L7.17,4H4A2,2 0 0,0 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6A2,2 0 0,0 20,4M20,18H4V6H8.05L9.88,4H14.12L15.95,6H20V18M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15Z", Ne = "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 12 16.41 20 12 20M16.59 7.58L10 14.17L7.41 11.59L6 13L10 17L18 9L16.59 7.58Z", Ci = "M16,11H18V13H16V11M12,3H19C20.11,3 21,3.89 21,5V19H22V21H2V19H10V5C10,3.89 10.89,3 12,3M12,5V19H19V5H12Z", kt = "M12,3C10.89,3 10,3.89 10,5H3V19H2V21H22V19H21V5C21,3.89 20.11,3 19,3H12M12,5H19V19H12V5M5,11H7V13H5V11Z", Li = "M14 15C14 16.11 13.11 17 12 17S10 16.11 10 15 10.9 13 12 13 14 13.9 14 15M18 4V20C18 21.1 17.11 22 16 22H8C6.9 22 6 21.11 6 20V4C6 2.9 6.9 2 8 2H16C17.11 2 18 2.9 18 4M10.5 7C10.5 7.83 11.17 8.5 12 8.5S13.5 7.83 13.5 7 12.83 5.5 12 5.5 10.5 6.17 10.5 7M16 10H8V20H16V10Z", Mi = "M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z", Pi = "M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z", Di = "M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17V19H5V14H7V17H10Z", Xt = "M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3", Ii = "M19,19H5V5H19M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M13.96,12.29L11.21,15.83L9.25,13.47L6.5,17H17.5L13.96,12.29Z", At = "M12,4V2A10,10 0 0,0 2,12H4A8,8 0 0,1 12,4Z", ei = "M10 13C11.1 13 12 13.89 12 15C12 16.11 11.11 17 10 17S8 16.11 8 15 8.9 13 10 13M18 1C15.24 1 13 3.24 13 6V8H4C2.9 8 2 8.9 2 10V20C2 21.1 2.9 22 4 22H16C17.1 22 18 21.1 18 20V10C18 8.9 17.1 8 16 8H15V6C15 4.34 16.34 3 18 3S21 4.34 21 6V8H23V6C23 3.24 20.76 1 18 1M16 10V20H4V10H16Z", Ke = "M12,2A3,3 0 0,1 15,5V11A3,3 0 0,1 12,14A3,3 0 0,1 9,11V5A3,3 0 0,1 12,2M19,11C19,14.53 16.39,17.44 13,17.93V21H11V17.93C7.61,17.44 5,14.53 5,11H7A5,5 0 0,0 12,16A5,5 0 0,0 17,11H19Z", ti = "M19,11C19,12.19 18.66,13.3 18.1,14.28L16.87,13.05C17.14,12.43 17.3,11.74 17.3,11H19M15,11.16L9,5.18V5A3,3 0 0,1 12,2A3,3 0 0,1 15,5V11L15,11.16M4.27,3L21,19.73L19.73,21L15.54,16.81C14.77,17.27 13.91,17.58 13,17.72V21H11V17.72C7.72,17.23 5,14.41 5,11H6.7C6.7,14 9.24,16.1 12,16.1C12.81,16.1 13.6,15.91 14.31,15.58L12.65,13.92L12,14A3,3 0 0,1 9,11V10.28L3,4.27L4.27,3Z", Vi = "M12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2C17.5,2 22,6 22,11A6,6 0 0,1 16,17H14.2C13.9,17 13.7,17.2 13.7,17.5C13.7,17.6 13.8,17.7 13.8,17.8C14.2,18.3 14.4,18.9 14.4,19.5C14.5,20.9 13.4,22 12,22M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C12.3,20 12.5,19.8 12.5,19.5C12.5,19.3 12.4,19.2 12.4,19.1C12,18.6 11.8,18.1 11.8,17.5C11.8,16.1 12.9,15 14.3,15H16A4,4 0 0,0 20,11C20,7.1 16.4,4 12,4M6.5,10C7.3,10 8,10.7 8,11.5C8,12.3 7.3,13 6.5,13C5.7,13 5,12.3 5,11.5C5,10.7 5.7,10 6.5,10M9.5,6C10.3,6 11,6.7 11,7.5C11,8.3 10.3,9 9.5,9C8.7,9 8,8.3 8,7.5C8,6.7 8.7,6 9.5,6M14.5,6C15.3,6 16,6.7 16,7.5C16,8.3 15.3,9 14.5,9C13.7,9 13,8.3 13,7.5C13,6.7 13.7,6 14.5,6M17.5,10C18.3,10 19,10.7 19,11.5C19,12.3 18.3,13 17.5,13C16.7,13 16,12.3 16,11.5C16,10.7 16.7,10 17.5,10Z", zi = "M19,11H11V17H19V11M23,19V5C23,3.88 22.1,3 21,3H3A2,2 0 0,0 1,5V19A2,2 0 0,0 3,21H21A2,2 0 0,0 23,19M21,19H3V4.97H21V19Z", Ge = "M19,11H11V17H19V11M17,15H13V13H17V15M21,3H3A2,2 0 0,0 1,5V19A2,2 0 0,0 3,21H21A2,2 0 0,0 23,19V5C23,3.88 22.1,3 21,3M21,19H3V4.97H21V19Z", ii = "M8,5.14V19.14L19,12.14L8,5.14Z", Hi = "M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M10,16.5L16,12L10,7.5V16.5Z", Oi = "M3,13H5.79L10.1,4.79L11.28,13.75L14.5,9.66L17.83,13H21V15H17L14.67,12.67L9.92,18.73L8.94,11.31L7,15H3V13Z";
+var ye = "M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z", Jt = "M10,21H14A2,2 0 0,1 12,23A2,2 0 0,1 10,21M21,19V20H3V19L5,17V11C5,7.9 7.03,5.17 10,4.29C10,4.19 10,4.1 10,4A2,2 0 0,1 12,2A2,2 0 0,1 14,4C14,4.1 14,4.19 14,4.29C16.97,5.17 19,7.9 19,11V17L21,19M17,11A5,5 0 0,0 12,6A5,5 0 0,0 7,11V18H17V11M19.75,3.19L18.33,4.61C20.04,6.3 21,8.6 21,11H23C23,8.07 21.84,5.25 19.75,3.19M1,11H3C3,8.6 3.96,6.3 5.67,4.61L4.25,3.19C2.16,5.25 1,8.07 1,11Z", $i = "M9,12C9,11.19 9.3,10.5 9.89,9.89C10.5,9.3 11.19,9 12,9C12.81,9 13.5,9.3 14.11,9.89C14.7,10.5 15,11.19 15,12C15,12.81 14.7,13.5 14.11,14.11C13.5,14.7 12.81,15 12,15C11.19,15 10.5,14.7 9.89,14.11C9.3,13.5 9,12.81 9,12M5.53,8.44L7.31,10.22L5.53,12L7.31,13.78L5.53,15.56L2,12L5.53,8.44M8.44,18.47L10.22,16.69L12,18.47L13.78,16.69L15.56,18.47L12,22L8.44,18.47M18.47,15.56L16.69,13.78L18.47,12L16.69,10.22L18.47,8.44L22,12L18.47,15.56M15.56,5.53L13.78,7.31L12,5.53L10.22,7.31L8.44,5.53L12,2L15.56,5.53Z", re = "M20,4H16.83L15,2H9L7.17,4H4A2,2 0 0,0 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6A2,2 0 0,0 20,4M20,18H4V6H8.05L9.88,4H14.12L15.95,6H20V18M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15Z", Ne = "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 12 16.41 20 12 20M16.59 7.58L10 14.17L7.41 11.59L6 13L10 17L18 9L16.59 7.58Z", Ci = "M16,11H18V13H16V11M12,3H19C20.11,3 21,3.89 21,5V19H22V21H2V19H10V5C10,3.89 10.89,3 12,3M12,5V19H19V5H12Z", kt = "M12,3C10.89,3 10,3.89 10,5H3V19H2V21H22V19H21V5C21,3.89 20.11,3 19,3H12M12,5H19V19H12V5M5,11H7V13H5V11Z", Li = "M14 15C14 16.11 13.11 17 12 17S10 16.11 10 15 10.9 13 12 13 14 13.9 14 15M18 4V20C18 21.1 17.11 22 16 22H8C6.9 22 6 21.11 6 20V4C6 2.9 6.9 2 8 2H16C17.11 2 18 2.9 18 4M10.5 7C10.5 7.83 11.17 8.5 12 8.5S13.5 7.83 13.5 7 12.83 5.5 12 5.5 10.5 6.17 10.5 7M16 10H8V20H16V10Z", Pi = "M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z", Mi = "M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z", Di = "M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17V19H5V14H7V17H10Z", Xt = "M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3", Ii = "M19,19H5V5H19M19,3H5A2,2 0 0,0 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3M13.96,12.29L11.21,15.83L9.25,13.47L6.5,17H17.5L13.96,12.29Z", At = "M12,4V2A10,10 0 0,0 2,12H4A8,8 0 0,1 12,4Z", ei = "M10 13C11.1 13 12 13.89 12 15C12 16.11 11.11 17 10 17S8 16.11 8 15 8.9 13 10 13M18 1C15.24 1 13 3.24 13 6V8H4C2.9 8 2 8.9 2 10V20C2 21.1 2.9 22 4 22H16C17.1 22 18 21.1 18 20V10C18 8.9 17.1 8 16 8H15V6C15 4.34 16.34 3 18 3S21 4.34 21 6V8H23V6C23 3.24 20.76 1 18 1M16 10V20H4V10H16Z", Ke = "M12,2A3,3 0 0,1 15,5V11A3,3 0 0,1 12,14A3,3 0 0,1 9,11V5A3,3 0 0,1 12,2M19,11C19,14.53 16.39,17.44 13,17.93V21H11V17.93C7.61,17.44 5,14.53 5,11H7A5,5 0 0,0 12,16A5,5 0 0,0 17,11H19Z", ti = "M19,11C19,12.19 18.66,13.3 18.1,14.28L16.87,13.05C17.14,12.43 17.3,11.74 17.3,11H19M15,11.16L9,5.18V5A3,3 0 0,1 12,2A3,3 0 0,1 15,5V11L15,11.16M4.27,3L21,19.73L19.73,21L15.54,16.81C14.77,17.27 13.91,17.58 13,17.72V21H11V17.72C7.72,17.23 5,14.41 5,11H6.7C6.7,14 9.24,16.1 12,16.1C12.81,16.1 13.6,15.91 14.31,15.58L12.65,13.92L12,14A3,3 0 0,1 9,11V10.28L3,4.27L4.27,3Z", Vi = "M12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2C17.5,2 22,6 22,11A6,6 0 0,1 16,17H14.2C13.9,17 13.7,17.2 13.7,17.5C13.7,17.6 13.8,17.7 13.8,17.8C14.2,18.3 14.4,18.9 14.4,19.5C14.5,20.9 13.4,22 12,22M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C12.3,20 12.5,19.8 12.5,19.5C12.5,19.3 12.4,19.2 12.4,19.1C12,18.6 11.8,18.1 11.8,17.5C11.8,16.1 12.9,15 14.3,15H16A4,4 0 0,0 20,11C20,7.1 16.4,4 12,4M6.5,10C7.3,10 8,10.7 8,11.5C8,12.3 7.3,13 6.5,13C5.7,13 5,12.3 5,11.5C5,10.7 5.7,10 6.5,10M9.5,6C10.3,6 11,6.7 11,7.5C11,8.3 10.3,9 9.5,9C8.7,9 8,8.3 8,7.5C8,6.7 8.7,6 9.5,6M14.5,6C15.3,6 16,6.7 16,7.5C16,8.3 15.3,9 14.5,9C13.7,9 13,8.3 13,7.5C13,6.7 13.7,6 14.5,6M17.5,10C18.3,10 19,10.7 19,11.5C19,12.3 18.3,13 17.5,13C16.7,13 16,12.3 16,11.5C16,10.7 16.7,10 17.5,10Z", zi = "M19,11H11V17H19V11M23,19V5C23,3.88 22.1,3 21,3H3A2,2 0 0,0 1,5V19A2,2 0 0,0 3,21H21A2,2 0 0,0 23,19M21,19H3V4.97H21V19Z", Ge = "M19,11H11V17H19V11M17,15H13V13H17V15M21,3H3A2,2 0 0,0 1,5V19A2,2 0 0,0 3,21H21A2,2 0 0,0 23,19V5C23,3.88 22.1,3 21,3M21,19H3V4.97H21V19Z", ii = "M8,5.14V19.14L19,12.14L8,5.14Z", Hi = "M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M10,16.5L16,12L10,7.5V16.5Z", Oi = "M3,13H5.79L10.1,4.79L11.28,13.75L14.5,9.66L17.83,13H21V15H17L14.67,12.67L9.92,18.73L8.94,11.31L7,15H3V13Z";
 const Se = globalThis, rt = Se.ShadowRoot && (Se.ShadyCSS === void 0 || Se.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, ot = /* @__PURE__ */ Symbol(), xt = /* @__PURE__ */ new WeakMap();
 let ni = class {
   constructor(t, i, n) {
@@ -36,7 +36,7 @@ const qi = (e) => new ni(typeof e == "string" ? e : e + "", void 0, ot), V = (e,
   for (const n of t.cssRules) i += n.cssText;
   return qi(i);
 })(e) : e;
-const { is: Fi, defineProperty: Ni, getOwnPropertyDescriptor: Bi, getOwnPropertyNames: ji, getOwnPropertySymbols: Wi, getPrototypeOf: Ki } = Object, Oe = globalThis, Rt = Oe.trustedTypes, Gi = Rt ? Rt.emptyScript : "", Qi = Oe.reactiveElementPolyfillSupport, ae = (e, t) => e, Me = { toAttribute(e, t) {
+const { is: Fi, defineProperty: Ni, getOwnPropertyDescriptor: Bi, getOwnPropertyNames: ji, getOwnPropertySymbols: Wi, getPrototypeOf: Ki } = Object, Oe = globalThis, Rt = Oe.trustedTypes, Gi = Rt ? Rt.emptyScript : "", Qi = Oe.reactiveElementPolyfillSupport, ae = (e, t) => e, Pe = { toAttribute(e, t) {
   switch (t) {
     case Boolean:
       e = e ? Gi : null;
@@ -64,7 +64,7 @@ const { is: Fi, defineProperty: Ni, getOwnPropertyDescriptor: Bi, getOwnProperty
       }
   }
   return i;
-} }, st = (e, t) => !Fi(e, t), Tt = { attribute: !0, type: String, converter: Me, reflect: !1, useDefault: !1, hasChanged: st };
+} }, st = (e, t) => !Fi(e, t), Tt = { attribute: !0, type: String, converter: Pe, reflect: !1, useDefault: !1, hasChanged: st };
 Symbol.metadata ??= /* @__PURE__ */ Symbol("metadata"), Oe.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
 let J = class extends HTMLElement {
   static addInitializer(t) {
@@ -163,14 +163,14 @@ let J = class extends HTMLElement {
   _$ET(t, i) {
     const n = this.constructor.elementProperties.get(t), r = this.constructor._$Eu(t, n);
     if (r !== void 0 && n.reflect === !0) {
-      const o = (n.converter?.toAttribute !== void 0 ? n.converter : Me).toAttribute(i, n.type);
+      const o = (n.converter?.toAttribute !== void 0 ? n.converter : Pe).toAttribute(i, n.type);
       this._$Em = t, o == null ? this.removeAttribute(r) : this.setAttribute(r, o), this._$Em = null;
     }
   }
   _$AK(t, i) {
     const n = this.constructor, r = n._$Eh.get(t);
     if (r !== void 0 && this._$Em !== r) {
-      const o = n.getPropertyOptions(r), s = typeof o.converter == "function" ? { fromAttribute: o.converter } : o.converter?.fromAttribute !== void 0 ? o.converter : Me;
+      const o = n.getPropertyOptions(r), s = typeof o.converter == "function" ? { fromAttribute: o.converter } : o.converter?.fromAttribute !== void 0 ? o.converter : Pe;
       this._$Em = r;
       const d = s.fromAttribute(i, o.type);
       this[r] = d ?? this._$Ej?.get(r) ?? d, this._$Em = null;
@@ -248,9 +248,9 @@ let J = class extends HTMLElement {
   }
 };
 J.elementStyles = [], J.shadowRootOptions = { mode: "open" }, J[ae("elementProperties")] = /* @__PURE__ */ new Map(), J[ae("finalized")] = /* @__PURE__ */ new Map(), Qi?.({ ReactiveElement: J }), (Oe.reactiveElementVersions ??= []).push("2.1.2");
-const at = globalThis, Et = (e) => e, Pe = at.trustedTypes, $t = Pe ? Pe.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ri = "$lit$", H = `lit$${Math.random().toFixed(9).slice(2)}$`, oi = "?" + H, Zi = `<${oi}>`, j = document, ue = () => j.createComment(""), pe = (e) => e === null || typeof e != "object" && typeof e != "function", dt = Array.isArray, Yi = (e) => dt(e) || typeof e?.[Symbol.iterator] == "function", Be = `[ 	
+const at = globalThis, Et = (e) => e, Me = at.trustedTypes, $t = Me ? Me.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, ri = "$lit$", H = `lit$${Math.random().toFixed(9).slice(2)}$`, oi = "?" + H, Zi = `<${oi}>`, j = document, ue = () => j.createComment(""), pe = (e) => e === null || typeof e != "object" && typeof e != "function", dt = Array.isArray, Yi = (e) => dt(e) || typeof e?.[Symbol.iterator] == "function", Be = `[ 	
 \f\r]`, ne = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Ct = /-->/g, Lt = />/g, F = RegExp(`>|${Be}(?:([^\\s"'>=/]+)(${Be}*=${Be}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), Mt = /'/g, Pt = /"/g, si = /^(?:script|style|textarea|title)$/i, Ji = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), h = Ji(1), O = /* @__PURE__ */ Symbol.for("lit-noChange"), c = /* @__PURE__ */ Symbol.for("lit-nothing"), Dt = /* @__PURE__ */ new WeakMap(), N = j.createTreeWalker(j, 129);
+\f\r"'\`<>=]|("|')|))|$)`, "g"), Pt = /'/g, Mt = /"/g, si = /^(?:script|style|textarea|title)$/i, Ji = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), h = Ji(1), O = /* @__PURE__ */ Symbol.for("lit-noChange"), c = /* @__PURE__ */ Symbol.for("lit-nothing"), Dt = /* @__PURE__ */ new WeakMap(), N = j.createTreeWalker(j, 129);
 function ai(e, t) {
   if (!dt(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return $t !== void 0 ? $t.createHTML(t) : t;
@@ -261,7 +261,7 @@ const Xi = (e, t) => {
   for (let d = 0; d < i; d++) {
     const l = e[d];
     let u, p, m = -1, b = 0;
-    for (; b < l.length && (s.lastIndex = b, p = s.exec(l), p !== null); ) b = s.lastIndex, s === ne ? p[1] === "!--" ? s = Ct : p[1] !== void 0 ? s = Lt : p[2] !== void 0 ? (si.test(p[2]) && (r = RegExp("</" + p[2], "g")), s = F) : p[3] !== void 0 && (s = F) : s === F ? p[0] === ">" ? (s = r ?? ne, m = -1) : p[1] === void 0 ? m = -2 : (m = s.lastIndex - p[2].length, u = p[1], s = p[3] === void 0 ? F : p[3] === '"' ? Pt : Mt) : s === Pt || s === Mt ? s = F : s === Ct || s === Lt ? s = ne : (s = F, r = void 0);
+    for (; b < l.length && (s.lastIndex = b, p = s.exec(l), p !== null); ) b = s.lastIndex, s === ne ? p[1] === "!--" ? s = Ct : p[1] !== void 0 ? s = Lt : p[2] !== void 0 ? (si.test(p[2]) && (r = RegExp("</" + p[2], "g")), s = F) : p[3] !== void 0 && (s = F) : s === F ? p[0] === ">" ? (s = r ?? ne, m = -1) : p[1] === void 0 ? m = -2 : (m = s.lastIndex - p[2].length, u = p[1], s = p[3] === void 0 ? F : p[3] === '"' ? Mt : Pt) : s === Mt || s === Pt ? s = F : s === Ct || s === Lt ? s = ne : (s = F, r = void 0);
     const k = s === F && e[d + 1].startsWith("/>") ? " " : "";
     o += s === ne ? l + Zi : m >= 0 ? (n.push(u), l.slice(0, m) + ri + l.slice(m) + H + k) : l + H + (m === -2 ? d : k);
   }
@@ -286,7 +286,7 @@ class ve {
         if (si.test(r.tagName)) {
           const m = r.textContent.split(H), b = m.length - 1;
           if (b > 0) {
-            r.textContent = Pe ? Pe.emptyScript : "";
+            r.textContent = Me ? Me.emptyScript : "";
             for (let k = 0; k < b; k++) r.append(m[k], ue()), N.nextNode(), l.push({ type: 2, index: ++o });
             r.append(m[b], ue());
           }
@@ -474,7 +474,7 @@ const an = (e, t, i) => {
   return r._$AI(e), r;
 };
 const ct = globalThis;
-let P = class extends J {
+let M = class extends J {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -496,9 +496,9 @@ let P = class extends J {
     return O;
   }
 };
-P._$litElement$ = !0, P.finalized = !0, ct.litElementHydrateSupport?.({ LitElement: P });
+M._$litElement$ = !0, M.finalized = !0, ct.litElementHydrateSupport?.({ LitElement: M });
 const dn = ct.litElementPolyfillSupport;
-dn?.({ LitElement: P });
+dn?.({ LitElement: M });
 (ct.litElementVersions ??= []).push("4.2.2");
 const di = { ATTRIBUTE: 1 }, lt = (e) => (...t) => ({ _$litDirective$: e, values: t });
 let ht = class {
@@ -547,7 +547,7 @@ const ie = (e) => (t, i) => {
     customElements.define(e, t);
   }) : customElements.define(e, t);
 };
-const ln = { attribute: !0, type: String, converter: Me, reflect: !1, hasChanged: st }, hn = (e = ln, t, i) => {
+const ln = { attribute: !0, type: String, converter: Pe, reflect: !1, hasChanged: st }, hn = (e = ln, t, i) => {
   const { kind: n, metadata: r } = i;
   let o = globalThis.litPropertyMetadata.get(r);
   if (o === void 0 && globalThis.litPropertyMetadata.set(r, o = /* @__PURE__ */ new Map()), n === "setter" && ((e = Object.create(e)).wrapped = !0), o.set(i.name, e), n === "accessor") {
@@ -1535,7 +1535,7 @@ var En = Object.defineProperty, $n = Object.getOwnPropertyDescriptor, vt = (e, t
   return n && r && En(t, i, r), r;
 };
 const Cn = 3e4;
-let me = class extends P {
+let me = class extends M {
   disconnectedCallback() {
     this.clearRefreshTimer(), super.disconnectedCallback();
   }
@@ -1595,11 +1595,11 @@ const Ln = [
   "video_url",
   "recordingUrl",
   "recording_url"
-], Mn = [
+], Pn = [
   "eventId",
   "event_id",
   "last_video_id"
-], Pn = 3e4, Dn = {
+], Mn = 3e4, Dn = {
   ding: "Ding",
   motion: "Motion",
   person: "Person",
@@ -1646,7 +1646,7 @@ function Z(e, t = Date.now()) {
   const i = Ue(e);
   if (!i) return !1;
   const n = Vn(i);
-  return n === void 0 || n - t > Pn;
+  return n === void 0 || n - t > Mn;
 }
 function oe(e) {
   if (!e) return;
@@ -1661,7 +1661,7 @@ function oe(e) {
 }
 function zn(e) {
   if (e) {
-    for (const t of Mn) {
+    for (const t of Pn) {
       const i = e.attributes[t];
       if (typeof i == "string" && i.trim() !== "")
         return `${t}:${i.trim()}`;
@@ -1804,7 +1804,7 @@ function Kn(e, t) {
   if (w(i) ? r.push({
     kind: "recording",
     message: a(e, "warning.unavailable", {
-      name: M(i, t.recording_entity)
+      name: P(i, t.recording_entity)
     })
   }) : Wn(i) || r.push({
     kind: "recording",
@@ -1812,7 +1812,7 @@ function Kn(e, t) {
   }), w(n) ? r.push({
     kind: "live",
     message: a(e, "warning.unavailable", {
-      name: M(n, t.live_entity)
+      name: P(n, t.live_entity)
     })
   }) : gi(n) ? t.two_way_audio && t.talkback_provider === "ring_view" && !fi(e, t.live_entity) && r.push({
     kind: "talkback",
@@ -1825,7 +1825,7 @@ function Kn(e, t) {
     w(o) && r.push({
       kind: "snapshot",
       message: a(e, "warning.unavailable", {
-        name: M(o, t.snapshot_entity)
+        name: P(o, t.snapshot_entity)
       })
     });
   } else ["snapshot", "newest"].includes(t.preview_source) && r.push({
@@ -1837,7 +1837,7 @@ function Kn(e, t) {
     w(o) ? r.push({
       kind: "last_activity",
       message: a(e, "warning.unavailable", {
-        name: M(o, t.last_activity_entity)
+        name: P(o, t.last_activity_entity)
       })
     }) : B(e, t.last_activity_entity) === void 0 && r.push({
       kind: "last_activity",
@@ -1849,7 +1849,7 @@ function Kn(e, t) {
     w(o) ? r.push({
       kind: "doorbell",
       message: a(e, "warning.unavailable", {
-        name: M(o, t.doorbell_entity)
+        name: P(o, t.doorbell_entity)
       })
     }) : Array.isArray(o?.attributes.event_types) && !o.attributes.event_types.includes("ring") && r.push({
       kind: "doorbell",
@@ -1861,7 +1861,7 @@ function Kn(e, t) {
     w(o) ? r.push({
       kind: "door",
       message: a(e, "warning.unavailable", {
-        name: M(o, t.door_entity)
+        name: P(o, t.door_entity)
       })
     }) : t.door_action === "open" && !Ee(o) && r.push({
       kind: "door",
@@ -1873,7 +1873,7 @@ function Kn(e, t) {
     w(o) && r.push({
       kind: "door_contact",
       message: a(e, "warning.unavailable", {
-        name: M(o, t.door_contact_entity)
+        name: P(o, t.door_contact_entity)
       })
     });
   }
@@ -1882,7 +1882,7 @@ function Kn(e, t) {
     message: a(e, "warning.compatibility")
   }), r;
 }
-function M(e, t) {
+function P(e, t) {
   return e?.attributes.friendly_name || t;
 }
 const Gn = [
@@ -2005,7 +2005,7 @@ function or(e, t) {
 }
 function sr(e, t) {
   const i = e.states[t.live_entity];
-  return (t.name || M(i, t.live_entity.split(".", 2)[1] || "ring-camera")).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-{2,}/g, "-").replace(/^-+|-+$/g, "") || "ring-camera";
+  return (t.name || P(i, t.live_entity.split(".", 2)[1] || "ring-camera")).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-{2,}/g, "-").replace(/^-+|-+$/g, "") || "ring-camera";
 }
 function Y(e, t) {
   return e.find((i) => i.type === t)?.value ?? "00";
@@ -2329,21 +2329,21 @@ function Le(e, t) {
     })
   );
 }
-const Lr = 9e3, Mr = "http://ring-view.invalid", qt = /* @__PURE__ */ new WeakMap();
+const Lr = 9e3, Pr = "http://ring-view.invalid", qt = /* @__PURE__ */ new WeakMap();
 function wi(e, t, i, n) {
   const r = t?.attributes.entity_picture, o = typeof r == "string" && r.length > 0 ? e.hassUrl(r) : e.hassUrl(`/api/camera_proxy/${encodeURIComponent(i)}`);
   if (!n) return o;
   const s = o.includes("?") ? "&" : "?";
   return `${o}${s}ring_view_media=${encodeURIComponent(n)}`;
 }
-function Pr(e, t) {
+function Mr(e, t) {
   if (!e || !t || e === t) return !1;
   const i = Ut(e), n = Ut(t);
   return i !== void 0 && i === n;
 }
 function Ut(e) {
   try {
-    const t = new URL(e, Mr);
+    const t = new URL(e, Pr);
     return !t.pathname.includes("/api/camera_proxy/") || !t.searchParams.has("token") ? void 0 : (t.searchParams.delete("token"), t.href);
   } catch {
     return;
@@ -3777,6 +3777,15 @@ const ki = V`
     left: 8px;
   }
 
+  /* On narrow Live cards the browser's mute button occupies the end of
+     a labeled pair. Reserve its row before the video connects too.
+     A short card needs the space for the heading and PiP instead. */
+  @container ring-view-inline (320px <= width < 460px) and (height >= 220px) {
+    :host([inline]) .visitor-controls:has(.visitor-action-dock:not(.icon-only, .door-only, .talk-only)) {
+      bottom: 48px;
+    }
+  }
+
   :host([inline]) .state-layer.with-visitor-controls {
     padding: 64px 16px;
   }
@@ -4126,7 +4135,9 @@ const ki = V`
 
   /* HA frontend 20261125.5: ha-camera-player .control, ha-icon-button
      and plain neutral ha-button. Keep a single real button for pointer
-     capture, accessible labels and holds. Only the painted face is inset. */
+     capture, accessible labels and holds. Only the painted face is inset.
+     The shipped HA controls compute to backdrop-filter: none. Keep the
+     camera image sharp behind the fill and its inner hover layer. */
   .camera-control {
     --camera-inset: 3px;
     --camera-radius: var(--ha-border-radius-pill, 999px);
@@ -4148,8 +4159,6 @@ const ki = V`
   @media (forced-colors: none) {
     :host([inline]) .header .mode-switch {
       background: rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
     }
     .camera-control:where(:enabled:not(.active, .working, .success, .error, .contact-open)) {
       color: var(--ha-color-white, #fff);
@@ -4157,8 +4166,6 @@ const ki = V`
     .camera-control::before {
       background-color: rgba(0, 0, 0, 0.45);
       border: 1px solid rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       /* HA paints hover immediately inside the rim. Only the press layer
          transitions. An inset shadow keeps it underneath the hold fill. */
       background-image: linear-gradient(var(--camera-highlight), var(--camera-highlight)), none;
@@ -4425,7 +4432,7 @@ async function yt() {
   }
   return Qr(ee, Gr);
 }
-let A = class extends P {
+let A = class extends M {
   constructor() {
     super(...arguments), this.expandedLive = !1, this.useViewer = !1, this.persistentLive = !1, this.useLocalPlayer = !1, this.controls = !0, this.muted = !0, this.allowExoPlayer = !0, this.fitMode = "cover", this.passiveSurface = !1, this.nativeTalkback = !1, this.streamGeneration = 0, this.holding = !1, this.nativeCapability = !0, this.releaseGeneration = 0, this.nativeAvailable = !!customElements.get(ee), this.controlsHidden = !1, this.observedMedia = /* @__PURE__ */ new Set(), this.handledStreamEvents = /* @__PURE__ */ new WeakSet(), this.ready = !1, this.observeRestart = (e) => {
       const t = e.currentTarget;
@@ -4935,7 +4942,7 @@ function eo(e, t) {
   }
   return t instanceof Error ? t.message : String(t);
 }
-let S = class extends P {
+let S = class extends M {
   constructor() {
     super(...arguments), this.entityId = "", this.muted = !1, this.fitMode = "cover", this.externalControls = !1, this.microphoneState = "not-requested", this.connectionState = "starting", this.statusMessage = "", this.statusKind = "status", this.actualMuted = !1, this.playbackBlocked = !1, this.readyDispatched = !1, this.connectionToken = 0, this.startAttempted = !1, this.pendingLocalCandidates = [], this.pendingRemoteCandidates = [], this.microphoneGeneration = 0, this.playbackRequestPending = !1, this.startQueued = !1, this.keyboardPressed = !1, this.externalPressed = !1, this.pressToken = 0, this.stopTalking = () => {
       const e = this.externalPressed;
@@ -5723,7 +5730,7 @@ function wo(e) {
   const t = e instanceof Error ? e.message.toLowerCase() : String(e).toLowerCase();
   return /timeout|timed out/.test(t) ? "snapshot.timeout" : /unauthorized|forbidden|permission denied/.test(t) ? "snapshot.permission_failed" : /cannot write|can't write|no access to path|read-only|readonly/.test(t) ? "snapshot.write_failed" : /connection|websocket|service api unavailable/.test(t) ? "snapshot.connection_failed" : /no image|could not provide|not supported|snapshot unavailable/.test(t) ? "snapshot.camera_failed" : /refresh control unavailable/.test(t) ? "snapshot.refresh_unavailable" : "snapshot.failed";
 }
-let g = class extends P {
+let g = class extends M {
   constructor() {
     super(...arguments), this.open = !1, this.inline = !1, this.minimized = !1, this.managedPicture = !1, this.ringing = !1, this.mode = "last_recording", this.nativeViewer = !1, this.nativeControlsHidden = !1, this.waitingForCamera = !1, this.nativeRestarting = !1, this.liveDisconnected = !1, this.mediaStatus = "idle", this.session = 0, this.suspended = !1, this.recordingMuted = !1, this.recordingStarted = !0, this.liveMuted = !0, this.recordingVideoFailed = !1, this.recordingPreparationActive = !1, this.retryCount = 0, this.statusAnnouncement = "", this.activeTalkback = "none", this.talkbackReady = !1, this.talkbackRequesting = !1, this.talkbackTalking = !1, this.doorActionStatus = "idle", this.snapshotActionStatus = "idle", this.feedbackBySource = {}, this.inlineStarted = !0, this.menuOpen = !1, this.compactHeader = !1, this.lifecycle = new so(), this.recordingPlayback = /* @__PURE__ */ new WeakSet(), this.automaticLiveRetry = !0, this.pageUnloading = !1, this.doorKeyboardPressed = !1, this.doorActionToken = 0, this.snapshotActionToken = 0, this.recordingRefreshAttempted = !1, this.recordingTranscodeFallbackAttempted = !1, this.recordingRefreshToken = 0, this.inlineVisible = !1, this.inlineActive = !1, this.pip = new no(
       () => this.requestUpdate(),
@@ -6177,7 +6184,7 @@ let g = class extends P {
               aria-haspopup="menu" aria-expanded=${String(this.menuOpen)}
               aria-controls="viewer-menu" aria-label=${s} title=${s}
               @click=${this.toggleMenu} @keydown=${this.handleMenuTrigger}>
-              ${this.headerIcon(Mi)}
+              ${this.headerIcon(Pi)}
             </button>
             ${this.renderSnapshotMenu(n)}` : c}
         </div>
@@ -6200,7 +6207,7 @@ let g = class extends P {
         <button type="button" role="menuitem" class="download-action"
           ?disabled=${!!this.download || this.hass?.connection?.connected === !1}
           @click=${this.downloadSnapshot}>
-          ${this.headerIcon(Pi)}
+          ${this.headerIcon(Mi)}
           <span>${a(this.hass, n)}</span>
         </button>` : c}
       ${this.renderSnapshotAction()}
@@ -7205,7 +7212,7 @@ let g = class extends P {
     return this.hass?.states[this.activeEntityId()];
   }
   dialogTitle() {
-    return this.config?.name ? this.config.name : M(
+    return this.config?.name ? this.config.name : P(
       this.hass?.states[this.config.recording_entity],
       a(this.hass, "common.camera")
     );
@@ -7447,7 +7454,7 @@ var ko = Object.defineProperty, Ao = Object.getOwnPropertyDescriptor, C = (e, t,
 const xo = 1e4, So = 640, Ro = 16 / 9, Yt = 16, To = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
   un
 )}`;
-let T = class extends P {
+let T = class extends M {
   constructor() {
     super(...arguments), this.preview = !1, this.intrinsicGridHeight = !1, this.previewFailed = !1, this.ringAlertVisible = !1, this.previewIntersecting = !1, this.previewVisible = !1, this.previewRequestId = 0, this.lastRingAlertAt = 0, this.previewMarkersInitialized = !1, this.inlinePausedForViewer = !1, this.refreshActivityLabel = () => {
       this.requestUpdate();
@@ -7491,7 +7498,7 @@ let T = class extends P {
     };
   }
   static async getConfigElement() {
-    return await Promise.resolve().then(() => Po), document.createElement("ring-view-editor");
+    return await Promise.resolve().then(() => Mo), document.createElement("ring-view-editor");
   }
   static getStubConfig(e) {
     const t = Object.keys(e?.states ?? {}).filter((d) => d.startsWith("camera.")), i = t.find(
@@ -7547,7 +7554,7 @@ let T = class extends P {
   }
   willUpdate(e) {
     if (!this.hass || !this.config || (this.observePreviewMedia(), e.has("hass") && this.detectDoorbellEvent(e.get("hass")), this.isInCardPicker())) return;
-    const t = this.previewEntityId(), i = wi(this.hass, this.hass.states[t], t), n = t !== this.activePreviewEntityId, r = i !== this.lastFallbackPoster, o = !n && Pr(this.lastFallbackPoster, i);
+    const t = this.previewEntityId(), i = wi(this.hass, this.hass.states[t], t), n = t !== this.activePreviewEntityId, r = i !== this.lastFallbackPoster, o = !n && Mr(this.lastFallbackPoster, i);
     (n || r) && (this.activePreviewEntityId = t, this.lastFallbackPoster = i, this.lastPoster = i, this.lastPreviewSize = void 0, this.previewRequestId += 1, this.previewFailed = !1, o || (this.autoAspectRatio = void 0));
   }
   updated(e) {
@@ -7556,7 +7563,7 @@ let T = class extends P {
   }
   render() {
     if (!this.hass || !this.config) return c;
-    const e = this.previewEntityId(), t = this.hass.states[e], i = this.config.name || M(
+    const e = this.previewEntityId(), t = this.hass.states[e], i = this.config.name || P(
       this.hass.states[this.config.recording_entity],
       a(this.hass, "common.camera")
     ), n = this.ringAlertVisible ? "live" : Ae(this.config), r = this.isInCardPicker(), o = r || this.preview, s = this.config.dashboard_behavior === "interactive", d = r ? !1 : w(t), l = s && !r ? this.inlineAspectRatio ?? (o ? this.autoAspectRatio : void 0) : this.autoAspectRatio, u = {
@@ -8260,7 +8267,7 @@ const Lo = {
   preview_fallback: "editor.preview_fallback",
   aspect_ratio: "editor.aspect_ratio",
   fit_mode: "editor.fit_mode"
-}, Mo = {
+}, Po = {
   recording_entity: "editor.helper_recording_entity",
   recording_selection: "editor.helper_recording_selection",
   live_entity: "editor.helper_live_entity",
@@ -8289,7 +8296,7 @@ const Lo = {
   snapshot_entity: "editor.helper_snapshot_entity",
   preview_fallback: "editor.helper_preview_fallback"
 };
-let q = class extends P {
+let q = class extends M {
   constructor() {
     super(...arguments), this.nativeChecked = !1, this.nativeAvailable = !1, this.computeLabel = (e) => {
       const t = Lo[e.name];
@@ -8314,7 +8321,7 @@ let q = class extends P {
         const i = tr(this.config.snapshot_directory);
         return i === "public" ? a(this.hass, "editor.helper_snapshot_directory_public") : i === "custom" ? a(this.hass, "editor.helper_snapshot_directory_custom") : void 0;
       }
-      const t = Mo[e.name];
+      const t = Po[e.name];
       return t ? a(this.hass, t) : void 0;
     }, this.valueChanged = (e) => {
       if (!this.config) return;
@@ -8398,7 +8405,7 @@ be([
 q = be([
   ie("ring-view-editor")
 ], q);
-const Po = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const Mo = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   get RingViewEditor() {
     return q;

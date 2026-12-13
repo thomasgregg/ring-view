@@ -29,6 +29,7 @@ Tooltips and screen readers give the full instructions for each action.
 | French | Parler | Ouvrir | Déverrouiller |
 
 - In the dashboard and expanded view, icon-only actions use the native player’s 42 px circular surface, thin border, 22 px icon and translucent black background. Each target remains 48 px high. The default gap between the visible buttons is 8 px in both views. Text labels widen the same shape.
+- In dashboard Live, a pair of labeled controls reserves the bottom 48 px for the browser’s playback buttons on cards 320–459 px wide and at least 220 px tall. The row stays in place during connection. Single actions, icon-only layouts and shorter cards keep the compact placement.
 - In native expanded Live, moving over the video or tapping it reveals the controls. When the player goes idle, the actions fade with it. Hover, keyboard focus, holding, permission requests, transmission and door operations keep actions visible. The idle controls cannot receive pointer presses. In a narrow viewer the actions move above the audio and fullscreen row.
 - Dashboard, recording and fallback playback keep their controls visible. Location and mode settings still determine which actions are available.
 - With a mouse, hovering adds Home Assistant’s 10% highlight inside the rim. Pressing uses the theme’s neutral active color and keeps the button at full size. Touch-only screens skip hover.
