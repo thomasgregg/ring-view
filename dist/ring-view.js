@@ -260,10 +260,10 @@ const Xi = (e, t) => {
   let r, o = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", s = ne;
   for (let c = 0; c < i; c++) {
     const l = e[c];
-    let p, u, v = -1, b = 0;
-    for (; b < l.length && (s.lastIndex = b, u = s.exec(l), u !== null); ) b = s.lastIndex, s === ne ? u[1] === "!--" ? s = Ct : u[1] !== void 0 ? s = Lt : u[2] !== void 0 ? (si.test(u[2]) && (r = RegExp("</" + u[2], "g")), s = F) : u[3] !== void 0 && (s = F) : s === F ? u[0] === ">" ? (s = r ?? ne, v = -1) : u[1] === void 0 ? v = -2 : (v = s.lastIndex - u[2].length, p = u[1], s = u[3] === void 0 ? F : u[3] === '"' ? Mt : Pt) : s === Mt || s === Pt ? s = F : s === Ct || s === Lt ? s = ne : (s = F, r = void 0);
+    let p, u, m = -1, b = 0;
+    for (; b < l.length && (s.lastIndex = b, u = s.exec(l), u !== null); ) b = s.lastIndex, s === ne ? u[1] === "!--" ? s = Ct : u[1] !== void 0 ? s = Lt : u[2] !== void 0 ? (si.test(u[2]) && (r = RegExp("</" + u[2], "g")), s = F) : u[3] !== void 0 && (s = F) : s === F ? u[0] === ">" ? (s = r ?? ne, m = -1) : u[1] === void 0 ? m = -2 : (m = s.lastIndex - u[2].length, p = u[1], s = u[3] === void 0 ? F : u[3] === '"' ? Mt : Pt) : s === Mt || s === Pt ? s = F : s === Ct || s === Lt ? s = ne : (s = F, r = void 0);
     const w = s === F && e[c + 1].startsWith("/>") ? " " : "";
-    o += s === ne ? l + Zi : v >= 0 ? (n.push(p), l.slice(0, v) + ri + l.slice(v) + H + w) : l + H + (v === -2 ? c : w);
+    o += s === ne ? l + Zi : m >= 0 ? (n.push(p), l.slice(0, m) + ri + l.slice(m) + H + w) : l + H + (m === -2 ? c : w);
   }
   return [ai(e, o + (e[i] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), n];
 };
@@ -274,27 +274,27 @@ class ve {
     let o = 0, s = 0;
     const c = t.length - 1, l = this.parts, [p, u] = Xi(t, i);
     if (this.el = ve.createElement(p, n), N.currentNode = this.el.content, i === 2 || i === 3) {
-      const v = this.el.content.firstChild;
-      v.replaceWith(...v.childNodes);
+      const m = this.el.content.firstChild;
+      m.replaceWith(...m.childNodes);
     }
     for (; (r = N.nextNode()) !== null && l.length < c; ) {
       if (r.nodeType === 1) {
-        if (r.hasAttributes()) for (const v of r.getAttributeNames()) if (v.endsWith(ri)) {
-          const b = u[s++], w = r.getAttribute(v).split(H), A = /([.?@])?(.*)/.exec(b);
-          l.push({ type: 1, index: o, name: A[2], strings: w, ctor: A[1] === "." ? tn : A[1] === "?" ? nn : A[1] === "@" ? rn : qe }), r.removeAttribute(v);
-        } else v.startsWith(H) && (l.push({ type: 6, index: o }), r.removeAttribute(v));
+        if (r.hasAttributes()) for (const m of r.getAttributeNames()) if (m.endsWith(ri)) {
+          const b = u[s++], w = r.getAttribute(m).split(H), A = /([.?@])?(.*)/.exec(b);
+          l.push({ type: 1, index: o, name: A[2], strings: w, ctor: A[1] === "." ? tn : A[1] === "?" ? nn : A[1] === "@" ? rn : qe }), r.removeAttribute(m);
+        } else m.startsWith(H) && (l.push({ type: 6, index: o }), r.removeAttribute(m));
         if (si.test(r.tagName)) {
-          const v = r.textContent.split(H), b = v.length - 1;
+          const m = r.textContent.split(H), b = m.length - 1;
           if (b > 0) {
             r.textContent = Me ? Me.emptyScript : "";
-            for (let w = 0; w < b; w++) r.append(v[w], ue()), N.nextNode(), l.push({ type: 2, index: ++o });
-            r.append(v[b], ue());
+            for (let w = 0; w < b; w++) r.append(m[w], ue()), N.nextNode(), l.push({ type: 2, index: ++o });
+            r.append(m[b], ue());
           }
         }
       } else if (r.nodeType === 8) if (r.data === oi) l.push({ type: 2, index: o });
       else {
-        let v = -1;
-        for (; (v = r.data.indexOf(H, v + 1)) !== -1; ) l.push({ type: 7, index: o }), v += H.length - 1;
+        let m = -1;
+        for (; (m = r.data.indexOf(H, m + 1)) !== -1; ) l.push({ type: 7, index: o }), m += H.length - 1;
       }
       o++;
     }
@@ -574,7 +574,7 @@ function _(e) {
     return r.constructor.createProperty(o, n), s ? Object.getOwnPropertyDescriptor(r, o) : void 0;
   })(e, t, i);
 }
-function m(e) {
+function v(e) {
   return _({ ...e, state: !0, attribute: !1 });
 }
 const un = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Synthetic camera preview">
@@ -1501,7 +1501,7 @@ function pi(e, t, i = Date.now(), n = !1) {
   const r = li(e), o = (t - i) / 1e3, { unit: s, seconds: c } = Rn(o), l = Tn(o, c), p = new Intl.RelativeTimeFormat(r, {
     numeric: "auto",
     style: "short"
-  }).format(l, s), u = r === "en" ? p.replace(/\b(sec|min|hr)\./g, "$1") : p, v = new Intl.RelativeTimeFormat(r, {
+  }).format(l, s), u = r === "en" ? p.replace(/\b(sec|min|hr)\./g, "$1") : p, m = new Intl.RelativeTimeFormat(r, {
     numeric: "auto",
     style: "long"
   }).format(l, s), b = new Intl.DateTimeFormat(r, {
@@ -1511,7 +1511,7 @@ function pi(e, t, i = Date.now(), n = !1) {
   return {
     relative: u,
     accessible: a(e, n ? "recording_time.accessible" : "activity.accessible", {
-      time: v
+      time: m
     }),
     title: a(e, n ? "recording_time.title" : "activity.title", { time: b })
   };
@@ -1632,13 +1632,13 @@ function Vn(e) {
   if (!n || !Number.isFinite(r) || r < 0) return;
   const o = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/i.exec(n);
   if (!o) return;
-  const [, s, c, l, p, u, v] = o, b = Date.UTC(
+  const [, s, c, l, p, u, m] = o, b = Date.UTC(
     Number(s),
     Number(c) - 1,
     Number(l),
     Number(p),
     Number(u),
-    Number(v)
+    Number(m)
   );
   return Number.isFinite(b) ? b + r * 1e3 : void 0;
 }
@@ -2847,21 +2847,19 @@ const ki = V`
   }
 
   .ring-indicator {
+    position: relative;
     width: var(--ring-view-control-size);
     height: var(--ring-view-control-size);
     display: inline-grid;
     place-items: center;
     flex: 0 0 auto;
     border-radius: 50%;
-    color: var(--ring-view-ring-color);
-    background: var(--ring-view-control-surface);
-    box-shadow: none;
     pointer-events: none;
   }
 
   .ring-indicator svg {
-    width: 22px;
-    height: 22px;
+    position: relative;
+    z-index: 1;
     animation: ring-once 550ms ease-out 1;
   }
 
@@ -3369,7 +3367,6 @@ const ki = V`
   }
 
   .mode-switch,
-  .ring-indicator,
   .action-button {
     background-image: linear-gradient(
       180deg,
@@ -3750,8 +3747,9 @@ const ki = V`
     transform: none;
   }
 
-  :host([inline]) .header-actions {
-    position: static;
+  :host([inline]) .header .header-actions {
+    position: relative;
+    inset: auto;
     display: flex;
     width: auto;
     min-height: var(--ring-view-control-size);
@@ -3766,9 +3764,17 @@ const ki = V`
     gap: var(--camera-gap);
   }
 
-  :host([inline]) h2 {
-    font-size: var(--ha-font-size-l, 16px);
-    line-height: 20px;
+  /* Align to the painted 42px circle inside the 44/48px hit target.
+     Leave the existing badge typography, height and padding untouched. */
+  :host([inline]) .header-copy .camera-identity:has(h2 + .media-badge) {
+    margin-block-start: max(0px, (var(--ring-view-control-size) - 42px) / 2);
+    height: 42px;
+    grid-template-rows: 1fr auto;
+  }
+  :host([inline]) .header-copy .camera-identity:has(.media-badge) h2 {
+    font-size: 14px;
+    line-height: 16px;
+    margin-bottom: 0;
   }
 
   :host([inline]) .visitor-controls {
@@ -3811,7 +3817,7 @@ const ki = V`
     gap: 8px;
   }
 
-  :host .header.has-pip :is(.header-actions, .mode-switch) {
+  :host .header.has-pip .mode-switch {
     position: static;
     transform: none;
   }
@@ -3858,19 +3864,31 @@ const ki = V`
     position: relative;
   }
 
-  /* A bell must never move a button under a finger as the alert arrives. */
-  :host .header.has-pip .ring-indicator {
+  /* A doorbell event must not displace any hit target. Use free space
+     before the actions, or a second row clear of the stacked PiP button. */
+  :host([inline]) .header .ring-indicator {
     position: absolute;
-    z-index: 2;
-    inset: -4px auto auto -4px;
-    width: 20px;
-    height: 20px;
-    background-color: var(--ring-view-message-surface);
+    inset: calc(100% + var(--camera-gap)) 0 auto auto;
   }
-
-  .header.has-pip .ring-indicator svg {
-    width: 14px;
-    height: 14px;
+  @container ring-view-inline (320px <= width < 430px) and (height >= 190px) {
+    :host([inline]) .header.camera-actions-two .ring-indicator {
+      right: calc(var(--ring-view-control-size) + var(--camera-gap));
+    }
+  }
+  @container ring-view-inline (width >= 340px) {
+    :host([inline]) .header:not(.camera-actions-one, .camera-actions-two) .ring-indicator {
+      inset: auto calc(100% + var(--camera-gap)) auto auto;
+    }
+  }
+  @container ring-view-inline (width >= 440px) {
+    :host([inline]) .header.camera-actions-one .ring-indicator {
+      inset: auto calc(100% + var(--camera-gap)) auto auto;
+    }
+  }
+  @container ring-view-inline (width >= 540px) {
+    :host([inline]) .header.camera-actions-two .ring-indicator {
+      inset: auto calc(100% + var(--camera-gap)) auto auto;
+    }
   }
 
   /* Match painted bounds, not only the 24px SVG view boxes. The camera
@@ -4143,8 +4161,8 @@ const ki = V`
     --camera-radius: var(--ha-border-radius-pill, 999px);
     --camera-highlight: transparent;
   }
-  .icon-button.camera-control { --camera-inset: max(0px, 50% - 21px); }
-  .icon-button.camera-control, .icon-only .visitor-action {
+  :is(.icon-button, .ring-indicator).camera-control { --camera-inset: max(0px, 50% - 21px); }
+  :is(.icon-button, .ring-indicator).camera-control, .icon-only .visitor-action {
     --camera-radius: var(--ha-border-radius-circle, 50%);
   }
   .camera-control svg { width: 22px; height: 22px; }
@@ -4160,30 +4178,23 @@ const ki = V`
     :host([inline]) .header .mode-switch {
       background: rgba(0, 0, 0, 0.45);
     }
+    .ring-indicator.camera-control,
     .camera-control:where(:enabled:not(.active, .working, .success, .error, .contact-open)) {
       color: var(--ha-color-white, #fff);
     }
     .camera-control::before {
       background-color: rgba(0, 0, 0, 0.45);
       border: 1px solid rgba(255, 255, 255, 0.15);
-      /* HA paints hover immediately inside the rim. Only the press layer
-         transitions. An inset shadow keeps it underneath the hold fill. */
+      /* HA paints hover immediately inside the rim. */
       background-image: linear-gradient(var(--camera-highlight), var(--camera-highlight)), none;
       background-clip: padding-box, border-box;
     }
     @media (hover: hover) {
-      .camera-control:enabled:hover:not(.active, .working, .success, .error, .contact-open, .holding, .visitor-action:active) {
+      :host([inline]) .header .ring-indicator { pointer-events: auto; }
+      :host([inline]) .header .ring-indicator:hover,
+      .camera-control:enabled:hover:not(.active, .working, .success, .error, .contact-open, .holding, :active) {
         --camera-highlight: color-mix(in srgb, currentColor 10%, transparent);
       }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .camera-control.icon-button::before {
-        transition: box-shadow var(--ha-animation-duration-fast, 100ms) ease-out;
-      }
-    }
-    /* Hold actions show their own progress or transmission color. */
-    .camera-control.icon-button:enabled:active:not(.active, .working, .success, .error, .contact-open)::before {
-      box-shadow: inset 0 0 0 24px var(--ha-color-fill-neutral-normal-active, rgba(255,255,255,0.18));
     }
     .camera-control:focus-visible::before {
       box-shadow: none;
@@ -4220,8 +4231,7 @@ const ki = V`
     .visitor-controls[data-native] { transition: none; }
   }
 
-  .video-status .ring-indicator { width: 28px; height: 28px; }
-  .video-status .ring-indicator svg { width: 18px; height: 18px; }
+  .video-status .ring-indicator { width: 42px; height: 42px; }
   .menu-dismiss { position: absolute; inset: 0; z-index: 9; }
 
   #viewer-menu {
@@ -4435,7 +4445,7 @@ async function yt() {
 }
 let x = class extends M {
   constructor() {
-    super(...arguments), this.expandedLive = !1, this.useViewer = !1, this.persistentLive = !1, this.useLocalPlayer = !1, this.controls = !0, this.muted = !0, this.allowExoPlayer = !0, this.fitMode = "cover", this.passiveSurface = !1, this.nativeTalkback = !1, this.streamGeneration = 0, this.holding = !1, this.nativeCapability = !0, this.releaseGeneration = 0, this.nativeAvailable = !!customElements.get(ee), this.controlsHidden = !1, this.observedMedia = /* @__PURE__ */ new Set(), this.handledStreamEvents = /* @__PURE__ */ new WeakSet(), this.ready = !1, this.observeRestart = (e) => {
+    super(...arguments), this.expandedLive = !1, this.pinStatusBadge = !1, this.useViewer = !1, this.persistentLive = !1, this.useLocalPlayer = !1, this.controls = !0, this.muted = !0, this.allowExoPlayer = !0, this.fitMode = "cover", this.passiveSurface = !1, this.nativeTalkback = !1, this.streamGeneration = 0, this.holding = !1, this.nativeCapability = !0, this.releaseGeneration = 0, this.nativeAvailable = !!customElements.get(ee), this.controlsHidden = !1, this.observedMedia = /* @__PURE__ */ new Set(), this.handledStreamEvents = /* @__PURE__ */ new WeakSet(), this.ready = !1, this.observeRestart = (e) => {
       const t = e.currentTarget;
       !this.ready || !(t instanceof HTMLVideoElement) || t !== this.pictureSource?.video || (e.type === "emptied" ? t.readyState < HTMLMediaElement.HAVE_CURRENT_DATA && (this.streamType === "web_rtc" || t === this.lastVideo && this.lastVideoSource) && this.setVideoRestarting(t) : t === this.restartingVideo && !t.error && t.videoWidth > 0 && t.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && this.setVideoRestarting());
     }, this.notifyVideoChange = () => {
@@ -4554,7 +4564,7 @@ let x = class extends M {
         .muted=${this.muted} ?controls=${this.controls}
         @click=${this.handleSurfaceClick}
         @loadeddata=${this.displayReady} @playing=${this.displayReady} @resize=${this.displayReady}></video>` : this.useViewer ? He(this.streamGeneration, h`
-        <ha-camera-player fill
+        <ha-camera-player fill ?data-ring-view-visitor=${this.pinStatusBadge}
           .stateObj=${this.stateObj}
           .allowExoPlayer=${this.allowExoPlayer}
           @camera-stream-status-changed=${this.handleViewerStatus}
@@ -4647,25 +4657,25 @@ let x = class extends M {
   unwatchConnection() {
     this.watchedConnection?.removeEventListener?.("disconnected", this.handleDisconnect), this.watchedConnection = void 0;
   }
-  updated() {
-    if (!this.isConnected) return;
-    const e = this.persistentLive && !this.useLocalPlayer && Ot();
-    if (e && this.renderRoot.querySelector("video")) {
-      this.attachLive(e);
+  updated(e) {
+    if (!this.isConnected || this.controlsPlayer && e.size === 1 && e.has("pinStatusBadge")) return;
+    const t = this.persistentLive && !this.useLocalPlayer && Ot();
+    if (t && this.renderRoot.querySelector("video")) {
+      this.attachLive(t);
       return;
     }
     if (this.live && this.releaseLive(), this.nativeTalkback && this.connection !== this.watchedConnection) {
-      const i = !!this.watchedConnection;
-      this.unwatchConnection(), this.watchedConnection = this.connection, this.connection?.addEventListener?.("disconnected", this.handleDisconnect), (i || this.connection?.connected === !1) && this.handleDisconnect();
+      const n = !!this.watchedConnection;
+      this.unwatchConnection(), this.watchedConnection = this.connection, this.connection?.addEventListener?.("disconnected", this.handleDisconnect), (n || this.connection?.connected === !1) && this.handleDisconnect();
     }
     if (!this.nativeAvailable) return;
     if (this.useViewer) {
-      const i = this.renderRoot.querySelector("ha-camera-player");
-      i && this.bindViewer(i);
+      const n = this.renderRoot.querySelector("ha-camera-player");
+      n && this.bindViewer(n);
       return;
     }
-    const t = this.renderRoot.querySelector(ee);
-    t && this.attachEventListeners(t);
+    const i = this.renderRoot.querySelector(ee);
+    i && this.attachEventListeners(i);
   }
   async bindViewer(e) {
     if (await e.updateComplete, !this.isConnected || e !== this.renderRoot.querySelector("ha-camera-player")) return;
@@ -4689,6 +4699,10 @@ let x = class extends M {
       .player > .overlay > .row:first-child > ha-camera-stream-badge {
         align-self: flex-start;
       }
+      :host([data-ring-view-visitor]) .player > .overlay > .row:first-child > ha-camera-stream-badge {
+        opacity: 1;
+        pointer-events: auto;
+      }
     `, t.append(i);
     let n = null, r = null;
     const o = () => {
@@ -4698,7 +4712,7 @@ let x = class extends M {
         this.dispatchEvent(new CustomEvent("native-badge-layout", { detail: null }));
         return;
       }
-      const u = this.getBoundingClientRect(), v = n.classList.contains("visible") || getComputedStyle(n).opacity !== "0", b = (v ? p.right + 6 : p.left) - u.left, w = r?.getBoundingClientRect(), A = !v && this.controlsHidden ? u.right : w?.left ?? u.right;
+      const u = this.getBoundingClientRect(), m = this.pinStatusBadge || n.classList.contains("visible") || getComputedStyle(n).opacity !== "0", b = (m ? p.right + 6 : p.left) - u.left, w = r?.getBoundingClientRect(), A = !m && this.controlsHidden ? u.right : w?.left ?? u.right;
       this.dispatchEvent(new CustomEvent("native-badge-layout", {
         detail: {
           end: b,
@@ -4715,12 +4729,12 @@ let x = class extends M {
     };
     const l = (p) => {
       if (this.controlsPlayer !== e || !e.isConnected) return;
-      const u = t.querySelector(".player"), v = !!(u?.classList.contains("idle") && u.querySelector(".overlay"));
-      this.setControlsHidden(v);
+      const u = t.querySelector(".player"), m = !!(u?.classList.contains("idle") && u.querySelector(".overlay"));
+      this.setControlsHidden(m);
       const b = u?.querySelector("ha-camera-stream-badge") ?? null, w = b?.nextElementSibling ?? null;
-      n !== b || r !== w ? (c(), n = b, r = w, n && (n.addEventListener("transitionend", o), n.addEventListener("transitioncancel", o), s?.observe(n)), r && s?.observe(r), s?.observe(e), o()) : p?.some((A) => A.target === n || A.target === u) && o();
+      n !== b || r !== w ? (c(), n = b, r = w, n && (n.addEventListener("transitionend", o), n.addEventListener("transitioncancel", o), s?.observe(n)), r && s?.observe(r), s?.observe(e), o()) : p?.some((A) => A.target === n || A.target === u || A.target === e) && o();
     };
-    this.controlsObserver = new MutationObserver(l), this.controlsObserver.observe(t, {
+    this.controlsObserver = new MutationObserver(l), this.controlsObserver.observe(e, { attributes: !0, attributeFilter: ["data-ring-view-visitor"] }), this.controlsObserver.observe(t, {
       attributes: !0,
       attributeFilter: ["class"],
       childList: !0,
@@ -4900,9 +4914,12 @@ R([
 ], x.prototype, "expandedLive", 2);
 R([
   _({ attribute: !1 })
+], x.prototype, "pinStatusBadge", 2);
+R([
+  _({ attribute: !1 })
 ], x.prototype, "persistentLive", 2);
 R([
-  m()
+  v()
 ], x.prototype, "useLocalPlayer", 2);
 R([
   _({ attribute: !1 })
@@ -4932,10 +4949,10 @@ R([
   _({ attribute: !1 })
 ], x.prototype, "connection", 2);
 R([
-  m()
+  v()
 ], x.prototype, "streamGeneration", 2);
 R([
-  m()
+  v()
 ], x.prototype, "nativeAvailable", 2);
 x = R([
   ie("ring-view-native-camera-adapter")
@@ -5519,25 +5536,25 @@ E([
   _({ type: Boolean })
 ], S.prototype, "externalControls", 2);
 E([
-  m()
+  v()
 ], S.prototype, "microphoneState", 2);
 E([
-  m()
+  v()
 ], S.prototype, "connectionState", 2);
 E([
-  m()
+  v()
 ], S.prototype, "statusMessage", 2);
 E([
-  m()
+  v()
 ], S.prototype, "statusKind", 2);
 E([
-  m()
+  v()
 ], S.prototype, "actualMuted", 2);
 E([
-  m()
+  v()
 ], S.prototype, "playbackBlocked", 2);
 E([
-  m()
+  v()
 ], S.prototype, "readyDispatched", 2);
 S = E([
   ie("ring-view-ring-webrtc-player")
@@ -5745,7 +5762,7 @@ function wo(e) {
 }
 let g = class extends M {
   constructor() {
-    super(...arguments), this.open = !1, this.inline = !1, this.minimized = !1, this.managedPicture = !1, this.ringing = !1, this.mode = "last_recording", this.nativeViewer = !1, this.nativeControlsHidden = !1, this.waitingForCamera = !1, this.nativeRestarting = !1, this.liveDisconnected = !1, this.mediaStatus = "idle", this.session = 0, this.suspended = !1, this.recordingMuted = !1, this.recordingStarted = !0, this.liveMuted = !0, this.recordingVideoFailed = !1, this.recordingPreparationActive = !1, this.retryCount = 0, this.statusAnnouncement = "", this.activeTalkback = "none", this.talkbackReady = !1, this.talkbackRequesting = !1, this.talkbackTalking = !1, this.doorActionStatus = "idle", this.snapshotActionStatus = "idle", this.feedbackBySource = {}, this.inlineStarted = !0, this.menuOpen = !1, this.compactHeader = !1, this.lifecycle = new so(), this.recordingPlayback = /* @__PURE__ */ new WeakSet(), this.automaticLiveRetry = !0, this.pageUnloading = !1, this.doorKeyboardPressed = !1, this.doorActionToken = 0, this.snapshotActionToken = 0, this.recordingRefreshAttempted = !1, this.recordingTranscodeFallbackAttempted = !1, this.recordingRefreshToken = 0, this.inlineVisible = !1, this.inlineActive = !1, this.pip = new no(
+    super(...arguments), this.open = !1, this.inline = !1, this.minimized = !1, this.managedPicture = !1, this.ringing = !1, this.mode = "last_recording", this.nativeViewer = !1, this.nativeControlsHidden = !1, this.visitorHovered = !1, this.waitingForCamera = !1, this.nativeRestarting = !1, this.liveDisconnected = !1, this.mediaStatus = "idle", this.session = 0, this.suspended = !1, this.recordingMuted = !1, this.recordingStarted = !0, this.liveMuted = !0, this.recordingVideoFailed = !1, this.recordingPreparationActive = !1, this.retryCount = 0, this.statusAnnouncement = "", this.activeTalkback = "none", this.talkbackReady = !1, this.talkbackRequesting = !1, this.talkbackTalking = !1, this.doorActionStatus = "idle", this.snapshotActionStatus = "idle", this.feedbackBySource = {}, this.inlineStarted = !0, this.menuOpen = !1, this.compactHeader = !1, this.lifecycle = new so(), this.recordingPlayback = /* @__PURE__ */ new WeakSet(), this.automaticLiveRetry = !0, this.pageUnloading = !1, this.doorKeyboardPressed = !1, this.doorActionToken = 0, this.snapshotActionToken = 0, this.recordingRefreshAttempted = !1, this.recordingTranscodeFallbackAttempted = !1, this.recordingRefreshToken = 0, this.inlineVisible = !1, this.inlineActive = !1, this.pip = new no(
       () => this.requestUpdate(),
       () => {
         this.cancelDoorHold(), this.cancelTalkPress(), this.renderRoot.querySelector("ring-view-ring-webrtc-player")?.releaseMicrophone(), this.clearViewerFeedback("pip"), this.minimizeForPicture();
@@ -5880,6 +5897,8 @@ let g = class extends M {
           n === this.snapshotActionToken && (this.snapshotFeedbackTimer = void 0, this.clearSnapshotFeedback());
         }, go);
       }
+    }, this.handleVisitorHover = (e) => {
+      this.nativeViewer && e.pointerType === "mouse" && (this.visitorHovered = e.type === "pointerenter");
     }, this.handleTalkbackState = (e) => {
       if (e.currentTarget !== this.talkbackPlayer())
         return;
@@ -6303,7 +6322,7 @@ let g = class extends M {
       ),
       "--ring-view-dialog-height-limited-width": `calc((100dvh - 34px - var(--viewer-header-height, 0px)) * ${s})`,
       "--ring-view-fit-mode": this.config.fit_mode
-    }, p = this.inline && this.pip.active, u = this.shouldShowPictureAction(), v = Number(this.ringing || u) + Number(this.shouldShowSnapshotAction() || this.recordingSnapshots);
+    }, p = this.inline && this.pip.active, u = this.shouldShowPictureAction(), m = Number(u) + Number(this.shouldShowSnapshotAction() || this.recordingSnapshots);
     return h`
       ${this.inline || this.minimized ? d : h`<div class="backdrop" @pointerdown=${this.handleBackdrop}></div>`}
       <section
@@ -6328,8 +6347,8 @@ let g = class extends M {
             class=${D({
       header: !0,
       "has-pip": u,
-      "camera-actions-one": v === 1,
-      "camera-actions-two": v === 2
+      "camera-actions-one": m === 1,
+      "camera-actions-two": m === 2
     })}
           >
             ${t || o || n || r !== d ? h`
@@ -6342,9 +6361,10 @@ let g = class extends M {
                   </div>
                 ` : d}
             <div class="header-actions">
-              ${v > 0 ? h`
+              ${this.renderRingIndicator()}
+              ${m > 0 ? h`
                     <div class="camera-actions">
-                      ${this.renderRingIndicator()} ${this.renderRecordingTrigger()} ${this.renderSnapshotAction()}
+                      ${this.renderRecordingTrigger()} ${this.renderSnapshotAction()}
                       ${u ? this.renderPictureAction() : d}
                     </div>
                   ` : d}
@@ -6405,7 +6425,7 @@ let g = class extends M {
     const e = a(this.hass, "ring.alert");
     return h`
       <span
-        class="ring-indicator"
+        class="ring-indicator camera-control"
         role="status"
         aria-live="polite"
         aria-label=${e}
@@ -6521,7 +6541,7 @@ let g = class extends M {
     return this.talkbackTalking || this.talkbackRequesting || this.talkPointerId !== void 0 || this.talkKey !== void 0 || this.doorActionStatus !== "idle";
   }
   get visitorIdle() {
-    return this.nativeViewer && this.mediaStatus === "ready" && this.nativeControlsHidden && !this.visitorPinned;
+    return this.nativeViewer && this.mediaStatus === "ready" && this.nativeControlsHidden && !this.visitorHovered && !this.visitorPinned;
   }
   // Preserve the stream's real state and the native badge's information
   // action. Only one secondary message can occupy the status area.
@@ -6559,9 +6579,11 @@ let g = class extends M {
     if (y(this.activeEntity()) || this.waitingForCamera) return d;
     const e = this.shouldShowDoorControl(), t = this.shouldShowTalkControl();
     if (!e && !t) return d;
-    const i = e ? this.doorActionDisabled() : !0, n = Ze(this.hass, this.doorActionLabelKey()), r = this.doorActionIcon(), o = e ? this.doorContactState() : void 0, s = o === "open", c = o === "unknown", l = a(this.hass, "door.contact_unknown"), p = this.config?.show_action_button_labels ?? !0, u = Ze(this.hass, this.talkbackReason ?? (this.talkbackRequesting ? "talkback.requesting_microphone" : this.talkbackTalking ? "talkback.release_to_stop" : this.talkbackReady ? "talkback.hold_to_talk" : "talkback.connecting_short")), v = c ? `${n.full}. ${l}` : n.full;
+    const i = e ? this.doorActionDisabled() : !0, n = Ze(this.hass, this.doorActionLabelKey()), r = this.doorActionIcon(), o = e ? this.doorContactState() : void 0, s = o === "open", c = o === "unknown", l = a(this.hass, "door.contact_unknown"), p = this.config?.show_action_button_labels ?? !0, u = Ze(this.hass, this.talkbackReason ?? (this.talkbackRequesting ? "talkback.requesting_microphone" : this.talkbackTalking ? "talkback.release_to_stop" : this.talkbackReady ? "talkback.hold_to_talk" : "talkback.connecting_short")), m = c ? `${n.full}. ${l}` : n.full;
     return h`
       <div class="visitor-controls" ?data-native=${this.nativeLayout}
+        @pointerenter=${this.handleVisitorHover}
+        @pointerleave=${this.handleVisitorHover}
         ?data-resume=${this.mediaStatus === "playback-blocked" || this.mediaStatus === "awaiting-resume"}
         ?data-idle=${this.visitorIdle}>
         <div
@@ -6615,8 +6637,8 @@ let g = class extends M {
       error: !s && this.doorActionStatus === "error"
     })}
                   type="button"
-                  aria-label=${v}
-                  title=${v}
+                  aria-label=${m}
+                  title=${m}
                   aria-busy=${String(this.doorActionStatus === "working")}
                   aria-describedby=${this.viewerFeedback?.source === "door" ? "ring-view-door-feedback" : d}
                   ?disabled=${i}
@@ -6743,7 +6765,7 @@ let g = class extends M {
       this.hass.states[l],
       l,
       p
-    ), v = this.mode === "last_recording" ? Ue(i) : void 0, b = this.mode === "last_recording" && n.startsWith("select."), w = s && ["pending", "ready", "playback-blocked"].includes(this.mediaStatus), A = !!(w && v && !this.recordingVideoFailed && !this.recordingPreparationActive), _e = w && !A && !b && this.activeTalkback !== "detecting", Q = !!(s && this.mode === "live" && this.activeTalkback === "ring_view"), we = !!(this.inline && !this.inlineStarted || this.mode === "last_recording" && !this.recordingStarted);
+    ), m = this.mode === "last_recording" ? Ue(i) : void 0, b = this.mode === "last_recording" && n.startsWith("select."), w = s && ["pending", "ready", "playback-blocked"].includes(this.mediaStatus), A = !!(w && m && !this.recordingVideoFailed && !this.recordingPreparationActive), _e = w && !A && !b && this.activeTalkback !== "detecting", Q = !!(s && this.mode === "live" && this.activeTalkback === "ring_view"), we = !!(this.inline && !this.inlineStarted || this.mode === "last_recording" && !this.recordingStarted);
     return h`
       <div
         class="media-frame"
@@ -6803,6 +6825,7 @@ let g = class extends M {
                         .connection=${this.hass?.connection}
                         @native-live-resume=${this.handleLiveResumeRequired}
                         .expandedLive=${!this.inline && this.mode === "live" && this.config.show_pip_button}
+                        .pinStatusBadge=${this.nativeViewer && (this.visitorHovered || this.visitorPinned)}
                         @native-viewer=${this.handleNativeViewer}
                         @native-badge-layout=${this.handleBadgeLayout}
                         @native-controls-hidden=${this.handleNativeControls}
@@ -6832,7 +6855,7 @@ let g = class extends M {
                 .muted=${this.recordingMuted}
                 .defaultPlaybackRate=${1}
                 .playbackRate=${1}
-                .src=${v}
+                .src=${m}
                 class=${D({
         "video-fallback": !0,
         pending: this.mediaStatus === "pending"
@@ -6997,7 +7020,7 @@ let g = class extends M {
     }
   }
   startMedia() {
-    if (this.nativeViewer = !1, this.clearBadgeLayout(), this.nativeControlsHidden = !1, this.nativeRestarting = !1, this.liveDisconnected = !1, !this.open || this.suspended) {
+    if (this.nativeViewer = !1, this.visitorHovered = !1, this.clearBadgeLayout(), this.nativeControlsHidden = !1, this.nativeRestarting = !1, this.liveDisconnected = !1, !this.open || this.suspended) {
       this.mediaStatus = "idle";
       return;
     }
@@ -7110,8 +7133,8 @@ let g = class extends M {
       { entity_id: n }
     )).then(() => {
       if (!l || s !== this.recordingRefreshToken) return;
-      const v = this.pendingRecordingUpdate;
-      !v || v.entityId !== n || (v.settleTimer = window.setTimeout(() => {
+      const m = this.pendingRecordingUpdate;
+      !m || m.entityId !== n || (m.settleTimer = window.setTimeout(() => {
         const b = this.hass?.states[n];
         s === this.recordingRefreshToken && Z(b) && oe(b) === c && this.finishPendingRecordingUpdate("unchanged");
       }, _o));
@@ -7352,106 +7375,109 @@ f([
   _({ type: Boolean, reflect: !0 })
 ], g.prototype, "minimized", 2);
 f([
-  m()
+  v()
 ], g.prototype, "ringing", 2);
 f([
-  m()
+  v()
 ], g.prototype, "loadedPoster", 2);
 f([
-  m()
+  v()
 ], g.prototype, "mode", 2);
 f([
-  m()
+  v()
 ], g.prototype, "nativeViewer", 2);
 f([
-  m()
+  v()
 ], g.prototype, "nativeControlsHidden", 2);
 f([
-  m()
+  v()
+], g.prototype, "visitorHovered", 2);
+f([
+  v()
 ], g.prototype, "waitingForCamera", 2);
 f([
-  m()
+  v()
 ], g.prototype, "nativeRestarting", 2);
 f([
-  m()
+  v()
 ], g.prototype, "liveDisconnected", 2);
 f([
-  m()
+  v()
 ], g.prototype, "mediaStatus", 2);
 f([
-  m()
+  v()
 ], g.prototype, "session", 2);
 f([
-  m()
+  v()
 ], g.prototype, "suspended", 2);
 f([
-  m()
+  v()
 ], g.prototype, "recordingMuted", 2);
 f([
-  m()
+  v()
 ], g.prototype, "recordingStarted", 2);
 f([
-  m()
+  v()
 ], g.prototype, "liveMuted", 2);
 f([
-  m()
+  v()
 ], g.prototype, "liveHasAudio", 2);
 f([
-  m()
+  v()
 ], g.prototype, "recordingVideoFailed", 2);
 f([
-  m()
+  v()
 ], g.prototype, "recordingPreparationActive", 2);
 f([
-  m()
+  v()
 ], g.prototype, "recordingFailureDetail", 2);
 f([
-  m()
+  v()
 ], g.prototype, "retryCount", 2);
 f([
-  m()
+  v()
 ], g.prototype, "statusAnnouncement", 2);
 f([
-  m()
+  v()
 ], g.prototype, "activeTalkback", 2);
 f([
-  m()
+  v()
 ], g.prototype, "talkbackReason", 2);
 f([
-  m()
+  v()
 ], g.prototype, "talkbackReady", 2);
 f([
-  m()
+  v()
 ], g.prototype, "talkbackRequesting", 2);
 f([
-  m()
+  v()
 ], g.prototype, "talkbackTalking", 2);
 f([
-  m()
+  v()
 ], g.prototype, "doorActionStatus", 2);
 f([
-  m()
+  v()
 ], g.prototype, "snapshotActionStatus", 2);
 f([
-  m()
+  v()
 ], g.prototype, "snapshotFeedbackMessage", 2);
 f([
-  m()
+  v()
 ], g.prototype, "feedbackBySource", 2);
 f([
-  m()
+  v()
 ], g.prototype, "inlineStarted", 2);
 f([
-  m()
+  v()
 ], g.prototype, "autoAspectRatio", 2);
 f([
-  m()
+  v()
 ], g.prototype, "menuOpen", 2);
 f([
-  m()
+  v()
 ], g.prototype, "compactHeader", 2);
 f([
-  m()
+  v()
 ], g.prototype, "download", 2);
 g = f([
   ie(he)
@@ -7588,7 +7614,7 @@ let T = class extends M {
         l
       ),
       "--ring-view-fit-mode": this.config.fit_mode
-    }, u = !o && this.pictureViewer, v = a(this.hass, "viewer.pip_return"), b = h`<svg viewBox="0 0 24 24" aria-hidden="true">
+    }, u = !o && this.pictureViewer, m = a(this.hass, "viewer.pip_return"), b = h`<svg viewBox="0 0 24 24" aria-hidden="true">
       <path d=${Ge}></path>
     </svg>`;
     if (s && !o)
@@ -7605,7 +7631,7 @@ let T = class extends M {
               <button type="button" class="picture-return" @click=${() => {
         u.returnPicture() === "live" && this.initializeInlineViewer("live");
       }}>
-                ${b} <span>${v}</span>
+                ${b} <span>${m}</span>
               </button>` : d}
           </div>
         </ha-card>
@@ -7621,8 +7647,8 @@ let T = class extends M {
           style=${De(p)}
           role=${w ? "button" : "img"}
           tabindex=${w ? "0" : d}
-          aria-label=${u ? v : U}
-          title=${u ? v : w ? a(
+          aria-label=${u ? m : U}
+          title=${u ? m : w ? a(
       this.hass,
       n === "live" ? "card.open_live" : "card.open_recording"
     ) : d}
@@ -7783,9 +7809,9 @@ let T = class extends M {
     if (!e && this.lastPreviewSize && Math.abs(l - this.lastPreviewSize.width) < Yt && Math.abs(p - this.lastPreviewSize.height) < Yt)
       return;
     this.lastPreviewSize = { width: l, height: p };
-    const u = this.previewEntityId(), v = this.hass, b = ++this.previewRequestId;
+    const u = this.previewEntityId(), m = this.hass, b = ++this.previewRequestId;
     try {
-      const w = this.config.aspect_ratio === "auto" ? await Ir(v, u, l) : await Dr(v, u, l, p);
+      const w = this.config.aspect_ratio === "auto" ? await Ir(m, u, l) : await Dr(m, u, l, p);
       if (b !== this.previewRequestId || !this.isConnected || !this.previewVisible || this.previewEntityId() !== u)
         return;
       this.lastPoster = w, this.previewFailed = !1;
@@ -7825,25 +7851,25 @@ C([
   })
 ], T.prototype, "intrinsicGridHeight", 2);
 C([
-  m()
+  v()
 ], T.prototype, "config", 2);
 C([
-  m()
+  v()
 ], T.prototype, "previewFailed", 2);
 C([
-  m()
+  v()
 ], T.prototype, "lastPoster", 2);
 C([
-  m()
+  v()
 ], T.prototype, "autoAspectRatio", 2);
 C([
-  m()
+  v()
 ], T.prototype, "inlineAspectRatio", 2);
 C([
-  m()
+  v()
 ], T.prototype, "ringAlertVisible", 2);
 C([
-  m()
+  v()
 ], T.prototype, "pictureViewer", 2);
 T = C([
   ie(Ye)
@@ -8410,13 +8436,13 @@ be([
   _({ attribute: !1 })
 ], q.prototype, "hass", 2);
 be([
-  m()
+  v()
 ], q.prototype, "config", 2);
 be([
-  m()
+  v()
 ], q.prototype, "nativeChecked", 2);
 be([
-  m()
+  v()
 ], q.prototype, "nativeAvailable", 2);
 q = be([
   ie("ring-view-editor")

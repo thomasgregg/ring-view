@@ -451,6 +451,37 @@ test("native Live stays anchored through zoom and reset, wrapping only Talking o
   await page.mouse.up();
 });
 
+test("hovering visitor actions keeps only HA's live status visible until mouse leave", async ({ page }) => {
+  const { button, mic } = await openNativeLive(page, "en", "open", true);
+  const player = page.locator("ha-camera-player .player");
+  const badge = player.locator("ha-camera-stream-badge");
+  const dock = page.locator("ring-view-dialog .visitor-controls");
+  for (const action of [button, dock.locator(".door-action")]) {
+    await player.evaluate(el => {
+      el.classList.remove("idle");
+      el.querySelector("ha-camera-stream-badge")!.classList.add("visible");
+    });
+    await expect(dock).toHaveCSS("opacity", "1");
+    await action.hover();
+    await player.evaluate(el => {
+      el.classList.add("idle");
+      el.querySelector("ha-camera-stream-badge")!.classList.remove("visible");
+    });
+    await expect(page.locator("ha-camera-player")).toHaveAttribute("data-ring-view-visitor", "");
+    await expect(badge).toHaveCSS("opacity", "1");
+    await expect(badge).toHaveCSS("pointer-events", "auto");
+    await expect(player).toHaveClass(/idle/);
+    await page.mouse.move(1, 1);
+    await expect(badge).toHaveCSS("opacity", "0");
+    await expect(dock).toHaveCSS("opacity", "0");
+  }
+  await badge.evaluate(el => el.classList.add("visible"));
+  await expect(badge).toHaveCSS("opacity", "1");
+  await expect(dock).toHaveCSS("opacity", "0");
+  await expect(mic).toHaveJSProperty("starts", 0);
+  expect(await page.evaluate(() => window.demoDoorCalls ?? [])).toHaveLength(0);
+});
+
 test("native idle hides hit areas, leaves holds intact and cannot trigger the door", async ({ page }) => {
   const { button, mic } = await openNativeLive(page, "en", "open", true);
   const dock = page.locator("ring-view-dialog .visitor-controls");
@@ -481,22 +512,25 @@ test("native idle hides hit areas, leaves holds intact and cannot trigger the do
   await page.mouse.move(1, 1);
   await expect(dock).toHaveCSS("opacity", "1");
   await expect(page.locator(".status-note")).toContainText("Requesting microphone");
+  const nativeBadge = player.locator("ha-camera-stream-badge");
+  await expect(nativeBadge).toHaveCSS("opacity", "1");
   await mic.dispatchEvent("test-grant");
   await expect(page.locator(".status-note")).toContainText("Talking");
-  const liveBadge = (await player.locator("ha-camera-stream-badge").boundingBox())!;
+  const liveBadge = (await nativeBadge.boundingBox())!;
   const talkingX = async () => (await page.locator(".status-note").boundingBox())!.x;
-  await expect.poll(talkingX).toBeCloseTo(liveBadge.x, 0);
-  // A disconnect can bring back HA's badge without revealing the controls.
-  const nativeBadge = player.locator("ha-camera-stream-badge");
+  await expect.poll(talkingX).toBeCloseTo(liveBadge.x + liveBadge.width + 6, 0);
+  // A status change must neither duplicate nor unpin the native badge.
   await nativeBadge.evaluate(el => el.classList.add("visible"));
   await expect.poll(talkingX).toBeCloseTo(liveBadge.x + liveBadge.width + 6, 0);
   await expect(nativeBadge).toHaveCSS("opacity", "1");
   await nativeBadge.evaluate(el => el.classList.remove("visible"));
-  await expect.poll(talkingX).toBeCloseTo(liveBadge.x, 0);
+  await expect(nativeBadge).toHaveCSS("opacity", "1");
+  await expect.poll(talkingX).toBeCloseTo(liveBadge.x + liveBadge.width + 6, 0);
   const talkingBadge = (await page.locator(".status-note").boundingBox())!;
   expect(talkingBadge.y + talkingBadge.height / 2).toBeCloseTo(liveBadge.y + liveBadge.height / 2, 0);
   await page.mouse.up();
   await expect(mic).toHaveJSProperty("microphoneState", "off");
+  await expect(nativeBadge).toHaveCSS("opacity", "0");
   await expect(dock).toHaveCSS("opacity", "0");
   await idle(false);
   await expect(dock).toHaveCSS("opacity", "1");
@@ -505,12 +539,13 @@ test("native idle hides hit areas, leaves holds intact and cannot trigger the do
   expect(await holdSurface(door)).toEqual({ shadow: "none", hover: false });
   await idle(true);
   await expect(door).toHaveClass(/holding/);
+  await expect(nativeBadge).toHaveCSS("opacity", "1");
   await expect(dock).toHaveCSS("opacity", "1");
   await page.mouse.up();
   expect(await page.evaluate(() => window.demoDoorCalls ?? [])).toHaveLength(0);
 });
 
-test("camera controls share HA's inner hover layer, hit geometry and neutral press", async ({ page }) => {
+test("camera controls share HA's inner hover layer, hit geometry and flash-free press", async ({ page }) => {
   await page.goto("/demo/?dashboard=interactive&dashboard_start=live&two_way_audio=1&door=1&dashboard_door=1&door_action=open&snapshot_button=1");
   const card = page.locator("ring-view");
   await page.locator("#card-root").evaluate(el => {
@@ -559,11 +594,57 @@ test("camera controls share HA's inner hover layer, hit geometry and neutral pre
   await expand.hover();
   await page.mouse.down();
   try {
-    await expect.poll(async () => (await surface(expand)).press).toContain("rgb(8, 24, 48)");
-    expect((await surface(expand)).transform).toBe("none");
+    expect(await surface(expand)).toMatchObject({ press: "none", highlighted: false, transform: "none" });
   } finally {
     await page.mouse.move(0, 0);
     await page.mouse.up();
   }
   expect((await surface(expand)).highlighted).toBe(false);
+});
+
+
+test("dashboard name and untouched badge fit the native face, and a bell never shifts controls", async ({ page }) => {
+  for (const mode of ["live", "recording"]) {
+    await page.goto("/demo/?dashboard=interactive&dashboard_start=" + mode
+      + "&snapshot_button=1&live_platform=generic&doorbell=1&name=1&activity=1&activity_age=125&camera_name=Entrance");
+    const card = page.locator("ring-view-dialog[inline]");
+    const badge = card.locator(".media-badge");
+    if (mode === "live") await expect(badge).toHaveText("Live");
+    else await expect(card.locator("ring-view-activity-time.media-badge")).toBeVisible();
+    const root = page.locator("#card-root");
+    const button = card.locator(".expand");
+    for (const width of [333, 390, 498, 600]) {
+      await root.evaluate((el, w) => { el.style.cssText = "width:" + w + "px;height:340px"; }, width);
+      const name = (await card.locator("h2").boundingBox())!;
+      const pill = (await badge.boundingBox())!;
+      const face = (await button.boundingBox())!;
+      expect(name.y).toBeCloseTo(face.y + face.height / 2 - 21, 0);
+      expect(pill.y + pill.height).toBeCloseTo(face.y + face.height / 2 + 21, 0);
+      expect(pill.height).toBe(24);
+      expect(name.y + name.height).toBeLessThanOrEqual(pill.y);
+    }
+    const switcher = card.locator(".mode-switch");
+    const before = await switcher.boundingBox();
+    const expand = await button.boundingBox();
+    await page.evaluate(() => window.demoSetEntityState("binary_sensor.front_door_ding", "on"));
+    const bell = card.locator(".ring-indicator");
+    await expect(bell).toBeVisible();
+    expect(await switcher.boundingBox()).toEqual(before);
+    expect(await button.boundingBox()).toEqual(expand);
+    await expect(bell).toHaveAttribute("role", "status");
+    const paint = (item: Locator) => item.evaluate(el => {
+      const css = getComputedStyle(el, "::before");
+      return { fill: css.backgroundColor, rim: css.borderTopColor, hover: css.backgroundImage,
+        color: getComputedStyle(el).color, height: el.getBoundingClientRect().height - 2 * parseFloat(css.top),
+        icon: getComputedStyle(el.querySelector("svg")!).height };
+    });
+    await page.mouse.move(1, 1);
+    await expect.poll(() => paint(bell)).toEqual(await paint(button));
+    if (await page.evaluate(() => matchMedia("(hover: hover)").matches)) {
+      await button.hover();
+      const hovered = await paint(button);
+      await bell.hover();
+      expect(await paint(bell)).toEqual(hovered);
+    }
+  }
 });

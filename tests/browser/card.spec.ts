@@ -1818,9 +1818,10 @@ test("keeps name, Live badge, modes, and fullscreen action separate at responsiv
   if (!expandBeforeRing || !modeBox || !bellBox || !snapshotBox || !expandBox) {
     throw new Error("Ringing responsive geometry unavailable at 320px");
   }
-  expect(modeBox.x + modeBox.width).toBeLessThanOrEqual(bellBox.x - 8);
-  expect(Math.abs(bellBox.x + 42 + 8 - snapshotBox.x))
-    .toBeLessThanOrEqual(1);
+  // No spare top-row slot at 320px. The bell sits below Expand.
+  expect(bellBox.x).toBe(expandBox.x);
+  expect(bellBox.y - expandBox.y).toBeCloseTo(42 + 8, 0);
+  expect(modeBox.x + modeBox.width).toBeLessThanOrEqual(snapshotBox.x - 8);
   expect(Math.abs(snapshotBox.x + 42 + 8 - expandBox.x))
     .toBeLessThanOrEqual(1);
   expect(expandBox.x).toBe(expandBeforeRing.x);

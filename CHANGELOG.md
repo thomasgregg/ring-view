@@ -2,6 +2,12 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.9] - 2026-12-13
+
+- Keep HA’s own status badge visible in expanded Live when the mouse is over Talk or the door action, during microphone requests and transmission, and while operating the door. HA retains its connection warnings and controls timeout.
+- Align the interactive dashboard name and unchanged age or status badge with the 42 px button faces. Preserve the switcher, overlay, large touch targets and narrow layout.
+- Share the camera controls’ rim, fill, icon size and hover effect with the bell. Give the alert its own space beside or below the controls. Remove the pale press layer from the dashboard utilities and recording PiP.
+
 ## [0.16.0-beta.8] - 2026-12-13
 
 - Keep the native Live badge at the top left during zoom and reset. The badge still opens stream information.

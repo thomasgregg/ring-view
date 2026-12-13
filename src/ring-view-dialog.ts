@@ -184,6 +184,7 @@ export class RingViewDialog extends LitElement {
   @state() private mode: CameraMode = "last_recording";
   @state() private nativeViewer = false;
   @state() private nativeControlsHidden = false;
+  @state() private visitorHovered = false;
   @state() private waitingForCamera = false;
   private cameraWaitTimer?: number;
   @state() private nativeRestarting = false;
@@ -839,7 +840,7 @@ export class RingViewDialog extends LitElement {
     };
     const inlinePicture = this.inline && this.pip.active;
     const showPip = this.shouldShowPictureAction();
-    const cameraActionCount = Number(this.ringing || showPip)
+    const cameraActionCount = Number(showPip)
       + Number(this.shouldShowSnapshotAction() || this.recordingSnapshots);
 
     return html`
@@ -890,10 +891,11 @@ export class RingViewDialog extends LitElement {
                 `
               : nothing}
             <div class="header-actions">
+              ${this.renderRingIndicator()}
               ${cameraActionCount > 0
                 ? html`
                     <div class="camera-actions">
-                      ${this.renderRingIndicator()} ${this.renderRecordingTrigger()} ${this.renderSnapshotAction()}
+                      ${this.renderRecordingTrigger()} ${this.renderSnapshotAction()}
                       ${showPip ? this.renderPictureAction() : nothing}
                     </div>
                   `
@@ -968,7 +970,7 @@ export class RingViewDialog extends LitElement {
     const label = localize(this.hass, "ring.alert");
     return html`
       <span
-        class="ring-indicator"
+        class="ring-indicator camera-control"
         role="status"
         aria-live="polite"
         aria-label=${label}
@@ -1233,13 +1235,22 @@ export class RingViewDialog extends LitElement {
       && !this.liveMuted && this.config?.fit_mode === "contain");
   }
 
+  private handleVisitorHover = (event: PointerEvent): void => {
+    // Touch can synthesize a sticky hover after a tap. Holds are tracked
+    // independently so releasing away from the button always unpins Live.
+    if (this.nativeViewer && event.pointerType === "mouse") {
+      this.visitorHovered = event.type === "pointerenter";
+    }
+  };
+
   private get visitorPinned(): boolean {
     return this.talkbackTalking || this.talkbackRequesting || this.talkPointerId !== undefined
       || this.talkKey !== undefined || this.doorActionStatus !== "idle";
   }
 
   private get visitorIdle(): boolean {
-    return this.nativeViewer && this.mediaStatus === "ready" && this.nativeControlsHidden && !this.visitorPinned;
+    return this.nativeViewer && this.mediaStatus === "ready" && this.nativeControlsHidden
+      && !this.visitorHovered && !this.visitorPinned;
   }
 
   // Preserve the stream's real state and the native badge's information
@@ -1308,6 +1319,8 @@ export class RingViewDialog extends LitElement {
 
     return html`
       <div class="visitor-controls" ?data-native=${this.nativeLayout}
+        @pointerenter=${this.handleVisitorHover}
+        @pointerleave=${this.handleVisitorHover}
         ?data-resume=${this.mediaStatus === "playback-blocked" || this.mediaStatus === "awaiting-resume"}
         ?data-idle=${this.visitorIdle}>
         <div
@@ -1920,6 +1933,7 @@ export class RingViewDialog extends LitElement {
                         .connection=${this.hass?.connection}
                         @native-live-resume=${this.handleLiveResumeRequired}
                         .expandedLive=${!this.inline && this.mode === "live" && this.config!.show_pip_button}
+                        .pinStatusBadge=${this.nativeViewer && (this.visitorHovered || this.visitorPinned)}
                         @native-viewer=${this.handleNativeViewer}
                         @native-badge-layout=${this.handleBadgeLayout}
                         @native-controls-hidden=${this.handleNativeControls}
@@ -2180,6 +2194,7 @@ export class RingViewDialog extends LitElement {
 
   private startMedia(): void {
     this.nativeViewer = false;
+    this.visitorHovered = false;
     this.clearBadgeLayout();
     this.nativeControlsHidden = false;
     this.nativeRestarting = false;

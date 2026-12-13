@@ -459,21 +459,19 @@ export const dialogStyles = css`
   }
 
   .ring-indicator {
+    position: relative;
     width: var(--ring-view-control-size);
     height: var(--ring-view-control-size);
     display: inline-grid;
     place-items: center;
     flex: 0 0 auto;
     border-radius: 50%;
-    color: var(--ring-view-ring-color);
-    background: var(--ring-view-control-surface);
-    box-shadow: none;
     pointer-events: none;
   }
 
   .ring-indicator svg {
-    width: 22px;
-    height: 22px;
+    position: relative;
+    z-index: 1;
     animation: ring-once 550ms ease-out 1;
   }
 
@@ -981,7 +979,6 @@ export const dialogStyles = css`
   }
 
   .mode-switch,
-  .ring-indicator,
   .action-button {
     background-image: linear-gradient(
       180deg,
@@ -1362,8 +1359,9 @@ export const dialogStyles = css`
     transform: none;
   }
 
-  :host([inline]) .header-actions {
-    position: static;
+  :host([inline]) .header .header-actions {
+    position: relative;
+    inset: auto;
     display: flex;
     width: auto;
     min-height: var(--ring-view-control-size);
@@ -1378,9 +1376,17 @@ export const dialogStyles = css`
     gap: var(--camera-gap);
   }
 
-  :host([inline]) h2 {
-    font-size: var(--ha-font-size-l, 16px);
-    line-height: 20px;
+  /* Align to the painted 42px circle inside the 44/48px hit target.
+     Leave the existing badge typography, height and padding untouched. */
+  :host([inline]) .header-copy .camera-identity:has(h2 + .media-badge) {
+    margin-block-start: max(0px, (var(--ring-view-control-size) - 42px) / 2);
+    height: 42px;
+    grid-template-rows: 1fr auto;
+  }
+  :host([inline]) .header-copy .camera-identity:has(.media-badge) h2 {
+    font-size: 14px;
+    line-height: 16px;
+    margin-bottom: 0;
   }
 
   :host([inline]) .visitor-controls {
@@ -1423,7 +1429,7 @@ export const dialogStyles = css`
     gap: 8px;
   }
 
-  :host .header.has-pip :is(.header-actions, .mode-switch) {
+  :host .header.has-pip .mode-switch {
     position: static;
     transform: none;
   }
@@ -1470,19 +1476,31 @@ export const dialogStyles = css`
     position: relative;
   }
 
-  /* A bell must never move a button under a finger as the alert arrives. */
-  :host .header.has-pip .ring-indicator {
+  /* A doorbell event must not displace any hit target. Use free space
+     before the actions, or a second row clear of the stacked PiP button. */
+  :host([inline]) .header .ring-indicator {
     position: absolute;
-    z-index: 2;
-    inset: -4px auto auto -4px;
-    width: 20px;
-    height: 20px;
-    background-color: var(--ring-view-message-surface);
+    inset: calc(100% + var(--camera-gap)) 0 auto auto;
   }
-
-  .header.has-pip .ring-indicator svg {
-    width: 14px;
-    height: 14px;
+  @container ring-view-inline (320px <= width < 430px) and (height >= 190px) {
+    :host([inline]) .header.camera-actions-two .ring-indicator {
+      right: calc(var(--ring-view-control-size) + var(--camera-gap));
+    }
+  }
+  @container ring-view-inline (width >= 340px) {
+    :host([inline]) .header:not(.camera-actions-one, .camera-actions-two) .ring-indicator {
+      inset: auto calc(100% + var(--camera-gap)) auto auto;
+    }
+  }
+  @container ring-view-inline (width >= 440px) {
+    :host([inline]) .header.camera-actions-one .ring-indicator {
+      inset: auto calc(100% + var(--camera-gap)) auto auto;
+    }
+  }
+  @container ring-view-inline (width >= 540px) {
+    :host([inline]) .header.camera-actions-two .ring-indicator {
+      inset: auto calc(100% + var(--camera-gap)) auto auto;
+    }
   }
 
   /* Match painted bounds, not only the 24px SVG view boxes. The camera
@@ -1755,8 +1773,8 @@ export const dialogStyles = css`
     --camera-radius: var(--ha-border-radius-pill, 999px);
     --camera-highlight: transparent;
   }
-  .icon-button.camera-control { --camera-inset: max(0px, 50% - 21px); }
-  .icon-button.camera-control, .icon-only .visitor-action {
+  :is(.icon-button, .ring-indicator).camera-control { --camera-inset: max(0px, 50% - 21px); }
+  :is(.icon-button, .ring-indicator).camera-control, .icon-only .visitor-action {
     --camera-radius: var(--ha-border-radius-circle, 50%);
   }
   .camera-control svg { width: 22px; height: 22px; }
@@ -1772,30 +1790,23 @@ export const dialogStyles = css`
     :host([inline]) .header .mode-switch {
       background: rgba(0, 0, 0, 0.45);
     }
+    .ring-indicator.camera-control,
     .camera-control:where(:enabled:not(.active, .working, .success, .error, .contact-open)) {
       color: var(--ha-color-white, #fff);
     }
     .camera-control::before {
       background-color: rgba(0, 0, 0, 0.45);
       border: 1px solid rgba(255, 255, 255, 0.15);
-      /* HA paints hover immediately inside the rim. Only the press layer
-         transitions. An inset shadow keeps it underneath the hold fill. */
+      /* HA paints hover immediately inside the rim. */
       background-image: linear-gradient(var(--camera-highlight), var(--camera-highlight)), none;
       background-clip: padding-box, border-box;
     }
     @media (hover: hover) {
-      .camera-control:enabled:hover:not(.active, .working, .success, .error, .contact-open, .holding, .visitor-action:active) {
+      :host([inline]) .header .ring-indicator { pointer-events: auto; }
+      :host([inline]) .header .ring-indicator:hover,
+      .camera-control:enabled:hover:not(.active, .working, .success, .error, .contact-open, .holding, :active) {
         --camera-highlight: color-mix(in srgb, currentColor 10%, transparent);
       }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .camera-control.icon-button::before {
-        transition: box-shadow var(--ha-animation-duration-fast, 100ms) ease-out;
-      }
-    }
-    /* Hold actions show their own progress or transmission color. */
-    .camera-control.icon-button:enabled:active:not(.active, .working, .success, .error, .contact-open)::before {
-      box-shadow: inset 0 0 0 24px var(--ha-color-fill-neutral-normal-active, rgba(255,255,255,0.18));
     }
     .camera-control:focus-visible::before {
       box-shadow: none;
@@ -1832,8 +1843,7 @@ export const dialogStyles = css`
     .visitor-controls[data-native] { transition: none; }
   }
 
-  .video-status .ring-indicator { width: 28px; height: 28px; }
-  .video-status .ring-indicator svg { width: 18px; height: 18px; }
+  .video-status .ring-indicator { width: 42px; height: 42px; }
   .menu-dismiss { position: absolute; inset: 0; z-index: 9; }
 
   #viewer-menu {

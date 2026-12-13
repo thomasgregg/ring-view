@@ -139,9 +139,11 @@ it("mirrors HA idle, pins active Talk and shows actions if native markup disappe
   surface.classList.add("idle");
   expect(await sync()).toBe(false);
   expect(root.querySelector(".status-note")?.textContent).toContain("Talking");
+  expect(player!.hasAttribute("data-ring-view-visitor")).toBe(true);
   talk.dispatchEvent(new KeyboardEvent("keyup", { key: " " }));
   expect(await sync()).toBe(true);
   expect(player!.mic.microphoneState).toBe("off");
+  expect(player!.hasAttribute("data-ring-view-visitor")).toBe(false);
   surface.querySelector(".overlay")!.remove();
   expect(await sync()).toBe(false);
   expect(TestCameraStream.active).toBe(1);
