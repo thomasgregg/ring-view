@@ -5,6 +5,8 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
+> **0.16.0-beta.1** introduces compact playback status and addresses native stream replacement and first-load PiP readiness. The [viewer plan](docs/expanded-viewer-beta.md) lists later work, including the expanded header and zoom. This branch still uses the existing expanded controls.
+
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 
 See what happened, check what is happening, save the moment, and answer the door without leaving the same viewer. Ring View brings Ring media together in one Home Assistant dashboard card. It supports Home Assistant's official Ring integration, Ring-MQTT, or a mix of entities from both.
@@ -196,7 +198,7 @@ new event, the previous URL is not reused. Ring View tries the direct recording
 first on every browser, including iPhone and iPad. If the browser rejects that
 recording, Ring View requests the matching **(Transcoded)** delivery path.
 Ring-MQTT can take several seconds to prepare that URL, during which Ring View
-shows its normal loading message.
+shows the **Loading…** badge.
 
 <p align="center">
   <a href="https://github.com/thomasgregg/ring-view/blob/main/docs/images/configuration-editor.png">

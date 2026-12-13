@@ -1,6 +1,19 @@
 # Changelog
 
-This changelog covers stable releases. The [release archive](https://github.com/thomasgregg/ring-view/releases) includes pre-releases.
+See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
+
+## [0.16.0-beta.1] - 2026-12-13
+
+### Viewer beta 1
+
+- A compact status badge replaces the Live subtitle and Ring View’s central media spinner on the interactive dashboard and in the expanded viewer. It shows Connecting, Reconnecting, Live or Loading in English, German and French. The recording age, retry and resume actions remain available.
+- The interactive native WebRTC display follows a replacement stream even when Home Assistant reuses the same video and dimensions. During an observed restart, the dashboard waits for usable data on the visible video before returning to Live.
+- Video PiP checks availability again as the first frames arrive. This covers a delayed-dimensions case related to [#22](https://github.com/thomasgregg/ring-view/issues/22). A waiting on-demand still remains idle until tapped.
+
+### Scope and testing
+
+- This build keeps the existing expanded controls and the native reconnect spinner safeguard. The separate header, snapshot menu and digital zoom are planned for later builds in [#23](https://github.com/thomasgregg/ring-view/pull/23).
+- No configuration changes are needed. Check first-load PiP and the first Talk press with your usual player. To roll back, restore the 0.15.0 frontend bundle and refresh the browser.
 
 ## [0.15.0] - 2026-12-13
 

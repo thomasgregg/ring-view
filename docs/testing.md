@@ -21,6 +21,13 @@ trace snapshots) can grant simulated user activation. The attached proof records
 no activation at startup, playback, or after the moving frames; other recovery
 tests retain normal failure traces.
 
+## Viewer beta 1
+
+1. Reload two interactive cards with Recording selected. Use automatic playback on one and on-demand on the other. The first should offer PiP once the video is eligible. The second should stay idle until tapped. Tap the picture directly, without changing tabs, then compare.
+2. On each surface, delay startup and verify a single compact loading badge. Recording age and camera name should remain stable. Confirm the green Live badge disappears on failure, suspension and Resume. Check English, German and French, including reduced motion and a short dashboard card.
+3. On a PiP-capable dashboard using HA native talkback, observe first Talk and recovery. Confirm a fresh image, one audible source, no extra session and no green Live during a detected empty-video interval. A permission prompt alone should not change the video status.
+4. Force a real native reconnect. Check the center of the image for duplicate rings. The existing Chromium suppression remains intentional in this build. Record the browser, frontend, provider and whether the same player recovered. Keep camera images and signed URLs private.
+
 ## Picture-in-picture checks
 
 The PiP tests simulate browser events and verify video ownership, source

@@ -196,7 +196,7 @@ The button is both **Take snapshot** and **Save**. Ring View gives Home Assistan
 a timestamped JPEG filename, so no separate automation, script, or second save
 button is required. The icon briefly turns green only after the full capture and
 save sequence succeeds. A readable message appears when either step fails,
-using the same centered status display as Ring View's loading, unavailable,
+using the same centered status display as Ring View's unavailable,
 Retry, Resume, door-action, and talkback information. Talk and door controls
 remain visible above the temporary status layer.
 

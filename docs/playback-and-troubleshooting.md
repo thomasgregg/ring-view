@@ -44,7 +44,25 @@ Closing, switching modes, or going Back tears down the inactive media.
 Hidden tabs suspend native playback unless that video is in picture-in-picture.
 Active talkback stops when the tab is hidden.
 
+## Reading the status badge
+
+The interactive card and expanded viewer use the same compact display.
+**Loading…** appears while preparing a recording. Its age stays under the
+camera name when available. **Connecting…** means Live is starting.
+**Reconnecting…** indicates an automatic retry or a detected interruption
+of the active native video. The green **Live** badge appears when the player
+reports readiness. It is not a continuous measurement of camera latency.
+
+Ring View keeps explicit Resume, Retry and error messages. During a native
+WebRTC restart, Home Assistant can still display its own central spinner over
+the last frame. Ring View keeps its Chromium double-spinner safeguard.
+A microphone request by itself does not change the video badge.
+
 ## Picture-in-picture
+
+A recording age can appear on a still before playback starts. With on-demand
+startup, tap the picture to load the recording. The card checks for PiP again
+when video data becomes available, even if the first metadata lacked a width.
 
 Start the video, then select **Enter picture-in-picture** beside **Expand**
 or **Close**. The interactive card replaces the video and controls with
