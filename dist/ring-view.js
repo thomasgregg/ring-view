@@ -4173,6 +4173,7 @@ const yi = V`
 
   @media (forced-colors: active) {
     #viewer-menu { border: 1px solid CanvasText; }
+    .viewer-header .mode-button:focus-visible { outline: 3px solid Highlight; }
     .viewer-header .mode-button[aria-selected="true"]::before { background: Highlight; }
   }
 `, Hr = V`

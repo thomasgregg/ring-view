@@ -189,18 +189,24 @@ test("keeps the expanded frame stable as Recording and Live report different siz
   await report(1);
   await expect(viewer).toHaveCSS("--ring-view-aspect-ratio", "1");
   const square = await viewer.boundingBox();
-  expect(square!.width).toBeCloseTo(square!.height, 0);
+  const media = viewer.locator(".media-frame");
+  const frame = (await media.boundingBox())!;
+  const header = (await viewer.locator(".viewer-header").boundingBox())!;
+  expect(frame.width).toBeCloseTo(frame.height, 0);
+  expect(square!.height - square!.width).toBeCloseTo(header.height, 0);
+  expect(frame.y).toBeCloseTo(header.y + header.height, 0);
   for (const mode of ["live", "recording"]) {
     await viewer.locator(".mode-button." + mode).click();
     expect(await viewer.boundingBox()).toEqual(square);
     await report(mode === "live" ? 16 / 9 : 4 / 3);
     expect(await viewer.boundingBox()).toEqual(square);
+    expect(await media.boundingBox()).toEqual(frame);
   }
   await viewer.locator(".close").click();
   await page.locator(".expand").click();
   await report(4 / 3);
   await expect.poll(async () => {
-    const box = await viewer.boundingBox();
+    const box = await media.boundingBox();
     return box!.width / box!.height;
   }).toBeCloseTo(4 / 3, 2);
 });

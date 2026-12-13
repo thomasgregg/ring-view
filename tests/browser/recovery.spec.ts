@@ -111,8 +111,14 @@ test("falls back to one centered Resume when automatic recovery is blocked by iO
     await expect(page.getByRole("button", { name: "Hold to talk" })).toHaveCount(0);
     await expect(page.locator("ring-view-dialog .state-layer")).toHaveCount(0);
     const box = await resume.boundingBox();
+    // The full-screen viewer now has a toolbar above the picture. The
+    // recovery control belongs at the center of the playable area.
+    const dialog = page.getByRole("dialog");
+    const frame = (await dialog.locator(".media-frame").boundingBox())!;
+    const header = (await dialog.locator(".viewer-header").boundingBox())!;
+    expect(frame.y).toBeGreaterThanOrEqual(header.y + header.height);
     expect(Math.abs(box!.x + box!.width / 2 - viewport.width / 2)).toBeLessThan(2);
-    expect(Math.abs(box!.y + box!.height / 2 - viewport.height / 2)).toBeLessThan(2);
+    expect(Math.abs(box!.y + box!.height / 2 - (frame.y + frame.height / 2))).toBeLessThan(2);
     await page.screenshot({ path: testInfo.outputPath(`resume-${viewport.width}.png`) });
     await resume.click();
     await expectMovingVideo(page);
