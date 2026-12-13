@@ -52,7 +52,7 @@ test("uses separate utility surfaces and always keeps dashboard enlarge", async 
   });
   const expectedSize = (page.viewportSize()?.width ?? 1280) <= 600 ? 48 : 44;
 
-  await expect(modes).toHaveCSS("background-color", "rgba(0, 0, 0, 0.3)");
+  await expect(modes).toHaveCSS("background-color", "rgba(0, 0, 0, 0.45)");
   await expect(actions).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(cameraActions).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   for (const rail of [modes, actions, cameraActions]) {
@@ -60,7 +60,10 @@ test("uses separate utility surfaces and always keeps dashboard enlarge", async 
     await expect(rail).toHaveCSS("box-shadow", "none");
   }
   for (const control of [snapshot, enlarge]) {
-    await expect(control).toHaveCSS("background-color", "rgba(0, 0, 0, 0.3)");
+    const face = await pseudoStyle(control, "::after");
+    expect(face.backgroundColor).toBe("rgba(0, 0, 0, 0.45)");
+    expect(parseFloat(face.top!)).toBe((expectedSize - 42) / 2);
+    await expect(control.locator("svg")).toHaveCSS("width", "22px");
   }
   for (const control of [recording, live, snapshot, enlarge]) {
     const box = await control.boundingBox();
@@ -429,7 +432,7 @@ test("wraps long transient feedback in one calm left-aligned message surface", a
   expect(box.height).toBeGreaterThan(28);
   // Portrait centers the video vertically. Anchor feedback to the picture.
   const frame = (await page.getByRole("dialog").locator(".media-frame").boundingBox())!;
-  expect(box.y - frame.y).toBeGreaterThanOrEqual(10);
+  expect(box.y - frame.y).toBeGreaterThanOrEqual(8);
   expect(box.y - frame.y).toBeLessThan(50);
   expect(box.y + box.height).toBeLessThan(frame.y + frame.height / 2);
   expect(await video.evaluate((element: HTMLVideoElement) => element.controls)).toBe(true);
@@ -602,7 +605,7 @@ test("uses compact icon-only visitor actions across viewer layouts and the dashb
   await expect(dock).toHaveClass(/icon-only/);
   await expect(card.locator(".talk-action span")).toHaveCount(0);
   await expect(card.locator(".door-action-copy")).toHaveCount(0);
-  expect(dockBox.width).toBe(104);
+  expect(dockBox.width).toBe(98);
   expect(cardBox.y + cardBox.height - (dockBox.y + dockBox.height)).toBe(8);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(423);
 });

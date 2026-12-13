@@ -62,37 +62,20 @@ const badgeStyles = css`
     pointer-events: none;
   }
 
-  /* One background and one content inset. The first glyph of the name
-     aligns with the history icon or Live dot, not the curve of a pill. */
-  .camera-identity:has(.name, h2) {
-    padding: 5px 9px;
-    background: rgba(0, 0, 0, 0.55);
-    border-radius: 14px;
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-    color: #fff;
-  }
-
-  .camera-identity:has(.name, h2):has(.media-badge) {
-    padding-bottom: 1px;
-  }
-
+  /* The unboxed title starts at the badge content, inside its curved edge. */
   .header-copy .camera-identity :is(.name, h2) {
     margin: 0;
     padding: 0;
-    font-size: 14px;
-    line-height: 18px;
+    font-size: 15px;
+    line-height: 20px;
     font-weight: 600;
-    color: inherit;
-    text-shadow: none;
+    color: #fff;
+    text-shadow: 0 1px 4px #000d;
   }
 
-  .header-copy .camera-identity:has(.name, h2) .media-badge {
-    background: transparent;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    padding: 0;
-    gap: 5px;
+  .header-copy .camera-identity:has(.media-badge) :is(.name, h2) {
+    margin-inline-start: 9px;
+    margin-bottom: 3px;
   }
 
   .media-badge {
@@ -104,7 +87,7 @@ const badgeStyles = css`
     min-width: 0;
     max-width: 100%;
     height: 24px;
-    padding: 0 8px;
+    padding: 0 9px;
     border-radius: 14px;
     background: rgba(0, 0, 0, 0.55);
     -webkit-backdrop-filter: blur(8px);
@@ -122,8 +105,7 @@ const badgeStyles = css`
   }
 
   @media (forced-colors: active) {
-    .media-badge, .camera-identity:has(.name, h2) { border: 1px solid CanvasText; }
-    .camera-identity:has(.name, h2) .media-badge { border: 0; }
+    .media-badge { border: 1px solid CanvasText; }
   }
 `;
 
@@ -197,6 +179,16 @@ export const cardStyles = css`
   :host([layout="grid"][intrinsic-grid-height]) .preview {
     height: auto;
   }
+
+  .preview:has(.camera-identity) .header-copy::before {
+    content: "";
+    position: absolute;
+    inset: -12px -48px -16px -16px;
+    background: radial-gradient(ellipse at 30% 25%, #0008, transparent 75%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  .preview .header-copy { isolation: isolate; }
 
   .preview:focus-visible {
     outline: 3px solid var(--ring-view-focus-color);
@@ -1402,7 +1394,8 @@ export const dialogStyles = css`
       minmax(0, 1fr) auto
       minmax(var(--ring-view-header-actions-width), 1fr);
     min-height: 64px;
-    padding: 10px 10px 14px 16px;
+    padding: 10px 10px 14px;
+    background: linear-gradient(#000c, transparent);
   }
 
   :host([inline]) button {
@@ -1424,6 +1417,7 @@ export const dialogStyles = css`
   :host([inline]) .header-copy {
     position: relative;
     inset: auto;
+    margin-inline-start: 6px;
   }
 
   :host([inline]) .mode-switch {
@@ -1498,18 +1492,28 @@ export const dialogStyles = css`
     inset: auto;
   }
 
-  /* Keep the whole identity together, even beside three camera actions. */
-  @container viewer-title (width < 98px) {
-    .header-copy .camera-identity:has(.media-badge:not([data-status="live"])) {
-      position: absolute;
-      inset: calc(var(--ring-view-control-size) + 4px) auto auto 0;
-      max-width: 180px;
-      width: max-content;
+  /* Keep the switch centered on phone-sized square cards. When the third
+     action would displace it, put PiP directly below Expand. */
+  @container ring-view-inline (320px <= width < 430px) and (height >= 190px) {
+    :host([inline]) .header.has-pip.camera-actions-two {
+      --ring-view-header-actions-width: calc(2 * var(--ring-view-control-size) + 8px);
     }
-    .header-copy .camera-identity:has([data-status="live"]) { padding-inline: 5px; }
+    :host([inline]) .header.has-pip.camera-actions-two .camera-actions .pip-action {
+      position: absolute;
+      inset: calc(100% + 6px) auto auto calc(100% + 8px);
+    }
   }
-  @container viewer-title (width < 56px) {
-    .header-copy .camera-identity:has([data-status="live"]) {
+
+  /* Width alone chooses the anchor, independent of status and locale. */
+  @container viewer-title (width < 96px) {
+    .header-copy .camera-identity .media-badge { font-size: 11px; gap: 4px; padding-inline: 5px; }
+    .header-copy .camera-identity:has(.media-badge) :is(.name, h2) {
+      margin-inline-start: 5px;
+      font-size: 14px;
+    }
+  }
+  @container viewer-title (width < 52px) {
+    .header-copy .camera-identity {
       position: absolute;
       inset: calc(var(--ring-view-control-size) + 4px) auto auto 0;
       width: max-content;
@@ -1724,8 +1728,8 @@ export const dialogStyles = css`
   .video-status {
     flex-wrap: wrap;
     position: absolute;
-    top: 12px;
-    left: max(16px, env(safe-area-inset-left));
+    top: var(--ha-space-2, 8px);
+    left: var(--ha-space-2, 8px);
     max-width: calc(100% - 32px);
     z-index: 4;
     display: flex;
@@ -1735,9 +1739,17 @@ export const dialogStyles = css`
   }
 
 
+
+  /* HA owns the clickable Live indicator. Short status belongs beside it.
+     Long messages and crowded zoom controls get the next clear line. */
   .video-status[data-native] {
-    top: 56px;
-    left: var(--ha-space-2, 8px);
+    top: var(--badge-next-row, 56px);
+  }
+  .video-status[data-native]:has(.status-note[data-speaking]):not(:has(.ring-indicator)) {
+    left: var(--badge-end, 78px);
+    top: var(--badge-center, 22px);
+    transform: translateY(-50%);
+    max-width: var(--badge-room, calc(100% - 92px));
   }
 
   .status-note {
@@ -1775,11 +1787,8 @@ export const dialogStyles = css`
     line-height: 16px;
   }
 
-  @container viewer-title (width < 98px) {
-    :host([inline]) .header-copy:has(.media-badge:not([data-status="live"])) .status-note { top: calc(var(--ring-view-control-size) + 56px); }
-  }
-  @container viewer-title (width < 56px) {
-    :host([inline]) .header-copy:has([data-status="live"]) .status-note { top: calc(var(--ring-view-control-size) + 56px); }
+  @container viewer-title (width < 52px) {
+    :host([inline]) .header-copy:has(.camera-identity) .status-note { top: calc(var(--ring-view-control-size) + 56px); }
   }
   @container ring-view-inline (width >= 380px) {
     :host([inline]) .status-note { max-width: 336px; }
@@ -1791,33 +1800,72 @@ export const dialogStyles = css`
 
   /* Match the HA player surface, preserving 48px hit areas and the
      original 40px progress fill inside the hairline border. */
-  :host(:not([inline])) .visitor-action { --action-icon-size: 22px; }
+  :host .visitor-action { --action-icon-size: 22px; }
   @media (forced-colors: none) {
-    :host(:not([inline])) .visitor-action {
+    :host .visitor-action {
       background: none;
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
-    :host(:not([inline])) .visitor-action::before {
+    :host .visitor-action::before {
       inset: 3px;
       border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 999px;
       -webkit-backdrop-filter: blur(8px);
       backdrop-filter: blur(8px);
     }
-    :host(:not([inline])) .visitor-action:not(.active, .working, .success, .error, .contact-open)::before {
+    :host .visitor-action:not(.active, .working, .success, .error, .contact-open)::before {
       background: rgba(0, 0, 0, 0.45);
     }
-    :host(:not([inline])) .visitor-action:enabled:hover:not(.active, .working, .success, .error, .contact-open)::before {
+    :host .visitor-action:enabled:hover:not(.active, .working, .success, .error, .contact-open)::before {
       background: rgba(0, 0, 0, 0.58);
     }
+  }
+
+  .recording-pip {
+    position: absolute;
+    z-index: 5;
+    bottom: 64px;
+    right: max(5px, env(safe-area-inset-right));
+  }
+  .recording-pip .pip-action { width: 48px; height: 48px; }
+  .recording-pip .pip-action svg, :host([inline]) .header-actions .icon-button svg {
+    width: 22px;
+    height: 22px;
+  }
+  @media (forced-colors: none) {
+    :host([inline]) .header .mode-switch {
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    :host([inline]) .header .header-actions .icon-button, .recording-pip .icon-button {
+      background: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    :host([inline]) .header-actions .icon-button::after, .recording-pip .icon-button::after {
+      content: "";
+      position: absolute;
+      inset: max(0px, 50% - 21px);
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(0,0,0,0.45);
+      border-radius: 50%;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+    :host([inline]) .header-actions .icon-button::before, .recording-pip .icon-button::before {
+      z-index: 1;
+    }
+    :host([inline]) .header-actions .icon-button > svg, .recording-pip .icon-button > svg { z-index: 2; }
   }
 
   .visitor-controls[data-native] {
     bottom: 58px;
     transition: opacity var(--ha-animation-duration-normal, 200ms) ease-in-out;
   }
-  .visitor-controls[data-native] .visitor-action-dock { gap: max(2px, calc(var(--ha-space-2, 8px) - 6px)); }
+  .visitor-controls[data-native] .visitor-action-dock, :host([inline]) .visitor-action-dock.icon-only { gap: max(2px, calc(var(--ha-space-2, 8px) - 6px)); }
   @container viewer (width >= 320px) {
     .visitor-controls[data-native]:has(.icon-only) {
       bottom: calc(var(--ha-space-2, 8px) - 3px);
@@ -1863,6 +1911,18 @@ export const dialogStyles = css`
     box-sizing: border-box;
   }
 
+  :host([inline]) #viewer-menu {
+    min-width: min(230px, calc(100% - 12px));
+    --toolbar-surface: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
+    color: var(--primary-text-color, #212121);
+    top: min(calc(var(--ring-view-control-size) + 14px), max(4px, 100cqh - 112px));
+    max-height: calc(100cqh - 8px);
+    right: 6px;
+    max-width: calc(100% - 12px);
+    z-index: 11;
+  }
+  :host([inline]) #viewer-menu button { color: inherit; }
+  :host([inline]) #viewer-menu button:hover { color: inherit; }
   #viewer-menu button {
     display: flex;
     align-items: center;

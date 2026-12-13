@@ -66,7 +66,7 @@ async function openNativeLive(page: Page, language = "en", doorAction?: "open" |
       set stateObj(value: unknown) { this.stream.stateObj = value; }
       connectedCallback() {
         const root = this.attachShadow({ mode: "open" });
-        root.innerHTML = '<div class="player" style="height:100%"><div class="overlay"></div></div>';
+        root.innerHTML = '<div class="player" style="height:100%"><div class="overlay" style="position:absolute;inset:8px;pointer-events:none"><ha-camera-stream-badge style="display:block;width:69px;height:28px"></ha-camera-stream-badge></div></div>';
         root.querySelector(".player")!.append(this.stream);
       }
       async toggleMicrophone() { await this.stream.toggleMicrophone(); }
@@ -427,6 +427,10 @@ test("native idle hides hit areas, leaves holds intact and cannot trigger the do
   await expect(page.locator(".status-note")).toContainText("Requesting microphone");
   await mic.dispatchEvent("test-grant");
   await expect(page.locator(".status-note")).toContainText("Talking");
+  const liveBadge = (await player.locator("ha-camera-stream-badge").boundingBox())!;
+  const talkingBadge = (await page.locator(".status-note").boundingBox())!;
+  expect(talkingBadge.x - liveBadge.x - liveBadge.width).toBeCloseTo(6, 0);
+  expect(talkingBadge.y + talkingBadge.height / 2).toBeCloseTo(liveBadge.y + liveBadge.height / 2, 0);
   await page.mouse.up();
   await expect(mic).toHaveJSProperty("microphoneState", "off");
   await expect(dock).toHaveCSS("opacity", "0");

@@ -22,12 +22,12 @@ for (const inline of [true, false]) {
     });
     const recording = await measure();
     if (inline) {
-      expect(recording.gap).toBe(0);
-      expect(recording.left).toBe(recording.x);
+      expect(recording.gap).toBe(3);
+      expect(recording.left + 9).toBe(recording.x);
     } else {
       const frame = (await dialog.locator(".media-frame").boundingBox())!;
-      expect(recording.left - frame.x).toBe(16);
-      expect(recording.y + recording.height + recording.gap - frame.y).toBe(12);
+      expect(recording.left - frame.x).toBe(8);
+      expect(recording.y + recording.height + recording.gap - frame.y).toBe(8);
     }
     expect(recording.badgeHeight).toBe(inline ? 24 : 28);
     const badge = dialog.locator(".media-badge");

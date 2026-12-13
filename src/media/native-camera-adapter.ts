@@ -135,6 +135,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
   private eventRoot?: ShadowRoot;
   private mediaObserver?: MutationObserver;
   private controlsObserver?: MutationObserver;
+  private badgeObserver?: ResizeObserver;
   private controlsPlayer?: HTMLElement;
   private controlsHidden = false;
   private observedMedia = new Set<HTMLImageElement | HTMLVideoElement>();
@@ -527,11 +528,37 @@ export class RingViewNativeCameraAdapter extends LitElement {
     const root = player.shadowRoot;
     if (!root) return;
     this.controlsPlayer = player;
+    let badge: Element | null = null;
+    let group: Element | null = null;
+    const measure = () => {
+      if (this.controlsPlayer !== player || !player.isConnected || !badge) return;
+      const frame = this.getBoundingClientRect();
+      const bounds = badge.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const end = bounds.right - frame.left + 6;
+      const room = (group?.getBoundingClientRect().left ?? frame.right) - frame.left - end - 8;
+      this.dispatchEvent(new CustomEvent("native-badge-layout", {
+        detail: { end, room, center: bounds.top - frame.top + bounds.height / 2,
+          next: Math.max(bounds.bottom, group?.getBoundingClientRect().bottom ?? 0) - frame.top + 6 },
+      }));
+    };
+    if (window.ResizeObserver) this.badgeObserver = new ResizeObserver(measure);
     const sync = () => {
       if (this.controlsPlayer !== player || !player.isConnected) return;
       const surface = root.querySelector(".player");
       const hidden = Boolean(surface?.classList.contains("idle") && surface.querySelector(".overlay"));
       this.setControlsHidden(hidden);
+      const current = surface?.querySelector("ha-camera-stream-badge") ?? null;
+      const controls = current?.nextElementSibling ?? null;
+      if (badge !== current || group !== controls) {
+        this.badgeObserver?.disconnect();
+        badge = current;
+        group = controls;
+        if (badge) this.badgeObserver?.observe(badge);
+        if (group) this.badgeObserver?.observe(group);
+        this.badgeObserver?.observe(player);
+        measure();
+      }
     };
     this.controlsObserver = new MutationObserver(sync);
     this.controlsObserver.observe(root, {
@@ -547,6 +574,8 @@ export class RingViewNativeCameraAdapter extends LitElement {
   }
 
   private unwatchControls(): void {
+    this.badgeObserver?.disconnect();
+    this.badgeObserver = undefined;
     this.controlsObserver?.disconnect();
     this.controlsObserver = undefined;
     this.controlsPlayer = undefined;

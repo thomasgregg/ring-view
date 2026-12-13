@@ -77,7 +77,7 @@ async function checkGeometry(page: Page, snapshot: boolean) {
       expect(glyph.width).toBeCloseTo(16, 1);
       continue;
     }
-    expect(glyph.width).toBeGreaterThanOrEqual(18.9);
+    expect(glyph.width).toBeGreaterThanOrEqual(18.3);
     expect(glyph.width).toBeLessThanOrEqual(20.5);
   }
   expect(result.sizes[0]).toBeGreaterThanOrEqual(44);
@@ -440,4 +440,50 @@ test("native inline PiP keeps the original WebRTC video through navigation and r
   expect(await page.evaluate(() => window.demoPeakStreams)).toBe(1);
   await page.locator(".mode-button.recording").click();
   await expect(host).toHaveCount(0);
+});
+
+test("expanded recording PiP uses the lower right and clears browser transport", async ({ page }) => {
+  await page.goto("/demo/?delay=0&snapshot_button=1&autoplay=1");
+  await page.locator(".preview").click();
+  await installVideo(page);
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator(".viewer-header .pip-action")).toHaveCount(0);
+  const frame = (await dialog.locator(".media-frame").boundingBox())!;
+  const pip = (await dialog.locator(".recording-pip .pip-action").boundingBox())!;
+  expect(frame.x + frame.width - pip.x - pip.width).toBeCloseTo(5, 0);
+  expect(frame.y + frame.height - pip.y - pip.height).toBeCloseTo(64, 0);
+});
+
+test("square dashboard keeps the same anchors with all three camera actions", async ({ page }) => {
+  await page.goto(base + inline + "&snapshot_button=1&action_labels=0");
+  await installVideo(page);
+  const card = page.locator("ring-view-dialog[inline]");
+  const geometry = () => card.evaluate(el => {
+    const rect = (selector: string) => el.shadowRoot!.querySelector(selector)!.getBoundingClientRect();
+    const frame = rect(".media-frame"), tabs = rect(".mode-switch"), pill = rect(".media-badge");
+    const pip = rect(".pip-action"), expand = rect(".expand"), door = rect(".door-action");
+    return { center: tabs.left + tabs.width / 2 - frame.left - frame.width / 2,
+      x: pill.x, y: pill.y, pipLeft: pip.x, expandLeft: expand.x, gap: pip.top - expand.bottom,
+      clear: pip.bottom <= door.top, doorY: door.y };
+  });
+  for (const width of [330, 340, 390]) {
+    await page.locator("#card-root").evaluate((root,w) => {
+      root.style.width = w + "px";
+      root.style.height = w + "px";
+    }, width);
+    const ready = await geometry();
+    expect(Math.abs(ready.center)).toBeLessThanOrEqual(1);
+    expect(ready.pipLeft).toBe(ready.expandLeft);
+    expect(ready.gap).toBeGreaterThan(0);
+    expect(ready.clear).toBe(true);
+    await card.locator(".media-badge").evaluate(el => {
+      el.setAttribute("data-status","connecting");
+      el.querySelector("span")!.textContent = "Connecting…";
+    });
+    expect(await geometry()).toEqual(ready);
+    await card.locator(".media-badge").evaluate(el => {
+      el.setAttribute("data-status","live");
+      el.querySelector("span")!.textContent = "Live";
+    });
+  }
 });

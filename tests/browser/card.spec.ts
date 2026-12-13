@@ -1598,7 +1598,7 @@ test("keeps a long inline camera name clear of header controls at every card wid
     name: "Open fullscreen camera viewer",
   });
   await expect(heading).toBeVisible();
-  await expect(heading).toHaveCSS("font-size", "14px");
+  await expect(heading).toHaveCSS("font-size", "15px");
   await expect(heading).toHaveCSS("text-overflow", "ellipsis");
 
   for (const width of [320, 340, 360, 480, 720]) {
@@ -1668,8 +1668,8 @@ test("shows accessible activity time below the name without overlapping controls
   if (!previewBox || !nameBox || !activityBox) {
     throw new Error("Card activity geometry unavailable");
   }
-  expect(activityBox.y - nameBox.y - nameBox.height).toBe(0);
-  expect(activityBox.x).toBe(nameBox.x);
+  expect(activityBox.y - nameBox.y - nameBox.height).toBe(3);
+  expect(activityBox.x + 9).toBe(nameBox.x);
   expect(activityBox.x + activityBox.width).toBeLessThanOrEqual(
     previewBox.x + previewBox.width - 12,
   );
@@ -1739,7 +1739,7 @@ test("uses the top-left activity position when the camera name is hidden", async
   if (!dialogBox || !dialogActivityBox || !modeBox) {
     throw new Error("Nameless viewer activity geometry unavailable");
   }
-  expect(dialogActivityBox.x).toBeGreaterThanOrEqual(dialogBox.x + 16);
+  expect(dialogActivityBox.x).toBeGreaterThanOrEqual(dialogBox.x + 8);
   expect(dialogActivityBox.x + dialogActivityBox.width).toBeLessThanOrEqual(
     modeBox.x - 8,
   );
@@ -2233,10 +2233,11 @@ test("expanded menu downloads a current still in Recording and keeps HA save sep
   const dialog = page.getByRole("dialog");
   const more = dialog.getByRole("button", { name: "More actions" });
   await more.click();
-  const download = dialog.getByRole("menuitem", { name: "Download snapshot", exact: true });
+  const download = dialog.getByRole("menuitem", { name: "Download current snapshot", exact: true });
   await expect(download.locator("small")).toHaveCount(0);
   await expect(download).toBeFocused();
-  await expect(dialog.getByRole("menuitem")).toHaveCount(1);
+  await expect(dialog.getByRole("menuitem", { name: "Play recording first" })).toBeDisabled();
+  await expect(dialog.getByRole("menuitem")).toHaveCount(2);
   const started = page.waitForEvent("download");
   await download.click();
   expect((await started).suggestedFilename()).toMatch(/^entrance_.*\.png$/);
@@ -2245,7 +2246,7 @@ test("expanded menu downloads a current still in Recording and keeps HA save sep
   await dialog.getByRole("tab", { name: "Live" }).click();
   await more.focus();
   await page.keyboard.press("ArrowDown");
-  await expect(download).toBeFocused();
+  await expect(dialog.getByRole("menuitem", { name: "Download snapshot", exact: true })).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(dialog.getByRole("menuitem", { name: "Save to Home Assistant" })).toBeFocused();
   await page.keyboard.press("Escape");
@@ -2258,3 +2259,35 @@ test("expanded menu downloads a current still in Recording and keeps HA save sep
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });
+
+for (const inline of [false, true]) {
+  test("downloads the decoded recording frame locally " + (inline ? "inline" : "expanded"), async ({ page }) => {
+    await page.route("**/pending-recording.mp4", async () => undefined);
+    await page.goto("/demo/?snapshot_button=1&recording_video=pending&autoplay=1"
+      + (inline ? "&dashboard=interactive&dashboard_start=recording" : ""));
+    if (!inline) await page.locator(".preview").click();
+    const card = page.locator("ring-view-dialog");
+    const video = card.locator("video.video-fallback");
+    await video.evaluate(async element => {
+      const v = element as HTMLVideoElement;
+      const canvas = document.createElement("canvas");
+      canvas.width = 160;
+      canvas.height = 90;
+      const context = canvas.getContext("2d")!;
+      v.muted = true;
+      v.srcObject = canvas.captureStream(15);
+      setInterval(() => context.fillRect(0, 0, 160, 90), 60);
+      await v.play();
+      v.pause();
+    });
+    const trigger = card.getByRole("button", { name: inline ? "Recording snapshots" : "More actions" });
+    await trigger.click();
+    const frame = card.getByRole("menuitem", { name: "Download frame" });
+    await expect(frame).toBeEnabled();
+    const download = page.waitForEvent("download");
+    await frame.click();
+    expect((await download).suggestedFilename()).toMatch(/_frame_\d+ms\.jpg$/);
+    await expect(trigger).toBeFocused();
+    await expect(video).toHaveJSProperty("paused",true);
+  });
+}
