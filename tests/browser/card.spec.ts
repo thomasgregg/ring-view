@@ -366,7 +366,8 @@ test("offers the two snapshot destinations from the dashboard and expanded camer
     "/demo/?dashboard=interactive&snapshot_button=1&live_platform=generic&door=1&dashboard_door=1",
   );
 
-  await expect(page.getByRole("button", { name: "Snapshot options" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Last recording" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator(".snapshot-camera, #viewer-menu")).toHaveCount(0);
   await page.getByRole("tab", { name: "Live" }).click();
   const snapshot = page.getByRole("button", { name: "Snapshot options" });
   await expect(snapshot).toBeVisible();
@@ -847,7 +848,8 @@ test("keeps card and viewer geometry identical across provider profiles", async 
     await expect(viewer.locator(".media-badge[data-status], .state-layer")).toHaveCount(0);
     await expect(viewer.locator("ring-view-activity-time.media-badge")).toBeVisible();
     await expect(viewer.locator(".pip-action")).toHaveCount(0);
-    await expect(viewer.locator(".chrome-action")).toHaveCount(2);
+    await expect(viewer.locator(".snapshot-camera")).toHaveCount(0);
+    await expect(viewer.locator(".chrome-action")).toHaveCount(1);
 
     const selectors = {
       dialog: "ring-view-dialog .dialog",
@@ -2361,7 +2363,9 @@ test("keeps the timestamp fixed without a dashboard name and the same amber bell
   await card.getByRole("button", {name:"Open live view"}).click();
   await expect(age).toHaveCount(0);
   await expect(card.locator(".doorbell-alert-layer")).toHaveCount(0);
-  expect(await bell.boundingBox()).toEqual(position);
+  await expect(card.locator(".snapshot-camera")).toBeVisible();
+  // The added Live snapshot button occupies one 50px toolbar slot.
+  expect(await bell.boundingBox()).toEqual({ ...position, x: position!.x - 50 });
   await card.locator(".expand").click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.locator(".viewer-header .ring-indicator")).toHaveCSS("color", "rgb(255, 189, 84)");

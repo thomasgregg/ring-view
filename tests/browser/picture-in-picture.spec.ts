@@ -263,7 +263,7 @@ for (const mode of ["last_recording", "live"]) {
             const card = button.closest(".dialog")!.getBoundingClientRect();
             return [box.x - card.x, box.y - card.y, box.width, box.height];
           }));
-        expect(boxes).toHaveLength(3);
+        expect(boxes).toHaveLength(mode === "live" ? 3 : 2);
         positions.push(boxes);
       }
       return positions;
