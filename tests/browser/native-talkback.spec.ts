@@ -595,7 +595,10 @@ test("camera controls share HA's inner hover layer, hit geometry and flash-free 
     await expect(button).toBeEnabled();
     const before = await button.boundingBox();
     await button.hover();
-    expect(await surface(button)).toMatchObject({
+    // Chromium can deliver the mouse move before the next hover style update.
+    await expect.poll(() => surface(button), {
+      message: `Hover surface for ${button}`, timeout: 1000, intervals: [16, 32, 50],
+    }).toMatchObject({
       diameter: 42, rim: "rgba(255, 255, 255, 0.15)", fill: "rgba(0, 0, 0, 0.45)",
       highlighted: canHover, transform: "none", blur: "none",
     });
