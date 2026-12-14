@@ -2,6 +2,12 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.13] - 2026-12-14
+
+- Keep a newer snapshot visible when Ring renews a playback link for the same recording. Ring-MQTT playback continues to notice URL changes.
+- Compare snapshot and recording times on dashboard load using the optional same-device **Last recording** sensor on stable Core 2026.12.3 and later. Preserve the activity badge override and existing preview fallback.
+- Update the 24/7 recording and notification guides for [Home Assistant Core #195890](https://github.com/home-assistant/core/pull/195890), targeted for 2026.12.3. No configuration migration is required.
+
 ## [0.16.0-beta.12] - 2026-12-13
 
 - Clear the previous player’s error on a failed Live attempt, including when Automatic switches to Home Assistant on retry. Ignore messages from the failed player during teardown. Keep the final failure and Retry controls available if recovery fails.

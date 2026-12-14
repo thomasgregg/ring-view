@@ -2349,3 +2349,33 @@ test("blocked recording export leaves only the working snapshot in both menus", 
     if (inline) await view.getByRole("button", { name: "Open fullscreen camera viewer" }).click();
   }
 });
+
+test("keeps the snapshot on URL renewal until the recording ID changes", async ({ page }) => {
+  await page.goto("/demo/?preview=newest");
+  await expect(page.locator("ring-view img")).toBeVisible();
+  const sources = await page.evaluate(async () => {
+    const card = document.querySelector("ring-view")!;
+    const rec = "camera.latest_recording";
+    const snap = "camera.device_snapshot";
+    const update = async (id: string, attrs: Record<string, unknown>) => {
+      const hass = card.hass!;
+      const current = hass.states[id]!;
+      card.hass = {
+        ...hass,
+        states: {
+          ...hass.states,
+          [id]: { ...current, attributes: { ...current.attributes, ...attrs } },
+        },
+      };
+      await card.updateComplete;
+      return card.shadowRoot?.querySelector("img")?.dataset.entityId;
+    };
+    await update(rec, { recorded_at: undefined, last_video_id: 70, video_url: "/video?signature=1" });
+    return [
+      await update(snap, { timestamp: Date.now() }),
+      await update(rec, { video_url: "/video?signature=2" }),
+      await update(rec, { last_video_id: 71 }),
+    ];
+  });
+  expect(sources).toEqual(["camera.device_snapshot", "camera.device_snapshot", "camera.latest_recording"]);
+});

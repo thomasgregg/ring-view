@@ -437,15 +437,23 @@ recording**, then open **Snapshots** and select **Device snapshot camera**. Ring
 renders only one passive image on the dashboard, and tapping it opens the
 configured Recording or Live view—there is no third viewer tab.
 
-Ring-MQTT publishes a Unix-seconds `timestamp` attribute whenever it
-successfully retrieves a new snapshot. Ring View compares explicit capture
-timestamps when both camera entities provide them. The official Ring
-last-recording entity currently exposes `last_video_id` but no capture time, so
-Ring View also follows the order of snapshot timestamp and recording ID changes
-received after the card loads. On initial load, after a reload, or whenever the
-two sources remain incomparable, **If capture times cannot be compared** makes
-the result deterministic. General Home Assistant `last_updated` values are not
-treated as media capture times.
+Ring-MQTT supplies a snapshot `timestamp` in Unix seconds. Ring View compares
+that time with the recording camera’s capture time when available.
+
+On stable Core 2026.12.3 and later, Ring View can also use the official
+**Last recording** timestamp sensor on the recording camera’s device. Enable
+that sensor in Home Assistant to compare times on first load. This assumes
+the [Core ready-event fix](../README.md#247-recording-and-event-playback)
+targeted for 2026.12.3. Ring View requires one matching enabled sensor, a
+recording ID and a playback link. A custom **Last activity timestamp** still
+controls the badge independently. After a match, a sensor update alone
+cannot make the previous clip look newer.
+
+When times are unavailable, Ring View follows changes to the recording ID
+and snapshot timestamp observed while the card is open. A renewed video
+link for the same recording ID does not count as a new clip. Equal times or
+an unknown order use **If capture times cannot be compared**. Home Assistant
+`last_updated` never determines capture time.
 
 ## Choosing camera entities
 

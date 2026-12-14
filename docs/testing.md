@@ -189,6 +189,8 @@ Verify each item on current stable Home Assistant and, where practical, the prev
 12. Releasing, cancelling the press, switching apps, or hiding the page immediately mutes the microphone.
 13. A configured doorbell event shows the in-card alert without opening a new live session.
 14. A configured Ring-MQTT snapshot uses its `timestamp`, falls back when unavailable, and never adds a third viewer tab.
+    In **Newest snapshot or recording**, take a new snapshot and let the older clip’s signed link renew. The snapshot should remain until a newer recording arrives. With the official recording sensor enabled on a supported Core version, check the selection again after reloading the dashboard.
+    For 24/7 hardware validation on Core with [#195890](https://github.com/home-assistant/core/pull/195890), record a motion event and open Live before the next refresh. Check that the ready motion clip remains playable while the newer event has no recording. Then confirm the camera ID, timestamp and preview advance when the next clip is ready. Check that an unrelated older clip is excluded by the blueprint’s optional age check. Avoid sharing signed URLs.
 15. Rotating without a frontend reload preserves the current player and moving video.
 16. If the Companion app reloads during rotation (the HA logo appears), the restored viewer attempts automatic muted playback once. Confirm visible motion without a tap, then enable incoming audio and try a new talk press. If the automatic connection fails, a centered **Resume live view** button offers one manual attempt without a retry loop.
 17. If the browser blocks Live playback, the centered **Play** button remains available without a connection-error timeout. Tapping it resumes the existing session.

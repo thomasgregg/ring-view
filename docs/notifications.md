@@ -128,11 +128,14 @@ latest saved frame. Clearing **External image address** returns the blueprint to
 the authenticated camera-proxy method, but does not remove an existing file
 from `/config/www`.
 
-With [24/7 recording](../README.md#247-recording-and-event-playback), the
-official **Last recording** camera can keep reporting the previous clip.
-The blueprint sends the initial alert immediately. If the recording ID stays
-unchanged for two minutes, the alert remains without a new preview. If you
-use Ring-MQTT, you can select its **Snapshot** camera for the preview.
+With [24/7 recording](../README.md#247-recording-and-event-playback), Core
+can skip a recent Live View event that has no ready clip. The newest ready
+clip may still predate the doorbell press. The blueprint sends the initial
+alert immediately and waits up to two minutes for a different recording ID.
+If the ID stays the same, the alert keeps **View Live** without adding a
+preview. The [optional timestamp check](#optional-recording-age-check-home-assistant-202610)
+also filters out older clips. Ring-MQTT snapshot previews use their own
+freshness check.
 
 ## Build on the same doorbell signal
 

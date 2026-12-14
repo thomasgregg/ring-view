@@ -15,9 +15,9 @@ const RECORDING_URL_ATTRIBUTES = [
   "recording_url",
 ] as const;
 const RECORDING_EVENT_ID_ATTRIBUTES = [
+  "last_video_id",
   "eventId",
   "event_id",
-  "last_video_id",
 ] as const;
 const MINIMUM_SIGNED_URL_LIFETIME_MS = 30_000;
 
@@ -121,6 +121,10 @@ export function recordingSourceMarker(entity?: HassEntity): string | undefined {
  * browser request the new frame.
  */
 export function recordingPosterRevision(entity?: HassEntity): string | undefined {
+  return recordingEventMarker(entity) ?? (entity?.last_updated ? `updated:${entity.last_updated}` : undefined);
+}
+
+export function recordingEventMarker(entity?: HassEntity): string | undefined {
   if (!entity) return undefined;
   for (const attribute of RECORDING_EVENT_ID_ATTRIBUTES) {
     const value = entity.attributes[attribute];
@@ -131,7 +135,7 @@ export function recordingPosterRevision(entity?: HassEntity): string | undefined
       return `${attribute}:${String(value)}`;
     }
   }
-  return entity.last_updated ? `updated:${entity.last_updated}` : undefined;
+  return undefined;
 }
 
 export function transcodedRecordingOption(entity?: HassEntity): string | undefined {

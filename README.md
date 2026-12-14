@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **0.16.0-beta.12** clears connection errors from the previous stream when Live retries. It retains the expanded camera name and checks recording image access before offering a download. See [viewer compatibility](docs/compatibility.md#expanded-live-viewer) and the [viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **0.16.0-beta.13** keeps a newer snapshot on the dashboard when Ring renews the playback link for an older clip. [How Ring View compares capture times](docs/configuration.md#freshest-snapshot-preview). See [viewer compatibility](docs/compatibility.md#expanded-live-viewer) and the [viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 
@@ -116,8 +116,6 @@ Add it for a specific feature and keep the sources that already work.
   Mode** that includes **Ding**.
 - **Older recordings.** Choose **Event Select** as the recording source and
   **Selected event (manual)** to browse available clips by category.
-- **Missing or stale clips with 24/7 recording.** Try **Event Select** for
-  available event clips. Use the Ring app for the continuous timeline.
 - **Missed doorbell or motion events.** Use the Ring-MQTT **Ding** sensor for
   the doorbell alert. For activity time, choose a Ding or motion sensor under
   **Card appearance → Last activity timestamp**. This overrides recording age.
@@ -127,15 +125,16 @@ For example, you can add just the Snapshot camera and keep the official
 
 ### 24/7 recording and event playback
 
-With 24/7 recording enabled, Home Assistant’s **Last recording** camera can
-get stuck on an older clip. [Home Assistant PR #195890](https://github.com/home-assistant/core/pull/195890)
-proposes selecting the newest ready recording when the latest event has no
-playable video.
+Start with the official **Last recording** camera. On older versions of Core,
+a recent Live View event with no video can hide a ready recording. Home
+Assistant [merged the fix](https://github.com/home-assistant/core/pull/195890)
+and [targeted Core 2026.12.3](https://github.com/home-assistant/core/milestone/847).
+With the fix, the camera and timestamp sensor both select the newest event
+marked ready in the history Ring supplies.
 
-If this happens, try Ring-MQTT **Event Select** for available clips. In
-**Selected event (manual)** mode, choose **Ding 1** for the latest doorbell
-press. Keep the official **Live view** camera for Live and Talk. Use the Ring
-app for the continuous timeline or if an event clip is missing.
+Ring may still omit a clip or its playback link. Check the camera in Home
+Assistant first. For manual browsing, Ring-MQTT **Event Select** offers
+available event clips by category. Use the Ring app for the continuous timeline.
 
 ## Get started
 

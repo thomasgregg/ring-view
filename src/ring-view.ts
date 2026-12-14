@@ -34,6 +34,7 @@ import type { RingViewDialog } from "./ring-view-dialog";
 import {
   activityEntityId,
   isRecordingTimestamp,
+  recordingTimestampSensor,
   formatActivityTime,
   resolveActivityTimestamp,
 } from "./utilities/activity-time";
@@ -49,6 +50,8 @@ import {
 } from "./utilities/dialog-url";
 import {
   captureTimestamp,
+  previewRecordingTime,
+  type RecordingTime,
   recordingMediaMarker,
   selectPreviewEntityId,
 } from "./utilities/preview-selection";
@@ -97,6 +100,7 @@ export class RingView extends LitElement {
   private lastRingAlertAt = 0;
   private previewMarkersInitialized = false;
   private recordingMarker?: string;
+  private recordingTime?: RecordingTime;
   private snapshotTimestamp?: number;
   private latestObservedPreviewSource?: "last_recording" | "snapshot";
   @state() private pictureViewer?: ReturnType<typeof minimizedViewer>;
@@ -168,6 +172,7 @@ export class RingView extends LitElement {
     ) {
       this.previewMarkersInitialized = false;
       this.recordingMarker = undefined;
+      this.recordingTime = undefined;
       this.snapshotTimestamp = undefined;
       this.latestObservedPreviewSource = undefined;
     }
@@ -254,6 +259,17 @@ export class RingView extends LitElement {
     if (!changed.has("hass") || !this.hass || !this.config) return false;
     const previous = changed.get("hass") as HomeAssistant | undefined;
     if (!previous) return true;
+    // A custom activity badge watches a different entity from the preview.
+    if (this.config.preview_source === "newest") {
+      if (previous.config?.version !== this.hass.config?.version) return true;
+      if (this.config.last_activity_entity) {
+        const current = recordingTimestampSensor(this.hass, this.config.recording_entity);
+        const prior = recordingTimestampSensor(previous, this.config.recording_entity);
+        if (prior !== current || (current && previous.states[current] !== this.hass.states[current])) {
+          return true;
+        }
+      }
+    }
     return (
       previous.language !== this.hass.language ||
       previous.locale?.language !== this.hass.locale?.language ||
@@ -469,6 +485,7 @@ export class RingView extends LitElement {
       this.config!,
       loadMode(this.config!),
       this.latestObservedPreviewSource,
+      this.recordingTime,
     );
   }
 
@@ -477,9 +494,9 @@ export class RingView extends LitElement {
   };
 
   private observePreviewMedia(): void {
-    const recordingMarker = recordingMediaMarker(
-      this.hass?.states[this.config!.recording_entity],
-    );
+    this.recordingTime = previewRecordingTime(this.hass!, this.config!, this.recordingTime);
+    const recording = this.hass?.states[this.config!.recording_entity];
+    const recordingMarker = entityIsUnavailable(recording) ? undefined : recordingMediaMarker(recording);
     const snapshotTimestamp = captureTimestamp(
       this.config!.snapshot_entity
         ? this.hass?.states[this.config!.snapshot_entity]
@@ -503,8 +520,9 @@ export class RingView extends LitElement {
     } else if (recordingChanged) {
       this.latestObservedPreviewSource = undefined;
     }
-    this.recordingMarker = recordingMarker;
-    this.snapshotTimestamp = snapshotTimestamp;
+    // A temporary outage must not turn the same restored clip into a new one.
+    if (recordingMarker !== undefined) this.recordingMarker = recordingMarker;
+    if (snapshotTimestamp !== undefined) this.snapshotTimestamp = snapshotTimestamp;
   }
 
   private refreshPicture = (): void => {

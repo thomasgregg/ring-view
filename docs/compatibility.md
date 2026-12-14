@@ -14,7 +14,7 @@ without replacing your other sources or creating a second card.
 
 | Ring View feature | Official Ring source | Ring-MQTT source | User-visible behavior |
 | --- | --- | --- | --- |
-| Last recording | Last recording `camera.*`; Home Assistant follows the newest Ring history event | `select.*` Event Select; Ring View can automatically choose the newest category or preserve a manual selection | Same Last recording tab and video controls. Ring View automatically uses Ring-MQTT's compatible delivery variant where needed. |
+| Last recording | Last recording `camera.*`; [how Core selects a clip](../README.md#247-recording-and-event-playback) | `select.*` Event Select; Ring View can automatically choose the newest category or preserve a manual selection | Same Last recording tab and video controls. Ring View automatically uses Ring-MQTT's compatible delivery variant where needed. |
 | Live | Live view `camera.*` | Home Assistant Generic Camera or RTSP-to-WebRTC camera configured from Ring-MQTT's `_live` RTSP path | Same Live tab. Ring-MQTT requires a separately configured camera entity. |
 | Two-way audio | Live view camera with native audio (Labs) or Ring View’s player | The one-way RTSP feed carries incoming audio only | Automatic prefers native talkback when supported and otherwise uses Ring View’s player for official Ring Live. [Setup and provider selection](configuration.md#talkback-provider) |
 | Picture-in-picture | Live and recordings | Live and recordings | Requires a [compatible browser and video player](#picture-in-picture). Dashboard navigation depends on the player. |
@@ -34,9 +34,9 @@ trigger and preview in the blueprint and match its playback sources to the card.
 
 ### Choosing a recording source
 
-Use the official Last recording camera for the latest clip. Try Ring-MQTT
-Event Select if you want to choose earlier events or the official camera
-[stops updating with 24/7 recording](../README.md#247-recording-and-event-playback).
+Use the official **Last recording** camera for the latest clip, including with
+[24/7 recording](../README.md#247-recording-and-event-playback). Choose
+Ring-MQTT **Event Select** to browse earlier events by category.
 
 Event Select remembers your choice and offers up to five clips per category.
 In automatic mode, configure **Last activity timestamp** with a source that
