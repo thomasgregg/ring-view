@@ -187,6 +187,8 @@ export class RingViewDialog extends LitElement {
   @state() private visitorHovered = false;
   @state() private waitingForCamera = false;
   private cameraWaitTimer?: number;
+  private inlineLiveSession?: number;
+  private inlineLiveTimer?: number;
   @state() private nativeRestarting = false;
   @state() private liveDisconnected = false;
   @state() private mediaStatus: MediaStatus = "idle";
@@ -801,6 +803,7 @@ export class RingViewDialog extends LitElement {
     if (this.mediaStatus !== "ready") this.pip.reset();
     else this.syncPictureSource();
     if (!this.open || !this.config) return;
+    if (this.inline) this.updateLiveConfirmation();
     if (changed.has("hass")) {
       this.observePendingSnapshotUpdate();
       this.observePendingRecordingUpdate();
@@ -838,9 +841,14 @@ export class RingViewDialog extends LitElement {
     const showTitle = !this.inline || this.config.show_name;
     const activityId = activityEntityId(this.hass, this.config);
     const badge = this.mediaBadge();
-    const feedback = this.renderFeedback();
-    const showActivity = !badge && this.mode === "last_recording" && !this.ringing
-      && (this.mediaStatus === "idle" || this.mediaStatus === "ready") && activityId
+    // Keep recovery and the doorbell action clear of lower-priority feedback.
+    const feedback = this.inline && (this.ringing && (this.mode !== "live" || !this.inlineStarted)
+      || badge?.state === "reconnecting" || badge?.state === "disconnected"
+      || this.mediaStatus === "awaiting-resume" || this.mediaStatus === "playback-blocked")
+      ? nothing : this.renderFeedback();
+    const showActivity = this.mode === "last_recording" && activityId
+      && (this.inline || (!badge && !this.ringing
+        && (this.mediaStatus === "idle" || this.mediaStatus === "ready")))
       ? resolveActivityTimestamp(this.hass, activityId)
         !== undefined
       : false;
@@ -850,7 +858,7 @@ export class RingViewDialog extends LitElement {
     const pill = badge
       ? html`<span class="media-badge" data-status=${badge.state} aria-hidden="true"
           ><span>${localize(this.hass, badge.label)}</span></span>`
-      : showActivity
+      : !this.inline && showActivity
         ? html`<ring-view-activity-time class="media-badge"
             .hass=${this.hass}
             .entityId=${activityId}
@@ -896,6 +904,9 @@ export class RingViewDialog extends LitElement {
         ${this.inline ? nothing : this.renderViewerHeader(title, showPip)}
         <div class="body">
           ${this.renderMedia(pill, feedback)}
+          ${this.inline && (feedback !== nothing || pill !== nothing)
+            ? html`<div class="dashboard-status">${feedback !== nothing ? feedback : pill}</div>`
+            : nothing}
           ${this.inline ? html`<header
             class=${classMap({
               header: true,
@@ -904,16 +915,20 @@ export class RingViewDialog extends LitElement {
               "camera-actions-two": cameraActionCount === 2,
             })}
           >
-            ${showTitle || showActivity || badge || feedback !== nothing
+            ${showTitle || showActivity
               ? html`
                   <div class="header-copy">
                     <div class="camera-identity">
                       ${showTitle
                         ? html`<h2 id="ring-view-dialog-title">${title}</h2>`
                         : nothing}
-                      ${pill}
+                      ${showActivity
+                        ? html`<ring-view-activity-time dashboard
+                            .hass=${this.hass}
+                            .entityId=${activityId}
+                          ></ring-view-activity-time>`
+                        : nothing}
                     </div>
-                    ${feedback}
                   </div>
                 `
               : nothing}
@@ -951,6 +966,28 @@ export class RingViewDialog extends LitElement {
     `;
   }
 
+  // A new connection (including recovery) gets one confirmation. Ordinary
+  // hass updates, microphone changes and feedback must not restart it.
+  private updateLiveConfirmation(): void {
+    const ready = this.mode === "live" && this.mediaStatus === "ready" && this.inlineStarted
+      && !this.suspended && !this.liveDisconnected && !this.nativeRestarting;
+    const session = ready ? this.session : undefined;
+    if (session === this.inlineLiveSession) return;
+    this.clearLiveConfirmation();
+    if (session === undefined) return;
+    this.inlineLiveSession = session;
+    this.inlineLiveTimer = window.setTimeout(() => {
+      this.inlineLiveTimer = undefined;
+      this.requestUpdate();
+    }, 1450);
+  }
+
+  private clearLiveConfirmation(): void {
+    window.clearTimeout(this.inlineLiveTimer);
+    this.inlineLiveTimer = undefined;
+    this.inlineLiveSession = undefined;
+  }
+
   // Keep the compact visual label independent of detailed audio, recording
   // preparation and recovery announcements in the single polite live region.
   private mediaBadge(): {
@@ -958,6 +995,9 @@ export class RingViewDialog extends LitElement {
     label: TranslationKey;
     announcement?: TranslationKey;
   } | undefined {
+    // The blocking layer owns the error message and its recovery action.
+    if (this.inline && !this.waitingForCamera && (entityIsUnavailable(this.activeEntity())
+      || this.mediaStatus === "error" || this.mediaStatus === "awaiting-resume")) return;
     if (this.waitingForCamera) return { state: "reconnecting", label: "viewer.badge_reconnecting" };
     if (entityIsUnavailable(this.activeEntity()) && !this.suspended && (!this.inline || this.inlineStarted)) {
       return { state: "disconnected", label: "viewer.badge_unavailable" };
@@ -987,8 +1027,9 @@ export class RingViewDialog extends LitElement {
     if (this.mediaStatus === "pending") {
       return { state: "connecting", label: "viewer.badge_connecting", announcement: "viewer.connecting_live" };
     }
+    if (this.inline && this.inlineLiveTimer === undefined) return;
     if (this.mediaStatus === "ready") return {
-      state: "live", label: this.inline && this.talkbackTalking ? "talkback.talking" : "common.live",
+      state: "live", label: "common.live",
     };
   }
 
@@ -1291,9 +1332,6 @@ export class RingViewDialog extends LitElement {
     if (!note || note.kind !== "error") {
       if (this.doorActionStatus === "working") {
         note = { source: "door", kind: "status", message: localize(this.hass, this.doorActionLabelKey()) };
-      } else if (talk && this.inline && this.talkbackTalking) {
-        // The dashboard replaces Live in place. Expanded Live belongs to HA.
-        return nothing;
       } else if (talk && (this.talkbackRequesting || this.talkbackTalking)) {
         note = { source: "session", kind: "status", message: localize(this.hass,
           this.talkbackTalking ? "talkback.talking" : "talkback.requesting_microphone") };
@@ -1313,7 +1351,7 @@ export class RingViewDialog extends LitElement {
       ?data-idle=${passive && this.visitorIdle}
       role=${error ? "alert" : "status"} aria-live=${error ? "assertive" : "polite"}
       aria-atomic="true">
-      ${this.icon(error || passive ? mdiAlertCircleOutline : note.source === "session"
+      ${this.inline ? nothing : this.icon(error || passive ? mdiAlertCircleOutline : note.source === "session"
         ? mdiMicrophone : note.source === "door" ? this.doorActionIcon()
         : this.snapshotActionStatus === "success" ? mdiCheckCircleOutline : mdiCameraOutline)}
       <span id=${note.source === "door" ? "ring-view-door-feedback" : nothing}>${note.message}</span>
@@ -2067,8 +2105,8 @@ export class RingViewDialog extends LitElement {
       return html`
         <div class="state-layer blocking-state unavailable-state" role="status">
           <div class="state-card">
-            ${this.inline && !this.inlineStarted
-              ? html`<div class="state-title">${localize(this.hass, "viewer.entity_unavailable")}</div>`
+            ${this.inline
+              ? html`<div class="state-title" data-status="unavailable">${localize(this.hass, "viewer.badge_unavailable")}</div>`
               : nothing}
             <div class="state-actions">
               <button class="action-button primary" type="button" @click=${this.retry}>
@@ -2142,8 +2180,8 @@ export class RingViewDialog extends LitElement {
       return html`
         <div class="state-layer blocking-state error-state" role="alert">
           <div class="state-card">
-            <div class="state-title">
-              ${errorTitle}
+            <div class="state-title" data-status=${this.inline ? "disconnected" : nothing}>
+              ${this.inline && this.mode === "live" ? localize(this.hass, "viewer.badge_disconnected") : errorTitle}
             </div>
             ${this.mode === "last_recording"
               ? html`<div class="state-detail">
@@ -3345,6 +3383,7 @@ export class RingViewDialog extends LitElement {
   private finishClose(restoreFocus = true, notifyManager = true): void {
     if (!this.open) return;
     const wasInline = this.inline;
+    this.clearLiveConfirmation();
     if (this.minimized) notifyManager = false;
     this.open = false;
     this.setMinimized(false);

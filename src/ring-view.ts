@@ -259,7 +259,7 @@ export class RingView extends LitElement {
     if (!changed.has("hass") || !this.hass || !this.config) return false;
     const previous = changed.get("hass") as HomeAssistant | undefined;
     if (!previous) return true;
-    // A custom activity badge watches a different entity from the preview.
+    // A custom activity timestamp watches a different entity from the preview.
     if (this.config.preview_source === "newest") {
       if (previous.config?.version !== this.hass.config?.version) return true;
       if (this.config.last_activity_entity) {
@@ -454,7 +454,7 @@ export class RingView extends LitElement {
                     : nothing}
                   ${activity
                     ? html`
-                        <ring-view-activity-time class="media-badge"
+                        <ring-view-activity-time dashboard
                           aria-hidden="true"
                           .hass=${this.hass}
                           .entityId=${activityId}

@@ -124,7 +124,7 @@ describe("recording player lifecycle", () => {
     vi.restoreAllMocks();
   });
 
-  it.each([true, false])("replaces Loading with age without restarting the video (inline=%s)", async (inline) => {
+  it.each([true, false])("keeps dashboard age independent of Loading and preserves expanded playback (inline=%s)", async (inline) => {
     const dialog = document.createElement("ring-view-dialog");
     const sensor = { entity_id: "sensor.activity", state: new Date(Date.now() - 180000).toISOString(), attributes: {} };
     dialog.hass = { ...hass, states: { ...hass.states, [sensor.entity_id]: sensor } };
@@ -145,12 +145,16 @@ describe("recording player lifecycle", () => {
     const video = root.querySelector("video.video-fallback")!;
     expect(root.querySelectorAll(".media-badge")).toHaveLength(1);
     expect(root.querySelector(".media-badge")?.textContent).toBe("Loading…");
-    expect(root.querySelector("ring-view-activity-time")).toBeNull();
+    const duringLoad = root.querySelector("ring-view-activity-time");
+    expect(Boolean(duringLoad)).toBe(inline);
+    expect(Boolean(root.querySelector(".dashboard-status .media-badge"))).toBe(inline);
     video.dispatchEvent(new Event("canplay"));
     await flush();
-    expect(root.querySelectorAll(".media-badge")).toHaveLength(1);
+    expect(root.querySelectorAll(".media-badge")).toHaveLength(inline ? 0 : 1);
     const age = root.querySelector("ring-view-activity-time");
-    expect(age?.shadowRoot?.querySelector("span")?.textContent?.trim()).toBe("3 min ago");
+    if (inline) expect(age).toBe(duringLoad);
+    expect(age?.shadowRoot?.querySelector("span")?.textContent?.trim()).toBe(inline ? "Activity · 3 min ago" : "3 min ago");
+    expect(age?.shadowRoot?.querySelector("svg")?.getAttribute("class")).toBe(inline ? undefined : "activity");
     dialog.hass = { ...hass, states: { ...hass.states, [sensor.entity_id]: { ...sensor, state: "unavailable" } } };
     await flush();
     expect(root.querySelector(".media-badge, .subtitle-slot")).toBeNull();

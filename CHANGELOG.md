@@ -2,6 +2,11 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## Unreleased
+
+- Restore plain camera names and recording or activity times on dashboard cards. Center connection and action feedback on the picture. The Live confirmation clears after about 1.5 seconds.
+- Align dashboard snapshot and expand icons with their circular controls. Expanded playback keeps its existing toolbar and badges.
+
 ## [0.16.0-beta.13] - 2026-12-14
 
 - Keep a newer snapshot visible when Ring renews a playback link for the same recording. Ring-MQTT playback continues to notice URL changes.

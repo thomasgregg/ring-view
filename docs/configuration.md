@@ -52,7 +52,7 @@ For a new card, choose **Recording source** and **Live camera**. Home Assistant 
 | `door_control_visibility` | Door access → Show control in | `live_only` | `live_only`, `all_views` | Appears after selecting a lock. Shows the door action only in Live by default, or also over recordings. |
 | `door_hold_to_activate` | Door access → Require hold to activate | `true` | `true`, `false` | Appears after selecting a lock. Requires a 1.6-second press-and-hold confirmation. Disable for one-tap operation. |
 | `door_control_location` | Door access → Door control location | `viewer_only` | `viewer_only`, `dashboard_and_viewer` | Appears with a lock in interactive mode. Choose where to show the door action. |
-| `show_name` | Card appearance → Show camera name | `false` | `true`, `false` | Shows the name above the dashboard badge. The expanded header always identifies the camera. |
+| `show_name` | Card appearance → Show camera name | `false` | `true`, `false` | Shows the name at the top left of the dashboard card. The expanded header always identifies the camera. |
 | `name` | Card appearance → Camera name | Not set | Text | Sets the expanded title and the optional dashboard name. If left blank, Ring View uses the recording source’s friendly name. |
 | `last_activity_entity` | Card appearance → Last activity timestamp | Not set | `sensor.*`, `event.*`, `input_datetime.*`, or `binary_sensor.*` entity ID | When blank, Ring View looks for an enabled official Ring recording timestamp. Select a source to override discovery or show activity from Ring-MQTT. |
 | `show_action_button_labels` | Card appearance → Show Talk and door button text | `true` | `true`, `false` | Shows **Talk**, **Open** or **Unlock** beside the icons. Disable for icon-only controls on the dashboard and in fullscreen. Tooltips and screen readers retain the full instructions, including any required hold. |
@@ -156,17 +156,17 @@ Ring **Last recording** timestamp sensor on the selected recording camera's
 device when `last_activity_entity` is unset. Enable that sensor in Home
 Assistant's entity settings; it is disabled by default. Discovery uses registry
 metadata and requires a single matching sensor, so renamed entities work.
-An explicit source always takes precedence. The history icon means recording age.
-A pulse icon marks activity such as motion or a doorbell press. Hover over the
+An explicit source always takes precedence. Hover over the
 time for the exact date and time. Screen readers also identify the source. Older versions and
 Ring-MQTT continue to work without this sensor.
 
 Open **Card appearance** and choose **Last activity timestamp** to show compact
-relative text such as **2 min ago**. On the dashboard the badge sits below the
-camera name, with the first letter aligned to the badge icon. Hiding the name leaves the badge in the upper left. In the expanded
-viewer, the camera name moves to the top bar and the badge stays on the video.
-The badge switches between age and playback status. Missing timestamps leave
-no empty space.
+relative text below the camera name on the dashboard. A Ring recording
+timestamp shows **Recorded 2 min ago**. Other activity sources show
+**Activity · 2 min ago**. With the name hidden, the timestamp appears alone.
+Missing or invalid timestamps are omitted. Live hides the timestamp.
+The expanded viewer keeps its separate title bar and video badge, with a
+history icon for recordings and a pulse icon for other activity.
 
 For sensor, event, and input-datetime entities, the selected entity's state must
 contain a complete date and time. Ring View accepts ISO 8601 values, Home
@@ -293,7 +293,10 @@ camera and never expose Talk or door actions.
 
 ### Control visibility
 
-The dashboard shows the optional camera name above the status or age badge. Both use HA’s small text size. With names hidden, only the status or age appears. With neither, the corner is clear. In native expanded Live, the Talk and door controls follow the player’s visibility. A tap on the picture reveals hidden controls. A separate press is required to use one. The existing location, mode, text label and hold settings still apply. The card adds no new setting.
+Dashboard status messages appear in the center of the image. Live shows a
+brief confirmation when connected, then clears the picture. Talk and door
+feedback use the same space. A failed connection leaves Retry available.
+In native expanded Live, the Talk and door controls follow the player’s visibility. A tap on the picture reveals hidden controls. A separate press is required to use one. The existing location, mode, text label and hold settings still apply. The card adds no new setting.
 
 ### Picture-in-picture
 
@@ -386,7 +389,7 @@ door_hold_to_activate: true
 **Door control location** offers **Fullscreen viewer only** or **Dashboard
 and fullscreen**. On the dashboard, a Live-only action keeps its **Open** or
 **Unlock** label and stays dimmed and disabled until the current Live player
-connects. The upper-left badge shows connection progress. If Live fails, the
+connects. The center badge shows connection progress. If Live fails, the
 action disappears and the Retry control and mode tabs remain available.
 
 On an exceptionally short interactive card, Ring View temporarily prioritizes
@@ -446,7 +449,7 @@ that sensor in Home Assistant to compare times on first load. This assumes
 the [Core ready-event fix](../README.md#247-recording-and-event-playback)
 targeted for 2026.12.3. Ring View requires one matching enabled sensor, a
 recording ID and a playback link. A custom **Last activity timestamp** still
-controls the badge independently. After a match, a sensor update alone
+controls the timestamp independently. After a match, a sensor update alone
 cannot make the previous clip look newer.
 
 When times are unavailable, Ring View follows changes to the recording ID

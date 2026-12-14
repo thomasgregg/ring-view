@@ -606,26 +606,67 @@ test("camera controls share HA's inner hover layer, hit geometry and flash-free 
 });
 
 
-test("dashboard name and native-size badge fit the native face, and a bell never shifts controls", async ({ page }) => {
+test("dashboard identity and painted icons align with native control faces, and a bell never shifts controls", async ({ page }) => {
   for (const mode of ["live", "recording"]) {
     await page.goto("/demo/?dashboard=interactive&dashboard_start=" + mode
       + "&snapshot_button=1&live_platform=generic&doorbell=1&name=1&activity=1&activity_age=125&camera_name=Entrance");
     const card = page.locator("ring-view-dialog[inline]");
-    const badge = card.locator(".media-badge");
-    if (mode === "live") await expect(badge).toHaveText("Live");
-    else await expect(card.locator("ring-view-activity-time.media-badge")).toBeVisible();
+    const header = card.locator(".header");
+    await expect(header.locator(".media-badge, .status-note")).toHaveCount(0);
+    const age = header.locator("ring-view-activity-time");
+    await expect(page.getByRole("img", { name: "Synthetic demo camera media" })).toBeVisible();
+    if (mode === "live") {
+      await expect(age).toHaveCount(0);
+      await expect(card.locator(".dashboard-status")).toHaveCount(0);
+    } else {
+      await expect(age.locator("span")).toHaveText("Activity · 2 min ago");
+      await expect(age.locator("svg")).toHaveCount(0);
+      await expect(age).toHaveCSS("font-size", "12px");
+      await expect(age).toHaveCSS("line-height", "16px");
+      await expect(age).toHaveCSS("font-weight", "500");
+    }
     const root = page.locator("#card-root");
     const button = card.locator(".expand");
-    for (const width of [333, 390, 498, 600]) {
+    await expect(header.locator("h2")).toHaveCSS("font-size", "16px");
+    await expect(header.locator("h2")).toHaveCSS("font-weight", "500");
+    for (const width of [320, 326, 333, 390, 498, 600]) {
       await root.evaluate((el, w) => { el.style.cssText = "width:" + w + "px;height:340px"; }, width);
       const name = (await card.locator("h2").boundingBox())!;
-      const pill = (await badge.boundingBox())!;
       const face = (await button.boundingBox())!;
-      expect(name.y).toBeCloseTo(face.y + face.height / 2 - 21, 0);
-      expect(pill.y + pill.height).toBeCloseTo(face.y + face.height / 2 + 21, 0);
-      expect(pill.height).toBe(28);
-      await expect(card.locator("h2")).toHaveCSS("font-size", await badge.evaluate(el => getComputedStyle(el).fontSize));
-      expect(name.y + name.height).toBeLessThanOrEqual(pill.y);
+      const tabs = (await header.locator(".mode-switch").boundingBox())!;
+      expect(name.height).toBe(20);
+      expect(name.y + 18).toBeCloseTo(face.y + face.height / 2, 0);
+      expect(name.x + name.width).toBeLessThanOrEqual(tabs.x);
+      if (mode === "recording") {
+        const time = (await age.boundingBox())!;
+        expect(time.x).toBe(name.x);
+        expect(time.y).toBe(name.y + name.height);
+        expect(time.height).toBe(16);
+        expect(time.x + time.width).toBeLessThanOrEqual(tabs.x);
+      }
+      // Test the center of the painted path against the painted circle.
+      // Checking just the SVG viewport misses an off-center camera glyph.
+      const offsets = await header.locator(".snapshot-camera, .expand, .pip-action").evaluateAll(buttons =>
+        buttons.map(el => {
+          const path = el.querySelector("path")!;
+          const bounds = path.getBBox();
+          const icon = new DOMPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+            .matrixTransform(path.getScreenCTM()!);
+          const box = el.getBoundingClientRect();
+          const css = getComputedStyle(el, "::before");
+          const left = box.left + parseFloat(css.left), top = box.top + parseFloat(css.top);
+          const right = box.right - parseFloat(css.right), bottom = box.bottom - parseFloat(css.bottom);
+          return { dx: icon.x - (left + right) / 2, dy: icon.y - (top + bottom) / 2,
+            diameter: right - left, height: bottom - top, className: el.className };
+        }));
+      expect(offsets.some(item => item.className.includes("snapshot-camera"))).toBe(true);
+      expect(offsets.some(item => item.className.includes("expand"))).toBe(true);
+      for (const item of offsets) {
+        expect(Math.abs(item.dx), item.className).toBeLessThanOrEqual(0.51);
+        expect(Math.abs(item.dy), item.className).toBeLessThanOrEqual(0.51);
+        expect(item.diameter).toBeCloseTo(42, 0);
+        expect(item.height).toBeCloseTo(42, 0);
+      }
     }
     const switcher = card.locator(".mode-switch");
     const before = await switcher.boundingBox();
@@ -654,10 +695,17 @@ test("dashboard name and native-size badge fit the native face, and a bell never
 });
 
 test("dashboard matches HA badge and visible button insets with the name hidden", async ({ page }) => {
-  await page.goto("/demo/?dashboard=interactive&dashboard_start=live&live_platform=generic&snapshot_button=1");
+  await page.goto("/demo/?dashboard=interactive&dashboard_start=live&live_platform=generic&snapshot_button=1&delay=60000");
   const card = page.locator("ring-view-dialog[inline]");
   const badge = card.locator(".media-badge");
-  await expect(badge).toHaveText("Live");
+  await expect(badge).toHaveText("Connecting…");
+  await expect(badge).toHaveCSS("backdrop-filter", "blur(8px)");
+  await expect(badge).toHaveCSS("font-weight", "500");
+  const dot = await badge.evaluate(el => {
+    const css = getComputedStyle(el, "::before");
+    return [css.width, css.height, css.backgroundColor];
+  });
+  expect(dot).toEqual(["8px", "8px", "rgba(255, 255, 255, 0.8)"]);
   await expect(card.locator("h2")).toHaveCount(0);
   await expect(badge).toHaveCSS("height", "28px");
   await expect(badge).toHaveCSS("font-size", "12px");
@@ -674,8 +722,8 @@ test("dashboard matches HA badge and visible button insets with the name hidden"
     const expand = card.locator(".expand");
     const box = (await expand.boundingBox())!;
     const inset = await expand.evaluate(el => parseFloat(getComputedStyle(el, "::before").top));
-    expect(pill.x - video.x).toBeCloseTo(8, 0);
-    expect(pill.y - video.y).toBeCloseTo(8, 0);
+    expect(pill.x + pill.width / 2).toBeCloseTo(video.x + video.width / 2, 0);
+    expect(pill.y + pill.height / 2).toBeCloseTo(video.y + video.height / 2, 0);
     expect(box.y + inset - video.y).toBeCloseTo(8, 0);
     expect(video.x + video.width - box.x - box.width + inset).toBeCloseTo(8, 0);
     expect(box.height - 2 * inset).toBe(42);
@@ -684,19 +732,20 @@ test("dashboard matches HA badge and visible button insets with the name hidden"
   }
 });
 
-test("passive dashboard uses native badge sizing for age and a doorbell alert", async ({ page }) => {
+test("passive dashboard uses plain age and centers a doorbell alert", async ({ page }) => {
   await page.goto("/demo/?activity=1&name=1&doorbell=1&activity_age=125");
   const preview = page.locator("ring-view .preview");
-  await expect(preview.locator(".media-badge")).toHaveCSS("height", "28px");
-  await expect(preview.locator(".name")).toHaveCSS("font-size", "12px");
+  await expect(preview.locator(".media-badge")).toHaveCount(0);
+  await expect(preview.locator("ring-view-activity-time")).toHaveCSS("height", "16px");
+  await expect(preview.locator(".name")).toHaveCSS("font-size", "16px");
   await page.evaluate(() => window.demoSetEntityState("binary_sensor.front_door_ding", "on"));
   const alert = preview.locator(".ring-alert");
   await expect(alert).toHaveCSS("height", "28px");
   await expect(alert).toHaveCSS("font-size", "12px");
   const card = (await preview.boundingBox())!;
   const box = (await alert.boundingBox())!;
-  expect(box.x - card.x).toBeCloseTo(8, 0);
-  expect(card.y + card.height - box.y - box.height).toBeCloseTo(8, 0);
+  expect(box.x + box.width / 2).toBeCloseTo(card.x + card.width / 2, 0);
+  expect(box.y + box.height / 2).toBeCloseTo(card.y + card.height / 2, 0);
 });
 
 test("expanded Talk hides only the native Play flash and preserves a real resume action", async ({ page }) => {

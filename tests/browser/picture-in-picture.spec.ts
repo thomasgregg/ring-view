@@ -417,7 +417,7 @@ test("native inline PiP keeps the original WebRTC video through navigation and r
   await expect.poll(() => display.evaluate((sink, original) =>
     (sink as HTMLVideoElement).srcObject === (original as HTMLVideoElement).srcObject
       && (sink as HTMLVideoElement).readyState >= 2, source)).toBe(true);
-  await expect(page.locator("ring-view .media-badge")).toHaveText("Live");
+  await expect(page.locator("ring-view .dashboard-status")).toHaveCount(0);
   await expect(host).toHaveCount(1);
   const pip = page.getByRole("button", { name: "Enter picture-in-picture" });
   const back = page.getByRole("button", { name: "Return to viewer" });
@@ -481,10 +481,10 @@ test("square dashboard keeps the same anchors with all three camera actions", as
   const card = page.locator("ring-view-dialog[inline]");
   const geometry = () => card.evaluate(el => {
     const rect = (selector: string) => el.shadowRoot!.querySelector(selector)!.getBoundingClientRect();
-    const frame = rect(".media-frame"), tabs = rect(".mode-switch"), pill = rect(".media-badge");
+    const frame = rect(".media-frame"), tabs = rect(".mode-switch"), name = rect("h2");
     const pip = rect(".pip-action"), expand = rect(".expand"), door = rect(".door-action");
     return { center: tabs.left + tabs.width / 2 - frame.left - frame.width / 2,
-      x: pill.x, y: pill.y, pipLeft: pip.x, expandLeft: expand.x, gap: pip.top - expand.bottom,
+      x: name.x, y: name.y, pipLeft: pip.x, expandLeft: expand.x, gap: pip.top - expand.bottom,
       clear: pip.bottom <= door.top, doorY: door.y };
   });
   for (const width of [330, 340, 390]) {
@@ -497,14 +497,13 @@ test("square dashboard keeps the same anchors with all three camera actions", as
     expect(ready.pipLeft).toBe(ready.expandLeft);
     expect(ready.gap).toBeGreaterThan(0);
     expect(ready.clear).toBe(true);
-    await card.locator(".media-badge").evaluate(el => {
-      el.setAttribute("data-status","connecting");
-      el.querySelector("span")!.textContent = "Connecting…";
-    });
+    await card.evaluate(el => el.shadowRoot!.querySelector("ring-view-native-camera-adapter")!
+      .dispatchEvent(new CustomEvent("native-video-restarting", { detail: true })));
+    await expect(card.locator(".dashboard-status")).toHaveText("Reconnecting…");
     expect(await geometry()).toEqual(ready);
-    await card.locator(".media-badge").evaluate(el => {
-      el.setAttribute("data-status","live");
-      el.querySelector("span")!.textContent = "Live";
-    });
+    await card.evaluate(el => el.shadowRoot!.querySelector("ring-view-native-camera-adapter")!
+      .dispatchEvent(new CustomEvent("native-video-restarting", { detail: false })));
+    await expect(card.locator(".dashboard-status")).toHaveText("Live");
+    expect(await geometry()).toEqual(ready);
   }
 });

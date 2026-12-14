@@ -6,13 +6,13 @@ This document describes the target experience across the beta series. The pull r
 
 | Surface | Retain | Change |
 | --- | --- | --- |
-| Passive dashboard | Existing preview, tap behavior and startup policy | Show the same compact age badge. Keep gestures and startup unchanged. |
-| Interactive dashboard | Overlaid controls, camera name, centered mode switch, PiP when eligible and expand | Replace the Live subtitle and central media loader with a compact status badge. Leave scrolling and card sizing alone. |
+| Passive dashboard | Existing preview, tap behavior and startup policy | Show the timestamp as plain text below the optional name. Keep gestures and startup unchanged. |
+| Interactive dashboard | Overlaid controls, camera name, centered mode switch, PiP when eligible and expand | Center status and error messages over the video. Keep the name fixed and show plain recording or activity time in Recording. Leave scrolling and card sizing alone. |
 | Expanded desktop | Ring View session, keyboard handling, playback and actions | Rounded themed dialog with a separate header. Keep the entire top right of the video available for zoom. |
 | Expanded mobile | Full-screen presentation, Back, touch and safe areas | Compact header, landscape height budget and responsive overflow. No bottom sheet or horizontal scrolling. |
 | Picture-in-picture | Existing ownership, handoff and permission restrictions | Always show the full source frame. Keep an existing session alive across zoom and window changes. |
 
-The card name follows the configured name or camera fallback. Keep the expanded title visible in both modes. Respect the dashboard name visibility and activity-time settings. Never insert a sample camera name, an entity quality label or a recording age as the title. Use one badge for recording age, activity age or playback status. Omit the separate subtitle. Use a history icon for recording age and a pulse for activity, with localized text such as **3 min ago**. Preserve localized relative time, hidden metadata and missing-timestamp behavior.
+The card name follows the configured name or camera fallback. Keep the expanded title visible in both modes. Respect the dashboard name visibility and activity-time settings. Never insert a sample camera name, an entity quality label or a recording age as the title. In the expanded viewer, use one badge for recording age, activity age or playback status. Use a history icon for recording age and a pulse for activity, with localized text such as **3 min ago**. Preserve localized relative time, hidden metadata and missing-timestamp behavior.
 
 ## Header and actions
 
@@ -37,7 +37,14 @@ The card name follows the configured name or camera fallback. Keep the expanded 
 | Offline, unavailable or failed | Distinguish disconnected and unavailable where known | Retain actionable errors, retry, fallback and resume. Do not leave an indefinite connecting label. |
 | Resume required or permission denied | Existing explicit action or explanation | No green Live claim for unavailable playback. A microphone-only failure must leave working video intact. |
 
-In the interactive dashboard the camera name uses the badge’s small font and starts above its first icon. The pair spans the 42 px visible button height. The bell uses the same surface and drops to a free second-row position if needed. The mode switch retains its own styling and position. A width change can reposition the badge. A change from Connecting to Live or Talking keeps its anchor. Hiding the name leaves the status or age alone. Expanded playback keeps the badge on the video under the separate header. On very narrow cards place it below the controls if necessary. Use a 28 px badge with an 8 px dot in all views. At default spacing the top and left edges are 8 px from the video when the name is hidden. Keep longer messages readable by allowing them to wrap. Maintain high contrast, reduced motion and a single polite announcement path. Preserve doorbell priority. Use English, German and French. The native camera badge is version-dependent and its information action belongs to the surrounding HA player. Use an equivalent noninteractive fallback if the action or element cannot be provided.
+The dashboard uses the earlier two-line label. The name uses HA’s large text
+size (16 px by default) on a 20 px line, with a 12 px timestamp on a 16 px
+line in Recording. The camera name stays fixed during mode changes. Center
+a single status badge on the picture. Show Live briefly on connection and
+keep the center clear during normal playback. Use the native 28 px badge
+height, 8 px dot and blurred background. Preserve the existing expanded
+badge placement at the top left of the video, below the toolbar.
+Keep longer messages readable by allowing them to wrap. Maintain high contrast, reduced motion and a single polite announcement path. Preserve doorbell priority. Use English, German and French. The native camera badge is version-dependent and its information action belongs to the surrounding HA player. Use an equivalent noninteractive fallback if the action or element cannot be provided.
 
 ### Player boundaries
 

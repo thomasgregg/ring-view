@@ -42,6 +42,49 @@ describe("automatic restored live recovery", () => {
     vi.restoreAllMocks();
   });
 
+  it("clears the dashboard confirmation once per connection and leaves the expanded badge alone", async () => {
+    const { dialog: expanded, hass, adapter } = await restore();
+    const card = document.createElement("ring-view-dialog");
+    card.hass = hass;
+    document.body.append(card);
+    card.showInline({
+      mode: "live", start: "live",
+      config: normalizeConfig({ live_entity: "camera.live", recording_entity: "camera.recording", show_name: true }),
+    });
+    card.setInlineVisible(true);
+    await vi.advanceTimersByTimeAsync(0);
+    const root = card.shadowRoot!;
+    const status = () => root.querySelector(".dashboard-status .media-badge")?.textContent;
+    const player = root.querySelector("ring-view-native-camera-adapter")!;
+    const title = root.querySelector("h2");
+    expect(title).not.toBeNull();
+    expect(root.querySelector(".header .media-badge")).toBeNull();
+    expect(status()).toBe("Connecting…");
+    player.dispatchEvent(new CustomEvent("native-media-ready"));
+    adapter()!.dispatchEvent(new CustomEvent("native-media-ready"));
+    await vi.advanceTimersByTimeAsync(900);
+    expect(status()).toBe("Live");
+    card.hass = { ...hass };
+    player.dispatchEvent(new CustomEvent("native-media-ready"));
+    await vi.advanceTimersByTimeAsync(551);
+    expect(root.querySelector(".dashboard-status")).toBeNull();
+    expect(expanded.shadowRoot?.querySelector(".video-status .media-badge")?.textContent).toBe("Live");
+    player.dispatchEvent(new CustomEvent("native-video-restarting", { detail: true }));
+    await card.updateComplete;
+    expect(status()).toBe("Reconnecting…");
+    player.dispatchEvent(new CustomEvent("native-video-restarting", { detail: false }));
+    await card.updateComplete;
+    expect(status()).toBe("Live");
+    card.hass = { ...hass, states: { ...hass.states, "camera.live": {
+      ...hass.states["camera.live"]!, state: "unavailable",
+    } } };
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(root.querySelector(".dashboard-status")).toBeNull();
+    expect(root.querySelector(".unavailable-state .state-title")?.textContent).toBe("Unavailable");
+    expect(root.querySelector(".unavailable-state button")).not.toBeNull();
+    expect(root.querySelector("h2")).toBe(title);
+  });
+
   it("makes one muted attempt and preserves successful playback", async () => {
     const { dialog, adapter, resume } = await restore();
     const player = adapter();

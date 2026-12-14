@@ -7,8 +7,8 @@ test("French card, activity, viewer and Live connection state", async ({ page })
   });
   await expect(card).toHaveAttribute("title", "Ouvrir le dernier enregistrement");
   await expect(card).toHaveAccessibleName(/Dernière activité, il y a 5 minutes/);
-  await expect(card.locator("ring-view-activity-time svg.activity")).toBeVisible();
-  await expect(card.locator("ring-view-activity-time span")).toHaveText(/il y a 5\smin/);
+  await expect(card.locator("ring-view-activity-time svg")).toHaveCount(0);
+  await expect(card.locator("ring-view-activity-time span")).toHaveText(/Activité · il y a 5\smin/);
   await card.click();
   await expect(page.getByRole("tab", { name: "Dernier enregistrement" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Fermer la vue de la caméra" })).toBeVisible();

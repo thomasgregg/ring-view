@@ -1,19 +1,20 @@
 import { expect, test } from "@playwright/test";
 
 for (const inline of [true, false]) {
-  test(`camera title stays pixel-identical with one status badge (${inline ? "inline" : "fullscreen"})`, async ({ page }) => {
+  test(`camera title stays pixel-identical across mode and status changes (${inline ? "inline" : "fullscreen"})`, async ({ page }) => {
     await page.goto(`/demo/?name=1&activity=1&autoplay=0&delay=60000${inline ? "&dashboard=interactive" : ""}`);
     if (!inline) await page.locator("ring-view .preview").click();
     const dialog = page.locator(inline ? "ring-view ring-view-dialog[inline]" : "ring-view-dialog[open]");
     await expect(dialog.locator("h2")).toBeVisible();
     // Isolate title pixels from changing camera imagery behind the overlay.
     await dialog.locator("h2").evaluate((element) => { (element as HTMLElement).style.background = "#222"; });
-    await expect(dialog.locator("ring-view-activity-time.media-badge")).toBeVisible();
+    const age = dialog.locator(inline ? "ring-view-activity-time[dashboard]" : "ring-view-activity-time.media-badge");
+    await expect(age).toBeVisible();
     await expect(dialog.locator(".subtitle-slot")).toHaveCount(0);
     const measure = () => dialog.evaluate((element) => {
       const root = element.shadowRoot!;
       const title = root.querySelector("h2")!.getBoundingClientRect();
-      const pill = root.querySelector(".media-badge")!.getBoundingClientRect();
+      const pill = root.querySelector("ring-view-activity-time, .media-badge")!.getBoundingClientRect();
       const tabs = root.querySelector(".mode-switch")!.getBoundingClientRect();
       return {
         x: title.x, y: title.y, height: title.height, gap: pill.top - title.bottom,
@@ -23,23 +24,23 @@ for (const inline of [true, false]) {
     const recording = await measure();
     if (inline) {
       expect(recording.gap).toBe(0);
-      expect(recording.height + recording.gap + recording.badgeHeight).toBe(42);
-      expect(recording.left + 9).toBe(recording.x);
+      expect(recording.height).toBe(20);
+      expect(recording.left).toBe(recording.x);
     } else {
       const frame = (await dialog.locator(".media-frame").boundingBox())!;
       expect(recording.left - frame.x).toBe(8);
       expect(recording.y + recording.height + recording.gap - frame.y).toBe(8);
     }
-    expect(recording.badgeHeight).toBe(28);
+    expect(recording.badgeHeight).toBe(inline ? 16 : 28);
     const badge = dialog.locator(".media-badge");
-    const titlePixels = async () => {
+    const titlePixels = async (target = badge) => {
       // Exclude changing badge content from the isolated title raster check.
-      await badge.evaluate((element) => { (element as HTMLElement).style.visibility = "hidden"; });
+      await target.evaluate((element) => { (element as HTMLElement).style.visibility = "hidden"; });
       const pixels = await page.screenshot({ clip: { x: recording.x, y: recording.y, width: 46, height: recording.height }, animations: "disabled" });
-      await badge.evaluate((element) => { (element as HTMLElement).style.visibility = ""; });
+      await target.evaluate((element) => { (element as HTMLElement).style.visibility = ""; });
       return pixels;
     };
-    const recordingPixels = await titlePixels();
+    const recordingPixels = await titlePixels(age);
     await dialog.getByRole("tab", { name: "Live", exact: true }).click();
     await expect(badge).toHaveText("Connecting…");
     await expect(dialog.locator("ring-view-activity-time, .spinner")).toHaveCount(0);
@@ -57,10 +58,25 @@ for (const inline of [true, false]) {
     expect(badgeBox!.height).toBe(28);
     const livePixels = await titlePixels();
     console.log(JSON.stringify({ inline, recording, connecting, live }));
-    expect(connecting).toEqual(recording);
-    expect(live).toEqual(recording);
+    if (inline) {
+      const frame = (await dialog.locator(".media-frame").boundingBox())!;
+      expect(badgeBox!.x + badgeBox!.width / 2).toBeCloseTo(frame.x + frame.width / 2, 0);
+      expect(badgeBox!.y + badgeBox!.height / 2).toBeCloseTo(frame.y + frame.height / 2, 0);
+      for (const { x, y, height, tabsX, tabsY } of [connecting, live]) {
+        expect({ x, y, height, tabsX, tabsY }).toEqual({
+          x: recording.x, y: recording.y, height: recording.height, tabsX: recording.tabsX, tabsY: recording.tabsY,
+        });
+      }
+    } else {
+      expect(connecting).toEqual(recording);
+      expect(live).toEqual(recording);
+    }
     await expect(badge).toHaveCSS("pointer-events", "none");
     expect(connectingPixels.equals(recordingPixels)).toBe(true);
     expect(livePixels.equals(recordingPixels)).toBe(true);
+    if (inline) {
+      await expect(badge).toHaveCount(0);
+      await expect(dialog.locator("h2")).toBeVisible();
+    }
   });
 }

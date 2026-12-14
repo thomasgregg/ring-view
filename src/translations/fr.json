@@ -113,6 +113,7 @@
   "card.preview_alt": "Aperçu de la caméra « {name} »",
   "card.preview_unavailable": "Aperçu de la caméra indisponible",
   "card.description": "Consultez le dernier enregistrement et lancez un flux vidéo en direct distinct.",
+  "activity.relative": "Activité · {time}",
   "activity.accessible": "Dernière activité, {time}",
   "activity.title": "Dernière activité : {time}",
   "warning.unavailable": "{name} est indisponible.",
@@ -250,6 +251,7 @@
   "door.unlock_when_ready": "Déverrouillage disponible dès que la vidéo en direct est connectée",
   "door.unlock_failed": "Impossible de déverrouiller la porte.",
   "door.open_failed": "Impossible d’ouvrir la porte.",
+  "recording_time.relative": "Enregistré {time}",
   "recording_time.accessible": "Enregistrement effectué {time}",
   "recording_time.title": "Date de l’enregistrement : {time}",
   "editor.enable_recording_timestamp": "Activez le capteur Ring « Dernier enregistrement » dans Paramètres → Appareils et services → Entités pour afficher automatiquement le temps écoulé depuis l’enregistrement. Disponible à partir de Home Assistant 2026.10."

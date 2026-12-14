@@ -88,10 +88,11 @@ and enable the **Last recording** timestamp sensor for your camera. This sensor
 is disabled by default and requires a supported camera with a Ring subscription.
 
 Ring View automatically finds the enabled sensor on the same device as the
-recording camera and shows a history icon with the age (for example **3 min ago**).
+recording camera and shows **Recorded 3 min ago** on the dashboard.
 If Ring View cannot identify the sensor, select it under **Card appearance →
 Last activity timestamp**. An explicit selection takes precedence. Ding and
-motion sources use a pulse icon. Hover for the exact time. Ring-MQTT setups can keep using
+motion sources show **Activity · 3 min ago**. The expanded viewer keeps the
+history and pulse icons. Hover for the exact time. Ring-MQTT setups can keep using
 their existing sources.
 
 The timestamp shows when Ring created the latest recording available for
