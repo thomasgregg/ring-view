@@ -98,7 +98,10 @@ describe("official Ring recording age", () => {
     expect(dialog.shadowRoot?.querySelector("ring-view-activity-time")?.entityId).toBe("sensor.renamed");
     const age = dialog.shadowRoot!.querySelector("ring-view-activity-time")!;
     await age.updateComplete;
-    expect(age.shadowRoot?.querySelector("span")?.textContent).toMatch(/^Recorded /);
+    const label = age.shadowRoot!.querySelector("span")!;
+    expect(label.textContent).not.toContain("Recorded");
+    expect(label.getAttribute("aria-label")).toContain("Recorded");
+    expect(label.title).toContain("Recorded");
     expect(age.shadowRoot?.querySelector("svg")).toBeNull();
     expect(dialog.shadowRoot!.querySelector(".media-badge")).toBeNull();
     expect(dialog.shadowRoot?.querySelector("h2, .subtitle-slot")).toBeNull();

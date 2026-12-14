@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **0.16.0-beta.16** adds a shared [snapshot menu](#save-a-snapshot) and a standalone amber [doorbell indicator](docs/notifications.md#alerts-inside-the-card). [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **0.16.0-beta.17** shortens the recording age and aligns the [camera menu](#save-a-snapshot) and PiP controls across both views. [Doorbell alerts](docs/notifications.md#alerts-inside-the-card) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 
@@ -88,7 +88,7 @@ and enable the **Last recording** timestamp sensor for your camera. This sensor
 is disabled by default and requires a supported camera with a Ring subscription.
 
 Ring View automatically finds the enabled sensor on the same device as the
-recording camera and shows **Recorded 3 min ago** on the dashboard.
+recording camera and shows **3 min ago** on the dashboard.
 If Ring View cannot identify the sensor, select it under **Card appearance →
 Last activity timestamp**. An explicit selection takes precedence. Ding and
 motion sources show **Activity · 3 min ago**. The expanded viewer keeps the

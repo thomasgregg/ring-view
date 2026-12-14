@@ -17,7 +17,7 @@ The card name follows the configured name or camera fallback. Keep the expanded 
 ## Header and actions
 
 - Keep Close on the left and the mode switch centered where space permits. A compact header can place the title on a second row. Reserve the bell slot separately from the title and HA’s zoom controls.
-- Native Live keeps PiP beside fullscreen. Expanded recordings and fallback Live use a dedicated PiP button in the header. Keep it separate from the camera menu.
+- Native Live keeps PiP beside fullscreen. Expanded recordings and fallback Live use a dedicated PiP button in the header. When both actions are shown, Camera comes before PiP, as on the dashboard.
 - With **Show snapshot button** on, show the same camera icon, source preview and two destinations in both views. Escape closes the menu first and restores focus.
 - Live uses the camera proxy for downloads and the configured snapshot service for saves, including any Ring-MQTT refresh. Last recording checks the decoder when opening the menu and captures the displayed frame on selection. A blocked frame disables both actions. Never substitute a current still. Discard delayed results on close, mode or source change.
 - Recording saves require the local Media Source upload permission. See [manual snapshots](configuration.md#saving-a-manual-snapshot).

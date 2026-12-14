@@ -70,9 +70,9 @@ export class RingViewActivityTime extends LitElement {
     const recording = this.hass && this.entityId && isRecordingTimestamp(this.hass, this.entityId);
     const display = formatActivityTime(this.hass, timestamp, Date.now(), Boolean(recording));
     if (this.dashboard) {
-      const label = localize(this.hass, recording ? "recording_time.relative" : "activity.relative", {
-        time: display.relative,
-      });
+      const label = recording
+        ? display.relative
+        : localize(this.hass, "activity.relative", { time: display.relative });
       return html`<span aria-label=${display.accessible} title=${display.title}>${label}</span>`;
     }
     return html`

@@ -141,10 +141,32 @@ for (const snapshot of [true, false]) {
       expect(close.x + close.width).toBeLessThanOrEqual(tabs.x - (compact ? 4 : 8));
       expect(utility.x).toBeGreaterThanOrEqual(tabs.x + tabs.width + (compact ? 4 : 8));
       expect(utility.x + utility.width).toBeLessThanOrEqual(toolbar.x + toolbar.width);
+      const actions = await header.locator(".viewer-actions > button").evaluateAll(buttons =>
+        buttons.map(button => {
+          const rect = button.getBoundingClientRect();
+          const face = getComputedStyle(button, "::before");
+          const icon = button.querySelector("svg")!.getBoundingClientRect();
+          return {
+            camera: button.classList.contains("snapshot-camera"),
+            left: rect.left + parseFloat(face.left),
+            right: rect.right - parseFloat(face.right),
+            size: rect.height - parseFloat(face.top) - parseFloat(face.bottom),
+            target: rect.width,
+            icon: [icon.width, icon.height],
+          };
+        }));
+      expect(actions.map(action => action.camera)).toEqual(snapshot ? [true, false] : [false]);
+      for (const action of actions) {
+        expect(action.size).toBe(42);
+        expect(action.target).toBe(width <= 600 ? 48 : 44);
+        expect(action.icon).toEqual([22, 22]);
+      }
+      expect(toolbar.x + toolbar.width - actions.at(-1)!.right).toBeCloseTo(8, 1);
       if (snapshot) {
         const trigger = (await more.boundingBox())!;
-        expect(trigger.x + trigger.width).toBeLessThanOrEqual(toolbar.x + toolbar.width);
-        expect(utility.x + utility.width).toBeLessThanOrEqual(trigger.x - (compact ? 2 : 8));
+        expect(trigger.x).toBeGreaterThanOrEqual(tabs.x + tabs.width + (compact ? 4 : 8));
+        expect(actions[1]!.left - actions[0]!.right).toBeCloseTo(8, 1);
+        expect(utility.x - trigger.x).toBeCloseTo(50, 1);
       }
       await expect(header.locator("#viewer-menu .snapshot-action")).toHaveCount(snapshot ? 1 : 0);
     }
@@ -504,7 +526,7 @@ test("expanded recording PiP stays in the header, outside the snapshot menu on c
   const box = (await pip.boundingBox())!;
   const trigger = (await more.boundingBox())!;
   expect(box.y).toBe(trigger.y);
-  expect(box.x + box.width).toBeLessThanOrEqual(trigger.x - 8);
+  expect(box.x - trigger.x).toBeCloseTo(50, 1);
   await page.setViewportSize({ width: 320, height: 640 });
   await expect(header.locator("#viewer-menu .pip-action")).toHaveCount(0);
   await expect(more).toBeVisible();

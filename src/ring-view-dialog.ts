@@ -536,10 +536,10 @@ export class RingViewDialog extends LitElement {
         ${this.renderModeSwitch()}
         ${this.renderRingIndicator()}
         <div class="viewer-actions">
-          ${showPip ? this.renderPictureAction() : nothing}
           ${this.config?.show_snapshot_button ? html`
             ${this.renderSnapshotTrigger()}${this.renderSnapshotMenu()}
           ` : nothing}
+          ${showPip ? this.renderPictureAction() : nothing}
         </div>
       </header>
     `;

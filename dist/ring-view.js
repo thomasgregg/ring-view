@@ -864,7 +864,6 @@ const mr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "door.unlock_when_ready": "Tür kann entriegelt werden, sobald das Live-Video verbunden ist",
   "door.unlock_failed": "Die Tür konnte nicht entriegelt werden.",
   "door.open_failed": "Die Tür konnte nicht geöffnet werden.",
-  "recording_time.relative": "Aufgenommen {time}",
   "recording_time.accessible": "Aufgenommen {time}",
   "recording_time.title": "Aufgenommen: {time}",
   "editor.enable_recording_timestamp": "Aktiviere den Ring-Sensor Letzte Aufnahme unter Einstellungen → Geräte & Dienste → Entitäten, um das Aufnahmealter automatisch anzuzeigen. Verfügbar ab Home Assistant 2026.10."
@@ -1124,7 +1123,6 @@ const mr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "door.unlock_when_ready": "Unlock available after live video connects",
   "door.unlock_failed": "Couldn’t unlock the door.",
   "door.open_failed": "Couldn’t open the door.",
-  "recording_time.relative": "Recorded {time}",
   "recording_time.accessible": "Recorded {time}",
   "recording_time.title": "Recorded: {time}",
   "editor.enable_recording_timestamp": "Enable the Ring Last recording sensor in Settings → Devices & services → Entities to show recording age automatically. Available in Home Assistant 2026.10 and newer."
@@ -1384,7 +1382,6 @@ const mr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "door.unlock_when_ready": "Déverrouillage disponible dès que la vidéo en direct est connectée",
   "door.unlock_failed": "Impossible de déverrouiller la porte.",
   "door.open_failed": "Impossible d’ouvrir la porte.",
-  "recording_time.relative": "Enregistré {time}",
   "recording_time.accessible": "Enregistrement effectué {time}",
   "recording_time.title": "Date de l’enregistrement : {time}",
   "editor.enable_recording_timestamp": "Activez le capteur Ring « Dernier enregistrement » dans Paramètres → Appareils et services → Entités pour afficher automatiquement le temps écoulé depuis l’enregistrement. Disponible à partir de Home Assistant 2026.10."
@@ -1559,9 +1556,7 @@ let re = class extends M {
     if (e === void 0) return c;
     const t = this.hass && this.entityId && ft(this.hass, this.entityId), i = wi(this.hass, e, Date.now(), !!t);
     if (this.dashboard) {
-      const r = a(this.hass, t ? "recording_time.relative" : "activity.relative", {
-        time: i.relative
-      });
+      const r = t ? i.relative : a(this.hass, "activity.relative", { time: i.relative });
       return u`<span aria-label=${i.accessible} title=${i.title}>${r}</span>`;
     }
     return u`
@@ -3767,19 +3762,22 @@ const Ei = I`
     transform: none;
   }
 
+  /* Use the same 42px circles, 22px icons and visible spacing in both
+     toolbars. The touch targets can grow without moving the icons. */
+  :host([inline]) .header, .viewer-header {
+    --face-inset: max(0px, (var(--ring-view-control-size) - 42px) / 2);
+    --target-inset: max(0px, var(--ha-space-2, 8px) - var(--face-inset));
+    --camera-gap: max(2px, calc(var(--ha-space-2, 8px) + 42px - var(--ring-view-control-size)));
+  }
+
   :host([inline]) .header {
     --ring-view-header-actions-width: var(--ring-view-control-size);
-    --camera-gap: max(2px, calc(var(--ha-space-2, 8px) + 42px - var(--ring-view-control-size)));
     display: grid;
     grid-template-columns:
       minmax(0, 1fr) auto
       minmax(var(--ring-view-header-actions-width), 1fr);
     min-height: 64px;
     gap: var(--ha-space-2, 8px);
-    /* Match HA's visible inset without shrinking the 44/48px hit areas
-       or moving the switcher away from the horizontal center. */
-    --face-inset: max(0px, (var(--ring-view-control-size) - 42px) / 2);
-    --target-inset: max(0px, var(--ha-space-2, 8px) - var(--face-inset));
     padding: var(--target-inset) var(--target-inset) 14px;
     background: linear-gradient(#000c, transparent);
   }
@@ -3962,7 +3960,7 @@ const Ei = I`
     transform: translateY(1px);
   }
 
-  .viewer-header .pip-action svg { width: 22px; height: 22px; }
+  .viewer-header .icon-button::before { inset: var(--face-inset); }
 
   @media (forced-colors: active) {
     :host .header.has-pip .pip-action[aria-pressed="true"] {
@@ -4055,7 +4053,7 @@ const Ei = I`
   .viewer-header {
     --ring-view-focus-color: var(--primary-color, #039be5);
     --toolbar-surface: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
-    --toolbar-inset: max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --toolbar-inset: max(var(--target-inset), env(safe-area-inset-left), env(safe-area-inset-right));
     position: relative;
     z-index: 10;
     display: grid;
@@ -4077,10 +4075,13 @@ const Ei = I`
     gap: 8px;
   }
 
-  .viewer-actions { justify-content: flex-end; }
+  .viewer-actions {
+    justify-content: flex-end;
+    gap: var(--camera-gap);
+  }
 
   .viewer-header .ring-indicator {
-    right: calc(var(--toolbar-inset) + 2 * (var(--ring-view-control-size) + 8px));
+    right: calc(var(--toolbar-inset) + var(--face-inset) + 2 * (var(--ring-view-control-size) + var(--camera-gap)));
     background: #45494d;
     background: light-dark(#45494d, #131619);
   }
@@ -4260,7 +4261,7 @@ const Ei = I`
   .icon-button.camera-control, .icon-only .visitor-action {
     --camera-radius: var(--ha-border-radius-circle, 50%);
   }
-  .camera-control svg { width: 22px; height: 22px; }
+  .viewer-header .icon-button svg, .camera-control svg { width: 22px; height: 22px; }
   .camera-control::before {
     content: "";
     position: absolute;
@@ -4459,7 +4460,6 @@ const Ei = I`
       grid-template-columns: minmax(var(--ring-view-control-size), 1fr) max-content max-content;
       gap: 4px;
     }
-    .viewer-actions { gap: 2px; }
   }
 
   @container viewer (width < 340px) {
@@ -4488,7 +4488,7 @@ const Ei = I`
       justify-content: center;
     }
     .viewer-header[data-doorbell] .ring-indicator {
-      right: var(--toolbar-inset);
+      right: calc(var(--toolbar-inset) + var(--face-inset));
       bottom: 4px;
     }
   }
@@ -6371,10 +6371,10 @@ let g = class extends M {
         ${this.renderModeSwitch()}
         ${this.renderRingIndicator()}
         <div class="viewer-actions">
-          ${t ? this.renderPictureAction() : c}
           ${this.config?.show_snapshot_button ? u`
             ${this.renderSnapshotTrigger()}${this.renderSnapshotMenu()}
           ` : c}
+          ${t ? this.renderPictureAction() : c}
         </div>
       </header>
     `;

@@ -162,7 +162,7 @@ Ring-MQTT continue to work without this sensor.
 
 Open **Card appearance** and choose **Last activity timestamp** to show compact
 relative text below the camera name on the dashboard. A Ring recording
-timestamp shows **Recorded 2 min ago**. Other activity sources show
+timestamp shows **2 min ago**. Other activity sources show
 **Activity · 2 min ago**. With the name hidden, the timestamp appears alone.
 Missing or invalid timestamps are omitted. Live hides the timestamp.
 The expanded viewer keeps its separate title bar and video badge, with a

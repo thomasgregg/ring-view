@@ -2,6 +2,12 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.17] - 2026-12-14
+
+- Dashboard recording ages now read **3 min ago**. The tooltip and screen reader still identify the recording. Live stays free of timestamps.
+- In the expanded toolbar, Camera comes before PiP. Both views use 22 px icons, 42 px circles and an 8 px gap at default spacing.
+- Native playback controls and snapshot behavior are unchanged. Some signed Ring recordings can play while the browser blocks copying individual frames.
+
 ## [0.16.0-beta.16] - 2026-12-14
 
 - A standalone amber bell appears for 12 seconds on the interactive dashboard and in the expanded header. Another press restarts the timer. The name, recording age, controls and video stay in place.

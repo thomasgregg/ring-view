@@ -1299,19 +1299,22 @@ export const dialogStyles = css`
     transform: none;
   }
 
+  /* Use the same 42px circles, 22px icons and visible spacing in both
+     toolbars. The touch targets can grow without moving the icons. */
+  :host([inline]) .header, .viewer-header {
+    --face-inset: max(0px, (var(--ring-view-control-size) - 42px) / 2);
+    --target-inset: max(0px, var(--ha-space-2, 8px) - var(--face-inset));
+    --camera-gap: max(2px, calc(var(--ha-space-2, 8px) + 42px - var(--ring-view-control-size)));
+  }
+
   :host([inline]) .header {
     --ring-view-header-actions-width: var(--ring-view-control-size);
-    --camera-gap: max(2px, calc(var(--ha-space-2, 8px) + 42px - var(--ring-view-control-size)));
     display: grid;
     grid-template-columns:
       minmax(0, 1fr) auto
       minmax(var(--ring-view-header-actions-width), 1fr);
     min-height: 64px;
     gap: var(--ha-space-2, 8px);
-    /* Match HA's visible inset without shrinking the 44/48px hit areas
-       or moving the switcher away from the horizontal center. */
-    --face-inset: max(0px, (var(--ring-view-control-size) - 42px) / 2);
-    --target-inset: max(0px, var(--ha-space-2, 8px) - var(--face-inset));
     padding: var(--target-inset) var(--target-inset) 14px;
     background: linear-gradient(#000c, transparent);
   }
@@ -1494,7 +1497,7 @@ export const dialogStyles = css`
     transform: translateY(1px);
   }
 
-  .viewer-header .pip-action svg { width: 22px; height: 22px; }
+  .viewer-header .icon-button::before { inset: var(--face-inset); }
 
   @media (forced-colors: active) {
     :host .header.has-pip .pip-action[aria-pressed="true"] {
@@ -1587,7 +1590,7 @@ export const dialogStyles = css`
   .viewer-header {
     --ring-view-focus-color: var(--primary-color, #039be5);
     --toolbar-surface: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
-    --toolbar-inset: max(10px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --toolbar-inset: max(var(--target-inset), env(safe-area-inset-left), env(safe-area-inset-right));
     position: relative;
     z-index: 10;
     display: grid;
@@ -1609,10 +1612,13 @@ export const dialogStyles = css`
     gap: 8px;
   }
 
-  .viewer-actions { justify-content: flex-end; }
+  .viewer-actions {
+    justify-content: flex-end;
+    gap: var(--camera-gap);
+  }
 
   .viewer-header .ring-indicator {
-    right: calc(var(--toolbar-inset) + 2 * (var(--ring-view-control-size) + 8px));
+    right: calc(var(--toolbar-inset) + var(--face-inset) + 2 * (var(--ring-view-control-size) + var(--camera-gap)));
     background: #45494d;
     background: light-dark(#45494d, #131619);
   }
@@ -1792,7 +1798,7 @@ export const dialogStyles = css`
   .icon-button.camera-control, .icon-only .visitor-action {
     --camera-radius: var(--ha-border-radius-circle, 50%);
   }
-  .camera-control svg { width: 22px; height: 22px; }
+  .viewer-header .icon-button svg, .camera-control svg { width: 22px; height: 22px; }
   .camera-control::before {
     content: "";
     position: absolute;
@@ -1991,7 +1997,6 @@ export const dialogStyles = css`
       grid-template-columns: minmax(var(--ring-view-control-size), 1fr) max-content max-content;
       gap: 4px;
     }
-    .viewer-actions { gap: 2px; }
   }
 
   @container viewer (width < 340px) {
@@ -2020,7 +2025,7 @@ export const dialogStyles = css`
       justify-content: center;
     }
     .viewer-header[data-doorbell] .ring-indicator {
-      right: var(--toolbar-inset);
+      right: calc(var(--toolbar-inset) + var(--face-inset));
       bottom: 4px;
     }
   }
