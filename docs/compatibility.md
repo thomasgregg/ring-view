@@ -2,7 +2,7 @@
 
 ## Supported Home Assistant versions
 
-Ring View declares Home Assistant 2026.7.0 as its minimum. Native Ring talkback is available in Home Assistant 2026.12 with the Two-way audio Labs preview enabled.
+Ring View and the bundled notification blueprint require **Home Assistant Core 2026.12.3 or later**. Enable the Two-way audio Labs preview for native Ring talkback.
 
 ## Official Ring and Ring-MQTT sources
 
@@ -67,8 +67,7 @@ Live video but lacks a microphone return path. See [Talkback provider](configura
 Ring-MQTT also requires its [documented one-time Home Assistant camera setup](https://github.com/tsightler/ring-mqtt/wiki/Video-Streaming#home-assistant-generic-camera-configuration)
 for the RTSP path; that setup is outside the card. The included notification
 blueprint uses the selected official Last recording camera or Ring-MQTT
-Snapshot camera without starting a stream. The optional Ring WebRTC backend
-patch still targets only the official Ring integration. Other camera pairings
+Snapshot camera without starting a stream. Other camera pairings
 remain compatible in principle when a recording camera exposes `video_url` or
 `entity_picture` and the Live camera advertises stream support.
 
@@ -108,9 +107,9 @@ This path requires native HA playback, `fit_mode: contain`, `live_muted: false` 
 
 ### Picture-in-picture
 
-The minimum Home Assistant version is unchanged. The adapter checks for
+The adapter checks for
 `ha-camera-stream.videoElement` and `requestPictureInPicture()` at runtime.
-On Home Assistant 2026.12, it also opts into the frontend’s MJPEG video
+It also opts into the frontend’s MJPEG video
 support where available. Older players need a single identifiable video.
 Recordings and the expanded viewer use the browser video API.
 On iPhone and iPad, Ring View prepares PiP for MJPEG recordings when you

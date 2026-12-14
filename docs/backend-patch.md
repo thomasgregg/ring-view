@@ -1,4 +1,4 @@
-# Optional temporary Ring backend patch
+# Retiring the temporary Ring backend patch
 
 [← Ring View](../README.md)
 
@@ -30,31 +30,13 @@ camera credentials, or the dashboard. Patch version **0.1.6** supports
 only **ring-doorbell 0.9.14** and checks the method signature before patching;
 it will not silently patch an unknown library version.
 
-## With and without the patch
+## Check your installation after updating Core
 
-- **Without it:** use Ring View normally. The backend defect may still affect
-  repeated Live sessions; not every playback failure is caused by this defect.
-- **With it:** the same features and entity IDs remain available, with the
-  guarded cleanup on a supported backend version.
-- **Either way:** HTTPS and microphone permission are required for talkback.
-  iOS autoplay restrictions, including Low Power Mode, can still require a
-  manual Play/Resume tap. Network problems, Ring outages, camera session limits,
-  and competing clients remain possible.
+Ring View now requires Core 2026.12.3 or later. A card update cannot update
+Core or remove a separate integration.
 
-For installation, compatibility checks, diagnostics, and removal instructions,
-use the [patch repository's guide](https://github.com/thomasgregg/ring-webrtc-backend-patch#readme).
-Keep its release separate from the Ring View card release.
-
-## Upstream status and retirement
-
-Checked against Home Assistant Core **2026.12.2** on 13 December 2026.
-
-- Home Assistant’s [Ring manifest](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/ring/manifest.json) still pins `ring-doorbell==0.9.14`. The optional patch applies to this version.
-- The library maintainers merged [PR #534](https://github.com/python-ring-doorbell/python-ring-doorbell/pull/534) on 9 December. The [0.11.1 release](https://github.com/python-ring-doorbell/python-ring-doorbell/blob/0.11.1/ring_doorbell/webrtcstream.py) already checks whether the reader is the current task before awaiting it.
-- Home Assistant installs its own pinned dependency. Check the manifest for your installed Core release before deciding whether the workaround still applies.
-
-Once Core includes the fix, follow the [patch removal instructions](https://github.com/thomasgregg/ring-webrtc-backend-patch#readme)
-and verify that Live reconnects after several open and close cycles. Leave
-dependency updates to Home Assistant.
+1. Check the Ring manifest for your exact Core release. [Core 2026.12.2](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/ring/manifest.json) pinned the affected `ring-doorbell==0.9.14`.
+2. The [Core update to 0.11.1](https://github.com/home-assistant/core/pull/198014) includes the [upstream cleanup fix](https://github.com/python-ring-doorbell/python-ring-doorbell/pull/534). If your installed library includes that fix, follow the [patch removal instructions](https://github.com/thomasgregg/ring-webrtc-backend-patch#readme).
+3. Open and close Live several times to confirm that it reconnects. Leave dependency updates to Home Assistant.
 
 [iPhone and playback troubleshooting](playback-and-troubleshooting.md)

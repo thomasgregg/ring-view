@@ -14,7 +14,7 @@ blueprint:
   source_url: >-
     https://github.com/thomasgregg/ring-view/blob/main/blueprints/automation/ring_view/doorbell_notification.yaml
   homeassistant:
-    min_version: 2026.7.0
+    min_version: 2026.12.3
   input:
     sources:
       name: Ring View sources
@@ -45,9 +45,9 @@ blueprint:
           name: Last recording timestamp (optional)
           description: >-
             For an official Ring preview camera, select its enabled Last
-            recording sensor (Home Assistant 2026.10+). This checks recording
+            recording sensor. This checks recording
             age during the existing preview wait and adds no fixed delay.
-            Leave empty for Ring-MQTT or older Home Assistant versions.
+            Leave empty for Ring-MQTT or to check only the recording ID.
           default: ""
           selector:
             entity:

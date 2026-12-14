@@ -35,7 +35,7 @@ runs in Home Assistant instead.
 
    | Preview camera | What the notification adds when a new preview arrives |
    | --- | --- |
-   | Official **Last recording** | A recording preview and **Watch Recording**. You can also enable the [optional timestamp check](#optional-recording-age-check-home-assistant-202610). |
+   | Official **Last recording** | A recording preview and **Watch Recording**. You can also enable the [optional timestamp check](#optional-recording-age-check). |
    | Ring-MQTT **Snapshot** | A new image. **View Live** remains the only Ring View action. |
 
 3. For a Ring-MQTT preview, set the camera's **Snapshot Mode** to an option that includes
@@ -105,10 +105,9 @@ Companion app → Notifications → Snooze Actions** in the app and turn off the
 durations you do not want. This is a device-wide Companion app preference, not
 a setting that Ring View can disable for only this notification.
 
-The blueprint requires Home Assistant **2026.7 or newer**, a supported Ding
+The blueprint requires Home Assistant Core **2026.12.3 or later**, a supported Ding
 entity, a camera preview entity, the Ring View Live and recording sources, and a
-working Companion app notification device. The optional backend patch is not
-required for this automation.
+working Companion app notification device.
 
 Ring-MQTT snapshot timing depends on the camera and its **Snapshot Mode**. For
 the most useful doorbell preview, choose a mode that includes Ding snapshots.
@@ -132,7 +131,7 @@ can skip a recent Live View event that has no ready clip. The newest ready
 clip may still predate the doorbell press. The blueprint sends the initial
 alert immediately and waits up to two minutes for a different recording ID.
 If the ID stays the same, the alert keeps **View Live** without adding a
-preview. The [optional timestamp check](#optional-recording-age-check-home-assistant-202610)
+preview. The [optional timestamp check](#optional-recording-age-check)
 also filters out older clips. Ring-MQTT snapshot previews use their own
 freshness check.
 
@@ -149,7 +148,7 @@ speakers, or presence logic. Keep those actions explicit in your own
 automations. Neither the blueprint nor a notification grants microphone
 permission or starts transmitting audio.
 
-### Optional recording-age check (Home Assistant 2026.10+)
+### Optional recording-age check
 
 For an official Ring recording preview, enable and select the same device's
 **Last recording** timestamp sensor in **Ring View sources → Last recording timestamp (optional)**.

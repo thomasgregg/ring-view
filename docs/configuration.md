@@ -4,6 +4,8 @@
 
 ## Manual installation
 
+Check that Home Assistant Core is **2026.12.3 or later** before installing this build.
+
 1. Download `ring-view.js` from the [latest release](https://github.com/thomasgregg/ring-view/releases/latest).
 2. Copy it to `<config>/www/ring-view.js`.
 3. Add `/local/ring-view.js` as a **JavaScript module** under **Settings → Dashboards → Resources**.
@@ -151,14 +153,14 @@ Use the flat YAML options above. Legacy nested `preview`, `appearance`,
 
 ### Last activity timestamp
 
-With Home Assistant 2026.10+, Ring View automatically uses the enabled official
+Ring View automatically uses the enabled official
 Ring **Last recording** timestamp sensor on the selected recording camera's
 device when `last_activity_entity` is unset. Enable that sensor in Home
 Assistant's entity settings; it is disabled by default. Discovery uses registry
 metadata and requires a single matching sensor, so renamed entities work.
 An explicit source always takes precedence. Hover over the
-time for the exact date and time. Screen readers also identify the source. Older versions and
-Ring-MQTT continue to work without this sensor.
+time for the exact date and time. Screen readers also identify the source. Ring-MQTT
+works without this sensor.
 
 Open **Card appearance** and choose **Last activity timestamp** to show compact
 relative text below the camera name on the dashboard. A Ring recording
@@ -424,11 +426,10 @@ configured Recording or Live view—there is no third viewer tab.
 Ring-MQTT supplies a snapshot `timestamp` in Unix seconds. Ring View compares
 that time with the recording camera’s capture time when available.
 
-On stable Core 2026.12.3 and later, Ring View can also use the official
-**Last recording** timestamp sensor on the recording camera’s device. Enable
-that sensor in Home Assistant to compare times on first load. This assumes
-the [Core ready-event fix](../README.md#247-recording-and-event-playback)
-targeted for 2026.12.3. Ring View requires one matching enabled sensor, a
+Ring View can also use the official **Last recording** timestamp sensor on
+the recording camera’s device. Enable it to compare times on first load.
+The camera and sensor use the [same ready event](../README.md#247-recording-and-event-playback).
+Ring View requires one matching enabled sensor, a
 recording ID and a playback link. A custom **Last activity timestamp** still
 controls the timestamp independently. After a match, a sensor update alone
 cannot make the previous clip look newer.
@@ -488,7 +489,7 @@ Ring View already starts the stream on demand.
 
 In the card editor, turn on **Fullscreen viewer → Enable two-way audio** to reveal **Talkback provider**. **Automatic** is the default, including for existing YAML with `two_way_audio: true` and no provider specified. With two-way audio switched off, Live skips provider detection.
 
-For official Ring native audio, use HA 2026.12 or newer. While the feature is in preview, turn on **Settings → System → Labs → Two-way audio**. Choose the official Ring **Live view** entity as the card’s **Live camera**. Reopen Live after changing Labs so the card checks the camera again. [Open Labs](https://my.home-assistant.io/redirect/labs/) · [Home Assistant’s Ring requirements](https://www.home-assistant.io/integrations/ring/#two-way-audio)
+For official Ring native audio, turn on **Settings → System → Labs → Two-way audio**. Choose the official Ring **Live view** entity as the card’s **Live camera**. Reopen Live after changing Labs so the card checks the camera again. [Open Labs](https://my.home-assistant.io/redirect/labs/) · [Home Assistant’s Ring requirements](https://www.home-assistant.io/integrations/ring/#two-way-audio)
 
 | Talkback provider | When Live starts |
 | --- | --- |

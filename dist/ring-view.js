@@ -689,7 +689,7 @@ const vr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.helper_autoplay_recording": "Deaktivieren, um vor dem Laden der Aufnahme auf ein Tippen auf das Kamerabild zu warten.",
   "editor.helper_recording_muted": "Deaktiviert lassen, um mit Ton zu starten. Die Autoplay-Regeln des Browsers können trotzdem ein Tippen erfordern.",
   "editor.helper_live_muted": "Deaktiviert lassen, um mit Ton zu starten. Die Autoplay-Regeln des Browsers können trotzdem ein Tippen erfordern.",
-  "editor.helper_two_way_audio": "Automatisch verwendet Home Assistant, wenn die Live-Kamera natives Gegensprechen unterstützt. Ring View ermöglicht Gegensprechen für offizielle Ring-Live-Kameras auf älteren Installationen.",
+  "editor.helper_two_way_audio": "Automatisch verwendet Home Assistant, wenn die Live-Kamera natives Gegensprechen unterstützt. Andernfalls übernimmt Ring View das Gegensprechen für offizielle Ring-Live-Kameras.",
   "editor.helper_doorbell_entity": "Wähle ein offizielles Ring-Türklingelereignis oder einen binären Ring-MQTT-Klingelsensor. Zeigt einen Klingelhinweis, ohne den Kamerastream zu starten oder zu ersetzen.",
   "editor.helper_door_entity": "Wähle ein Home-Assistant-Schloss für eine Türaktion. Leer lassen, um den Türzugang zu deaktivieren.",
   "editor.helper_door_contact_entity": "Zeigt den physischen Türzustand: geschlossen, offen oder unbekannt. Eine offene Tür ändert die Aktion zum nicht bedienbaren Status „Tür offen“.",
@@ -698,7 +698,7 @@ const vr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.helper_door_hold_to_activate": "Vor Ablauf der 1,6 Sekunden loslassen, um abzubrechen. Wenn deaktiviert, betätigt ein einzelnes Tippen die Tür.",
   "editor.helper_door_control_location": "Lege fest, wo die Türaktion erscheint. Nur Vollbild ist für gemeinsam genutzte Dashboards sicherer.",
   "editor.helper_show_name": "Kameranamen auf dem Dashboard anzeigen. In der erweiterten Ansicht ist er immer sichtbar.",
-  "editor.helper_last_activity_entity": "Leer lassen, um automatisch den aktivierten Ring-Sensor Letzte Aufnahme am Gerät der Aufnahmekamera zu verwenden (ab Home Assistant 2026.10). Eine ausgewählte Quelle hat Vorrang. Aufnahmesensoren zeigen das Aufnahmealter; Zeitstempel, Ereignisse, Helfer und Ring-MQTT-Klingel-/Bewegungsquellen zeigen die Aktivitätszeit. Die Zeit erscheint oben links, bei sichtbarem Kameranamen darunter.",
+  "editor.helper_last_activity_entity": "Leer lassen, um automatisch den aktivierten Ring-Sensor Letzte Aufnahme am Gerät der Aufnahmekamera zu verwenden. Eine ausgewählte Quelle hat Vorrang. Aufnahmesensoren zeigen das Aufnahmealter; Zeitstempel, Ereignisse, Helfer und Ring-MQTT-Klingel-/Bewegungsquellen zeigen die Aktivitätszeit. Die Zeit erscheint oben links, bei sichtbarem Kameranamen darunter.",
   "editor.helper_show_action_button_labels": "Deaktivieren, um auf der Dashboard-Karte und in der Vollbildansicht nur Symbole für Sprechen und Tür anzuzeigen. Barrierefreie Bezeichnungen und Status bleiben verfügbar.",
   "editor.helper_show_pip_button": "In unterstützten Browsern lassen sich Livebilder und Aufnahmen direkt auf der Karte oder im Vollbild in einem schwebenden Fenster öffnen.",
   "editor.helper_preview_source": "Verwendet immer ein Standbild und bindet auf dem Dashboard keinen Livestream ein.",
@@ -861,7 +861,7 @@ const vr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "door.open_failed": "Die Tür konnte nicht geöffnet werden.",
   "recording_time.accessible": "Aufgenommen {time}",
   "recording_time.title": "Aufgenommen: {time}",
-  "editor.enable_recording_timestamp": "Aktiviere den Ring-Sensor Letzte Aufnahme unter Einstellungen → Geräte & Dienste → Entitäten, um das Aufnahmealter automatisch anzuzeigen. Verfügbar ab Home Assistant 2026.10."
+  "editor.enable_recording_timestamp": "Aktiviere den Ring-Sensor Letzte Aufnahme unter Einstellungen → Geräte & Dienste → Entitäten, um das Aufnahmealter automatisch anzuzeigen."
 }, gr = {
   "viewer.pip_waiting": "Picture-in-picture available when video is ready",
   "viewer.pip_return": "Return to viewer",
@@ -943,7 +943,7 @@ const vr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.helper_autoplay_recording": "Turn off to wait for a tap on the camera image before loading the recording.",
   "editor.helper_recording_muted": "Leave off to start with sound. Browser autoplay rules may still require a tap.",
   "editor.helper_live_muted": "Leave off to start with sound. Browser autoplay rules may still require a tap.",
-  "editor.helper_two_way_audio": "Automatic uses Home Assistant when the Live camera supports native talkback. Ring View provides push-to-talk for official Ring Live cameras on older installations.",
+  "editor.helper_two_way_audio": "Automatic uses Home Assistant when the Live camera supports native talkback. Otherwise, Ring View provides push-to-talk for official Ring Live cameras.",
   "editor.helper_doorbell_entity": "Choose an official Ring doorbell event or a Ring-MQTT binary Ding sensor. Shows an incoming-ring alert without starting or replacing the camera stream.",
   "editor.helper_door_entity": "Choose a Home Assistant lock to add a door action. Leave empty to disable door access.",
   "editor.helper_door_contact_entity": "Shows the physical door state: closed, open, or unknown. An open door changes the action to a non-interactive Door open status.",
@@ -952,7 +952,7 @@ const vr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.helper_door_hold_to_activate": "Release before the 1.6-second hold completes to cancel. Turning this off makes a single tap operate the door.",
   "editor.helper_door_control_location": "Choose where the door action appears. Fullscreen only is safer for shared dashboards.",
   "editor.helper_show_name": "Show the camera name on the dashboard. The expanded header always shows it.",
-  "editor.helper_last_activity_entity": "Leave empty to automatically use the enabled official Ring Last recording sensor on the recording camera’s device (Home Assistant 2026.10+). Select a source to override this. Recording sensors show recording age; timestamp, event, helper and Ring-MQTT Ding/motion sources show activity time. Shows time at the top left, below the camera name when visible.",
+  "editor.helper_last_activity_entity": "Leave empty to automatically use the enabled official Ring Last recording sensor on the recording camera’s device. Select a source to override this. Recording sensors show recording age; timestamp, event, helper and Ring-MQTT Ding/motion sources show activity time. Shows time at the top left, below the camera name when visible.",
   "editor.helper_show_action_button_labels": "Turn off to show icon-only Talk and door buttons in both the dashboard card and fullscreen viewer. Accessible names and status remain available.",
   "editor.helper_show_pip_button": "Open live video or recordings in a floating window from the card or fullscreen viewer on supported browsers.",
   "editor.helper_preview_source": "Always uses a still image and never mounts a live stream on the dashboard.",
@@ -1115,7 +1115,7 @@ const vr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "door.open_failed": "Couldn’t open the door.",
   "recording_time.accessible": "Recorded {time}",
   "recording_time.title": "Recorded: {time}",
-  "editor.enable_recording_timestamp": "Enable the Ring Last recording sensor in Settings → Devices & services → Entities to show recording age automatically. Available in Home Assistant 2026.10 and newer."
+  "editor.enable_recording_timestamp": "Enable the Ring Last recording sensor in Settings → Devices & services → Entities to show recording age automatically."
 }, fr = {
   "viewer.pip_waiting": "Image dans l’image disponible dès que la vidéo est prête",
   "viewer.pip_return": "Revenir à la caméra",
@@ -1197,7 +1197,7 @@ const vr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.helper_autoplay_recording": "Désactivez cette option pour attendre un appui sur l’image de la caméra avant de charger l’enregistrement.",
   "editor.helper_recording_muted": "Laissez cette option désactivée pour démarrer avec le son. Le navigateur peut tout de même exiger un appui pour lancer la lecture.",
   "editor.helper_live_muted": "Laissez cette option désactivée pour démarrer avec le son. Le navigateur peut tout de même exiger un appui pour lancer la lecture.",
-  "editor.helper_two_way_audio": "En mode automatique, Home Assistant gère l’audio bidirectionnel si la caméra en direct le prend en charge nativement. Sur les anciennes installations, Ring View permet de parler par appui prolongé avec les caméras en direct de l’intégration officielle Ring.",
+  "editor.helper_two_way_audio": "En mode automatique, Home Assistant gère l’audio bidirectionnel si la caméra en direct le prend en charge nativement. Sinon, Ring View permet de parler par appui prolongé avec les caméras en direct de l’intégration officielle Ring.",
   "editor.helper_doorbell_entity": "Choisissez un événement de sonnette de l’intégration officielle Ring ou un capteur binaire de sonnerie Ring-MQTT (Ding). Une alerte s’affiche lorsque quelqu’un sonne, sans démarrer ni remplacer le flux vidéo.",
   "editor.helper_door_entity": "Choisissez une serrure Home Assistant pour ajouter une commande de porte. Laissez ce champ vide pour désactiver l’accès à la porte.",
   "editor.helper_door_contact_entity": "Indique si la porte est fermée, ouverte ou dans un état inconnu. Si elle est ouverte, la mention « Porte ouverte » remplace la commande.",
@@ -1206,7 +1206,7 @@ const vr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.helper_door_hold_to_activate": "Relâchez avant 1,6 seconde pour annuler. Si vous désactivez cette option, un seul appui suffit pour actionner la porte.",
   "editor.helper_door_control_location": "Choisissez où afficher la commande de porte. Sur un tableau de bord partagé, il est plus sûr de la réserver au plein écran.",
   "editor.helper_show_name": "Afficher le nom sur le tableau de bord. Il reste visible dans la vue agrandie.",
-  "editor.helper_last_activity_entity": "Laissez ce champ vide pour utiliser le capteur « Dernier enregistrement » de l’intégration officielle Ring s’il est activé sur l’appareil de la caméra d’enregistrement (Home Assistant 2026.10 ou version ultérieure). Vous pouvez aussi choisir une autre source. Un capteur d’enregistrement indique le temps écoulé depuis l’enregistrement. Les autres sources (horodatage, événement, entrée ou capteur de sonnerie ou de mouvement Ring-MQTT) indiquent le temps écoulé depuis la dernière activité. Cette information apparaît en haut à gauche, sous le nom de la caméra s’il est visible.",
+  "editor.helper_last_activity_entity": "Laissez ce champ vide pour utiliser le capteur « Dernier enregistrement » de l’intégration officielle Ring s’il est activé sur l’appareil de la caméra d’enregistrement. Vous pouvez aussi choisir une autre source. Un capteur d’enregistrement indique le temps écoulé depuis l’enregistrement. Les autres sources (horodatage, événement, entrée ou capteur de sonnerie ou de mouvement Ring-MQTT) indiquent le temps écoulé depuis la dernière activité. Cette information apparaît en haut à gauche, sous le nom de la caméra s’il est visible.",
   "editor.helper_show_action_button_labels": "Désactivez cette option pour afficher uniquement les icônes du micro et de la porte sur la carte et en plein écran. Les lecteurs d’écran ont toujours accès aux libellés et à l’état des commandes.",
   "editor.helper_show_pip_button": "Sur les navigateurs compatibles, ouvrez le direct ou les enregistrements dans une fenêtre flottante depuis la carte ou en plein écran.",
   "editor.helper_preview_source": "Affiche toujours une image fixe sans lancer de flux en direct sur le tableau de bord.",
@@ -1369,7 +1369,7 @@ const vr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "door.open_failed": "Impossible d’ouvrir la porte.",
   "recording_time.accessible": "Enregistrement effectué {time}",
   "recording_time.title": "Date de l’enregistrement : {time}",
-  "editor.enable_recording_timestamp": "Activez le capteur Ring « Dernier enregistrement » dans Paramètres → Appareils et services → Entités pour afficher automatiquement le temps écoulé depuis l’enregistrement. Disponible à partir de Home Assistant 2026.10."
+  "editor.enable_recording_timestamp": "Activez le capteur Ring « Dernier enregistrement » dans Paramètres → Appareils et services → Entités pour afficher automatiquement le temps écoulé depuis l’enregistrement."
 }, Ye = {
   de: mr,
   en: gr,
@@ -1940,14 +1940,8 @@ function ze(e) {
 function Yr(e) {
   return Ne(e) ?? se(e);
 }
-function Jr(e) {
-  const t = /^(\d{4})\.(\d{1,2})\.(\d+)$/.exec(e ?? "");
-  if (!t) return !1;
-  const i = Number(t[1]);
-  return i > 2026 || i === 2026 && Number(t[2]) === 12 && Number(t[3]) >= 3;
-}
-function Xr(e, t, i) {
-  if (t.preview_source !== "newest" || !t.snapshot_entity || !t.recording_entity.startsWith("camera.") || !Jr(e.config?.version)) return;
+function Jr(e, t, i) {
+  if (t.preview_source !== "newest" || !t.snapshot_entity || !t.recording_entity.startsWith("camera.")) return;
   const r = e.states[t.recording_entity], n = Ne(r);
   if (!n?.startsWith("last_video_id:") || w(r) || !_e(r))
     return;
@@ -1958,7 +1952,7 @@ function Xr(e, t, i) {
 function I(e, t) {
   return yi(e, t);
 }
-function en(e, t, i, r) {
+function Xr(e, t, i, r) {
   const n = t.recording_entity, o = t.snapshot_entity;
   if (!o) return I(e, t);
   const s = e.states[n], c = e.states[o], l = !w(s), p = !w(c);
@@ -1974,26 +1968,26 @@ function en(e, t, i, r) {
   }
   return t.preview_fallback === "snapshot" ? o : I(e, t);
 }
-function tn(e, t, i, r, n) {
+function en(e, t, i, r, n) {
   switch (t.preview_source) {
     case "live":
       return t.live_entity;
     case "snapshot":
       return t.snapshot_entity ?? I(e, t);
     case "newest":
-      return en(e, t, r, n);
+      return Xr(e, t, r, n);
     case "default":
       return i === "live" ? t.live_entity : I(e, t);
     default:
       return I(e, t);
   }
 }
-const rn = "/media/ring-view";
+const tn = "/media/ring-view";
 function Be(e) {
   const t = e.trim();
   return t.length > 1 ? t.replace(/\/+$/, "") : t;
 }
-function nn(e) {
+function rn(e) {
   if (typeof e != "string" || e.trim() === "") return "required";
   const t = Be(e);
   if (!t.startsWith("/")) return "absolute";
@@ -2001,20 +1995,20 @@ function nn(e) {
   if (/[\u0000-\u001f\u007f]/.test(t) || t.includes("{{") || t.includes("}}") || t.split("/").some((i) => i === "." || i === ".."))
     return "unsafe";
 }
-function on(e) {
+function nn(e) {
   const t = Be(e);
   if (t === "/config/www" || t.startsWith("/config/www/"))
     return "public";
   if (!(t === "/media" || t.startsWith("/media/")))
     return "custom";
 }
-function sn(e, t) {
+function on(e, t) {
   return t.snapshot_entity && !w(e.states[t.snapshot_entity]) ? t.snapshot_entity : w(e.states[t.live_entity]) ? void 0 : t.live_entity;
 }
 function Ut(e, t) {
   return ze(e.states[t]);
 }
-function an(e, t) {
+function sn(e, t) {
   if (W(e, "snapshot", t).provider !== "mqtt")
     return;
   const i = He(
@@ -2028,7 +2022,7 @@ function an(e, t) {
     (r, n, o) => r.startsWith("button.") && o.platform === "mqtt"
   );
 }
-function dn(e, t) {
+function an(e, t) {
   if (W(e, "snapshot", t).provider !== "mqtt")
     return;
   const i = He(
@@ -2042,17 +2036,17 @@ function dn(e, t) {
     (r, n, o) => r.startsWith("camera.") && o.platform === "mqtt"
   );
 }
-function cn(e, t) {
+function dn(e, t) {
   return W(e, "snapshot", t).provider === "mqtt";
 }
-function ln(e, t) {
+function cn(e, t) {
   const i = e.states[t.live_entity];
   return (t.name || P(i, t.live_entity.split(".", 2)[1] || "ring-camera")).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-{2,}/g, "-").replace(/^-+|-+$/g, "") || "ring-camera";
 }
 function Y(e, t) {
   return e.find((i) => i.type === t)?.value ?? "00";
 }
-function hn(e, t) {
+function ln(e, t) {
   const i = Number.isFinite(e.getTime()) ? e : /* @__PURE__ */ new Date(0), r = {
     timeZone: t,
     year: "numeric",
@@ -2076,10 +2070,10 @@ function hn(e, t) {
   ].join("_");
 }
 function Ft(e, t, i = /* @__PURE__ */ new Date()) {
-  const r = Be(t.snapshot_directory), n = hn(i, e.config?.time_zone);
-  return `${r}/${ln(e, t)}_${n}.jpg`;
+  const r = Be(t.snapshot_directory), n = ln(i, e.config?.time_zone);
+  return `${r}/${cn(e, t)}_${n}.jpg`;
 }
-const bt = "custom:ring-view", Xe = "ring-view", un = "Ring View", k = {
+const bt = "custom:ring-view", Xe = "ring-view", hn = "Ring View", k = {
   default_mode: "last_recording",
   recording_selection: "newest",
   remember_last_mode: !1,
@@ -2102,19 +2096,19 @@ const bt = "custom:ring-view", Xe = "ring-view", un = "Ring View", k = {
   preview_source: "last_recording",
   preview_fallback: "last_recording",
   show_snapshot_button: !1,
-  snapshot_directory: rn,
+  snapshot_directory: tn,
   aspect_ratio: "auto",
   fit_mode: "contain"
-}, pn = /* @__PURE__ */ new Set(["last_recording", "live"]), vn = /* @__PURE__ */ new Set(["newest", "selected"]), mn = /* @__PURE__ */ new Set([
+}, un = /* @__PURE__ */ new Set(["last_recording", "live"]), pn = /* @__PURE__ */ new Set(["newest", "selected"]), vn = /* @__PURE__ */ new Set([
   "last_recording",
   "live",
   "default",
   "snapshot",
   "newest"
-]), gn = /* @__PURE__ */ new Set(["last_recording", "snapshot"]), fn = /* @__PURE__ */ new Set(["auto", "16:9", "4:3", "1:1"]), bn = /* @__PURE__ */ new Set(["cover", "contain"]), _n = /* @__PURE__ */ new Set(["unlock", "open"]), wn = /* @__PURE__ */ new Set(["live_only", "all_views"]), yn = /* @__PURE__ */ new Set([
+]), mn = /* @__PURE__ */ new Set(["last_recording", "snapshot"]), gn = /* @__PURE__ */ new Set(["auto", "16:9", "4:3", "1:1"]), fn = /* @__PURE__ */ new Set(["cover", "contain"]), bn = /* @__PURE__ */ new Set(["unlock", "open"]), _n = /* @__PURE__ */ new Set(["live_only", "all_views"]), wn = /* @__PURE__ */ new Set([
   "viewer_only",
   "dashboard_and_viewer"
-]), kn = /* @__PURE__ */ new Set(["open_viewer", "interactive"]), xn = /* @__PURE__ */ new Set(["on_demand", "last_recording", "live"]), An = ["event.", "binary_sensor."];
+]), yn = /* @__PURE__ */ new Set(["open_viewer", "interactive"]), kn = /* @__PURE__ */ new Set(["on_demand", "last_recording", "live"]), xn = ["event.", "binary_sensor."];
 function Nt(e, t) {
   if (typeof e != "string" || !e.startsWith("camera."))
     throw new Error(
@@ -2123,55 +2117,55 @@ function Nt(e, t) {
       })
     );
 }
-function Tn(e) {
+function An(e) {
   if (typeof e != "string" || !e.startsWith("camera.") && !e.startsWith("select."))
     throw new Error(a(void 0, "config.recording_source_required"));
 }
-function Sn(e) {
+function Tn(e) {
   if (!e || typeof e != "object")
     throw new Error(a(void 0, "config.invalid"));
-  if (Tn(e.recording_entity), Nt(e.live_entity, "config.live_entity"), e.snapshot_entity !== void 0 && e.snapshot_entity !== "" && Nt(e.snapshot_entity, "config.snapshot_entity"), e.last_activity_entity !== void 0 && e.last_activity_entity !== "" && (typeof e.last_activity_entity != "string" || !/^[a-z0-9_]+\.[a-z0-9_]+$/i.test(e.last_activity_entity)))
+  if (An(e.recording_entity), Nt(e.live_entity, "config.live_entity"), e.snapshot_entity !== void 0 && e.snapshot_entity !== "" && Nt(e.snapshot_entity, "config.snapshot_entity"), e.last_activity_entity !== void 0 && e.last_activity_entity !== "" && (typeof e.last_activity_entity != "string" || !/^[a-z0-9_]+\.[a-z0-9_]+$/i.test(e.last_activity_entity)))
     throw new Error(a(void 0, "config.last_activity_entity"));
   if (e.talkback_provider !== void 0 && !["auto", "home_assistant", "ring_view"].includes(e.talkback_provider))
     throw new Error(a(void 0, "config.talkback_provider"));
-  if (e.default_mode && !pn.has(e.default_mode))
+  if (e.default_mode && !un.has(e.default_mode))
     throw new Error(a(void 0, "config.default_mode"));
-  if (e.recording_selection && !vn.has(e.recording_selection))
+  if (e.recording_selection && !pn.has(e.recording_selection))
     throw new Error(a(void 0, "config.recording_selection"));
-  if (e.preview_source && !mn.has(e.preview_source))
+  if (e.preview_source && !vn.has(e.preview_source))
     throw new Error(a(void 0, "config.preview_source"));
-  if (e.preview_fallback && !gn.has(e.preview_fallback))
+  if (e.preview_fallback && !mn.has(e.preview_fallback))
     throw new Error(a(void 0, "config.preview_fallback"));
   if (e.snapshot_directory !== void 0) {
-    const t = nn(e.snapshot_directory);
+    const t = rn(e.snapshot_directory);
     if (t)
       throw new Error(
         a(void 0, `config.snapshot_directory_${t}`)
       );
   }
-  if (e.aspect_ratio && !fn.has(e.aspect_ratio))
+  if (e.aspect_ratio && !gn.has(e.aspect_ratio))
     throw new Error(a(void 0, "config.aspect_ratio"));
-  if (e.fit_mode && !bn.has(e.fit_mode))
+  if (e.fit_mode && !fn.has(e.fit_mode))
     throw new Error(a(void 0, "config.fit_mode"));
-  if (e.doorbell_entity !== void 0 && e.doorbell_entity !== "" && (typeof e.doorbell_entity != "string" || !An.some((t) => e.doorbell_entity.startsWith(t))))
+  if (e.doorbell_entity !== void 0 && e.doorbell_entity !== "" && (typeof e.doorbell_entity != "string" || !xn.some((t) => e.doorbell_entity.startsWith(t))))
     throw new Error(a(void 0, "config.doorbell_entity"));
   if (e.door_entity !== void 0 && e.door_entity !== "" && (typeof e.door_entity != "string" || !e.door_entity.startsWith("lock.")))
     throw new Error(a(void 0, "config.door_entity"));
   if (e.door_contact_entity !== void 0 && e.door_contact_entity !== "" && (typeof e.door_contact_entity != "string" || !e.door_contact_entity.startsWith("binary_sensor.")))
     throw new Error(a(void 0, "config.door_contact_entity"));
-  if (e.door_action && !_n.has(e.door_action))
+  if (e.door_action && !bn.has(e.door_action))
     throw new Error(a(void 0, "config.door_action"));
-  if (e.door_control_visibility && !wn.has(e.door_control_visibility))
+  if (e.door_control_visibility && !_n.has(e.door_control_visibility))
     throw new Error(a(void 0, "config.door_control_visibility"));
-  if (e.door_control_location && !yn.has(e.door_control_location))
+  if (e.door_control_location && !wn.has(e.door_control_location))
     throw new Error(a(void 0, "config.door_control_location"));
-  if (e.dashboard_behavior && !kn.has(e.dashboard_behavior))
+  if (e.dashboard_behavior && !yn.has(e.dashboard_behavior))
     throw new Error(a(void 0, "config.dashboard_behavior"));
-  if (e.dashboard_start && !xn.has(e.dashboard_start))
+  if (e.dashboard_start && !kn.has(e.dashboard_start))
     throw new Error(a(void 0, "config.dashboard_start"));
 }
 function et(e) {
-  return Sn(e), {
+  return Tn(e), {
     type: e.type ?? bt,
     recording_entity: e.recording_entity,
     recording_selection: e.recording_selection ?? k.recording_selection,
@@ -2228,7 +2222,7 @@ function Ai(e, t) {
   return e === "auto" ? i?.toString() ?? "16 / 9" : e.replace(":", " / ");
 }
 let H, L;
-function Rn(e) {
+function Sn(e) {
   return H?.entityId === e.live_entity ? H : void 0;
 }
 function Bt() {
@@ -2261,15 +2255,15 @@ class _t {
     this.video?.removeEventListener("leavepictureinpicture", this.close), this.video?.removeEventListener("emptied", this.close), this.video?.removeEventListener("error", this.close), window.removeEventListener("pagehide", this.close), this.connection?.removeEventListener?.("disconnected", this.close);
   }
 }
-function En(e) {
+function Rn(e) {
   if (!(typeof MediaStream > "u" || !(e.srcObject instanceof MediaStream) || !e.srcObject.getVideoTracks().length || window.top !== window))
     return window.documentPictureInPicture;
 }
 let X;
-function $n(e) {
+function En(e) {
   return X?.entityId === e.live_entity ? X : void 0;
 }
-class Cn {
+class $n {
   constructor(t, i, r) {
     this.popup = t, this.onClose = r, this.path = location.pathname, this.closed = !1, this.syncSource = () => {
       this.source && (this.muted = this.source.muted, this.source.srcObject && this.screen.srcObject !== this.source.srcObject && (this.screen.srcObject = this.source.srcObject));
@@ -2317,7 +2311,7 @@ function le(e = window.location.search) {
 function he(e, t) {
   return e?.liveEntity === t.live_entity && e.recordingEntity === t.recording_entity;
 }
-function Ln(e, t) {
+function Cn(e, t) {
   const i = new URL(e, window.location.origin);
   return i.searchParams.set(wt, t.liveEntity), i.searchParams.set(yt, t.recordingEntity), i.searchParams.set(kt, t.mode), t.ringingUntil !== void 0 && t.ringingUntil > Date.now() ? i.searchParams.set(Oe, String(t.ringingUntil)) : i.searchParams.delete(Oe), `${i.pathname}${i.search}${i.hash}`;
 }
@@ -2343,26 +2337,26 @@ function Ce(e, t) {
 }
 const ue = "ring-view-dialog", Le = 12e3;
 let K;
-function Pn(e) {
+function Ln(e) {
   K = e;
 }
-function Mn(e) {
+function Pn(e) {
   K === e && (K = void 0);
 }
 function xe(e) {
-  return K?.minimizedFor(e) ? K : Rn(e) ?? $n(e);
+  return K?.minimizedFor(e) ? K : Sn(e) ?? En(e);
 }
-function In(e) {
+function Mn(e) {
   return !e.restored || !K?.isOpenFor(e) ? !1 : (K.adoptRestoredDialog(e), !0);
 }
 function Pe(e, t) {
-  if (In(t)) return;
+  if (Mn(t)) return;
   const i = Ti(it());
   Ce(i), e.dispatchEvent(
     new CustomEvent("show-dialog", {
       detail: {
         dialogTag: ue,
-        dialogImport: () => Promise.resolve().then(() => To),
+        dialogImport: () => Promise.resolve().then(() => Ao),
         dialogParams: { ...t, returnUrl: i },
         addHistory: !0
       },
@@ -2371,31 +2365,31 @@ function Pe(e, t) {
     })
   );
 }
-const Dn = 9e3, Vn = "http://ring-view.invalid", jt = /* @__PURE__ */ new WeakMap();
+const In = 9e3, Dn = "http://ring-view.invalid", jt = /* @__PURE__ */ new WeakMap();
 function rt(e, t, i, r) {
   const n = t?.attributes.entity_picture, o = typeof n == "string" && n.length > 0 ? e.hassUrl(n) : e.hassUrl(`/api/camera_proxy/${encodeURIComponent(i)}`);
   if (!r) return o;
   const s = o.includes("?") ? "&" : "?";
   return `${o}${s}ring_view_media=${encodeURIComponent(r)}`;
 }
-function Hn(e, t) {
+function Vn(e, t) {
   if (!e || !t || e === t) return !1;
   const i = Wt(e), r = Wt(t);
   return i !== void 0 && i === r;
 }
 function Wt(e) {
   try {
-    const t = new URL(e, Vn);
+    const t = new URL(e, Dn);
     return !t.pathname.includes("/api/camera_proxy/") || !t.searchParams.has("token") ? void 0 : (t.searchParams.delete("token"), t.href);
   } catch {
     return;
   }
 }
-async function zn(e, t, i, r) {
+async function Hn(e, t, i, r) {
   const n = await Si(e, t), o = n.includes("?") ? "&" : "?";
   return `${n}${o}width=${nt(i)}&height=${nt(r)}`;
 }
-async function On(e, t, i) {
+async function zn(e, t, i) {
   const r = await Si(e, t), n = r.includes("?") ? "&" : "?";
   return `${r}${n}width=${nt(i)}`;
 }
@@ -2416,7 +2410,7 @@ async function Si(e, t) {
     return e.hassUrl(s.path);
   });
   i.set(t, {
-    expiresAt: r + Dn,
+    expiresAt: r + In,
     promise: o
   });
   try {
@@ -2432,7 +2426,7 @@ function Kt(e) {
     </svg>
   `;
 }
-function qn(e, t) {
+function On(e, t) {
   return a(
     t,
     e === "live" ? "common.live" : "common.last_recording"
@@ -2542,7 +2536,7 @@ const Ri = D`
   @media (forced-colors: active) {
     .media-badge { border: 1px solid CanvasText; }
   }
-`, Un = D`
+`, qn = D`
   :host {
     --ring-view-focus-color: rgba(255, 255, 255, 0.92);
     display: block;
@@ -2704,7 +2698,7 @@ const Ri = D`
       display: none;
     }
   }
-`, Fn = D`
+`, Un = D`
   ${Ri}
 
   :host([inline]) .dialog[inert] {
@@ -4525,7 +4519,7 @@ const Ri = D`
     .viewer-header .mode-button:focus-visible { outline: 3px solid Highlight; }
     .viewer-header .mode-button[aria-selected="true"]::before { background: Highlight; }
   }
-`, Nn = D`
+`, Fn = D`
   :host {
     display: block;
     min-width: 0;
@@ -4542,9 +4536,9 @@ const Ri = D`
     gap: 8px;
     margin: 0 0 12px;
   }
-`, Bn = "ring-view:mode:";
+`, Nn = "ring-view:mode:";
 function $i(e) {
-  return `${Bn}${e.recording_entity}|${e.live_entity}`;
+  return `${Nn}${e.recording_entity}|${e.live_entity}`;
 }
 function Ae(e) {
   if (!e.remember_last_mode) return e.default_mode;
@@ -4555,7 +4549,7 @@ function Ae(e) {
     return e.default_mode;
   }
 }
-function jn(e, t) {
+function Bn(e, t) {
   if (e.remember_last_mode)
     try {
       window.localStorage.setItem($i(e), t);
@@ -4584,7 +4578,7 @@ const V = vt(class extends mt {
     return O;
   }
 });
-const Wn = {}, Kn = (e, t = Wn) => e._$AH = t;
+const jn = {}, Wn = (e, t = jn) => e._$AH = t;
 const ee = vt(class extends mt {
   constructor() {
     super(...arguments), this.key = d;
@@ -4593,9 +4587,9 @@ const ee = vt(class extends mt {
     return this.key = e, t;
   }
   update(e, [t, i]) {
-    return t !== this.key && (Kn(e), this.key = t), i;
+    return t !== this.key && (Wn(e), this.key = t), i;
   }
-}), Gn = "ring-view-media-aspect-ratio", Qn = 1e-3;
+}), Kn = "ring-view-media-aspect-ratio", Gn = 1e-3;
 function Gt(e, t) {
   if (!(!Number.isFinite(e) || !Number.isFinite(t) || e <= 0 || t <= 0))
     return e / t;
@@ -4604,26 +4598,26 @@ function G(e) {
   return e instanceof HTMLVideoElement ? Gt(e.videoWidth, e.videoHeight) : Gt(e.naturalWidth, e.naturalHeight);
 }
 function fe(e, t) {
-  return e === void 0 || t === void 0 ? e === t : Math.abs(e - t) <= Qn * Math.max(e, t);
+  return e === void 0 || t === void 0 ? e === t : Math.abs(e - t) <= Gn * Math.max(e, t);
 }
 function xt(e, t) {
-  return new CustomEvent(Gn, {
+  return new CustomEvent(Kn, {
     detail: { aspectRatio: e, mediaKind: t },
     bubbles: !0,
     composed: !0
   });
 }
-var Zn = Object.defineProperty, Yn = Object.getOwnPropertyDescriptor, S = (e, t, i, r) => {
-  for (var n = r > 1 ? void 0 : r ? Yn(t, i) : t, o = e.length - 1, s; o >= 0; o--)
+var Qn = Object.defineProperty, Zn = Object.getOwnPropertyDescriptor, S = (e, t, i, r) => {
+  for (var n = r > 1 ? void 0 : r ? Zn(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (n = (r ? s(t, i, n) : s(n)) || n);
-  return r && n && Zn(t, i, n), n;
+  return r && n && Qn(t, i, n), n;
 };
 const Qt = () => /\b(?:HeadlessChrome|Chrome|Chromium)\//.test(navigator.userAgent), Ci = D`
   mask-image:
     radial-gradient(circle at 50% calc(50% - 12px), transparent 37px, black 38px),
     linear-gradient(transparent calc(100% - 64px), black calc(100% - 64px));
-`, Zt = ["emptied", "pause", "play", "loadeddata", "playing", "resize", "error"], te = "ha-camera-stream", Jn = 8e3, Yt = "ring-view-native-layout", Jt = "ring-view-webrtc-reconnect";
-async function Xn(e, t) {
+`, Zt = ["emptied", "pause", "play", "loadeddata", "playing", "resize", "error"], te = "ha-camera-stream", Yn = 8e3, Yt = "ring-view-native-layout", Jt = "ring-view-webrtc-reconnect";
+async function Jn(e, t) {
   if (customElements.get(e)) return !0;
   let i;
   try {
@@ -4645,7 +4639,7 @@ async function At() {
     await (await window.loadCardHelpers?.())?.importMoreInfoControl?.("camera");
   } catch {
   }
-  return Xn(te, Jn);
+  return Jn(te, Yn);
 }
 let A = class extends M {
   constructor() {
@@ -5172,14 +5166,14 @@ S([
 A = S([
   ne("ring-view-native-camera-adapter")
 ], A);
-const eo = (e) => e ?? d;
-var to = Object.defineProperty, io = Object.getOwnPropertyDescriptor, E = (e, t, i, r) => {
-  for (var n = r > 1 ? void 0 : r ? io(t, i) : t, o = e.length - 1, s; o >= 0; o--)
+const Xn = (e) => e ?? d;
+var eo = Object.defineProperty, to = Object.getOwnPropertyDescriptor, E = (e, t, i, r) => {
+  for (var n = r > 1 ? void 0 : r ? to(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (n = (r ? s(t, i, n) : s(n)) || n);
-  return r && n && to(t, i, n), n;
+  return r && n && eo(t, i, n), n;
 };
-const ro = 3e3;
-function no(e, t) {
+const io = 3e3;
+function ro(e, t) {
   if (t instanceof DOMException) {
     if (t.name === "NotAllowedError") return a(e, "talkback.permission_denied");
     if (t.name === "NotFoundError") return a(e, "talkback.no_microphone");
@@ -5230,7 +5224,7 @@ let T = class extends M {
             i() || this.localStream !== n || (this.cancelActivePress(), this.localStream = void 0, this.microphoneState = "failed", this.showStatusMessage(a(this.hass, "talkback.microphone_ended"), "error"));
           }), await this.audioSender.replaceTrack(o), i() ? (n.getTracks().forEach((s) => s.stop()), !1) : (this.localStream?.getTracks().forEach((s) => s.stop()), this.localStream = n, this.microphoneState = "ready", this.showStatusMessage(""), !0);
         } catch (o) {
-          return n?.getTracks().forEach((s) => s.stop()), i() || (this.microphoneState = "failed", this.showStatusMessage(no(this.hass, o), "error")), !1;
+          return n?.getTracks().forEach((s) => s.stop()), i() || (this.microphoneState = "failed", this.showStatusMessage(ro(this.hass, o), "error")), !1;
         }
       })();
       this.microphoneRequest = r;
@@ -5323,7 +5317,7 @@ let T = class extends M {
         autoplay
         playsinline
         controls
-        poster=${eo(this.poster)}
+        poster=${Xn(this.poster)}
         .muted=${this.actualMuted}
         @loadedmetadata=${this.handleVideoDimensions}
         @resize=${this.handleVideoDimensions}
@@ -5539,7 +5533,7 @@ let T = class extends M {
       })
     ), e && (this.statusMessageTimeout = window.setTimeout(() => {
       this.statusMessageTimeout = void 0, this.showStatusMessage("");
-    }, ro));
+    }, io));
   }
   dispatchTalkbackState() {
     const e = {
@@ -5774,7 +5768,7 @@ E([
 T = E([
   ne("ring-view-ring-webrtc-player")
 ], T);
-async function oo(e, t) {
+async function no(e, t) {
   if (!customElements.get("ha-camera-stream") && !await At() || typeof customElements.get("ha-camera-stream")?.prototype.toggleMicrophone != "function") return !1;
   const n = await e.callWS({ type: "camera/capabilities", entity_id: t });
   return n?.two_way_audio === !0 && Array.isArray(n.frontend_stream_types) && n.frontend_stream_types.includes("web_rtc");
@@ -5782,13 +5776,13 @@ async function oo(e, t) {
 function Li(e, t, i) {
   return i !== "home_assistant" && xi(e, t);
 }
-async function so(e, t, i) {
+async function oo(e, t, i) {
   const r = Li(e, t, i) ? "ring_view" : "none";
   if (i === "ring_view") return r;
   let n;
   try {
     return await Promise.race([
-      oo(e, t),
+      no(e, t),
       new Promise((s) => {
         n = window.setTimeout(() => s(!1), 2500);
       })
@@ -5886,7 +5880,7 @@ const ei = [
   "emptied",
   "error"
 ];
-class ao {
+class so {
   constructor(t, i, r, n) {
     this.changed = t, this.onEnter = i, this.onLeave = r, this.onFailure = n, this.entered = !1, this.available = !1, this.waiting = !1, this.refresh = () => {
       const o = this.source?.video, s = !!(o?.isConnected && !o.error && !o.disablePictureInPicture && document.pictureInPictureEnabled && typeof document.exitPictureInPicture == "function" && typeof o.requestPictureInPicture == "function" && (this.source?.mjpeg || o.readyState >= 1 && o.videoWidth > 0)), c = !!(!s && o?.isConnected && !o.error && !o.disablePictureInPicture && !o.readyState && typeof o.requestPictureInPicture == "function" && ot());
@@ -5943,7 +5937,7 @@ class ao {
     const r = i.video, n = this.operation = {};
     this.changed();
     try {
-      const o = t && !i.park && !i.mjpeg ? En(r) : void 0;
+      const o = t && !i.park && !i.mjpeg ? Rn(r) : void 0;
       if (this.dashboard)
         this.dashboard.close();
       else if (this.active)
@@ -5958,7 +5952,7 @@ class ao {
           return;
         }
         try {
-          this.dashboard = new Cn(s, r, () => {
+          this.dashboard = new $n(s, r, () => {
             this.dashboard = void 0, this.leave();
           }), this.enter();
         } catch (c) {
@@ -5983,11 +5977,11 @@ class ao {
     }
   }
 }
-const ti = /* @__PURE__ */ new Set(["unknown", "unavailable"]), co = 12e3;
+const ti = /* @__PURE__ */ new Set(["unknown", "unavailable"]), ao = 12e3;
 function Pi(e, t, i, r = Date.now()) {
   if (!i || ti.has(i.state)) return !1;
   if (!t || ti.has(t.state))
-    return lo(e, i, r);
+    return co(e, i, r);
   if (e.startsWith("binary_sensor.")) {
     if (t.state === "off" && i.state === "on") return !0;
     if (t.state !== "on" || i.state !== "on") return !1;
@@ -6002,13 +5996,13 @@ function Pi(e, t, i, r = Date.now()) {
   const n = $(t.state), o = $(i.state);
   return o === void 0 ? !1 : n === void 0 ? st(o, r) : o > n;
 }
-function lo(e, t, i) {
+function co(e, t, i) {
   return e.startsWith("binary_sensor.") ? t.state !== "on" ? !1 : st(at(t), i) : e.startsWith("event.") && (t.attributes.event_type === void 0 || t.attributes.event_type === "ring") && st($(t.state), i);
 }
 function st(e, t) {
   if (e === void 0) return !1;
   const i = t - e;
-  return i >= -5e3 && i <= co;
+  return i >= -5e3 && i <= ao;
 }
 function at(e) {
   const t = [
@@ -6020,7 +6014,7 @@ function at(e) {
 function ii(e) {
   return e.attributes.lastDingTime !== void 0 || e.attributes.lastDing !== void 0;
 }
-class ho {
+class lo {
   constructor() {
     this.generation = 0;
   }
@@ -6044,19 +6038,19 @@ class ho {
     this.clearTimeout(), this.generation += 1;
   }
 }
-var uo = Object.defineProperty, po = Object.getOwnPropertyDescriptor, f = (e, t, i, r) => {
-  for (var n = r > 1 ? void 0 : r ? po(t, i) : t, o = e.length - 1, s; o >= 0; o--)
+var ho = Object.defineProperty, uo = Object.getOwnPropertyDescriptor, f = (e, t, i, r) => {
+  for (var n = r > 1 ? void 0 : r ? uo(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (n = (r ? s(t, i, n) : s(n)) || n);
-  return r && n && uo(t, i, n), n;
+  return r && n && ho(t, i, n), n;
 };
-const vo = 20, mo = 2500, go = 1600, fo = 2e3, bo = 3e3, _o = 2e3, wo = 3e3, yo = 15e3, ko = 7e4, xo = 1250;
-function Ao(e) {
+const po = 20, vo = 2500, mo = 1600, go = 2e3, fo = 3e3, bo = 2e3, _o = 3e3, wo = 15e3, yo = 7e4, ko = 1250;
+function xo(e) {
   const t = e instanceof Error ? e.message.toLowerCase() : String(e).toLowerCase();
   return /timeout|timed out/.test(t) ? "snapshot.timeout" : /unauthorized|forbidden|permission denied/.test(t) ? "snapshot.permission_failed" : /cannot write|can't write|no access to path|read-only|readonly/.test(t) ? "snapshot.write_failed" : /connection|websocket|service api unavailable/.test(t) ? "snapshot.connection_failed" : /no image|could not provide|not supported|snapshot unavailable/.test(t) ? "snapshot.camera_failed" : /refresh control unavailable/.test(t) ? "snapshot.refresh_unavailable" : "snapshot.failed";
 }
 let g = class extends M {
   constructor() {
-    super(...arguments), this.open = !1, this.inline = !1, this.minimized = !1, this.managedPicture = !1, this.ringing = !1, this.mode = "last_recording", this.nativeViewer = !1, this.nativeControlsHidden = !1, this.visitorHovered = !1, this.waitingForCamera = !1, this.nativeRestarting = !1, this.liveDisconnected = !1, this.mediaStatus = "idle", this.session = 0, this.suspended = !1, this.recordingMuted = !1, this.recordingStarted = !0, this.liveMuted = !0, this.recordingVideoFailed = !1, this.recordingPreparationActive = !1, this.retryCount = 0, this.statusAnnouncement = "", this.activeTalkback = "none", this.talkbackReady = !1, this.talkbackRequesting = !1, this.talkbackTalking = !1, this.doorActionStatus = "idle", this.snapshotActionStatus = "idle", this.feedbackBySource = {}, this.inlineStarted = !0, this.menuOpen = !1, this.lifecycle = new ho(), this.recordingPlayback = /* @__PURE__ */ new WeakSet(), this.automaticLiveRetry = !0, this.pageUnloading = !1, this.doorKeyboardPressed = !1, this.doorActionToken = 0, this.snapshotActionToken = 0, this.recordingRefreshAttempted = !1, this.recordingTranscodeFallbackAttempted = !1, this.recordingRefreshToken = 0, this.inlineVisible = !1, this.inlineActive = !1, this.pip = new ao(
+    super(...arguments), this.open = !1, this.inline = !1, this.minimized = !1, this.managedPicture = !1, this.ringing = !1, this.mode = "last_recording", this.nativeViewer = !1, this.nativeControlsHidden = !1, this.visitorHovered = !1, this.waitingForCamera = !1, this.nativeRestarting = !1, this.liveDisconnected = !1, this.mediaStatus = "idle", this.session = 0, this.suspended = !1, this.recordingMuted = !1, this.recordingStarted = !0, this.liveMuted = !0, this.recordingVideoFailed = !1, this.recordingPreparationActive = !1, this.retryCount = 0, this.statusAnnouncement = "", this.activeTalkback = "none", this.talkbackReady = !1, this.talkbackRequesting = !1, this.talkbackTalking = !1, this.doorActionStatus = "idle", this.snapshotActionStatus = "idle", this.feedbackBySource = {}, this.inlineStarted = !0, this.menuOpen = !1, this.lifecycle = new lo(), this.recordingPlayback = /* @__PURE__ */ new WeakSet(), this.automaticLiveRetry = !0, this.pageUnloading = !1, this.doorKeyboardPressed = !1, this.doorActionToken = 0, this.snapshotActionToken = 0, this.recordingRefreshAttempted = !1, this.recordingTranscodeFallbackAttempted = !1, this.recordingRefreshToken = 0, this.inlineVisible = !1, this.inlineActive = !1, this.pip = new so(
       () => this.requestUpdate(),
       () => {
         this.cancelDoorHold(), this.cancelTalkPress(), this.renderRoot.querySelector("ring-view-ring-webrtc-player")?.releaseMicrophone(), this.clearViewerFeedback("pip"), this.minimizeForPicture();
@@ -6122,8 +6116,8 @@ let g = class extends M {
       try {
         if (e.connection?.connected === !1 || !e.callService)
           throw new Error("Home Assistant service API unavailable");
-        const n = an(e, i);
-        if (cn(e, i) && !n)
+        const n = sn(e, i);
+        if (dn(e, i) && !n)
           throw new Error("Ring-MQTT snapshot refresh control unavailable");
         if (n) {
           const o = this.waitForSnapshotUpdate(
@@ -6153,7 +6147,7 @@ let g = class extends M {
           { entity_id: i }
         ), this.finishSnapshot(r);
       } catch (n) {
-        this.finishSnapshot(r, Ao(n));
+        this.finishSnapshot(r, xo(n));
       }
     }, this.handleVisitorHover = (e) => {
       this.nativeViewer && e.pointerType === "mouse" && (this.visitorHovered = e.type === "pointerenter");
@@ -6365,7 +6359,7 @@ let g = class extends M {
         this.adoptRestoredDialog(e), this.syncUrl();
         return;
       }
-      this.open && this.finishClose(!1, !1), this.inline = !1, this.config = e.config, this.resetAutoAspectRatio(), this.opener = e.opener, this.returnUrl = e.returnUrl ?? Ti(it()), this.mode = e.mode, this.liveMuted = e.restored && this.mode === "live" ? !0 : this.config.live_muted, this.recordingStarted = this.mode === "live" || this.config.autoplay_recording, this.resetMediaAttempt(), this.automaticLiveRetry = !e.restored, this.pageUnloading = !1, this.suspended = !1, this.statusAnnouncement = "", this.resetVisitorActions(), this.resetSnapshotAction(), this.lastDoorbellEntity = this.config.doorbell_entity ? this.hass.states[this.config.doorbell_entity] : void 0, this.setRingingUntil(e.ringingUntil), this.open = !0, Pn(this), this.syncUrl(), this.attachGlobalListeners(), e.restored && this.mode === "live" ? this.prepareAutomaticLiveResume() : this.startMedia(), this.updateComplete.then(() => this.focusInitialControl());
+      this.open && this.finishClose(!1, !1), this.inline = !1, this.config = e.config, this.resetAutoAspectRatio(), this.opener = e.opener, this.returnUrl = e.returnUrl ?? Ti(it()), this.mode = e.mode, this.liveMuted = e.restored && this.mode === "live" ? !0 : this.config.live_muted, this.recordingStarted = this.mode === "live" || this.config.autoplay_recording, this.resetMediaAttempt(), this.automaticLiveRetry = !e.restored, this.pageUnloading = !1, this.suspended = !1, this.statusAnnouncement = "", this.resetVisitorActions(), this.resetSnapshotAction(), this.lastDoorbellEntity = this.config.doorbell_entity ? this.hass.states[this.config.doorbell_entity] : void 0, this.setRingingUntil(e.ringingUntil), this.open = !0, Ln(this), this.syncUrl(), this.attachGlobalListeners(), e.restored && this.mode === "live" ? this.prepareAutomaticLiveResume() : this.startMedia(), this.updateComplete.then(() => this.focusInitialControl());
     }
   }
   showInline(e) {
@@ -6752,14 +6746,14 @@ let g = class extends M {
     `;
   }
   snapshotEntityId() {
-    return this.hass && this.config ? sn(this.hass, this.config) : void 0;
+    return this.hass && this.config ? on(this.hass, this.config) : void 0;
   }
   finishSnapshot(e, t) {
     if (e !== this.snapshotActionToken || !this.open) return;
     const i = a(this.hass, t ?? "snapshot.saved");
     this.snapshotActionStatus = t ? "error" : "success", this.snapshotFeedbackMessage = i, this.setViewerFeedback("snapshot", i, t ? "error" : "status"), this.snapshotFeedbackTimer = window.setTimeout(() => {
       e === this.snapshotActionToken && (this.snapshotFeedbackTimer = void 0, this.clearSnapshotFeedback());
-    }, t ? wo : _o);
+    }, t ? _o : bo);
   }
   clearSnapshotFeedback() {
     this.snapshotFeedbackTimer !== void 0 && (window.clearTimeout(this.snapshotFeedbackTimer), this.snapshotFeedbackTimer = void 0), this.snapshotFeedbackMessage = void 0, this.clearViewerFeedback("snapshot"), ["success", "error"].includes(this.snapshotActionStatus) && (this.snapshotActionStatus = "idle");
@@ -6771,7 +6765,7 @@ let g = class extends M {
     return this.finishPendingSnapshotUpdate("cancelled"), new Promise((i) => {
       const r = window.setTimeout(() => {
         this.finishPendingSnapshotUpdate("timeout");
-      }, yo);
+      }, wo);
       this.pendingSnapshotUpdate = { entityId: e, baseline: t, timer: r, resolve: i };
     });
   }
@@ -6954,7 +6948,7 @@ let g = class extends M {
   beginDoorHold() {
     this.doorHoldTimer !== void 0 || this.doorActionDisabled() || (this.clearDoorFeedback(), this.doorActionStatus = "holding", this.doorHoldTimer = window.setTimeout(() => {
       this.doorHoldTimer = void 0, this.doorPointerId = void 0, this.doorKeyboardPressed = !1, this.executeDoorAction();
-    }, go));
+    }, mo));
   }
   cancelDoorHold() {
     this.doorHoldTimer !== void 0 && (window.clearTimeout(this.doorHoldTimer), this.doorHoldTimer = void 0), this.doorPointerId = void 0, this.doorKeyboardPressed = !1, this.doorActionStatus === "holding" && (this.doorActionStatus = "idle");
@@ -6976,7 +6970,7 @@ let g = class extends M {
       );
       this.doorActionStatus = "success", this.setViewerFeedback("door", n, "status"), this.doorFeedbackTimer = window.setTimeout(() => {
         r === this.doorActionToken && (this.doorFeedbackTimer = void 0, this.clearViewerFeedback("door"), this.doorActionStatus = "idle");
-      }, fo);
+      }, go);
     } catch {
       if (r !== this.doorActionToken || !this.open) return;
       const n = a(
@@ -6985,7 +6979,7 @@ let g = class extends M {
       );
       this.doorActionStatus = "error", this.setViewerFeedback("door", n, "error"), this.doorFeedbackTimer = window.setTimeout(() => {
         r === this.doorActionToken && (this.doorFeedbackTimer = void 0, this.clearViewerFeedback("door"), this.doorActionStatus = "idle");
-      }, bo);
+      }, fo);
     }
   }
   clearDoorFeedback() {
@@ -7257,7 +7251,7 @@ let g = class extends M {
         this.inline && !this.inlineStarted && (this.inlineStarted = !0, this.recordingStarted = !0, this.resetMediaAttempt(), this.startMedia());
         return;
       }
-      this.resetVisitorActions(), this.resetSnapshotAction(), this.clearAutomaticLiveRecovery(), this.lifecycle.dispose(), this.releaseInlineLive(), this.automaticLiveRetry = !0, this.resetAutoAspectRatio(this.autoAspectRatio ?? (this.inline ? void 0 : 16 / 9)), this.mode = e, jn(this.config, e), this.liveMuted = this.inline ? this.config.dashboard_live_muted : this.config.live_muted, this.inlineStarted = !0, this.recordingStarted = this.inline ? !0 : e === "live" || this.config.autoplay_recording, this.resetMediaAttempt(), this.statusAnnouncement = a(
+      this.resetVisitorActions(), this.resetSnapshotAction(), this.clearAutomaticLiveRecovery(), this.lifecycle.dispose(), this.releaseInlineLive(), this.automaticLiveRetry = !0, this.resetAutoAspectRatio(this.autoAspectRatio ?? (this.inline ? void 0 : 16 / 9)), this.mode = e, Bn(this.config, e), this.liveMuted = this.inline ? this.config.dashboard_live_muted : this.config.live_muted, this.inlineStarted = !0, this.recordingStarted = this.inline ? !0 : e === "live" || this.config.autoplay_recording, this.resetMediaAttempt(), this.statusAnnouncement = a(
         this.hass,
         e === "live" ? "viewer.mode_selected_live" : "viewer.mode_selected_recording"
       ), this.syncUrl(), this.startMedia();
@@ -7304,12 +7298,12 @@ let g = class extends M {
       }
       this.recordingPreparationActive = !1, this.recordingFailureDetail = void 0, this.mediaStatus = "pending", this.session = this.lifecycle.next(), this.talkbackReason = void 0, this.talkbackReady = !1, this.talkbackTalking = !1, this.talkbackRequesting = !1, this.mode === "live" && this.config?.two_way_audio && this.hass ? (this.activeTalkback = "detecting", this.selectTalkback(this.session, this.config, this.hass)) : this.activeTalkback = "none", this.lifecycle.scheduleTimeout(
         () => this.failMedia(),
-        vo * 1e3
+        po * 1e3
       );
     }
   }
   async selectTalkback(e, t, i) {
-    const r = await so(i, t.live_entity, t.talkback_provider);
+    const r = await oo(i, t.live_entity, t.talkback_provider);
     if (!(!this.open || this.lifecycle.current() !== e || this.config !== t || this.mode !== "live" || this.suspended) && (this.activeTalkback = r, r === "none" && t.talkback_provider !== "auto")) {
       const n = t.talkback_provider === "home_assistant" ? "talkback.native_unavailable" : "warning.talkback_unsupported";
       this.setViewerFeedback("session", a(this.hass, n), "status");
@@ -7381,7 +7375,7 @@ let g = class extends M {
       !v || v.entityId !== r || (v.settleTimer = window.setTimeout(() => {
         const b = this.hass?.states[r];
         s === this.recordingRefreshToken && Z(b) && se(b) === c && this.finishPendingRecordingUpdate("unchanged");
-      }, xo));
+      }, ko));
     }).catch(() => {
       s === this.recordingRefreshToken && this.open && this.finishPendingRecordingUpdate("failed");
     });
@@ -7402,7 +7396,7 @@ let g = class extends M {
     return this.finishPendingRecordingUpdate("cancelled"), new Promise((i) => {
       const r = window.setTimeout(() => {
         this.finishPendingRecordingUpdate("timeout");
-      }, ko);
+      }, yo);
       this.pendingRecordingUpdate = { entityId: e, baseline: t, timer: r, resolve: i };
     });
   }
@@ -7477,7 +7471,7 @@ let g = class extends M {
       return;
     }
     if (this.automaticLiveRetry && this.mode === "live" && this.retryCount < 1) {
-      this.retryCount += 1, this.scheduleLiveReconnect(mo);
+      this.retryCount += 1, this.scheduleLiveReconnect(vo);
       return;
     }
     this.lifecycle.dispose(), this.releaseInlineLive(), this.session = this.lifecycle.current(), this.mediaStatus = "error", this.statusAnnouncement = this.mode === "live" ? a(this.hass, "viewer.live_failed") : a(this.hass, "viewer.recording_unavailable");
@@ -7556,7 +7550,7 @@ let g = class extends M {
   }
   syncUrl() {
     if (this.inline || this.minimized || !this.open || !this.config || !this.returnUrl) return;
-    const e = Ln(this.returnUrl, {
+    const e = Cn(this.returnUrl, {
       liveEntity: this.config.live_entity,
       recordingEntity: this.config.recording_entity,
       mode: this.mode,
@@ -7569,7 +7563,7 @@ let g = class extends M {
     const i = this.inline;
     this.clearLiveConfirmation(), this.minimized && (t = !1), this.open = !1, this.setMinimized(!1), this.pip.reset(), this.clearAutomaticLiveRecovery();
     const r = this.opener, n = this.returnUrl, o = this.config;
-    this.renderRoot.querySelector("ring-view-ring-webrtc-player")?.stopTalking(), this.lifecycle.dispose(), this.releaseInlineLive(), this.session = this.lifecycle.current(), this.mediaStatus = "idle", Mn(this), this.suspended = !1, this.resetMediaAttempt(), this.automaticLiveRetry = !0, this.recordingStarted = !0, this.statusAnnouncement = "", this.resetVisitorActions(), this.resetSnapshotAction(), this.setRingingUntil(), this.lastDoorbellEntity = void 0, this.detachGlobalListeners(), t && document.fullscreenElement && document.exitFullscreen().catch(() => {
+    this.renderRoot.querySelector("ring-view-ring-webrtc-player")?.stopTalking(), this.lifecycle.dispose(), this.releaseInlineLive(), this.session = this.lifecycle.current(), this.mediaStatus = "idle", Pn(this), this.suspended = !1, this.resetMediaAttempt(), this.automaticLiveRetry = !0, this.recordingStarted = !0, this.statusAnnouncement = "", this.resetVisitorActions(), this.resetSnapshotAction(), this.setRingingUntil(), this.lastDoorbellEntity = void 0, this.detachGlobalListeners(), t && document.fullscreenElement && document.exitFullscreen().catch(() => {
     }), t && n && o && he(le(), o) && Ce(n, null), i || this.dispatchEvent(
       new CustomEvent("viewer-closed", { bubbles: !0, composed: !0 })
     ), t && this.notifyDialogClosed(), this.config = void 0, this.returnUrl = void 0, this.inlineStarted = !0, e && r?.isConnected && r.focus(), this.opener = void 0;
@@ -7602,7 +7596,7 @@ let g = class extends M {
     !this.inline || !this.open || this.mode !== "live" || (this.resetVisitorActions(), this.clearAutomaticLiveRecovery(), this.lifecycle.dispose(), this.releaseInlineLive(), this.session = this.lifecycle.current(), this.automaticLiveRetry = !1, this.mediaStatus = "awaiting-resume", this.statusAnnouncement = a(this.hass, "viewer.resume_live"));
   }
 };
-g.styles = Fn;
+g.styles = Un;
 f([
   _({ attribute: !1 })
 ], g.prototype, "hass", 2);
@@ -7723,18 +7717,18 @@ f([
 g = f([
   ne(ue)
 ], g);
-const Te = /* @__PURE__ */ new Map(), To = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const Te = /* @__PURE__ */ new Map(), Ao = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   get RingViewDialog() {
     return g;
   }
 }, Symbol.toStringTag, { value: "Module" }));
-var So = Object.defineProperty, Ro = Object.getOwnPropertyDescriptor, C = (e, t, i, r) => {
-  for (var n = r > 1 ? void 0 : r ? Ro(t, i) : t, o = e.length - 1, s; o >= 0; o--)
+var To = Object.defineProperty, So = Object.getOwnPropertyDescriptor, C = (e, t, i, r) => {
+  for (var n = r > 1 ? void 0 : r ? So(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (n = (r ? s(t, i, n) : s(n)) || n);
-  return r && n && So(t, i, n), n;
+  return r && n && To(t, i, n), n;
 };
-const Eo = 1e4, $o = 640, Co = 16 / 9, ri = 16, Lo = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
+const Ro = 1e4, Eo = 640, $o = 16 / 9, ri = 16, Co = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
   vr
 )}`;
 let R = class extends M {
@@ -7781,7 +7775,7 @@ let R = class extends M {
     };
   }
   static async getConfigElement() {
-    return await Promise.resolve().then(() => Ho), document.createElement("ring-view-editor");
+    return await Promise.resolve().then(() => Vo), document.createElement("ring-view-editor");
   }
   static getStubConfig(e) {
     const t = Object.keys(e?.states ?? {}).filter((c) => c.startsWith("camera.")), i = t.find(
@@ -7792,7 +7786,7 @@ let R = class extends M {
       (c) => e ? ce(e, c) : !1
     ), o = r ?? n ?? t.find(
       (c) => c !== i && (Number(e?.states[c]?.attributes.supported_features ?? 0) & 2) === 0
-    ) ?? t.find((c) => c !== i) ?? t[0] ?? "camera.latest_recording", s = e && o === n ? dn(e, o) : void 0;
+    ) ?? t.find((c) => c !== i) ?? t[0] ?? "camera.latest_recording", s = e && o === n ? an(e, o) : void 0;
     return {
       type: bt,
       recording_entity: o,
@@ -7834,19 +7828,16 @@ let R = class extends M {
     if (!e.has("hass") || !this.hass || !this.config) return !1;
     const t = e.get("hass");
     if (!t) return !0;
-    if (this.config.preview_source === "newest") {
-      if (t.config?.version !== this.hass.config?.version) return !0;
-      if (this.config.last_activity_entity) {
-        const i = ge(this.hass, this.config.recording_entity);
-        if (ge(t, this.config.recording_entity) !== i || i && t.states[i] !== this.hass.states[i])
-          return !0;
-      }
+    if (this.config.preview_source === "newest" && this.config.last_activity_entity) {
+      const i = ge(this.hass, this.config.recording_entity);
+      if (ge(t, this.config.recording_entity) !== i || i && t.states[i] !== this.hass.states[i])
+        return !0;
     }
     return t.language !== this.hass.language || t.locale?.language !== this.hass.locale?.language || t.states[this.config.recording_entity] !== this.hass.states[this.config.recording_entity] || t.states[this.config.live_entity] !== this.hass.states[this.config.live_entity] || this.config.snapshot_entity !== void 0 && t.states[this.config.snapshot_entity] !== this.hass.states[this.config.snapshot_entity] || t.entities !== this.hass.entities || B(t, Ee(t, this.config) ?? "") !== B(this.hass, Ee(this.hass, this.config) ?? "") || this.config.doorbell_entity !== void 0 && t.states[this.config.doorbell_entity] !== this.hass.states[this.config.doorbell_entity] || this.config.door_entity !== void 0 && t.states[this.config.door_entity] !== this.hass.states[this.config.door_entity] || this.config.door_contact_entity !== void 0 && t.states[this.config.door_contact_entity] !== this.hass.states[this.config.door_contact_entity];
   }
   willUpdate(e) {
     if (!this.hass || !this.config || (this.observePreviewMedia(), e.has("hass") && this.detectDoorbellEvent(e.get("hass")), this.isInCardPicker())) return;
-    const t = this.previewEntityId(), i = rt(this.hass, this.hass.states[t], t), r = t !== this.activePreviewEntityId, n = i !== this.lastFallbackPoster, o = !r && Hn(this.lastFallbackPoster, i);
+    const t = this.previewEntityId(), i = rt(this.hass, this.hass.states[t], t), r = t !== this.activePreviewEntityId, n = i !== this.lastFallbackPoster, o = !r && Vn(this.lastFallbackPoster, i);
     (r || n) && (this.activePreviewEntityId = t, this.lastFallbackPoster = i, this.lastPoster = i, this.lastPreviewSize = void 0, this.previewRequestId += 1, this.previewFailed = !1, o || (this.autoAspectRatio = void 0));
   }
   updated(e) {
@@ -7888,7 +7879,7 @@ let R = class extends M {
       `;
     const y = !o, x = Ee(this.hass, this.config), ye = x ? B(this.hass, x) : void 0, Q = ye === void 0 ? void 0 : wi(this.hass, ye, Date.now(), !!(x && ft(this.hass, x))), ke = y ? a(this.hass, "card.open_viewer", {
       name: i,
-      mode: qn(r, this.hass)
+      mode: On(r, this.hass)
     }) : a(this.hass, "card.preview_alt", { name: i }), U = Q ? `${ke}. ${Q.accessible}.` : ke;
     return h`
       <ha-card class=${o ? "safe-preview" : d}>
@@ -7908,7 +7899,7 @@ let R = class extends M {
           ${!c && !this.previewFailed ? h`
                 <img
                   data-entity-id=${e}
-                  src=${n ? Lo : this.lastPoster ?? ""}
+                  src=${n ? Co : this.lastPoster ?? ""}
                   alt=${a(this.hass, "card.preview_alt", { name: i })}
                   @load=${this.handlePreviewLoad}
                   @error=${this.handlePreviewError}
@@ -7941,7 +7932,7 @@ let R = class extends M {
     `;
   }
   previewEntityId() {
-    return tn(
+    return en(
       this.hass,
       this.config,
       Ae(this.config),
@@ -7950,7 +7941,7 @@ let R = class extends M {
     );
   }
   observePreviewMedia() {
-    this.recordingTime = Xr(this.hass, this.config, this.recordingTime);
+    this.recordingTime = Jr(this.hass, this.config, this.recordingTime);
     const e = this.hass?.states[this.config.recording_entity], t = w(e) ? void 0 : Yr(e), i = ze(
       this.config.snapshot_entity ? this.hass?.states[this.config.snapshot_entity] : void 0
     );
@@ -8042,7 +8033,7 @@ let R = class extends M {
       if (e) {
         this.refreshPreview(!0), this.previewRefreshTimer = window.setInterval(() => {
           this.refreshPreview(!0);
-        }, Eo);
+        }, Ro);
         return;
       }
       this.stopPreviewRefreshTimer(), this.previewRequestId += 1;
@@ -8055,13 +8046,13 @@ let R = class extends M {
     if (this.isInCardPicker() || !this.previewVisible || !this.hass || !this.config) return;
     const t = this.renderRoot.querySelector(".preview");
     if (!t) return;
-    const i = Math.max(1, window.devicePixelRatio || 1), r = t.clientWidth || t.getBoundingClientRect().width, n = r > 0 ? r : $o, o = t.clientHeight || t.getBoundingClientRect().height, s = tt(this.config.aspect_ratio) ?? Co, c = o > 0 ? o : n / s, l = Math.ceil(n * i), p = Math.ceil(c * i);
+    const i = Math.max(1, window.devicePixelRatio || 1), r = t.clientWidth || t.getBoundingClientRect().width, n = r > 0 ? r : Eo, o = t.clientHeight || t.getBoundingClientRect().height, s = tt(this.config.aspect_ratio) ?? $o, c = o > 0 ? o : n / s, l = Math.ceil(n * i), p = Math.ceil(c * i);
     if (!e && this.lastPreviewSize && Math.abs(l - this.lastPreviewSize.width) < ri && Math.abs(p - this.lastPreviewSize.height) < ri)
       return;
     this.lastPreviewSize = { width: l, height: p };
     const u = this.previewEntityId(), v = this.hass, b = ++this.previewRequestId;
     try {
-      const y = this.config.aspect_ratio === "auto" ? await On(v, u, l) : await zn(v, u, l, p);
+      const y = this.config.aspect_ratio === "auto" ? await zn(v, u, l) : await Hn(v, u, l, p);
       if (b !== this.previewRequestId || !this.isConnected || !this.previewVisible || this.previewEntityId() !== u)
         return;
       this.lastPoster = y, this.previewFailed = !1;
@@ -8083,7 +8074,7 @@ let R = class extends M {
     return !1;
   }
 };
-R.styles = Un;
+R.styles = qn;
 C([
   _({ attribute: !1 })
 ], R.prototype, "hass", 2);
@@ -8127,7 +8118,7 @@ R = C([
 window.customCards = window.customCards || [];
 window.customCards.some((e) => e.type === Xe) || window.customCards.push({
   type: Xe,
-  name: un,
+  name: hn,
   description: a(void 0, "card.description"),
   preview: !0,
   getEntitySuggestion: (e, t) => {
@@ -8144,12 +8135,12 @@ window.customCards.some((e) => e.type === Xe) || window.customCards.push({
     } : null;
   }
 });
-var Po = Object.defineProperty, Mo = Object.getOwnPropertyDescriptor, we = (e, t, i, r) => {
-  for (var n = r > 1 ? void 0 : r ? Mo(t, i) : t, o = e.length - 1, s; o >= 0; o--)
+var Lo = Object.defineProperty, Po = Object.getOwnPropertyDescriptor, we = (e, t, i, r) => {
+  for (var n = r > 1 ? void 0 : r ? Po(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (n = (r ? s(t, i, n) : s(n)) || n);
-  return r && n && Po(t, i, n), n;
+  return r && n && Lo(t, i, n), n;
 };
-function Io(e, t) {
+function Mo(e, t) {
   const i = [
     {
       name: "dashboard_behavior",
@@ -8514,7 +8505,7 @@ function Io(e, t) {
     }
   ];
 }
-const Do = {
+const Io = {
   recording_entity: "editor.recording_entity",
   recording_selection: "editor.recording_selection",
   live_entity: "editor.live_entity",
@@ -8554,7 +8545,7 @@ const Do = {
   preview_fallback: "editor.preview_fallback",
   aspect_ratio: "editor.aspect_ratio",
   fit_mode: "editor.fit_mode"
-}, Vo = {
+}, Do = {
   recording_entity: "editor.helper_recording_entity",
   recording_selection: "editor.helper_recording_selection",
   live_entity: "editor.helper_live_entity",
@@ -8586,7 +8577,7 @@ const Do = {
 let q = class extends M {
   constructor() {
     super(...arguments), this.nativeChecked = !1, this.nativeAvailable = !1, this.computeLabel = (e) => {
-      const t = Do[e.name];
+      const t = Io[e.name];
       if (!t) return;
       const i = a(this.hass, t);
       if (e.required || ![
@@ -8605,10 +8596,10 @@ let q = class extends M {
       return `${i} (${r})`;
     }, this.computeHelper = (e) => {
       if (e.name === "snapshot_directory" && this.config) {
-        const i = on(this.config.snapshot_directory);
+        const i = nn(this.config.snapshot_directory);
         return i === "public" ? a(this.hass, "editor.helper_snapshot_directory_public") : i === "custom" ? a(this.hass, "editor.helper_snapshot_directory_custom") : void 0;
       }
-      const t = Vo[e.name];
+      const t = Do[e.name];
       return t ? a(this.hass, t) : void 0;
     }, this.valueChanged = (e) => {
       if (!this.config) return;
@@ -8668,7 +8659,7 @@ let q = class extends M {
       <ha-form
         .hass=${this.hass}
         .data=${this.config}
-        .schema=${Io(this.hass, this.config)}
+        .schema=${Mo(this.hass, this.config)}
         .computeLabel=${this.computeLabel}
         .computeHelper=${this.computeHelper}
         @value-changed=${this.valueChanged}
@@ -8676,7 +8667,7 @@ let q = class extends M {
     `;
   }
 };
-q.styles = Nn;
+q.styles = Fn;
 we([
   _({ attribute: !1 })
 ], q.prototype, "hass", 2);
@@ -8692,7 +8683,7 @@ we([
 q = we([
   ne("ring-view-editor")
 ], q);
-const Ho = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const Vo = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   get RingViewEditor() {
     return q;

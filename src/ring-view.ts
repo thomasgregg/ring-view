@@ -260,14 +260,11 @@ export class RingView extends LitElement {
     const previous = changed.get("hass") as HomeAssistant | undefined;
     if (!previous) return true;
     // A custom activity timestamp watches a different entity from the preview.
-    if (this.config.preview_source === "newest") {
-      if (previous.config?.version !== this.hass.config?.version) return true;
-      if (this.config.last_activity_entity) {
-        const current = recordingTimestampSensor(this.hass, this.config.recording_entity);
-        const prior = recordingTimestampSensor(previous, this.config.recording_entity);
-        if (prior !== current || (current && previous.states[current] !== this.hass.states[current])) {
-          return true;
-        }
+    if (this.config.preview_source === "newest" && this.config.last_activity_entity) {
+      const current = recordingTimestampSensor(this.hass, this.config.recording_entity);
+      const prior = recordingTimestampSensor(previous, this.config.recording_entity);
+      if (prior !== current || (current && previous.states[current] !== this.hass.states[current])) {
+        return true;
       }
     }
     return (

@@ -311,7 +311,7 @@ test("allows editing the expanded name independently of dashboard visibility", a
     },
     label: "Last activity timestamp (optional)",
     helper:
-      "Leave empty to automatically use the enabled official Ring Last recording sensor on the recording camera’s device (Home Assistant 2026.10+). Select a source to override this. Recording sensors show recording age; timestamp, event, helper and Ring-MQTT Ding/motion sources show activity time. Shows time at the top left, below the camera name when visible.",
+      "Leave empty to automatically use the enabled official Ring Last recording sensor on the recording camera’s device. Select a source to override this. Recording sensors show recording age; timestamp, event, helper and Ring-MQTT Ding/motion sources show activity time. Shows time at the top left, below the camera name when visible.",
   });
 });
 

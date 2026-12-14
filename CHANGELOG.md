@@ -2,6 +2,11 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## Unreleased
+
+- Ring View and its doorbell notification blueprint now require Home Assistant Core 2026.12.3 or later. Update Core before updating either component.
+- The Newest snapshot or recording preview uses the official Ring recording timestamp when available, including on newer Core beta releases.
+
 ## [0.16.0-beta.21] - 2026-12-14
 
 - Moving the pointer between dashboard controls no longer brightens the entire camera preview. Individual buttons still highlight on hover, and the preview still responds when pressed.

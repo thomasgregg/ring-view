@@ -11,9 +11,8 @@ const older = "2026-09-06T12:00:00Z";
 const newer = "2026-09-06T12:02:00Z";
 const middle = Date.parse("2026-09-06T12:01:00Z") / 1000;
 
-function fixture(time?: string, version = "2026.12.3"): HomeAssistant {
+function fixture(time?: string): HomeAssistant {
   return {
-    config: { version },
     entities: {
       [rec]: { entity_id: rec, platform: "ring", device_id: "entry" },
       [sensor]: {
@@ -109,18 +108,17 @@ describe("newest dashboard preview", () => {
     expect(card.selected()).toBe(snap);
   });
 
-  it("uses the sensor on newer Core versions and honors the fallback on a tie", async () => {
-    const card = await mount(fixture(older, "2027.1.0"));
+  it("honors the configured fallback when recording and snapshot times match", async () => {
+    const card = await mount(fixture(older));
     expect(card.selected()).toBe(snap);
     await card.update(snap, { timestamp: Date.parse(older) / 1000 });
     expect(card.selected()).toBe(rec);
   });
 
-  it.each(["2026.12.2", "2026.10.1", "unknown", "2026.12.3b0"])(
-    "does not assume camera and sensor agreement on %s", async (version) => {
-      expect((await mount(fixture(older, version))).selected()).toBe(rec);
-    },
-  );
+  it("uses the matching sensor on newer Core betas without parsing release strings", async () => {
+    const hass = { ...fixture(older), config: { version: "2027.1.0b1", state: "RUNNING" } };
+    expect((await mount(hass)).selected()).toBe(snap);
+  });
 
   it("prefers an explicit capture time and ignores invalid or unrelated sensors", async () => {
     const direct = fixture(older);

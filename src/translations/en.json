@@ -79,7 +79,7 @@
   "editor.helper_autoplay_recording": "Turn off to wait for a tap on the camera image before loading the recording.",
   "editor.helper_recording_muted": "Leave off to start with sound. Browser autoplay rules may still require a tap.",
   "editor.helper_live_muted": "Leave off to start with sound. Browser autoplay rules may still require a tap.",
-  "editor.helper_two_way_audio": "Automatic uses Home Assistant when the Live camera supports native talkback. Ring View provides push-to-talk for official Ring Live cameras on older installations.",
+  "editor.helper_two_way_audio": "Automatic uses Home Assistant when the Live camera supports native talkback. Otherwise, Ring View provides push-to-talk for official Ring Live cameras.",
   "editor.helper_doorbell_entity": "Choose an official Ring doorbell event or a Ring-MQTT binary Ding sensor. Shows an incoming-ring alert without starting or replacing the camera stream.",
   "editor.helper_door_entity": "Choose a Home Assistant lock to add a door action. Leave empty to disable door access.",
   "editor.helper_door_contact_entity": "Shows the physical door state: closed, open, or unknown. An open door changes the action to a non-interactive Door open status.",
@@ -88,7 +88,7 @@
   "editor.helper_door_hold_to_activate": "Release before the 1.6-second hold completes to cancel. Turning this off makes a single tap operate the door.",
   "editor.helper_door_control_location": "Choose where the door action appears. Fullscreen only is safer for shared dashboards.",
   "editor.helper_show_name": "Show the camera name on the dashboard. The expanded header always shows it.",
-  "editor.helper_last_activity_entity": "Leave empty to automatically use the enabled official Ring Last recording sensor on the recording camera’s device (Home Assistant 2026.10+). Select a source to override this. Recording sensors show recording age; timestamp, event, helper and Ring-MQTT Ding/motion sources show activity time. Shows time at the top left, below the camera name when visible.",
+  "editor.helper_last_activity_entity": "Leave empty to automatically use the enabled official Ring Last recording sensor on the recording camera’s device. Select a source to override this. Recording sensors show recording age; timestamp, event, helper and Ring-MQTT Ding/motion sources show activity time. Shows time at the top left, below the camera name when visible.",
   "editor.helper_show_action_button_labels": "Turn off to show icon-only Talk and door buttons in both the dashboard card and fullscreen viewer. Accessible names and status remain available.",
   "editor.helper_show_pip_button": "Open live video or recordings in a floating window from the card or fullscreen viewer on supported browsers.",
   "editor.helper_preview_source": "Always uses a still image and never mounts a live stream on the dashboard.",
@@ -251,5 +251,5 @@
   "door.open_failed": "Couldn’t open the door.",
   "recording_time.accessible": "Recorded {time}",
   "recording_time.title": "Recorded: {time}",
-  "editor.enable_recording_timestamp": "Enable the Ring Last recording sensor in Settings → Devices & services → Entities to show recording age automatically. Available in Home Assistant 2026.10 and newer."
+  "editor.enable_recording_timestamp": "Enable the Ring Last recording sensor in Settings → Devices & services → Entities to show recording age automatically."
 }

@@ -1,4 +1,5 @@
 """Execute the actual blueprint wait template; requires Jinja2 and PyYAML."""
+import json
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,6 +31,13 @@ class States:
         return self.preview
     def __call__(self, key):
         return self.age
+
+class CompatibilityTests(unittest.TestCase):
+    def test_minimum_core_version(self):
+        manifest = json.loads((Path(__file__).parents[1] / "hacs.json").read_text())
+        self.assertEqual(manifest["homeassistant"], "2026.12.3")
+        self.assertEqual(BLUEPRINT["blueprint"]["homeassistant"]["min_version"], manifest["homeassistant"])
+
 
 class RecordingFreshnessTests(unittest.TestCase):
     def render(self, age, event_id='new', sensor='sensor.age'):

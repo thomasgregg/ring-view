@@ -57,13 +57,6 @@ export interface RecordingTime {
   timestamp: number;
 }
 
-function supportsReadyRecordingSelection(version?: string): boolean {
-  const match = /^(\d{4})\.(\d{1,2})\.(\d+)$/.exec(version ?? "");
-  if (!match) return false;
-  const year = Number(match[1]);
-  return year > 2026 || (year === 2026 && Number(match[2]) === 12 && Number(match[3]) >= 3);
-}
-
 /** Ring's camera and timestamp sensor share a ready-event selector in Core #195890.
  * They can still arrive in separate state updates. Keep the previous pair until
  * both advance, without treating a sensor update alone as a new recording.
@@ -76,7 +69,6 @@ export function previewRecordingTime(
   if (
     config.preview_source !== "newest" || !config.snapshot_entity
     || !config.recording_entity.startsWith("camera.")
-    || !supportsReadyRecordingSelection(hass.config?.version)
   ) return undefined;
   const camera = hass.states[config.recording_entity];
   const marker = recordingEventMarker(camera);

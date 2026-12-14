@@ -115,7 +115,7 @@ It closes if playback does not resume within 30 seconds.
 
 ## Listen and Hold to talk
 
-To check native audio on an official Ring camera, turn on **Settings → System → Labs → Two-way audio** in HA 2026.12 or newer. Open the **Live view** camera’s built-in more-info dialog and look for **Start talking**. Close that dialog, select **Home Assistant** under the Ring View card’s **Talkback provider**, and open Live over HTTPS. A successful hold now confirms the native path. With **Automatic**, the same button can also use Ring View’s own player. [Open Labs](https://my.home-assistant.io/redirect/labs/) · [Card setup and provider choices](configuration.md#talkback-provider)
+To check native audio on an official Ring camera, turn on **Settings → System → Labs → Two-way audio** in Home Assistant. Open the **Live view** camera’s built-in more-info dialog and look for **Start talking**. Close that dialog, select **Home Assistant** under the Ring View card’s **Talkback provider**, and open Live over HTTPS. A successful hold now confirms the native path. With **Automatic**, the same button can also use Ring View’s own player. [Open Labs](https://my.home-assistant.io/redirect/labs/) · [Card setup and provider choices](configuration.md#talkback-provider)
 
 Live starts without requesting the microphone. Hold **Talk** and start speaking when
 the button lights up and the slash disappears from the microphone. On the dashboard,
@@ -159,7 +159,6 @@ If video is connected but iOS blocks playback, Play/Resume starts the existing
 stream instead of opening another camera session. **Low Power Mode can require
 this manual tap**. Turning it off resolved that case in our iPhone testing,
 but browser autoplay policy can still require interaction in other conditions.
-The temporary backend patch does not bypass this restriction.
 
 ## Connection failures
 
@@ -172,7 +171,7 @@ Persistent camera failures keep Retry and alternative playback actions in the ce
 | What you see | What to check |
 | --- | --- |
 | Play/Resume over an otherwise connected stream | Browser autoplay policy; on iPhone, check Low Power Mode. Tap once to start playback. For recordings, enable the matching **Start … muted** setting if automatic start matters more than initial sound. |
-| Reconnecting, followed by Retry/error | Check Home Assistant connectivity and Ring Live availability. Repeated failures after session teardown can match the [known backend defect](backend-patch.md). |
+| Reconnecting, followed by Retry/error | Check Home Assistant connectivity and Ring Live availability. If you previously installed the [WebRTC backend patch](backend-patch.md), check whether your Core version already includes the upstream fix. |
 | Live plays but the Talk button is missing | Check **Enable two-way audio** and the **Live camera** entity. With Automatic, an unsupported one-way feed has no Talk button. For official Ring, select its **Live view** camera. |
 | Talk is visible but disabled | Wait for Live to connect and check the button’s status. Native audio needs active WebRTC, HTTPS in this card, and microphone permission. Reopen Live after changing settings. |
 | Snapshot button is missing | Enable **Snapshots → Show snapshot button** and select Live. Last recording hides this button. Passive cards open the viewer. |

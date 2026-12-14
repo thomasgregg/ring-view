@@ -79,7 +79,7 @@
   "editor.helper_autoplay_recording": "Désactivez cette option pour attendre un appui sur l’image de la caméra avant de charger l’enregistrement.",
   "editor.helper_recording_muted": "Laissez cette option désactivée pour démarrer avec le son. Le navigateur peut tout de même exiger un appui pour lancer la lecture.",
   "editor.helper_live_muted": "Laissez cette option désactivée pour démarrer avec le son. Le navigateur peut tout de même exiger un appui pour lancer la lecture.",
-  "editor.helper_two_way_audio": "En mode automatique, Home Assistant gère l’audio bidirectionnel si la caméra en direct le prend en charge nativement. Sur les anciennes installations, Ring View permet de parler par appui prolongé avec les caméras en direct de l’intégration officielle Ring.",
+  "editor.helper_two_way_audio": "En mode automatique, Home Assistant gère l’audio bidirectionnel si la caméra en direct le prend en charge nativement. Sinon, Ring View permet de parler par appui prolongé avec les caméras en direct de l’intégration officielle Ring.",
   "editor.helper_doorbell_entity": "Choisissez un événement de sonnette de l’intégration officielle Ring ou un capteur binaire de sonnerie Ring-MQTT (Ding). Une alerte s’affiche lorsque quelqu’un sonne, sans démarrer ni remplacer le flux vidéo.",
   "editor.helper_door_entity": "Choisissez une serrure Home Assistant pour ajouter une commande de porte. Laissez ce champ vide pour désactiver l’accès à la porte.",
   "editor.helper_door_contact_entity": "Indique si la porte est fermée, ouverte ou dans un état inconnu. Si elle est ouverte, la mention « Porte ouverte » remplace la commande.",
@@ -88,7 +88,7 @@
   "editor.helper_door_hold_to_activate": "Relâchez avant 1,6 seconde pour annuler. Si vous désactivez cette option, un seul appui suffit pour actionner la porte.",
   "editor.helper_door_control_location": "Choisissez où afficher la commande de porte. Sur un tableau de bord partagé, il est plus sûr de la réserver au plein écran.",
   "editor.helper_show_name": "Afficher le nom sur le tableau de bord. Il reste visible dans la vue agrandie.",
-  "editor.helper_last_activity_entity": "Laissez ce champ vide pour utiliser le capteur « Dernier enregistrement » de l’intégration officielle Ring s’il est activé sur l’appareil de la caméra d’enregistrement (Home Assistant 2026.10 ou version ultérieure). Vous pouvez aussi choisir une autre source. Un capteur d’enregistrement indique le temps écoulé depuis l’enregistrement. Les autres sources (horodatage, événement, entrée ou capteur de sonnerie ou de mouvement Ring-MQTT) indiquent le temps écoulé depuis la dernière activité. Cette information apparaît en haut à gauche, sous le nom de la caméra s’il est visible.",
+  "editor.helper_last_activity_entity": "Laissez ce champ vide pour utiliser le capteur « Dernier enregistrement » de l’intégration officielle Ring s’il est activé sur l’appareil de la caméra d’enregistrement. Vous pouvez aussi choisir une autre source. Un capteur d’enregistrement indique le temps écoulé depuis l’enregistrement. Les autres sources (horodatage, événement, entrée ou capteur de sonnerie ou de mouvement Ring-MQTT) indiquent le temps écoulé depuis la dernière activité. Cette information apparaît en haut à gauche, sous le nom de la caméra s’il est visible.",
   "editor.helper_show_action_button_labels": "Désactivez cette option pour afficher uniquement les icônes du micro et de la porte sur la carte et en plein écran. Les lecteurs d’écran ont toujours accès aux libellés et à l’état des commandes.",
   "editor.helper_show_pip_button": "Sur les navigateurs compatibles, ouvrez le direct ou les enregistrements dans une fenêtre flottante depuis la carte ou en plein écran.",
   "editor.helper_preview_source": "Affiche toujours une image fixe sans lancer de flux en direct sur le tableau de bord.",
@@ -251,5 +251,5 @@
   "door.open_failed": "Impossible d’ouvrir la porte.",
   "recording_time.accessible": "Enregistrement effectué {time}",
   "recording_time.title": "Date de l’enregistrement : {time}",
-  "editor.enable_recording_timestamp": "Activez le capteur Ring « Dernier enregistrement » dans Paramètres → Appareils et services → Entités pour afficher automatiquement le temps écoulé depuis l’enregistrement. Disponible à partir de Home Assistant 2026.10."
+  "editor.enable_recording_timestamp": "Activez le capteur Ring « Dernier enregistrement » dans Paramètres → Appareils et services → Entités pour afficher automatiquement le temps écoulé depuis l’enregistrement."
 }

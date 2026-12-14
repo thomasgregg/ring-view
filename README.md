@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **0.16.0-beta.21** fixes a flash across the camera preview when moving the pointer between dashboard controls. Manual snapshots remain available in **Live** only. [Doorbell alerts](docs/notifications.md#alerts-inside-the-card) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **The next beta requires Home Assistant Core 2026.12.3 or later.** If you use an earlier Core version, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core. Manual snapshots remain available in **Live** only. [Doorbell alerts](docs/notifications.md#alerts-inside-the-card) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 
@@ -32,7 +32,7 @@ See what happened, check what is happening, save the moment, and answer the door
   - [Save a snapshot](#save-a-snapshot)
   - [Enable native Home Assistant two-way audio](#enable-native-home-assistant-two-way-audio)
   - [Add Talk or door access](#add-talk-or-door-access)
-- [Built-in Ring integration and optional patch](#built-in-ring-integration-or-the-temporary-patch)
+- [Built-in Ring integration and existing patches](#built-in-ring-integration-and-existing-patches)
 - [Doorbell notifications](#make-your-doorbell-do-more)
 - [Guides and support](#guides-and-support)
 
@@ -45,7 +45,7 @@ See what happened, check what is happening, save the moment, and answer the door
 - **Choose a calm or hands-on dashboard.** Keep the lightweight still-image card, or opt into direct Recording, Live, Talk, and door controls for a wall tablet.
 - **Show the freshest view.** Optionally combine the latest recording with a Ring-MQTT snapshot camera for the dashboard preview.
 - **Save a snapshot in Live.** Download a camera still or save it to Home Assistant.
-- **See how old the recording is.** Automatically show recording age with the enabled official Ring Last recording sensor on Home Assistant 2026.10+. You can instead select an activity timestamp, event, date-and-time helper, or Ring-MQTT Ding/motion source.
+- **See how old the recording is.** Automatically show recording age with the enabled official Ring Last recording sensor. You can instead select an activity timestamp, event, date-and-time helper, or Ring-MQTT Ding/motion source.
 - **Know when someone rings.** A new Ding shows an amber bell for 12 seconds. Select **Open live view** to answer while watching a recording.
 - **Take the doorbell beyond the dashboard.** The included notification blueprint works with official Ring and Ring-MQTT, sends a phone alert, then adds a fresh camera preview when it is ready.
 - **Make it yours without YAML.** Choose cameras, opening behavior, layout, and doorbell features in the visual editor.
@@ -126,12 +126,10 @@ For example, you can add just the Snapshot camera and keep the official
 
 ### 24/7 recording and event playback
 
-Start with the official **Last recording** camera. On older versions of Core,
-a recent Live View event with no video can hide a ready recording. Home
-Assistant [merged the fix](https://github.com/home-assistant/core/pull/195890)
-and [targeted Core 2026.12.3](https://github.com/home-assistant/core/milestone/847).
-With the fix, the camera and timestamp sensor both select the newest event
-marked ready in the history Ring supplies.
+Use the official **Last recording** camera. Ring View relies on the
+[Core fix for ready recordings](https://github.com/home-assistant/core/pull/195890)
+so the camera and timestamp sensor select the newest ready event even when
+a more recent Live session has no video.
 
 Ring may still omit a clip or its playback link. Check the camera in Home
 Assistant first. For manual browsing, Ring-MQTT **Event Select** offers
@@ -139,7 +137,7 @@ available event clips by category. Use the Ring app for the continuous timeline.
 
 ## Get started
 
-Ring View requires **Home Assistant 2026.7 or newer**. For a new setup, add
+Ring View requires **Home Assistant Core 2026.12.3 or later**. For a new setup, add
 the official [Ring integration](https://www.home-assistant.io/integrations/ring/)
 and sign in there. Ring View uses your existing Home Assistant entities
 without a separate Ring login. [Ring-MQTT is optional](#when-to-add-ring-mqtt).
@@ -157,7 +155,7 @@ The card requires both fields, even if you only plan to watch Live.
 
 [![Open Ring View in the Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=thomasgregg&repository=ring-view&category=plugin)
 
-Ring View is included in the default Home Assistant Marketplace catalog. On Home Assistant 2026.11 or newer, existing HACS installations migrate to the Marketplace automatically. On earlier supported versions, find Ring View in HACS.
+Find Ring View in **Settings → Marketplace** in Home Assistant.
 
 1. Use the button above or search for **Ring View** under **Settings → Marketplace**, then select **Install**.
 2. Refresh Home Assistant.
@@ -271,13 +269,13 @@ Enable **Snapshots → Show snapshot button** and select **Live** on the interac
 
 ### Enable native Home Assistant two-way audio
 
-Ring View can use Home Assistant’s own two-way audio on a compatible Live camera. For the official Ring integration, you need **Home Assistant 2026.12 or newer** and a device that supports talking in the Ring app.
+Ring View can use Home Assistant’s own two-way audio on a compatible Live camera. For the official Ring integration, you need a device that supports talking in the Ring app.
 
 1. While two-way audio is a Labs preview, open **Settings → System → Labs** in Home Assistant and turn on **Two-way audio**. [Open Labs](https://my.home-assistant.io/redirect/labs/)
 2. Edit the Ring View card. Under **Live camera**, select the official Ring **Live view** entity. Expand **Fullscreen viewer**, turn on **Enable two-way audio**, leave **Talkback provider** on **Automatic**, and save.
 3. Open or reopen **Live** over HTTPS. Press and hold **Talk** and allow microphone access if prompted. Start speaking when the button lights up and the slash disappears from the microphone. Release to stop. If granting permission interrupted the hold, press again.
 
-**What Automatic does.** Each time Live starts, the card checks the selected camera and the Home Assistant player. If they support native two-way audio over WebRTC, Home Assistant handles the microphone. If that check fails on an official Ring Live camera, including with Labs off or on HA 2026.7–2026.11, the card uses Ring View’s own player. A one-way Ring-MQTT RTSP feed continues with video and incoming audio where available.
+**What Automatic does.** Each time Live starts, the card checks the selected camera and the Home Assistant player. If they support native two-way audio over WebRTC, Home Assistant handles the microphone. If that check fails on an official Ring Live camera, including with Labs off, the card uses Ring View’s own player. A one-way Ring-MQTT RTSP feed continues with video and incoming audio where available.
 
 **How to verify native audio.** Both providers show the same Talk button. To test native audio specifically, select **Home Assistant** as the provider and reopen Live. Return to **Automatic** afterward if you want fallback. [Provider settings](docs/configuration.md#talkback-provider) · [Home Assistant’s Ring two-way audio guide](https://www.home-assistant.io/integrations/ring/#two-way-audio)
 
@@ -305,18 +303,14 @@ default.
 
 [Door states and safety options](docs/door-access.md) · [All settings and examples](docs/configuration.md) · [Talkback help](docs/playback-and-troubleshooting.md)
 
-## Built-in Ring integration or the temporary patch?
+## Built-in Ring integration and existing patches
 
-**Ring View works with Home Assistant's built-in Ring integration.** The separate [Ring WebRTC Backend Patch](https://github.com/thomasgregg/ring-webrtc-backend-patch) is optional; it does not unlock features or provide Ring credentials.
+Use the built-in Ring integration. If you already use the temporary Ring
+WebRTC Backend Patch, check the Ring library bundled with your Core release
+before removing it. The [upstream fix](https://github.com/python-ring-doorbell/python-ring-doorbell/pull/534)
+is included in the [0.11.1 library update](https://github.com/home-assistant/core/pull/198014).
 
-| Setup | What changes |
-| --- | --- |
-| Built-in Ring integration only | Recording, Live, and supported talkback work through your existing Ring entities. A known backend teardown defect can affect later Live connections after a session closes. |
-| Built-in Ring + optional backend patch | The same cameras and features, with a narrowly scoped workaround for that teardown defect on the supported Ring library version. The patch runs alongside Ring; it does not replace it. |
-
-The [upstream fix](https://github.com/python-ring-doorbell/python-ring-doorbell/pull/534) has been merged. Home Assistant Core 2026.12.2 still uses the affected library, so the patch remains an optional workaround. The patch cannot change iPhone autoplay rules or resolve network problems.
-
-[When to use it, upstream tracking, and how to remove it safely](docs/backend-patch.md)
+[Check the installed version and retire the patch](docs/backend-patch.md)
 
 ## Make your doorbell do more
 
@@ -361,7 +355,7 @@ additional automations—not actions the included blueprint runs automatically.
 - [Configuration, visual editor, manual snapshots, layouts, and previews](docs/configuration.md)
 - [Door-access design, states, and configuration](docs/door-access.md)
 - [Playback, talkback, iPhone rotation, and troubleshooting](docs/playback-and-troubleshooting.md)
-- [Optional temporary backend patch](docs/backend-patch.md)
+- [Existing backend patch and removal](docs/backend-patch.md)
 - [Doorbell notifications and automation blueprint](docs/notifications.md)
 - [Official Ring realtime-listener analysis (Home Assistant 2026.9.2)](docs/ring-listener-reliability-analysis.md)
 - [Security, privacy, and accessibility](docs/privacy-and-accessibility.md)
