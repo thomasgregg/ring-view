@@ -512,7 +512,7 @@ test("native inline PiP keeps the original WebRTC video through navigation and r
   await expect(host).toHaveCount(0);
 });
 
-test("expanded recording PiP stays in the header, outside the snapshot menu on compact screens", async ({ page }) => {
+test("expanded recording PiP stays in the header, without a snapshot button on compact screens", async ({ page }) => {
   await page.goto("/demo/?delay=0&snapshot_button=1&autoplay=1");
   await page.locator(".preview").click();
   await installVideo(page);
@@ -523,13 +523,9 @@ test("expanded recording PiP stays in the header, outside the snapshot menu on c
   await expect(dialog.locator(".media-frame .pip-action")).toHaveCount(0);
   await expect(dialog.locator(".pip-action")).toHaveCount(1);
   await expect(pip).toHaveClass(/chrome-action/);
-  const box = (await pip.boundingBox())!;
-  const trigger = (await more.boundingBox())!;
-  expect(box.y).toBe(trigger.y);
-  expect(box.x - trigger.x).toBeCloseTo(50, 1);
+  await expect(more).toHaveCount(0);
   await page.setViewportSize({ width: 320, height: 640 });
-  await expect(header.locator("#viewer-menu .pip-action")).toHaveCount(0);
-  await expect(more).toBeVisible();
+  await expect(header.locator("#viewer-menu, .snapshot-camera")).toHaveCount(0);
   await expect(pip).toBeVisible();
   await pip.click();
   await expect(page.getByRole("dialog")).toHaveCount(0);

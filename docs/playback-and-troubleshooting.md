@@ -167,7 +167,7 @@ The upper-left status area shows the stream state and one message about a curren
 
 If WebRTC cannot establish a media connection, the card can retry Live once. During the retry it shows **Reconnecting** and clears the previous attempt’s error. When playback resumes, **Live** describes the new stream. If failures recur, note which camera was open, the time and whether it happened on opening Live or starting Talk.
 
-Persistent camera failures keep Retry and alternative playback actions in the center. A doorbell alert takes priority. The camera menu identifies the image source and offers **Download snapshot** and **Save to Home Assistant**. See [manual snapshots](configuration.md#saving-a-manual-snapshot).
+Persistent camera failures keep Retry and alternative playback actions in the center. A doorbell alert takes priority. In Live, the camera menu identifies the image source and offers **Download snapshot** and **Save to Home Assistant**. See [manual snapshots](configuration.md#saving-a-manual-snapshot).
 
 | What you see | What to check |
 | --- | --- |
@@ -175,8 +175,7 @@ Persistent camera failures keep Retry and alternative playback actions in the ce
 | Reconnecting, followed by Retry/error | Check Home Assistant connectivity and Ring Live availability. Repeated failures after session teardown can match the [known backend defect](backend-patch.md). |
 | Live plays but the Talk button is missing | Check **Enable two-way audio** and the **Live camera** entity. With Automatic, an unsupported one-way feed has no Talk button. For official Ring, select its **Live view** camera. |
 | Talk is visible but disabled | Wait for Live to connect and check the button’s status. Native audio needs active WebRTC, HTTPS in this card, and microphone permission. Reopen Live after changing settings. |
-| Snapshot button is missing | Enable **Snapshots → Show snapshot button** for both modes and views. Passive cards open the viewer. |
-| Recording snapshot unavailable | Start playback, pause after seeking and reopen the camera menu. Browser restrictions can prevent capture. Saving frames also requires an administrator and local Media Source under `/media`. |
+| Snapshot button is missing | Enable **Snapshots → Show snapshot button** and select Live. Last recording hides this button. Passive cards open the viewer. |
 | Snapshot button is disabled | Confirm that the configured device snapshot camera or Live camera is available and that Home Assistant is connected. |
 | Snapshot cannot be saved | Start with `/media/ring-view`. For Home Assistant Container, mount `/media`. Custom folders may need `allowlist_external_dirs`. The editor can validate the path format, but only Home Assistant can test server write access. |
 | Snapshot works with Ring-MQTT but not the official Live camera | Keep the Ring-MQTT camera configured as `snapshot_entity`. Ring View prefers it automatically. The official fallback can save only the still image exposed by that entity, not pixels from the active WebRTC player, so it may be unavailable or show the latest recording. |

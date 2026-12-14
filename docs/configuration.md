@@ -43,7 +43,7 @@ For a new card, choose **Recording source** and **Live camera**. Home Assistant 
 | `two_way_audio` | Fullscreen viewer → Enable two-way audio | `false` | `true`, `false` | Enables push-to-talk in Live when a supported provider is available. |
 | `talkback_provider` | Fullscreen viewer → Talkback provider | `auto` | `auto`, `home_assistant`, `ring_view` | Appears when two-way audio is enabled. Automatic prefers native talkback and can fall back to Ring View for official Ring cameras. |
 | `snapshot_entity` | Snapshots → Device snapshot camera | Not set | `camera.*` entity ID | The editor requires a snapshot camera for **Device snapshot** and **Newest snapshot or recording** previews. Also used for Event Select posters and preferred for manual snapshots when available. |
-| `show_snapshot_button` | Snapshots → Show snapshot button | `false` | `true`, `false` | Shows the camera menu on the interactive dashboard and in the expanded viewer for both modes. |
+| `show_snapshot_button` | Snapshots → Show snapshot button | `false` | `true`, `false` | Shows the camera menu in Live on the interactive dashboard and in the expanded viewer. |
 | `snapshot_directory` | Snapshots → Save folder | `/media/ring-view` | Absolute directory path | Appears when **Show snapshot button** is on. Choose a directory Home Assistant can write to. |
 | `doorbell_entity` | Doorbell features → Doorbell entity | Not set | `event.*` or `binary_sensor.*` entity ID | Shows a 12-second alert for an official Ding event or a Ring-MQTT Ding press, including repeated presses with a newer Ding timestamp. |
 | `door_entity` | Door access → Door lock | Not set | `lock.*` entity ID | Enables door access for the selected Home Assistant lock. |
@@ -188,17 +188,9 @@ configuration warning instead.
 
 ## Saving a manual snapshot
 
-Enable **Snapshots → Show snapshot button**. The camera icon opens the same menu in both views. If you previously used the expanded download with this setting off, turn it on to restore access. A passive card opens the viewer.
+Enable **Snapshots → Show snapshot button**. Select **Live** to open the camera menu in either view. The camera icon is hidden in **Last recording**. If you previously used the expanded download with this setting off, turn it on to restore access. A passive card opens the viewer.
 
 **Download snapshot** saves an image on your device. **Save to Home Assistant** writes to the configured destination. The thumbnail identifies the source when you open the menu. The image is captured when you choose the action.
-
-### Last recording
-
-Pause on the desired frame, or choose an action during playback. Both use a full-resolution JPEG of the decoded frame. The filename includes the playback offset in milliseconds. If a browser blocks access to the pixels, both actions stay disabled. If you are still loading or seeking, wait for the picture and reopen the menu. Ring View never substitutes a current still.
-
-Saving a frame uploads that JPEG to Home Assistant’s authenticated local Media Source. This requires an administrator and a folder under `/media`. Ring View maps `/media/ring-view` to **My media → ring-view** using the `local` media source. With custom media mounts, verify where `local` points. Other filesystem paths such as `/config/www` are unavailable for frame uploads. Downloading a readable frame does not require the upload permission.
-
-### Live
 
 The download uses the authenticated camera proxy. Saving uses `camera.snapshot`. Ring View selects the camera in this order.
 

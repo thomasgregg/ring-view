@@ -434,9 +434,7 @@ test("offers the two snapshot destinations from the dashboard and expanded camer
 
   await page.locator("ring-view-dialog").getByRole("tab", { name: "Last recording" }).click();
   const viewer = page.getByRole("dialog");
-  await viewer.getByRole("button", { name: "Snapshot options" }).click();
-  await expect(viewer.locator(".snapshot-preview")).toHaveText("Snapshot from recording");
-  await expect(viewer.getByRole("menuitem")).toHaveCount(2);
+  await expect(viewer.locator(".snapshot-camera, #viewer-menu")).toHaveCount(0);
 });
 
 test("keeps viewer-only door access out of the dashboard", async ({
@@ -2259,13 +2257,8 @@ test("recording without a frame blocks both destinations, then Live downloads th
   await page.locator(".preview").click();
   const dialog = page.getByRole("dialog");
   const more = dialog.getByRole("button", { name: "Snapshot options" });
-  await more.click();
+  await expect(dialog.locator(".snapshot-camera, #viewer-menu")).toHaveCount(0);
   const download = dialog.getByRole("menuitem", { name: "Download snapshot", exact: true });
-  await expect(download.locator("small")).toHaveCount(0);
-  await expect(dialog.locator(".snapshot-preview")).toHaveText("Snapshot from recording");
-  await expect(dialog.locator("#viewer-menu button:disabled")).toHaveCount(2);
-  await expect(download).toBeDisabled();
-  await page.keyboard.press("Escape");
   expect(requests).toEqual([]);
   await dialog.getByRole("tab", { name: "Live" }).click();
   await more.click();
@@ -2295,7 +2288,7 @@ test("recording without a frame blocks both destinations, then Live downloads th
 });
 
 for (const inline of [false, true]) {
-  test("downloads the decoded recording frame locally " + (inline ? "inline" : "expanded"), async ({ page }) => {
+  test("keeps snapshots out of paused recording playback " + (inline ? "inline" : "expanded"), async ({ page }) => {
     await page.route("**/pending-recording.mp4", async () => undefined);
     await page.goto("/demo/?snapshot_button=1&recording_video=pending&autoplay=1"
       + (inline ? "&dashboard=interactive&dashboard_start=recording" : ""));
@@ -2314,62 +2307,14 @@ for (const inline of [false, true]) {
       await v.play();
       v.pause();
     });
-    const trigger = card.getByRole("button", { name: "Snapshot options" });
-    await trigger.click();
-    const frame = card.getByRole("menuitem", { name: "Download snapshot" });
-    await expect(frame).toBeEnabled();
-    const download = page.waitForEvent("download");
-    await frame.click();
-    expect((await download).suggestedFilename()).toMatch(/_frame_\d+ms\.jpg$/);
-    await expect(trigger).toBeFocused();
-    await expect(video).toHaveJSProperty("paused",true);
+    await expect(video).toHaveJSProperty("paused", true);
+    await expect(card.locator(".snapshot-camera, #viewer-menu")).toHaveCount(0);
+    await card.getByRole("tab", { name: "Live" }).click();
+    await card.getByRole("button", { name: "Snapshot options" }).click();
+    await expect(card.locator(".snapshot-preview")).toHaveText("Live snapshot");
+    await expect(card.getByRole("menuitem")).toHaveCount(2);
   });
 }
-
-
-// Synthetic red 32x24 WebM. A cross-origin <video> plays without CORS
-// but makes the canvas unreadable. Exercise the browser's real restriction.
-test("blocked recording export disables both actions without offering a current image", async ({ page }) => {
-  const clip = Buffer.from(
-    "GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAJoEU2bdLpNu4tTq4QVSalmU6yBoU27"
-    + "i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggElTbuMU6uEHFO7a1OsggJS7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAA"
-    + "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-    + "AAAVSalmsirXsYMPQkBNgI1MYXZmNjIuMTIuMTAwV0GNTGF2ZjYyLjEyLjEwMESJiECncAAAAAAAFlSua8iuAQAAAAAA"
-    + "AD/XgQFzxYhcyin6MS4ARJyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhDuaygDgkLCBILqBGJqBAlWwhFW5gQESVMNn"
-    + "/HNzoGPAgGfImkWjh0VOQ09ERVJEh41MYXZmNjIuMTIuMTAwc3PWY8CLY8WIXMop+jEuAERnyKFFo4dFTkNPREVSRIeU"
-    + "TGF2YzYyLjI4LjEwMCBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAzLjAwMDAwMDAwMAAfQ7Z1QKbngQCjvoEA"
-    + "AIAQAwCdASogABgAAEcIhYWImYSIAgICdaoD+AP6AghZLpBw/v1u8//kb+PnRv/I4//8Sp7jieP//EaAo7CBA+gA8QEA"
-    + "BRCsABgMUU+Q25RwQ3sA/u1N3/GmPPwPQDvf/1v5L+38l/cB/MPWoACjr4EH0ADRAQAFEKwAGAAqV/QMALXMAP7tTd/x"
-    + "pjz8D0A73/9b+S/t/Jf3AfzD1qAAHFO7a5G7j7OBALeK94EB8YIBpvCBAw==", "base64");
-  await page.route("https://media.example.test/clip.webm", route =>
-    route.fulfill({ contentType: "video/webm", body: clip }));
-  await page.goto("/demo/?snapshot_button=1&recording_muted=1");
-  await page.locator("ring-view").evaluate(element => {
-    const el = element as import("../../src/ring-view").RingView;
-    const hass = el.hass!;
-    const recording = hass.states["camera.latest_recording"]!;
-    recording.attributes.video_url = "https://media.example.test/clip.webm";
-    el.setConfig({ name: "Entrance", show_name: false, show_snapshot_button: true,
-      dashboard_behavior: "interactive", dashboard_start: "last_recording",
-      recording_entity: recording.entity_id, live_entity: "camera.live_view",
-      recording_muted: true, snapshot_entity: "camera.device_snapshot" });
-    el.hass = { ...hass };
-  });
-  for (const inline of [true, false]) {
-    const view = page.getByRole(inline ? "region" : "dialog", { name: inline ? "Camera view" : "Entrance" });
-    const video = view.locator("video.video-fallback");
-    await expect(video).toHaveJSProperty("videoWidth", 32);
-    await video.evaluate(el => (el as HTMLVideoElement).pause());
-    await view.getByRole("button", { name: "Snapshot options" }).click();
-    await expect(view.locator("#viewer-menu button:disabled")).toHaveCount(2);
-    await expect(view.locator(".snapshot-hint")).toContainText("can’t capture frames");
-    await expect(view.locator(".snapshot-preview img, .snapshot-preview canvas")).toHaveCount(0);
-    await expect(view.locator(".status-note")).toHaveCount(0);
-    await expect(video).toHaveJSProperty("paused", true);
-    await page.keyboard.press("Escape");
-    if (inline) await view.getByRole("button", { name: "Open fullscreen camera viewer" }).click();
-  }
-});
 
 test("keeps the snapshot on URL renewal until the recording ID changes", async ({ page }) => {
   await page.goto("/demo/?preview=newest");

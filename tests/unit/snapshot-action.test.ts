@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "../../src/ring-view-dialog";
-import { recordingMediaFolder } from "../../src/utilities/snapshot";
 import { normalizeConfig } from "../../src/config";
 import type { HassEntity, HomeAssistant } from "../../src/types";
 
@@ -309,11 +308,22 @@ describe("snapshot action", () => {
     await Promise.resolve();
   });
 
-  it("shows the same two choices while waiting for a recording frame", async () => {
-    const recording = await mount({ mode: "last_recording" });
-    expect(recording.dialog.shadowRoot?.querySelectorAll("#viewer-menu button:disabled")).toHaveLength(2);
-    recording.dialog.remove();
+  it.each([true, false])("removes the open Live menu when switching to recording (inline %s)", async (inline) => {
+    const { dialog, callService } = await mount({ inline });
+    const root = dialog.shadowRoot!;
+    root.querySelector<HTMLButtonElement>(".snapshot-camera")!.click();
+    await dialog.updateComplete;
+    expect(root.querySelector("#viewer-menu")?.hasAttribute("hidden")).toBe(false);
+    root.querySelector<HTMLButtonElement>("#ring-view-tab-recording")!.click();
+    await dialog.updateComplete;
+    expect(root.querySelector(".snapshot-camera, #viewer-menu, .menu-dismiss")).toBeNull();
+    root.querySelector<HTMLButtonElement>("#ring-view-tab-live")!.click();
+    await dialog.updateComplete;
+    expect(root.querySelector(".snapshot-camera")?.getAttribute("aria-expanded")).toBe("false");
+    expect(callService).not.toHaveBeenCalled();
+  });
 
+  it("only offers snapshots after switching from on-demand recording to Live", async () => {
     const idle = await mount({ inline: true, mode: "last_recording", start: "on_demand" });
     const recordingTab = idle.dialog.shadowRoot?.querySelector(
       "#ring-view-tab-recording",
@@ -325,7 +335,7 @@ describe("snapshot action", () => {
     expect(liveTab?.getAttribute("aria-selected")).toBe("false");
     expect(recordingTab?.getAttribute("aria-label")).toBe("Last recording");
     expect(liveTab?.getAttribute("aria-label")).toBe("Live");
-    expect(idle.dialog.shadowRoot?.querySelectorAll("#viewer-menu button:disabled")).toHaveLength(2);
+    expect(idle.dialog.shadowRoot?.querySelector(".snapshot-camera, #viewer-menu")).toBeNull();
 
     liveTab?.click();
     await idle.dialog.updateComplete;
@@ -377,145 +387,5 @@ describe("viewer downloads", () => {
     await dialog.updateComplete;
     expect(callService).not.toHaveBeenCalled();
     expect(dialog.shadowRoot!.querySelector(".status-note")).toBeNull();
-  });
-});
-
-describe("recording frames", () => {
-  afterEach(() => {
-    document.body.replaceChildren();
-    vi.restoreAllMocks();
-    vi.unstubAllGlobals();
-  });
-
-  async function recording(admin = false) {
-    const { dialog, hass, callService } = await mount({ mode: "last_recording" });
-    const fetchWithAuth = vi.fn();
-    dialog.hass = { ...hass, fetchWithAuth, user: { is_admin: admin } };
-    Object.assign(dialog, { mediaStatus: "ready", recordingStarted: true });
-    await dialog.updateComplete;
-    const root = dialog.shadowRoot!;
-    const video = document.createElement("video");
-    video.className = "video-fallback";
-    Object.defineProperties(video, {
-      readyState: { value: 4 }, videoWidth: { value: 640 }, videoHeight: { value: 360 },
-      currentTime: { value: 3.125 },
-    });
-    root.querySelector(".media-frame")!.append(video);
-    const drawImage = vi.fn();
-    const read = vi.fn();
-    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage, getImageData: read } as unknown as CanvasRenderingContext2D);
-    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
-    root.querySelector<HTMLButtonElement>(".more")!.click();
-    await dialog.updateComplete;
-    expect(read).toHaveBeenCalledOnce();
-    drawImage.mockClear();
-    const frame = root.querySelector<HTMLButtonElement>(".download-action")!;
-    expect(frame.disabled).toBe(false);
-    return { dialog, frame, root, drawImage, video, click, fetchWithAuth, callService, read };
-  }
-
-  it("checks the decoder on each opening and disables both choices for unreadable or seeking frames", async () => {
-    const { dialog, root, video, read, click, fetchWithAuth, callService } = await recording();
-    const reopen = async () => {
-      const trigger = root.querySelector<HTMLButtonElement>(".more")!;
-      trigger.click();
-      await dialog.updateComplete;
-      trigger.click();
-      await dialog.updateComplete;
-    };
-    read.mockImplementationOnce(() => { throw new DOMException("Tainted canvas", "SecurityError"); });
-    await reopen();
-    expect(root.querySelectorAll("#viewer-menu button:disabled")).toHaveLength(2);
-    expect(root.querySelector(".download-action")?.textContent?.trim()).toBe("Download snapshot");
-    expect(root.querySelector(".status-note")).toBeNull();
-    Object.defineProperty(video, "seeking", { configurable: true, value: true });
-    await reopen();
-    expect(root.querySelectorAll("#viewer-menu button:disabled")).toHaveLength(2);
-    Object.defineProperty(video, "seeking", { value: false });
-    await reopen();
-    expect(root.querySelector(".download-action:enabled")).not.toBeNull();
-    expect(click).not.toHaveBeenCalled();
-    expect(fetchWithAuth).not.toHaveBeenCalled();
-    expect(callService).not.toHaveBeenCalled();
-  });
-
-  it("identifies the recording without a duration and explains administrator access", async () => {
-    const { root, fetchWithAuth } = await recording();
-    expect(root.querySelector(".snapshot-preview")?.textContent?.trim()).toBe("Snapshot from recording");
-    expect(root.querySelector(".snapshot-preview canvas")).not.toBeNull();
-    expect(root.querySelector(".snapshot-hint")?.textContent).toContain("administrator");
-    expect(root.querySelector(".snapshot-action:disabled")).not.toBeNull();
-    expect(fetchWithAuth).not.toHaveBeenCalled();
-  });
-
-  it("uploads the clicked JPEG to local media without asking the live camera", async () => {
-    const { root, fetchWithAuth, callService, click, video, drawImage } = await recording(true);
-    fetchWithAuth.mockResolvedValue(new Response(JSON.stringify({media_content_id:"media-source://media_source/local/ring-view/frame.jpg"})));
-    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(cb => cb(new Blob(["jpeg"], {type:"image/jpeg"})));
-    const save = root.querySelector<HTMLButtonElement>(".snapshot-action")!;
-    expect(save.disabled).toBe(false);
-    save.click();
-    save.click();
-    expect(drawImage).toHaveBeenCalledWith(video, 0, 0);
-    await vi.waitFor(() => expect(root.querySelector(".status-note")?.textContent).toContain("Snapshot saved"));
-    expect(fetchWithAuth).toHaveBeenCalledOnce();
-    const [url, init] = fetchWithAuth.mock.calls[0]!;
-    expect(url).toBe("/api/media_source/local_source/upload");
-    expect(init.method).toBe("POST");
-    expect(init.body.get("media_content_id")).toBe("media-source://media_source/local/ring-view");
-    expect(init.body.get("file").name).toMatch(/_frame_3125ms\.jpg$/);
-    expect(init.body.get("file").type).toBe("image/jpeg");
-    expect(click).not.toHaveBeenCalled();
-    expect(callService).not.toHaveBeenCalled();
-  });
-
-  it("rejects a denied media upload without reverting to a camera still", async () => {
-    const { root, fetchWithAuth, callService, click } = await recording(true);
-    fetchWithAuth.mockResolvedValue(new Response("", {status:403}));
-    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(cb => cb(new Blob(["jpeg"], {type:"image/jpeg"})));
-    root.querySelector<HTMLButtonElement>(".snapshot-action")!.click();
-    await vi.waitFor(() => expect(root.querySelector(".status-note[data-tone=error]")).not.toBeNull());
-    expect(fetchWithAuth).toHaveBeenCalledOnce();
-    expect(callService).not.toHaveBeenCalled();
-    expect(click).not.toHaveBeenCalled();
-  });
-
-  it("does not redirect custom or unsafe folders to local media", () => {
-    for (const dir of ["/config/www", "/media-private", "/media/../config", "/media/%2f", "/media/?id"]) {
-      expect(recordingMediaFolder(dir)).toBeUndefined();
-    }
-    expect(recordingMediaFolder("/media/foo/bar/")).toBe("media-source://media_source/local/foo/bar");
-  });
-
-  it("does not substitute a current camera still for a blocked recording", async () => {
-    const { frame, root, drawImage, video, fetchWithAuth, callService, click, dialog } = await recording();
-    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(() => {
-      throw new DOMException("Tainted canvas", "SecurityError");
-    });
-    frame.click();
-    await dialog.updateComplete;
-    expect(drawImage).toHaveBeenCalledWith(video, 0, 0);
-    await vi.waitFor(() => expect(root.querySelector(".status-note")?.textContent).toContain("Could not save this recording image"));
-    expect(click).not.toHaveBeenCalled();
-    expect(fetchWithAuth).not.toHaveBeenCalled();
-    expect(callService).not.toHaveBeenCalled();
-  });
-
-  it.each(["close", "switch", "replace", "change URL"])("discards a delayed JPEG on %s and prevents duplicates", async action => {
-    const { dialog, frame, root, drawImage, video, click, callService } = await recording();
-    let finish!: BlobCallback;
-    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(cb => { finish = cb; });
-    frame.click();
-    frame.click();
-    expect(drawImage).toHaveBeenCalledTimes(1);
-    if (action === "close") dialog.close();
-    if (action === "switch") root.querySelector<HTMLButtonElement>(".mode-button.live")!.click();
-    if (action === "replace") video.remove();
-    if (action === "change URL") Object.defineProperty(video, "currentSrc", { value: "/next.mp4" });
-    await dialog.updateComplete;
-    finish(new Blob(["jpeg"], { type: "image/jpeg" }));
-    await Promise.resolve();
-    expect(click).not.toHaveBeenCalled();
-    expect(callService).not.toHaveBeenCalled();
   });
 });

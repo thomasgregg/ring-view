@@ -43,13 +43,11 @@ export interface HassEntityRegistryEntry {
 
 export interface HomeAssistant {
   states: Record<string, HassEntity>;
-  user?: { is_admin: boolean };
   entities?: Record<string, HassEntityRegistryEntry>;
   config?: {
     version?: string;
     state?: string;
     time_zone?: string;
-    components?: string[];
   };
   connection?: {
     readonly connected?: boolean;

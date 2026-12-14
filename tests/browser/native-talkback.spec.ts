@@ -676,7 +676,7 @@ test("dashboard identity and painted icons align with native control faces, and 
           return { dx: icon.x - (left + right) / 2, dy: icon.y - (top + bottom) / 2,
             diameter: right - left, height: bottom - top, className: el.className };
         }));
-      expect(offsets.some(item => item.className.includes("snapshot-camera"))).toBe(true);
+      expect(offsets.some(item => item.className.includes("snapshot-camera"))).toBe(mode === "live");
       expect(offsets.some(item => item.className.includes("expand"))).toBe(true);
       for (const item of offsets) {
         expect(Math.abs(item.dx), item.className).toBeLessThanOrEqual(0.51);

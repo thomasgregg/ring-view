@@ -1907,7 +1907,7 @@ export const dialogStyles = css`
     border-bottom: 1px solid var(--divider-color, #8884);
     font-weight: 500;
   }
-  .snapshot-preview :is(canvas, img) {
+  .snapshot-preview img {
     width: 36px;
     height: 26px;
     flex: none;

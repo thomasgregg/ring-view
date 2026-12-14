@@ -44,7 +44,7 @@ See what happened, check what is happening, save the moment, and answer the door
 - **Operate the door while you watch.** Door access adds a configurable Home Assistant lock action, with a safe hold gesture, optional physical-door status, and separate Talk and door controls.
 - **Choose a calm or hands-on dashboard.** Keep the lightweight still-image card, or opt into direct Recording, Live, Talk, and door controls for a wall tablet.
 - **Show the freshest view.** Optionally combine the latest recording with a Ring-MQTT snapshot camera for the dashboard preview.
-- **Save a snapshot.** Download a camera still or a frame from the last recording, or save it to Home Assistant.
+- **Save a snapshot in Live.** Download a camera still or save it to Home Assistant.
 - **See how old the recording is.** Automatically show recording age with the enabled official Ring Last recording sensor on Home Assistant 2026.10+. You can instead select an activity timestamp, event, date-and-time helper, or Ring-MQTT Ding/motion source.
 - **Know when someone rings.** A new Ding shows an amber bell for 12 seconds. Select **Open live view** to answer while watching a recording.
 - **Take the doorbell beyond the dashboard.** The included notification blueprint works with official Ring and Ring-MQTT, sends a phone alert, then adds a fresh camera preview when it is ready.
@@ -261,16 +261,11 @@ This applies to both the interactive card and fullscreen viewer.
 
 ### Save a snapshot
 
-Enable **Snapshots → Show snapshot button**. In the interactive dashboard or expanded viewer, select the camera icon. The preview shows the source.
+Enable **Snapshots → Show snapshot button** and select **Live** on the interactive dashboard or in the expanded viewer. The camera icon opens a preview of the configured snapshot camera, falling back to the Live camera. The latest still can be older than the stream.
 
-| Mode | What you capture |
-| --- | --- |
-| Live | The latest still from the configured snapshot camera, falling back to the Live camera. It can be older than the stream. |
-| Last recording | A JPEG of the frame displayed when you choose an action. Pause first to pick a precise moment. |
+**Download snapshot** saves the image on your device. **Save to Home Assistant** uses the configured folder, normally **Media → My media → ring-view**, and refreshes the Ring-MQTT snapshot when configured.
 
-**Download snapshot** saves the image on your device. **Save to Home Assistant** uses the configured folder, normally **Media → My media → ring-view**. For a Live save, Ring View keeps the Ring-MQTT refresh step when configured.
-
-Some recordings allow playback but block frame capture. Both actions then stay disabled with an explanation. Saving a recording frame also requires a Home Assistant administrator and local Media Source. Neither action downloads a video.
+**Last recording** hides the camera icon because browsers can play recordings while blocking access to individual frames.
 
 [Snapshot source, folder, validation, and privacy details](docs/configuration.md#saving-a-manual-snapshot)
 
