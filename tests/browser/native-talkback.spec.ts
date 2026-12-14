@@ -591,7 +591,7 @@ test("camera controls share HA's inner hover layer, hit geometry and flash-free 
   await expectLabel(talk, "Talk", "Hold to talk");
   await expectLabel(door, "Open", "Hold to open");
   expect(await clearance()).toBeCloseTo(48, 0);
-  for (const button of [talk, door, card.locator(".expand"), card.locator(".snapshot-action")]) {
+  for (const button of [talk, door, card.locator(".expand"), card.locator(".snapshot-camera")]) {
     await expect(button).toBeEnabled();
     const before = await button.boundingBox();
     await button.hover();
@@ -691,19 +691,16 @@ test("dashboard identity and painted icons align with native control faces, and 
     expect(await switcher.boundingBox()).toEqual(before);
     expect(await button.boundingBox()).toEqual(expand);
     await expect(bell).toHaveAttribute("role", "status");
-    const paint = (item: Locator) => item.evaluate(el => {
-      const css = getComputedStyle(el, "::before");
-      return { fill: css.backgroundColor, rim: css.borderTopColor, hover: css.backgroundImage,
-        color: getComputedStyle(el).color, height: el.getBoundingClientRect().height - 2 * parseFloat(css.top),
-        icon: getComputedStyle(el.querySelector("svg")!).height };
-    });
-    await page.mouse.move(1, 1);
-    await expect.poll(() => paint(bell)).toEqual(await paint(button));
-    if (await page.evaluate(() => matchMedia("(hover: hover)").matches)) {
-      await button.hover();
-      const hovered = await paint(button);
-      await bell.hover();
-      expect(await paint(bell)).toEqual(hovered);
+    await expect(bell).toHaveCSS("color", "rgb(255, 189, 84)");
+    await expect(bell).toHaveCSS("background-color", "rgba(0, 0, 0, 0.45)");
+    await expect(bell).toHaveCSS("width", "42px");
+    await expect(bell.locator("svg")).toHaveCSS("height", "22px");
+    await expect(bell).toHaveCSS("pointer-events", "none");
+    const bellBounds = (await bell.boundingBox())!;
+    for (const control of await header.locator("button").all()) {
+      const rect = (await control.boundingBox())!;
+      expect(bellBounds.x + bellBounds.width <= rect.x || rect.x + rect.width <= bellBounds.x ||
+        bellBounds.y + bellBounds.height <= rect.y || rect.y + rect.height <= bellBounds.y).toBe(true);
     }
   }
 });

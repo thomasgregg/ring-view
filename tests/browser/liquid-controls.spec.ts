@@ -47,7 +47,7 @@ test("uses separate utility surfaces and always keeps dashboard enlarge", async 
   const cameraActions = card.locator(".camera-actions");
   const recording = card.getByRole("tab", { name: "Last recording" });
   const live = card.getByRole("tab", { name: "Live" });
-  const snapshot = card.getByRole("button", { name: "Take snapshot" });
+  const snapshot = card.getByRole("button", { name: "Snapshot options" });
   const enlarge = card.getByRole("button", {
     name: "Open fullscreen camera viewer",
   });
@@ -299,7 +299,7 @@ test("keeps portrait, landscape, and desktop controls in distinct stable zones",
     await page.evaluate(() => new Promise(requestAnimationFrame));
     const modes = page.getByRole("tablist", { name: "Camera view" });
     const close = page.getByRole("button", { name: "Close camera viewer" });
-    const more = page.getByRole("button", { name: "More actions" });
+    const more = page.getByRole("button", { name: "Snapshot options" });
     const door = page.getByRole("button", { name: "Hold to open" });
     const expectedUtilitySize = viewport.width <= 600 ? 48 : 44;
     const [modeBox, closeBox, moreBox, doorBox] = await Promise.all([
@@ -500,7 +500,7 @@ test("keeps controls distinguishable in forced-colour mode", async ({ page }) =>
 
   const modes = page.getByRole("tablist", { name: "Camera view" });
   const bell = page.locator("ring-view-dialog .ring-indicator");
-  const more = page.getByRole("button", { name: "More actions" });
+  const more = page.getByRole("button", { name: "Snapshot options" });
   const close = page.getByRole("button", { name: "Close camera viewer" });
   const door = page.getByRole("button", { name: "Hold to open" });
   const recording = page.getByRole("tab", { name: "Last recording" });

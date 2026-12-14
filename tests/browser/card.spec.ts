@@ -361,17 +361,20 @@ test("keeps an interactive dashboard idle until the user chooses media", async (
   await expect(page.getByRole("button", { name: "Hold to unlock" })).toBeEnabled();
 });
 
-test("shows one snapshot action only after Live starts", async ({ page }) => {
+test("offers the two snapshot destinations from the dashboard and expanded camera icons", async ({ page }) => {
   await page.goto(
     "/demo/?dashboard=interactive&snapshot_button=1&live_platform=generic&door=1&dashboard_door=1",
   );
 
-  await expect(page.getByRole("button", { name: "Take snapshot" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Snapshot options" })).toBeVisible();
   await page.getByRole("tab", { name: "Live" }).click();
-  const snapshot = page.getByRole("button", { name: "Take snapshot" });
+  const snapshot = page.getByRole("button", { name: "Snapshot options" });
   await expect(snapshot).toBeVisible();
   await snapshot.click();
-  await expect(page.getByRole("button", { name: "Snapshot saved" })).toBeVisible();
+  await expect(page.getByRole("menuitem")).toHaveCount(2);
+  await expect(page.locator(".snapshot-preview")).toHaveText("Live snapshot");
+  await page.getByRole("menuitem", { name: "Save to Home Assistant" }).click();
+  await expect(page.locator(".status-note[data-source=snapshot]")).toHaveText("Snapshot saved");
   await expect(page.locator(".status-note[data-source=snapshot][data-tone=error]")).toHaveCount(0);
 
   await page.locator("ring-view").evaluate((element) => {
@@ -390,7 +393,7 @@ test("shows one snapshot action only after Live starts", async ({ page }) => {
     };
   });
   await page.getByRole("button", { name: "Open fullscreen camera viewer" }).click();
-  await page.getByRole("button", { name: "More actions" }).click();
+  await page.getByRole("button", { name: "Snapshot options" }).click();
   await page.getByRole("menuitem", { name: "Save to Home Assistant" }).click();
   const feedback = page.locator("ring-view-dialog .status-note[data-source=snapshot]");
   const mediaFrame = page.locator("ring-view-dialog .media-frame");
@@ -815,7 +818,7 @@ test("keeps card and viewer geometry identical across provider profiles", async 
   const measurements: Array<Record<string, number[]>> = [];
 
   for (const profile of profiles) {
-    await page.goto(profile);
+    await page.goto(profile + "&snapshot_button=1");
     const cardBox = await page.locator("ring-view ha-card").boundingBox();
     await page.getByRole("button", { name: /Open Entrance viewer/ }).click();
     const directRecording = page.locator("video.video-fallback");
@@ -1071,6 +1074,10 @@ test("uses the shared centered viewer message for a Ding", async ({ page }) => {
   const openLive = alert.getByRole("button", { name: "Open live view" });
   await expect(alert).not.toContainText("Someone is at the door");
   await expect(openLive).toBeVisible();
+  expect(await openLive.evaluate(el => {
+    const css = getComputedStyle(el, "::before");
+    return [css.backgroundColor, css.borderTopColor, el.getBoundingClientRect().height - 2 * parseFloat(css.top)];
+  })).toEqual(["rgba(0, 0, 0, 0.45)", "rgba(255, 255, 255, 0.15)", 42]);
   await expect(
     page.locator('ring-view-dialog[inline] .ring-indicator[aria-label="Someone is at the door"]'),
   ).toBeVisible();
@@ -1761,7 +1768,7 @@ test("keeps the name, modes and two camera actions aligned after Live connects",
   const expand = card.getByRole("button", {
     name: "Open fullscreen camera viewer",
   });
-  const snapshot = card.getByRole("button", { name: "Take snapshot" });
+  const snapshot = card.getByRole("button", { name: "Snapshot options" });
   // Verify the two-action layout in a browser that blocks PiP.
   await expect(card.getByRole("img", { name: "Synthetic demo camera media" })).toBeVisible();
   await expect(card.locator(".pip-action, .dashboard-status")).toHaveCount(0);
@@ -1819,8 +1826,8 @@ test("keeps the name, modes and two camera actions aligned after Live connects",
     throw new Error("Ringing responsive geometry unavailable at 320px");
   }
   // No spare top-row slot at 320px. The bell sits below Expand.
-  expect(bellBox.x).toBe(expandBox.x);
-  expect(bellBox.y - expandBox.y).toBeCloseTo(42 + 8, 0);
+  expect(bellBox.x + bellBox.width / 2).toBeCloseTo(expandBox.x + expandBox.width / 2, 0);
+  expect(bellBox.y + bellBox.height / 2 - expandBox.y - expandBox.height / 2).toBeCloseTo(50, 0);
   expect(modeBox.x + modeBox.width).toBeLessThanOrEqual(snapshotBox.x - 8);
   expect(Math.abs(snapshotBox.x + 42 + 8 - expandBox.x))
     .toBeLessThanOrEqual(1);
@@ -2235,7 +2242,7 @@ test("automatically shows official recording age in the card and fullscreen view
   await expect(page.locator("ring-view-dialog ring-view-activity-time span")).toHaveText("8 min ago");
 });
 
-test("expanded menu downloads a current still in Recording and keeps HA save separate", async ({ page }) => {
+test("recording without a frame blocks both destinations, then Live downloads the camera still", async ({ page }) => {
   const requests: string[] = [];
   await page.route("**/api/camera_proxy/**", async route => {
     requests.push(new URL(route.request().url()).pathname);
@@ -2245,12 +2252,20 @@ test("expanded menu downloads a current still in Recording and keeps HA save sep
   await page.goto("/demo/?name=1&snapshot_button=1&autoplay=0");
   await page.locator(".preview").click();
   const dialog = page.getByRole("dialog");
-  const more = dialog.getByRole("button", { name: "More actions" });
+  const more = dialog.getByRole("button", { name: "Snapshot options" });
   await more.click();
   const download = dialog.getByRole("menuitem", { name: "Download snapshot", exact: true });
   await expect(download.locator("small")).toHaveCount(0);
+  await expect(dialog.locator(".snapshot-preview")).toHaveText("Snapshot from recording");
+  await expect(dialog.locator("#viewer-menu button:disabled")).toHaveCount(2);
+  await expect(download).toBeDisabled();
+  await page.keyboard.press("Escape");
+  expect(requests).toEqual([]);
+  await dialog.getByRole("tab", { name: "Live" }).click();
+  await more.click();
+  await expect(dialog.locator(".snapshot-preview")).toHaveText("Live snapshot");
   await expect(download).toBeFocused();
-  await expect(dialog.getByRole("menuitem")).toHaveCount(1);
+  await expect(dialog.getByRole("menuitem")).toHaveCount(2);
   const started = page.waitForEvent("download");
   await download.click();
   expect((await started).suggestedFilename()).toMatch(/^entrance_.*\.png$/);
@@ -2293,9 +2308,9 @@ for (const inline of [false, true]) {
       await v.play();
       v.pause();
     });
-    const trigger = card.getByRole("button", { name: inline ? "Recording snapshots" : "More actions" });
+    const trigger = card.getByRole("button", { name: "Snapshot options" });
     await trigger.click();
-    const frame = card.getByRole("menuitem", { name: "Download image from recording" });
+    const frame = card.getByRole("menuitem", { name: "Download snapshot" });
     await expect(frame).toBeEnabled();
     const download = page.waitForEvent("download");
     await frame.click();
@@ -2308,7 +2323,7 @@ for (const inline of [false, true]) {
 
 // Synthetic red 32x24 WebM. A cross-origin <video> plays without CORS
 // but makes the canvas unreadable. Exercise the browser's real restriction.
-test("blocked recording export leaves only the working snapshot in both menus", async ({ page }) => {
+test("blocked recording export disables both actions without offering a current image", async ({ page }) => {
   const clip = Buffer.from(
     "GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAJoEU2bdLpNu4tTq4QVSalmU6yBoU27"
     + "i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggElTbuMU6uEHFO7a1OsggJS7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAA"
@@ -2339,9 +2354,10 @@ test("blocked recording export leaves only the working snapshot in both menus", 
     const video = view.locator("video.video-fallback");
     await expect(video).toHaveJSProperty("videoWidth", 32);
     await video.evaluate(el => (el as HTMLVideoElement).pause());
-    await view.getByRole("button", { name: inline ? "Recording snapshots" : "More actions" }).click();
-    await expect(view.getByRole("menuitem", { name: "Download snapshot", exact: true })).toBeFocused();
-    await expect(view.getByRole("menuitem")).toHaveCount(1);
+    await view.getByRole("button", { name: "Snapshot options" }).click();
+    await expect(view.locator("#viewer-menu button:disabled")).toHaveCount(2);
+    await expect(view.locator(".snapshot-hint")).toContainText("can’t capture frames");
+    await expect(view.locator(".snapshot-preview img, .snapshot-preview canvas")).toHaveCount(0);
     await expect(view.locator(".status-note")).toHaveCount(0);
     await expect(video).toHaveJSProperty("paused", true);
     await page.keyboard.press("Escape");
@@ -2377,4 +2393,26 @@ test("keeps the snapshot on URL renewal until the recording ID changes", async (
     ];
   });
   expect(sources).toEqual(["camera.device_snapshot", "camera.device_snapshot", "camera.latest_recording"]);
+});
+
+test("keeps the timestamp fixed without a dashboard name and the same amber bell in both modes", async ({page}) => {
+  await page.goto("/demo/?dashboard=interactive&dashboard_start=recording&activity=1&doorbell=1&snapshot_button=1");
+  const card = page.locator("ring-view-dialog[inline]");
+  const age = card.locator(".header ring-view-activity-time");
+  const bell = card.locator(".ring-indicator");
+  await expect(card.locator("h2")).toHaveCount(0);
+  await expect(age).toBeVisible();
+  const before = await age.boundingBox();
+  await page.evaluate(() => window.demoSetEntityState("binary_sensor.front_door_ding", "on"));
+  await expect(bell).toHaveCSS("color", "rgb(255, 189, 84)");
+  expect(await age.boundingBox()).toEqual(before);
+  const position = await bell.boundingBox();
+  await card.getByRole("button", {name:"Open live view"}).click();
+  await expect(age).toHaveCount(0);
+  await expect(card.locator(".doorbell-alert-layer")).toHaveCount(0);
+  expect(await bell.boundingBox()).toEqual(position);
+  await card.locator(".expand").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator(".viewer-header .ring-indicator")).toHaveCSS("color", "rgb(255, 189, 84)");
+  await expect(dialog.locator(".media-frame .ring-indicator")).toHaveCount(0);
 });

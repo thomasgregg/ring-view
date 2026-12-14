@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **0.16.0-beta.15** keeps the dashboard controls in place from the first preview. On supported browsers, [picture-in-picture](#picture-in-picture) is dimmed until video is ready. On-demand playback still waits for a tap. [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **0.16.0-beta.16** adds a shared [snapshot menu](#save-a-snapshot) and a standalone amber [doorbell indicator](docs/notifications.md#alerts-inside-the-card). [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 
@@ -44,9 +44,9 @@ See what happened, check what is happening, save the moment, and answer the door
 - **Operate the door while you watch.** Door access adds a configurable Home Assistant lock action, with a safe hold gesture, optional physical-door status, and separate Talk and door controls.
 - **Choose a calm or hands-on dashboard.** Keep the lightweight still-image card, or opt into direct Recording, Live, Talk, and door controls for a wall tablet.
 - **Show the freshest view.** Optionally combine the latest recording with a Ring-MQTT snapshot camera for the dashboard preview.
-- **Save a moment from Live.** Optionally show one snapshot button that saves a timestamped image through Home Assistant, with no custom automation.
+- **Save a snapshot.** Download a camera still or a frame from the last recording, or save it to Home Assistant.
 - **See how old the recording is.** Automatically show recording age with the enabled official Ring Last recording sensor on Home Assistant 2026.10+. You can instead select an activity timestamp, event, date-and-time helper, or Ring-MQTT Ding/motion source.
-- **Know when someone rings.** A temporary doorbell alert works with official Ring event entities and Ring-MQTT Ding binary sensors. Tap it to open Live.
+- **Know when someone rings.** A new Ding shows an amber bell for 12 seconds. Select **Open live view** to answer while watching a recording.
 - **Take the doorbell beyond the dashboard.** The included notification blueprint works with official Ring and Ring-MQTT, sends a phone alert, then adds a fresh camera preview when it is ready.
 - **Make it yours without YAML.** Choose cameras, opening behavior, layout, and doorbell features in the visual editor.
 - **Use it across your home.** Responsive phone, tablet, and desktop layouts; Home Assistant themes; English, French and German; keyboard and screen-reader support.
@@ -244,7 +244,7 @@ Common starting points:
 ### Picture-in-picture
 
 1. Start **Live** or **Last recording** on the interactive card or in fullscreen. On a supported dashboard, the PiP button is visible from the first still image and stays dimmed until a compatible video is ready.
-2. On the dashboard, look beside or below **Expand**. In expanded native Live, look at the lower right of the video. Expanded recordings and fallback Live use the header or **⋮**. In fullscreen the button can disappear if the player cannot provide a compatible video.
+2. On the dashboard, look beside or below **Expand**. In expanded native Live, look at the lower right of the video. Expanded recordings and fallback Live use the header. In fullscreen the button can disappear if the player cannot provide a compatible video.
 3. Select **Return to viewer** on the camera card to bring the video back. The expanded viewer minimizes while the video floats. Entering picture-in-picture releases the microphone and cancels an unfinished door hold.
 
 **Switching dashboards?** Start in fullscreen to keep the same session when
@@ -261,28 +261,16 @@ This applies to both the interactive card and fullscreen viewer.
 
 ### Save a snapshot
 
-**Download image from recording** saves the moment shown in **Last recording**.
-Enable **Snapshots → Show snapshot button**, play the recording, pause at the
-moment you want, then open the dashboard camera menu or **⋮** in the expanded
-viewer. The option appears only when the browser allows image capture. Some
-Ring recordings allow playback only.
+Enable **Snapshots → Show snapshot button**. In the interactive dashboard or expanded viewer, select the camera icon. The preview shows the source.
 
-**Download snapshot** requests the latest available camera still in either mode.
-This image may be older than Live
-and is independent of the recording. The expanded viewer offers this download
-even when the dashboard camera button is off.
+| Mode | What you capture |
+| --- | --- |
+| Live | The latest still from the configured snapshot camera, falling back to the Live camera. It can be older than the stream. |
+| Last recording | A JPEG of the frame displayed when you choose an action. Pause first to pick a precise moment. |
 
-Enable **Snapshots → Show snapshot button** to also save a timestamped JPEG on
-Home Assistant. In Live, use the dashboard camera button or **⋮ → Save to Home
-Assistant** in the expanded viewer. The default destination is
-`/media/ring-view`. Open **Media → My media → ring-view** to see saved images.
-A successful save turns the dashboard icon green or shows a confirmation
-in the expanded viewer.
+**Download snapshot** saves the image on your device. **Save to Home Assistant** uses the configured folder, normally **Media → My media → ring-view**. For a Live save, Ring View keeps the Ring-MQTT refresh step when configured.
 
-Ring View uses the camera selected under **Snapshots → Device snapshot camera**
-when available. Otherwise, it asks the Live camera for a still. The official Ring
-Live camera may return an older image. With a Ring-MQTT Snapshot camera, Ring
-View can request a new image using the device’s **Take Snapshot** button.
+Some recordings allow playback but block frame capture. Both actions then stay disabled with an explanation. Saving a recording frame also requires a Home Assistant administrator and local Media Source. Neither action downloads a video.
 
 [Snapshot source, folder, validation, and privacy details](docs/configuration.md#saving-a-manual-snapshot)
 

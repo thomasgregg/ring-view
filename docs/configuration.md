@@ -43,7 +43,7 @@ For a new card, choose **Recording source** and **Live camera**. Home Assistant 
 | `two_way_audio` | Fullscreen viewer → Enable two-way audio | `false` | `true`, `false` | Enables push-to-talk in Live when a supported provider is available. |
 | `talkback_provider` | Fullscreen viewer → Talkback provider | `auto` | `auto`, `home_assistant`, `ring_view` | Appears when two-way audio is enabled. Automatic prefers native talkback and can fall back to Ring View for official Ring cameras. |
 | `snapshot_entity` | Snapshots → Device snapshot camera | Not set | `camera.*` entity ID | The editor requires a snapshot camera for **Device snapshot** and **Newest snapshot or recording** previews. Also used for Event Select posters and preferred for manual snapshots when available. |
-| `show_snapshot_button` | Snapshots → Show snapshot button | `false` | `true`, `false` | Enables the recording frame action and dashboard snapshot menu. In Live, enables saving a still to Home Assistant. |
+| `show_snapshot_button` | Snapshots → Show snapshot button | `false` | `true`, `false` | Shows the camera menu on the interactive dashboard and in the expanded viewer for both modes. |
 | `snapshot_directory` | Snapshots → Save folder | `/media/ring-view` | Absolute directory path | Appears when **Show snapshot button** is on. Choose a directory Home Assistant can write to. |
 | `doorbell_entity` | Doorbell features → Doorbell entity | Not set | `event.*` or `binary_sensor.*` entity ID | Shows a 12-second alert for an official Ding event or a Ring-MQTT Ding press, including repeated presses with a newer Ding timestamp. |
 | `door_entity` | Door access → Door lock | Not set | `lock.*` entity ID | Enables door access for the selected Home Assistant lock. |
@@ -188,36 +188,25 @@ configuration warning instead.
 
 ## Saving a manual snapshot
 
-Open **⋮** in the expanded viewer. On an interactive dashboard, enable
-**Snapshots → Show snapshot button** and use the camera icon in Last recording.
+Enable **Snapshots → Show snapshot button**. The camera icon opens the same menu in both views. If you previously used the expanded download with this setting off, turn it on to restore access. A passive card opens the viewer.
 
-- **Download image from recording** saves a JPEG of the displayed video at its
-  original dimensions. Pause to choose a moment. The filename includes the playback
-  offset in milliseconds. Open the menu after playback starts. The card checks
-  whether the browser allows reading the video before offering the action.
-  Many signed cross-origin recordings allow playback only. On these sources,
-  the menu offers the separate camera snapshot when available. Ring View never
-  substitutes a different image, reloads the recording or opens a second stream.
-- **Download snapshot** in either mode requests the latest camera still through the authenticated camera proxy.
-  The expanded viewer offers this independently of the snapshot button setting.
-  Availability depends on camera access and frontend download support.
-- **Save to Home Assistant** is available in Live when **Snapshots → Show snapshot
-  button** is enabled. The interactive dashboard retains its camera button.
-  This action saves a timestamped JPEG through Home Assistant, including the
-  configured refresh step for Ring-MQTT. The dashboard icon briefly turns green
-  on success. The expanded viewer shows a confirmation. Errors appear over
-  the picture with Talk and door controls still accessible.
+**Download snapshot** saves an image on your device. **Save to Home Assistant** writes to the configured destination. The thumbnail identifies the source when you open the menu. The image is captured when you choose the action.
 
-The two current-still actions use the same camera selection. The save folder applies only to
-**Save to Home Assistant**.
+### Last recording
 
-Ring View automatically chooses the capture entity:
+Pause on the desired frame, or choose an action during playback. Both use a full-resolution JPEG of the decoded frame. The filename includes the playback offset in milliseconds. If a browser blocks access to the pixels, both actions stay disabled. If you are still loading or seeking, wait for the picture and reopen the menu. Ring View never substitutes a current still.
+
+Saving a frame uploads that JPEG to Home Assistant’s authenticated local Media Source. This requires an administrator and a folder under `/media`. Ring View maps `/media/ring-view` to **My media → ring-view** using the `local` media source. With custom media mounts, verify where `local` points. Other filesystem paths such as `/config/www` are unavailable for frame uploads. Downloading a readable frame does not require the upload permission.
+
+### Live
+
+The download uses the authenticated camera proxy. Saving uses `camera.snapshot`. Ring View selects the camera in this order.
 
 1. Use the configured `snapshot_entity` when that entity exists and is
    available. This is normally the Ring-MQTT snapshot camera.
 2. Otherwise use the configured `live_entity`, normally the official Ring Live
    view camera.
-3. Disable the button if neither camera is available.
+3. Disable both actions if neither camera is available.
 
 The first choice uses the same **Device snapshot camera** already configured
 for dashboard snapshot previews. When it belongs to Ring-MQTT, Ring View first
@@ -229,9 +218,7 @@ after 15 seconds rather than saving the old image. A missing or ambiguous
 Ring-MQTT refresh control is also reported as an error instead of false success.
 Renaming either entity is supported through registry and device identity.
 
-The Snapshots section deliberately does not add another camera selector. The
-saved image comes from the selected Home Assistant camera entity; it is not a
-browser screenshot of the visible video frame.
+The Live image comes from the selected Home Assistant camera entity.
 
 The official Ring Live camera is a compatibility fallback, not a guarantee of
 a current Live frame. `camera.snapshot` can save only the still image that the
@@ -308,7 +295,7 @@ show_pip_button: false
 
 On supported browsers the interactive dashboard reserves the PiP button from the first still image. It stays dimmed until a compatible video is ready. If Live is selected on demand and Snapshot is enabled, its button also keeps its place until you start Live. Neither control starts playback automatically.
 
-The setting does not change the browser’s own playback controls. To restore the button, turn the switch on or remove the line. On a supported player, start the video, select the PiP button beside **Expand** on the dashboard, or directly below it in narrow layouts. In [native expanded Live](compatibility.md#expanded-live-viewer), use the bottom right. For expanded recordings and fallback Live, use the header or **⋮** on compact screens. Use **Return to viewer** on the card to bring it back. [Dashboard navigation and troubleshooting](playback-and-troubleshooting.md#picture-in-picture)
+The setting does not change the browser’s own playback controls. To restore the button, turn the switch on or remove the line. On a supported player, start the video, select the PiP button beside **Expand** on the dashboard, or directly below it in narrow layouts. In [native expanded Live](compatibility.md#expanded-live-viewer), use the bottom right. For expanded recordings and fallback Live, use the header even on compact screens. Use **Return to viewer** on the card to bring it back. [Dashboard navigation and troubleshooting](playback-and-troubleshooting.md#picture-in-picture)
 
 ### Settings that control different parts of the experience
 

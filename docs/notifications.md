@@ -8,12 +8,11 @@ In the visual editor, open **Doorbell features** and select either your official
 Ring Ding event entity, for example `event.front_door_ding`, or a Ring-MQTT Ding
 binary sensor such as `binary_sensor.front_door_ding`.
 
-A fresh `ring` event, an `off` to `on` Ding transition, or a newer Ring-MQTT
-Ding timestamp while the sensor remains `on` displays the bell alert for
-twelve seconds. If Live is not running, Ring View also offers **Open live
-view** in the shared centered message area. An already active Live session
-is left untouched. The alert expires from the original event time; rebuilding
-the card does not restart its twelve-second lifetime.
+A fresh `ring` event, an off-to-on Ding transition or a newer Ding timestamp starts a 12-second alert. Each new press restarts the timer. Reopening the viewer keeps the remaining time.
+
+On the interactive dashboard, an amber bell appears in a free slot by the camera controls. In the expanded viewer it stays in the header, clear of zoom. Hiding the camera name never moves the bell or the recording age. The bell swings once unless reduced motion is enabled.
+
+While watching a recording or waiting to start the interactive card, tap **Open live view**. This clears the action immediately. The bell remains until the timer expires. If Live is already running, it continues uninterrupted. A passive card shows **Someone is at the door** and opens Live when tapped during the alert.
 
 ## Phone notifications, even when the dashboard is closed
 

@@ -1026,6 +1026,7 @@ describe("card stream lifecycle", () => {
     card.shadowRoot?.querySelector<HTMLElement>(".preview")?.click();
     await flush();
 
+    vi.useFakeTimers();
     const dialog = getDialog();
     expect(dialog?.shadowRoot?.querySelector(".ring-indicator")).toBeNull();
     dialog!.hass = {
@@ -1042,13 +1043,28 @@ describe("card stream lifecycle", () => {
       },
     };
     await dialog!.updateComplete;
-    await flush();
+    await vi.advanceTimersByTimeAsync(0);
 
     expect(
       dialog?.shadowRoot?.querySelector(".ring-indicator")?.getAttribute("aria-label"),
     ).toBe("Someone is at the door");
     expect(dialog?.shadowRoot?.querySelector(".doorbell-alert-layer")).toBeNull();
     expect(TestCameraStream.active).toBe(1);
+    const bell = () => dialog!.shadowRoot!.querySelector(".viewer-header .ring-indicator");
+    expect(bell()).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(9_000);
+    dialog!.hass = {
+      ...hass, states: { ...hass.states, [doorbell.entity_id]: {
+        ...doorbell, attributes: { ...doorbell.attributes, lastDingTime: "2026-09-12T14:20:19Z" },
+      } },
+    };
+    await dialog!.updateComplete;
+    await vi.advanceTimersByTimeAsync(11_999);
+    expect(bell()).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(bell()).toBeNull();
+    expect(TestCameraStream.active).toBe(1);
+    vi.useRealTimers();
     dialog?.close();
   });
 

@@ -212,3 +212,26 @@ export function buildSnapshotFilename(
   const timestamp = formatSnapshotTimestamp(date, hass.config?.time_zone);
   return `${directory}/${snapshotCameraSlug(hass, config)}_${timestamp}.jpg`;
 }
+
+// The local media API accepts a media source ID, never a filesystem path.
+// Only map HA's conventional /media root. Do not silently redirect custom paths.
+export function recordingMediaFolder(directory: string): string | undefined {
+  const path = normalizeSnapshotDirectory(directory);
+  if (snapshotDirectoryProblem(path) || !/^\/media(?:\/|$)/.test(path)
+    || /[?#%\\]|\/\//.test(path)) return;
+  return "media-source://media_source/local" + path.slice("/media".length);
+}
+
+export async function uploadRecordingFrame(
+  hass: HomeAssistant, folder: string, image: Blob, filename: string, signal: AbortSignal,
+): Promise<void> {
+  if (!hass.fetchWithAuth || hass.user?.is_admin !== true) throw new Error("Permission denied");
+  const body = new FormData();
+  body.append("media_content_id", folder);
+  body.append("file", image, filename);
+  const response = await hass.fetchWithAuth("/api/media_source/local_source/upload", {
+    method: "POST", body, signal,
+  });
+  if ([401, 403].includes(response.status)) throw new Error("Permission denied");
+  if (!response.ok || !(await response.json())?.media_content_id) throw new Error("Cannot write image to file");
+}

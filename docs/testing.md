@@ -208,12 +208,7 @@ Verify each item on current stable Home Assistant and, where practical, the prev
     mode or close/fullscreen controls at the narrowest supported card width.
     Repeat with a Ring-MQTT Ding sensor and verify a newer motion timestamp from
     the same device is reflected without using the Info sensor or HA metadata.
-23. Enable manual snapshots with `/media/ring-view`. Confirm the camera button
-    is absent while on-demand is idle, appears after selecting Live, saves one
-    timestamped JPEG per tap, and reports success without changing the selected
-    dashboard preview source. In the viewer check **⋮ → Save to Home Assistant** and its confirmation. Verify that **Download snapshot** downloads a still to the browser in either mode and makes no service call. On a
-    phone, verify error feedback uses the common upper-left status area and
-    never covers the bottom Talk or door controls.
+23. Enable snapshots with `/media/ring-view`. Check the preview and both destinations in both views. Verify that only Live calls the camera proxy or snapshot service. Test frame uploads with an administrator and a regular user. Blocked frames must disable both actions. Check that the amber bell stays clear of PiP, zoom, the name and recording time, including when the name is hidden. Ring again during the 12-second alert and check the new expiry. Opening Live should remove the pill immediately.
 24. If a Ring-MQTT snapshot camera is configured, confirm it is targeted first.
     Press the snapshot action and confirm its same-device Take Snapshot button
     is called before `camera.snapshot`, and that saving waits for the camera's

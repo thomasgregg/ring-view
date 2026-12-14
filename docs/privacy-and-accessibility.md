@@ -53,10 +53,8 @@ The card supports keyboard activation, Escape to close, focus trapping and resto
   available. Closing PiP in a hidden tab dismisses the expanded viewer.
   Keyboard focus on a header button is indicated by an inset ring.
 - The optional remembered view stores only the selected mode for that entity pair in the local browser.
-- Manual snapshots use Home Assistant's standard `camera.snapshot` action. Ring
-  View does not receive or upload the saved JPEG. The recommended `/media`
-  location is protected by Home Assistant authentication; `/config/www` files
-  can be publicly accessible and trigger an editor warning.
+- Live saves use Home Assistant’s `camera.snapshot` action. A recording frame is encoded in the browser. **Save to Home Assistant** sends that JPEG to the authenticated local Media Source upload endpoint. Only administrators can upload. Downloading a recording frame keeps the image on your device.
+- The recommended `/media` location requires Home Assistant authentication. Live images saved under `/config/www` can be publicly accessible and trigger an editor warning.
 
 ## A note on privacy & legality
 

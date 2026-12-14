@@ -2,6 +2,14 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.16] - 2026-12-14
+
+- A standalone amber bell appears for 12 seconds on the interactive dashboard and in the expanded header. Another press restarts the timer. The name, recording age, controls and video stay in place.
+- **Open live view** uses the new translucent pill with a full touch target. Opening Live removes the pill immediately and leaves the bell until the alert expires.
+- Enable **Snapshots → Show snapshot button** to use the same camera menu in both views. The setting now controls the expanded menu too. PiP stays separate.
+- **Download snapshot** and **Save to Home Assistant** use the current camera still in Live and the displayed video frame in Last recording. The preview identifies the source without a duration. Blocked frames never fall back to a live still.
+- Saving recording frames requires administrator access and Home Assistant’s local Media Source under `/media`. Downloading a readable frame works independently.
+
 ## [0.16.0-beta.15] - 2026-12-14
 
 - On supported browsers, interactive dashboards show a dimmed picture-in-picture (PiP) button from the first still image. It becomes available when the video is ready.

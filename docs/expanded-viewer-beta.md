@@ -16,13 +16,12 @@ The card name follows the configured name or camera fallback. Keep the expanded 
 
 ## Header and actions
 
-- Put Close on the left, followed by a truncating title with no reserved subtitle. Anchor the history/red Live switch to the geometric center of the whole header. Use equal flexible columns around an intrinsic center, symmetric insets and no width dependency on the title or action count.
-- In beta 4, prefer the [native HA Live player](compatibility.md#expanded-live-viewer) with PiP beside fullscreen at the lower right. Keep the three-dot menu in the header. The selected tab outline uses HA’s primary theme color against the raised header.
-- For expanded recordings and fallback Live, keep PiP and the three-dot menu in the header. Move PiP into overflow before squeezing the center or shrinking tap targets. Allow the title to truncate or use a second row on very narrow screens. Keep focus visible, restore focus on dismissal, close the menu before the viewer on Escape, and support keyboard operation.
-- Prefer Home Assistant icon and dropdown primitives when registered. Its more-info header has no dedicated centered mode slot. Own the layout and provide themed fallbacks for older or lazy-loaded frontends. Use a single dialog. Read the native badge bounds when available and keep a fallback offset for unknown HA markup.
-- With **Show snapshot button** enabled, offer **Download image from recording** for readable video in the dashboard camera menu and expanded menu. Probe one pixel when the menu opens. Keep **Download snapshot** independent of video access. Discard delayed results on close, mode or source change.
-- Download snapshot retrieves an authorized full-resolution camera still using HA's authenticated camera proxy. Revoke temporary object URLs and handle missing access, unavailable cameras and failures. Describe this as a current camera still even if playback is showing a past recording. Never imply that it saves a zoom crop or a historical frame.
-- Preserve the distinct configured save-to-HA service, visibility switch, live-only behavior, Ring-MQTT waiting and success/error feedback. Avoid duplicate requests. Show settings or device links only when the target and permission exist. Avoid an empty menu or a redundant settings cog.
+- Keep Close on the left and the mode switch centered where space permits. A compact header can place the title on a second row. Reserve the bell slot separately from the title and HA’s zoom controls.
+- Native Live keeps PiP beside fullscreen. Expanded recordings and fallback Live use a dedicated PiP button in the header. Keep it separate from the camera menu.
+- With **Show snapshot button** on, show the same camera icon, source preview and two destinations in both views. Escape closes the menu first and restores focus.
+- Live uses the camera proxy for downloads and the configured snapshot service for saves, including any Ring-MQTT refresh. Last recording checks the decoder when opening the menu and captures the displayed frame on selection. A blocked frame disables both actions. Never substitute a current still. Discard delayed results on close, mode or source change.
+- Recording saves require the local Media Source upload permission. See [manual snapshots](configuration.md#saving-a-manual-snapshot).
+
 - Match Talk and Open/Unlock to the native controls at the bottom of the picture. Observe native idle state, preserve active holds and keyboard access, and keep the controls available on an unknown player layout. Maintain existing hold duration, cancellation, disabled and pending states, two-way audio permissions and safety boundaries. A pan, second touch, lost capture, blur, mode switch or dismissal must never complete an access action.
 
 ## Status and recovery

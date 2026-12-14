@@ -35,7 +35,7 @@ async function checkGeometry(page: Page, snapshot: boolean) {
   const result = await page.locator(".header.has-pip").evaluate(header => {
     const rect = (selector: string) => header.querySelector(selector)?.getBoundingClientRect();
     const card = header.closest(".dialog")!.getBoundingClientRect();
-    const buttons = [".mode-button.recording", ".mode-button.live", ".snapshot-action", ".pip-action", ".expand, .close"]
+    const buttons = [".mode-button.recording", ".mode-button.live", ".snapshot-camera", ".pip-action", ".expand, .close"]
       .map(rect).filter((r): r is DOMRect => Boolean(r));
     const visitor = header.parentElement?.querySelector(".visitor-action")?.getBoundingClientRect();
     const title = rect(".header-copy");
@@ -130,25 +130,21 @@ for (const snapshot of [true, false]) {
       const header = page.locator(".viewer-header");
       const pip = header.locator(".pip-action");
       const more = header.locator(".more");
-      const compact = width < 340;
-      await expect(header.locator("#viewer-menu .pip-action")).toHaveCount(compact ? 1 : 0);
+      const compact = width < 340 && snapshot;
+      await expect(header.locator("#viewer-menu .pip-action")).toHaveCount(0);
+      await expect(more).toHaveCount(snapshot ? 1 : 0);
       const toolbar = (await header.boundingBox())!;
       const tabs = (await header.locator(".mode-switch").boundingBox())!;
       const close = (await header.locator(".close").boundingBox())!;
-      const trigger = (await more.boundingBox())!;
-      expect(Math.abs(tabs.x + tabs.width / 2 - toolbar.x - toolbar.width / 2)).toBeLessThanOrEqual(1);
-      expect(close.x + close.width).toBeLessThanOrEqual(tabs.x - 8);
-      expect(trigger.x + trigger.width).toBeLessThanOrEqual(toolbar.x + toolbar.width);
-      if (compact) {
-        await expect(pip).toBeHidden();
-        await more.click();
-        await expect(pip).toBeVisible();
-        await page.keyboard.press("Escape");
-        await expect(more).toBeFocused();
-      } else {
-        const utility = (await pip.boundingBox())!;
-        expect(utility.x).toBeGreaterThanOrEqual(tabs.x + tabs.width + 8);
-        expect(utility.x + utility.width).toBeLessThanOrEqual(trigger.x - 8);
+      const utility = (await pip.boundingBox())!;
+      if (!compact) expect(Math.abs(tabs.x + tabs.width / 2 - toolbar.x - toolbar.width / 2)).toBeLessThanOrEqual(1);
+      expect(close.x + close.width).toBeLessThanOrEqual(tabs.x - (compact ? 4 : 8));
+      expect(utility.x).toBeGreaterThanOrEqual(tabs.x + tabs.width + (compact ? 4 : 8));
+      expect(utility.x + utility.width).toBeLessThanOrEqual(toolbar.x + toolbar.width);
+      if (snapshot) {
+        const trigger = (await more.boundingBox())!;
+        expect(trigger.x + trigger.width).toBeLessThanOrEqual(toolbar.x + toolbar.width);
+        expect(utility.x + utility.width).toBeLessThanOrEqual(trigger.x - (compact ? 2 : 8));
       }
       await expect(header.locator("#viewer-menu .snapshot-action")).toHaveCount(snapshot ? 1 : 0);
     }
@@ -494,7 +490,7 @@ test("native inline PiP keeps the original WebRTC video through navigation and r
   await expect(host).toHaveCount(0);
 });
 
-test("expanded recording PiP stays in the header, with overflow on compact screens", async ({ page }) => {
+test("expanded recording PiP stays in the header, outside the snapshot menu on compact screens", async ({ page }) => {
   await page.goto("/demo/?delay=0&snapshot_button=1&autoplay=1");
   await page.locator(".preview").click();
   await installVideo(page);
@@ -510,8 +506,8 @@ test("expanded recording PiP stays in the header, with overflow on compact scree
   expect(box.y).toBe(trigger.y);
   expect(box.x + box.width).toBeLessThanOrEqual(trigger.x - 8);
   await page.setViewportSize({ width: 320, height: 640 });
-  await expect(header.locator("#viewer-menu .pip-action")).toHaveCount(1);
-  await more.click();
+  await expect(header.locator("#viewer-menu .pip-action")).toHaveCount(0);
+  await expect(more).toBeVisible();
   await expect(pip).toBeVisible();
   await pip.click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
