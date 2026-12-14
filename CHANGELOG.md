@@ -2,9 +2,10 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
-## Unreleased
+## [0.16.0-beta.19] - 2026-12-14
 
 - Manual snapshots are available only in Live. Last recording hides the camera button on the dashboard and in the expanded viewer because some browsers block frame capture.
+- In **Live**, the camera menu still offers **Download snapshot** and **Save to Home Assistant**. Recording playback, picture-in-picture and notification previews are unchanged.
 
 ## [0.16.0-beta.18] - 2026-12-14
 
