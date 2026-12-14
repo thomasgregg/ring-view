@@ -433,7 +433,10 @@ test("offers the two snapshot destinations from the dashboard and expanded camer
   );
 
   await page.locator("ring-view-dialog").getByRole("tab", { name: "Last recording" }).click();
-  await expect(page.getByRole("button", { name: /snapshot/i })).toHaveCount(0);
+  const viewer = page.getByRole("dialog");
+  await viewer.getByRole("button", { name: "Snapshot options" }).click();
+  await expect(viewer.locator(".snapshot-preview")).toHaveText("Snapshot from recording");
+  await expect(viewer.getByRole("menuitem")).toHaveCount(2);
 });
 
 test("keeps viewer-only door access out of the dashboard", async ({
