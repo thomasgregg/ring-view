@@ -563,12 +563,13 @@ test("camera controls share HA's inner hover layer, hit geometry and flash-free 
   await page.locator("#card-root").evaluate(el => {
     el.style.cssText = "width:333px;height:333px;--ha-color-fill-neutral-normal-active:rgb(8, 24, 48)";
   });
+  // The 48px button extends 3px below its visible face, which sits 61px above the edge.
   const clearance = async () => {
     const video = (await card.boundingBox())!;
     const actions = (await card.locator(".visitor-action-dock").boundingBox())!;
     return video.y + video.height - actions.y - actions.height;
   };
-  expect(await clearance()).toBeCloseTo(48, 0);
+  expect(await clearance()).toBeCloseTo(58, 0);
   const player = card.locator("ring-view-ring-webrtc-player");
   await player.evaluate(el => {
     el.dispatchEvent(new CustomEvent("ring-webrtc-ready"));
@@ -590,7 +591,7 @@ test("camera controls share HA's inner hover layer, hit geometry and flash-free 
   const door = card.locator(".door-action");
   await expectLabel(talk, "Talk", "Hold to talk");
   await expectLabel(door, "Open", "Hold to open");
-  expect(await clearance()).toBeCloseTo(48, 0);
+  expect(await clearance()).toBeCloseTo(58, 0);
   for (const button of [talk, door, card.locator(".expand"), card.locator(".snapshot-camera")]) {
     await expect(button).toBeEnabled();
     const before = await button.boundingBox();
