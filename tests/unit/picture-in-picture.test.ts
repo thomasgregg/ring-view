@@ -79,6 +79,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   Reflect.deleteProperty(HTMLVideoElement.prototype, "requestPictureInPicture");
+  Reflect.deleteProperty(HTMLCanvasElement.prototype, "captureStream");
   document.body.replaceChildren();
   vi.restoreAllMocks();
   for (const key of ["hidden", "visibilityState", "pictureInPictureEnabled", "pictureInPictureElement", "exitPictureInPicture"]) {
@@ -152,6 +153,57 @@ it("hides the action without video metadata, with a disabled video or a blocked 
   dialog.requestUpdate();
   await flush();
   expect(button()).toBeNull();
+});
+
+it.each(["NotAllowedError", "InvalidStateError", "NotSupportedError"])(
+  "reports recording PiP failures without exposing the URL or changing playback (%s)", async name => {
+    const { video, request, button, root } = await mount("last_recording", true);
+    video.currentTime = 9;
+    request.mockRejectedValueOnce(new DOMException("https://test.invalid/?secret", name));
+    button()!.click();
+    await flush();
+    const message = root.querySelector('[role="alert"]')?.textContent;
+    expect(message).toContain("Could not switch");
+    expect(message).not.toContain("secret");
+    expect(video.currentTime).toBe(9);
+    expect(video.isConnected).toBe(true);
+    expect(request).toHaveBeenCalledOnce();
+  },
+);
+
+it.each([true, false])("retains a seekable Ring video and PiP after a failed first load, inline %s", async inline => {
+  const dialog = document.createElement("ring-view-dialog");
+  dialog.hass = {
+    entities: { "camera.clip": { entity_id: "camera.clip", platform: "ring" } },
+    states: { "camera.clip": { entity_id: "camera.clip", state: "idle", attributes: { video_url: "/clip.mp4" } } },
+    hassUrl: (path = "") => path, callWS: async () => ({}) as never,
+  };
+  document.body.append(dialog);
+  const config = normalizeConfig({ recording_entity: "camera.clip", live_entity: "camera.clip" });
+  if (inline) {
+    dialog.showInline({ config, mode: "last_recording", start: "last_recording" });
+    dialog.setInlineVisible(true);
+  } else dialog.showDialog({ config, mode: "last_recording" });
+  await flush();
+  const root = dialog.shadowRoot!;
+  const first = root.querySelector("video")!;
+  first.dispatchEvent(new Event("error"));
+  await flush();
+  const retry = root.querySelector("video")!;
+  expect(retry).not.toBe(first);
+  expect(retry.src).toBe(first.src);
+  expect(retry.controls).toBe(true);
+  first.dispatchEvent(new Event("error"));
+  const request = simulateVideo(retry);
+  retry.dispatchEvent(new Event("canplay"));
+  await flush();
+  retry.currentTime = 7;
+  root.querySelector<HTMLButtonElement>(".pip-action")!.click();
+  expect(request).toHaveBeenCalledOnce();
+  await flush();
+  expect(owner).toBe(retry);
+  expect(retry.currentTime).toBe(7);
+  expect(retry.isConnected).toBe(true);
 });
 
 it("handles rejection and double presses without restarting the camera", async () => {
@@ -262,6 +314,161 @@ it("allows HA to prepare its own MJPEG video only on a user click", async () => 
   await flush();
   expect(request).toHaveBeenCalledOnce();
   expect(owner).toBe(video);
+});
+
+it.each(["NotSupportedError", "NotAllowedError"])(
+  "keeps the recording open after an HA player PiP failure (%s)", async name => {
+    const { root, video: direct, button } = await mount("last_recording", true);
+    direct.dispatchEvent(new Event("error"));
+    await flush();
+    const stream = root.querySelector("ring-view-native-camera-adapter")!.shadowRoot!
+      .querySelector("ha-camera-stream")!;
+    const player = document.createElement("ha-mjpeg-player");
+    const video = document.createElement("video");
+    const request = simulateVideo(video, 0);
+    request.mockRejectedValueOnce(new DOMException("secret", name));
+    player.attachShadow({ mode: "open" }).append(video);
+    Object.assign(stream, { videoElement: video, requestPictureInPicture: request });
+    stream.shadowRoot!.replaceChildren(player);
+    await flush();
+    button()!.click();
+    await flush();
+    expect(request).toHaveBeenCalledOnce();
+    const message = root.querySelector('[role="alert"]')?.textContent;
+    expect(message).toContain("Could not switch");
+    expect(message).not.toContain("secret");
+    expect(video.isConnected).toBe(true);
+  },
+);
+
+async function mountPhoneBackup(inline = true) {
+  vi.spyOn(navigator, "userAgent", "get").mockReturnValue("iPhone");
+  const stop = vi.fn();
+  const drawImage = vi.fn();
+  const captureStream = vi.fn(() => ({ getTracks: () => [{ stop }] }));
+  Object.defineProperty(HTMLCanvasElement.prototype, "captureStream", { configurable: true, value: captureStream });
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ drawImage } as unknown as CanvasRenderingContext2D);
+  const { root, video: direct, button, dialog } = await mount("last_recording", inline);
+  direct.dispatchEvent(new Event("error"));
+  await flush();
+  const stream = root.querySelector("ring-view-native-camera-adapter")!.shadowRoot!
+    .querySelector("ha-camera-stream")!;
+  const player = document.createElement("ha-mjpeg-player");
+  const image = document.createElement("img");
+  Object.defineProperties(image, { naturalWidth: { value: 1920 }, naturalHeight: { value: 1080 } });
+  const original = document.createElement("video");
+  const nativeRequest = simulateVideo(original, 0);
+  player.attachShadow({ mode: "open" }).append(image, original);
+  Object.assign(stream, { videoElement: original, requestPictureInPicture: nativeRequest });
+  stream.shadowRoot!.replaceChildren(player);
+  await flush();
+  const video = root.querySelector("video")!;
+  expect(video).toBeTruthy();
+  const request = simulateVideo(video, 0);
+  const ready = () => Object.defineProperties(video, {
+    paused: { value: false, configurable: true },
+    videoWidth: { value: 1280, configurable: true },
+  });
+  const down = () => button()!.dispatchEvent(new MouseEvent("pointerdown", { button: 0 }));
+  await flush();
+  return { button, root, dialog, video, request, ready, stop, captureStream, drawImage, nativeRequest, original, down };
+}
+
+it.each([true, false])("requests iOS MJPEG PiP synchronously when prepared, inline %s", async inline => {
+  const { down, ready, button, video, request, stop, captureStream, nativeRequest, original } = await mountPhoneBackup(inline);
+  expect(captureStream).not.toHaveBeenCalled();
+  down();
+  expect(captureStream).toHaveBeenCalledOnce();
+  expect(video.muted && video.playsInline).toBe(true);
+  expect(request).not.toHaveBeenCalled();
+  ready();
+  button()!.click();
+  expect(request).toHaveBeenCalledOnce();
+  await flush();
+  expect(owner).toBe(video);
+  expect(nativeRequest).not.toHaveBeenCalled();
+  expect(original.srcObject).toBeFalsy();
+  await exit();
+  expect(stop).toHaveBeenCalledOnce();
+  expect(video.srcObject).toBeNull();
+});
+
+it("retains a prepared stream for a fresh iOS tap after an asynchronous denial", async () => {
+  const { button, root, ready, request, captureStream, video } = await mountPhoneBackup();
+  request.mockRejectedValueOnce(new DOMException("secret", "NotAllowedError"));
+  button()!.click();
+  await flush();
+  expect(root.textContent).toContain("Tap PiP again");
+  expect(root.textContent).not.toContain("secret");
+  ready();
+  button()!.click();
+  expect(request).toHaveBeenCalledTimes(2);
+  await flush();
+  expect(owner).toBe(video);
+  expect(captureStream).toHaveBeenCalledOnce();
+  expect(root.textContent).not.toContain("Tap PiP again");
+});
+
+it("skips an unactivated iOS request and never loops the second tap prompt", async () => {
+  const { button, root, stop, request } = await mountPhoneBackup();
+  const prior = Object.getOwnPropertyDescriptor(navigator, "userActivation");
+  Object.defineProperty(navigator, "userActivation", { configurable: true, value: { isActive: false } });
+  try {
+    button()!.click();
+    await flush();
+    expect(request).not.toHaveBeenCalled();
+    expect(root.textContent).toContain("Tap PiP again");
+    request.mockRejectedValueOnce(new DOMException("secret", "NotAllowedError"));
+    button()!.click();
+    await flush();
+    expect(request).toHaveBeenCalledOnce();
+    expect(root.textContent).toContain("Could not switch");
+    expect(root.textContent).not.toContain("Tap PiP again");
+    expect(stop).toHaveBeenCalledOnce();
+  } finally {
+    if (prior) Object.defineProperty(navigator, "userActivation", prior);
+    else Reflect.deleteProperty(navigator, "userActivation");
+  }
+});
+
+it("ignores delayed iOS playback after the recording has been closed", async () => {
+  const { button, dialog, request, stop } = await mountPhoneBackup();
+  let resolve!: () => void;
+  vi.mocked(HTMLMediaElement.prototype.play).mockReturnValueOnce(new Promise<void>(done => { resolve = done; }));
+  button()!.click();
+  dialog.remove();
+  resolve();
+  await flush();
+  expect(request).not.toHaveBeenCalled();
+  expect(stop).toHaveBeenCalledOnce();
+});
+
+it("releases the canvas if iOS denies playback", async () => {
+  const { button, root, stop, request } = await mountPhoneBackup();
+  vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(new DOMException("secret", "NotAllowedError"));
+  button()!.click();
+  await flush();
+  expect(root.textContent).toContain("Could not switch");
+  expect(request).not.toHaveBeenCalled();
+  expect(stop).toHaveBeenCalledOnce();
+});
+
+it("stops a cancelled iOS touch and disposes the next preparation on disconnect", async () => {
+  const { down, dialog, video, request, stop, drawImage } = await mountPhoneBackup();
+  vi.useFakeTimers();
+  try {
+    down();
+    vi.advanceTimersByTime(10100);
+    expect(stop).toHaveBeenCalledOnce();
+    drawImage.mockClear();
+    vi.advanceTimersByTime(100);
+    expect(drawImage).not.toHaveBeenCalled();
+    down();
+    dialog.remove();
+    expect(stop).toHaveBeenCalledTimes(2);
+    expect(video.isConnected).toBe(false);
+    expect(request).not.toHaveBeenCalled();
+  } finally { vi.useRealTimers(); }
 });
 
 it("ignores an old rejection after changing from Live to Recording", async () => {

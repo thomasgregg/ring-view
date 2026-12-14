@@ -1,3 +1,4 @@
+import { MjpegPicture } from "./mjpeg-picture";
 import { DashboardPicture, documentPictureFor } from "./dashboard-picture";
 import type { HassEntity, HomeAssistant } from "../types";
 
@@ -44,7 +45,7 @@ export class PictureInPicture {
     private readonly changed: () => void,
     private readonly onEnter: () => void,
     private readonly onLeave: (removed: boolean) => void,
-    private readonly onFailure: () => void,
+    private readonly onFailure: (error: unknown) => void,
   ) {}
 
   get active(): boolean {
@@ -63,11 +64,25 @@ export class PictureInPicture {
     return this.operation !== undefined;
   }
 
-  bind(source?: PictureSource): void {
-    const old = this.source?.video;
+  private recordingPicture?: MjpegPicture;
+
+  prepareRecording(): void {
+    if (!this.busy && !this.active && this.visible) this.recordingPicture?.prepare();
+  }
+
+  bind(source?: PictureSource, recordingRoot?: ParentNode): void {
+    const image = source?.mjpeg && recordingRoot && !source.video.disablePictureInPicture
+      ? MjpegPicture.imageFor(source.video) : undefined;
+    if (image && image === this.recordingPicture?.image) {
+      this.refresh();
+      return;
+    }
+    const picture = image && recordingRoot ? new MjpegPicture(image, recordingRoot) : undefined;
+    if (picture) source = { video: picture.video, mjpeg: true, request: () => picture.request() };
     const video = source?.video;
-    if (old !== video) {
+    if (this.source?.video !== video) {
       this.reset(Boolean(video));
+      this.recordingPicture = picture;
       video?.addEventListener("enterpictureinpicture", this.enter);
       video?.addEventListener("leavepictureinpicture", this.leave);
       for (const name of pictureReadinessEvents) {
@@ -162,8 +177,8 @@ export class PictureInPicture {
           this.enter();
         }
       }
-    } catch {
-      if (this.operation === operation) this.onFailure();
+    } catch (error) {
+      if (this.operation === operation) this.onFailure(error);
     } finally {
       if (this.operation === operation) {
         this.operation = undefined;
@@ -185,6 +200,8 @@ export class PictureInPicture {
       video.removeEventListener(name, this.refresh);
     }
     if (!parked) void closeWindow(video).catch(() => undefined);
+    this.recordingPicture?.dispose();
+    this.recordingPicture = undefined;
     this.end(!replacingVideo);
     this.dashboard?.close();
     this.dashboard = undefined;

@@ -2,6 +2,11 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.18] - 2026-12-14
+
+- Fixed **Last recording** picture-in-picture in the iPhone Companion app when Home Assistant plays the recording as an MJPEG stream. This works from the dashboard and expanded viewer. If iOS needs another tap, the card prompts you once.
+- For the built-in Ring integration, Ring View retries a failed recording startup once when the URL is still usable. This gives the original video and its timeline another chance to load. Playing recordings and Live stay uninterrupted.
+
 ## [0.16.0-beta.17] - 2026-12-14
 
 - Dashboard recording ages now read **3 min ago**. The tooltip and screen reader still identify the recording. Live stays free of timestamps.

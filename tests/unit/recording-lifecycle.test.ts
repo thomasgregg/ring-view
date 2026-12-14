@@ -162,6 +162,36 @@ describe("recording player lifecycle", () => {
     expect(root.querySelector("video.video-fallback")).toBe(video);
   });
 
+  it.each(["network", "abort", "decode", "expired", "playing", "other"] as const)(
+    "limits direct Ring startup retries before fallback (%s)", async kind => {
+      const { dialog, video } = await mount();
+      const state = hass.states["camera.recording"]!;
+      dialog.hass = {
+        ...hass,
+        entities: { "camera.recording": { entity_id: state.entity_id, platform: kind === "other" ? "other" : "ring" } },
+        states: { ...hass.states, "camera.recording": kind === "expired" ? {
+          ...state, attributes: { video_url: "https://example.test/clip.mp4?X-Amz-Date=20200101T010000Z&X-Amz-Expires=60" },
+        } : state },
+      };
+      await flush();
+      const first = video();
+      if (kind === "playing") {
+        first.dispatchEvent(new Event("canplay"));
+        await flush();
+      }
+      Object.defineProperty(first, "error", { value: { code: kind === "abort" ? 1 : kind === "decode" ? 3 : 2 } });
+      first.dispatchEvent(new Event("error"));
+      await flush();
+      if (kind === "network") {
+        expect(video()).not.toBe(first);
+        video().dispatchEvent(new Event("error"));
+        await flush();
+      }
+      expect(video()).toBeNull();
+      expect(dialog.shadowRoot!.querySelector("ring-view-native-camera-adapter")).not.toBeNull();
+    },
+  );
+
   it("hides native video chrome until the recording can play", async () => {
     const { dialog, video } = await mount();
     expect(video().classList.contains("pending")).toBe(true);

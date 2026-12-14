@@ -114,6 +114,9 @@ The minimum Home Assistant version is unchanged. The adapter checks for
 On Home Assistant 2026.12, it also opts into the frontend’s MJPEG video
 support where available. Older players need a single identifiable video.
 Recordings and the expanded viewer use the browser video API.
+On iPhone and iPad, Ring View prepares PiP for MJPEG recordings when you
+touch the PiP button. It uses the frames already on screen and releases
+the temporary video stream when PiP closes or after 10 seconds without entry.
 In a supported top-level browser tab, inline Live with native Home Assistant
 two-way audio keeps the WebRTC player attached to the Home Assistant app.
 The card displays the same media stream and the original video supplies

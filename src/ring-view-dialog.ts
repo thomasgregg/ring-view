@@ -50,6 +50,7 @@ import type {
   RingViewRingWebRtcPlayer,
 } from "./media/ring-webrtc-player";
 import { hasRingTalkbackFallback, resolveTalkbackProvider, type ActiveTalkback } from "./media/talkback-provider";
+import { TapForPicture } from "./media/mjpeg-picture";
 import { PictureInPicture, supportsPictureInPicture } from "./media/picture-in-picture";
 import { posterUrl } from "./media/poster-provider";
 import { renderModeIcon } from "./mode-icon";
@@ -477,8 +478,10 @@ export class RingViewDialog extends LitElement {
       this.minimizeForPicture();
     },
     (removed) => this.leavePicture(removed),
-    () => {
-      this.setViewerFeedback("pip", localize(this.hass, "viewer.pip_failed"), "error");
+    (error) => {
+      const retry = error instanceof TapForPicture;
+      const message = localize(this.hass, retry ? "viewer.pip_tap_again" : "viewer.pip_failed");
+      this.setViewerFeedback("pip", message, retry ? "status" : "error");
       window.clearTimeout(this.pipFeedbackTimer);
       this.pipFeedbackTimer = window.setTimeout(() => this.clearViewerFeedback("pip"), 3000);
     },
@@ -492,7 +495,10 @@ export class RingViewDialog extends LitElement {
     const native = this.renderRoot.querySelector("ring-view-native-camera-adapter");
     const video = this.renderRoot.querySelector<HTMLVideoElement>(".video-fallback")
       ?? this.renderRoot.querySelector("ring-view-ring-webrtc-player")?.videoElement;
-    this.pip.bind(native?.pictureSource ?? (video ? { video } : undefined));
+    this.pip.bind(
+      native?.pictureSource ?? (video ? { video } : undefined),
+      this.mode === "last_recording" && this.config?.show_pip_button ? this.renderRoot : undefined,
+    );
   };
 
   private shouldShowPictureAction(): boolean {
@@ -803,6 +809,9 @@ export class RingViewDialog extends LitElement {
         aria-pressed=${String(this.pip.active)}
         ?disabled=${waiting}
         aria-disabled=${String(waiting || this.pip.busy)}
+        @pointerdown=${(event: PointerEvent) => {
+          if (event.button === 0 && !waiting) this.pip.prepareRecording();
+        }}
         @click=${() => {
           this.dismissMenu();
           this.syncPictureSource();
@@ -2700,25 +2709,29 @@ export class RingViewDialog extends LitElement {
 
   private handleRecordingVideoError = (event?: Event): void => {
     if (this.mode !== "last_recording" || !this.acceptsMediaEvent(event)) return;
-    if (
-      this.hass
-      && isRingMqttEventSelect(this.hass, this.activeEntityId())
-    ) {
-      const sourceMarker = recordingSourceMarker(this.activeEntity());
-      // iOS can transiently fail the first mount of an otherwise valid signed
-      // URL. Remount each distinct URL once before asking Ring-MQTT to refresh.
-      if (
-        sourceMarker !== undefined
-        && recordingUrlIsReady(this.activeEntity())
-        && this.recordingPlaybackRetriedSource !== sourceMarker
-      ) {
-        this.recordingPlaybackRetriedSource = sourceMarker;
-        this.lifecycle.dispose();
-        this.recordingVideoFailed = false;
-        this.statusAnnouncement = localize(this.hass, "viewer.loading_recording");
-        this.startMedia();
-        return;
-      }
+    const mqtt = this.hass && isRingMqttEventSelect(this.hass, this.activeEntityId());
+    const video = event?.currentTarget;
+    // A transient startup failure otherwise loses the timeline and makes PiP
+    // depend on HA's MJPEG canvas. Never restart an already playing recording.
+    const retryRingStartup = this.hass?.entities?.[this.activeEntityId()]?.platform === "ring"
+      && this.activeEntityId().startsWith("camera.")
+      && this.mediaStatus === "pending"
+      && video instanceof HTMLVideoElement
+      && !this.recordingPlayback.has(video)
+      && video.error?.code !== 1 // MEDIA_ERR_ABORTED
+      && video.error?.code !== 3; // MEDIA_ERR_DECODE
+    const sourceMarker = recordingSourceMarker(this.activeEntity());
+    if ((mqtt || retryRingStartup) && sourceMarker !== undefined
+      && recordingUrlIsReady(this.activeEntity())
+      && this.recordingPlaybackRetriedSource !== sourceMarker) {
+      this.recordingPlaybackRetriedSource = sourceMarker;
+      this.lifecycle.dispose();
+      this.recordingVideoFailed = false;
+      this.statusAnnouncement = localize(this.hass, "viewer.loading_recording");
+      this.startMedia();
+      return;
+    }
+    if (mqtt) {
       const compatibleOption = transcodedRecordingOption(this.activeEntity());
       if (
         compatibleOption !== undefined

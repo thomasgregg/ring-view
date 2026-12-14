@@ -100,6 +100,9 @@ It closes if playback does not resume within 30 seconds.
 - **Dimmed icon** — On an interactive dashboard, tap the preview to start playback and wait for video. An image-only player keeps the dashboard button dimmed. In fullscreen, the button can disappear if the player has no compatible video.
 - **No icon** — Check **Card appearance → Show picture-in-picture button**, then check [player support](compatibility.md#picture-in-picture).
   If your Companion app uses a separate player, try the same dashboard in a browser.
+- **Last recording on iPhone or iPad** — Start the recording and tap PiP. If the
+  card asks for another tap, tap PiP again. Without a timeline, Home Assistant
+  may be showing an MJPEG stream. Its floating window has video only.
 - **Request rejected** — Check the site’s picture-in-picture permission and
   try again directly from the card. Ordinary playback stays available.
 - **Window closed** — Reloading the page, changing modes or replacing a stream

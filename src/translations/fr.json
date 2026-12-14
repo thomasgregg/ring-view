@@ -4,6 +4,7 @@
   "viewer.pip_enter": "Activer le mode image dans l’image",
   "viewer.pip_exit": "Quitter le mode image dans l’image",
   "viewer.pip_failed": "Impossible de changer le mode image dans l’image. Réessayez.",
+  "viewer.pip_tap_again": "Touchez à nouveau le bouton pour ouvrir l’enregistrement en image dans l’image.",
   "talkback.webrtc_required": "Pour parler, un flux WebRTC actif est nécessaire.",
   "talkback.native_unavailable": "L’audio bidirectionnel natif est indisponible. Vérifiez la caméra en direct et l’option « Audio bidirectionnel » dans les fonctionnalités expérimentales de Home Assistant.",
   "config.talkback_provider": "Pour talkback_provider, choisissez auto, home_assistant ou ring_view.",
