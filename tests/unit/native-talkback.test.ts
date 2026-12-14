@@ -78,8 +78,17 @@ function open(hass: HomeAssistant, options: Partial<RingViewConfig> = {}) {
   return dialog;
 }
 
-async function openNative(hass = makeHass()) {
-  const dialog = open(hass);
+async function openNative(hass = makeHass(), inline = false) {
+  const dialog = inline ? document.createElement("ring-view-dialog") : open(hass);
+  if (inline) {
+    dialog.hass = hass;
+    document.body.append(dialog);
+    dialog.showInline({
+      mode: "live", start: "live",
+      config: normalizeConfig({ ...config, two_way_audio: true, dashboard_behavior: "interactive" }),
+    });
+    dialog.setInlineVisible(true);
+  }
   await flush();
   const adapter = dialog.shadowRoot!.querySelector("ring-view-native-camera-adapter")!;
   const stream = adapter.shadowRoot!.querySelector("ha-camera-stream")!;
@@ -130,6 +139,56 @@ it("distinguishes a microphone request from a real video restart on first Talk",
   release();
   expect(player.microphoneState).toBe("off");
   expect(TestCameraStream.active).toBe(1);
+});
+
+it("uses the dashboard Talk button alone while transmitting, including after a native restart", async () => {
+  const { dialog, adapter, player, button, press, release } = await openNative(makeHass(), true);
+  const status = () => dialog.shadowRoot!.querySelector(".dashboard-status");
+  press();
+  await dialog.updateComplete;
+  expect(status()?.textContent).toContain("Requesting microphone");
+  emit(adapter, "native-video-restarting", true);
+  player.completePermission();
+  await dialog.updateComplete;
+  expect(status()?.textContent).toContain("Reconnecting");
+  emit(adapter, "native-video-restarting", false);
+  await dialog.updateComplete;
+  expect(button.getAttribute("aria-pressed")).toBe("true");
+  expect(button.classList.contains("active")).toBe(true);
+  expect(button.getAttribute("aria-label")).toBe("Release to stop");
+  expect(status()).toBeNull();
+  expect(dialog.shadowRoot!.querySelector(".sr-only[aria-live]")?.textContent).toContain("Talking");
+  release();
+  await dialog.updateComplete;
+  expect(status()).toBeNull();
+  expect(button.getAttribute("aria-pressed")).toBe("false");
+  press();
+  player.completePermission();
+  await dialog.updateComplete;
+  expect(status()).toBeNull();
+  expect(button.getAttribute("aria-pressed")).toBe("true");
+  release();
+  expect([player.starts, player.stops, TestCameraStream.active]).toEqual([2, 2, 1]);
+  dialog.stopInline();
+});
+
+it("clears a pending Live confirmation on a short Talk hold and still shows permission errors", async () => {
+  const { dialog, button, press, release, player } = await openNative(makeHass(), true);
+  const root = dialog.shadowRoot!;
+  expect(root.querySelector(".dashboard-status [data-status=live]")).not.toBeNull();
+  press();
+  player.completePermission();
+  await dialog.updateComplete;
+  expect(root.querySelector(".dashboard-status")).toBeNull();
+  release();
+  await dialog.updateComplete;
+  expect(root.querySelector(".dashboard-status")).toBeNull();
+  press();
+  player.completePermission(false);
+  await dialog.updateComplete;
+  expect(button.disabled).toBe(true);
+  expect(root.querySelector(".dashboard-status [data-tone=warning]")?.textContent?.trim()).toBe(button.title);
+  dialog.stopInline();
 });
 
 it("stops native Talk on external PiP entry and cancels pending permission", async () => {

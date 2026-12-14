@@ -116,10 +116,16 @@ It closes if playback does not resume within 30 seconds.
 To check native audio on an official Ring camera, turn on **Settings → System → Labs → Two-way audio** in HA 2026.12 or newer. Open the **Live view** camera’s built-in more-info dialog and look for **Start talking**. Close that dialog, select **Home Assistant** under the Ring View card’s **Talkback provider**, and open Live over HTTPS. A successful hold now confirms the native path. With **Automatic**, the same button can also use Ring View’s own player. [Open Labs](https://my.home-assistant.io/redirect/labs/) · [Card setup and provider choices](configuration.md#talkback-provider)
 
 Live starts without requesting the microphone. Hold **Talk** and start speaking when
-the button lights up and the slash disappears from the microphone. The first native activation can briefly reconnect
-video. If the permission dialog interrupted the hold, release and press again
+the button lights up and the slash disappears from the microphone. On the dashboard,
+the button indicates transmission. The expanded viewer also shows **Talking**.
+
+On the first hold in a Live session, Home Assistant can briefly show **Reconnecting**
+while it starts a WebRTC session with a microphone. Later holds normally reuse that
+connection. If it reconnects on every hold, check whether Live is restarting between
+holds. The **Ring View** provider prepares two-way audio when Live starts.
+If the permission dialog interrupted the hold, release and press again
 after granting access. HLS or MJPEG can still show video but cannot carry
-speech back. Check the upper-left status area and the Talk tooltip for details.
+speech back. Check the status message and the Talk tooltip for details.
 [Provider selection and microphone requirements](configuration.md#talkback-provider)
 
 ### “Microphone access requires HTTPS”

@@ -955,7 +955,9 @@ export class RingViewDialog extends LitElement {
           ${this.menuOpen ? html`<div class="menu-dismiss" @click=${() => this.dismissMenu()}></div>` : nothing}
         </div>
         <div class="sr-only" aria-live="polite" aria-atomic="true">
-          ${badge?.announcement ? localize(this.hass, badge.announcement) : this.statusAnnouncement}
+          ${badge?.announcement ? localize(this.hass, badge.announcement)
+            : this.inline && this.talkbackTalking && feedback === nothing
+              ? localize(this.hass, "talkback.talking") : this.statusAnnouncement}
         </div>
       </section>
       ${inlinePicture ? html`
@@ -972,10 +974,12 @@ export class RingViewDialog extends LitElement {
     const ready = this.mode === "live" && this.mediaStatus === "ready" && this.inlineStarted
       && !this.suspended && !this.liveDisconnected && !this.nativeRestarting;
     const session = ready ? this.session : undefined;
-    if (session === this.inlineLiveSession) return;
+    // A first Talk can finish just as HA reconnects. Consume the Live
+    // confirmation so it cannot flash over the picture on release.
+    if (session === this.inlineLiveSession && !(this.talkbackTalking && this.inlineLiveTimer !== undefined)) return;
     this.clearLiveConfirmation();
-    if (session === undefined) return;
     this.inlineLiveSession = session;
+    if (session === undefined || this.talkbackTalking) return;
     this.inlineLiveTimer = window.setTimeout(() => {
       this.inlineLiveTimer = undefined;
       this.requestUpdate();
@@ -1332,7 +1336,7 @@ export class RingViewDialog extends LitElement {
     if (!note || note.kind !== "error") {
       if (this.doorActionStatus === "working") {
         note = { source: "door", kind: "status", message: localize(this.hass, this.doorActionLabelKey()) };
-      } else if (talk && (this.talkbackRequesting || this.talkbackTalking)) {
+      } else if (talk && (this.talkbackRequesting || (!this.inline && this.talkbackTalking))) {
         note = { source: "session", kind: "status", message: localize(this.hass,
           this.talkbackTalking ? "talkback.talking" : "talkback.requesting_microphone") };
       } else if (!note && this.snapshotActionStatus === "working") {

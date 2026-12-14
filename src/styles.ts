@@ -1736,9 +1736,6 @@ export const dialogStyles = css`
   :host([inline]) .state-title[data-status="unavailable"]::before {
     background-color: rgba(255, 255, 255, 0.5);
   }
-  .dashboard-status [data-speaking]::before {
-    background-color: var(--ha-color-green-60, #00ac49);
-  }
 
   @media (prefers-reduced-motion: no-preference) {
     .dashboard-status [data-status="live"] {

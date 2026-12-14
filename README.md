@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **0.16.0-beta.13** keeps a newer snapshot on the dashboard when Ring renews the playback link for an older clip. [How Ring View compares capture times](docs/configuration.md#freshest-snapshot-preview). See [viewer compatibility](docs/compatibility.md#expanded-live-viewer) and the [viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **0.16.0-beta.14** puts the camera name and recording time at the top left of the dashboard picture. The **Talk** button lights up while you speak. Connection messages appear in the center. The expanded viewer keeps its existing controls. [Talkback settings](docs/configuration.md#talkback-provider) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 

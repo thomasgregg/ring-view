@@ -2,8 +2,9 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
-## Unreleased
+## [0.16.0-beta.14] - 2026-12-14
 
+- The active **Talk** button now shows when you’re speaking on the dashboard. The centered **Talking** pill is gone. Microphone prompts, reconnect warnings and the expanded viewer’s **Talking** indicator remain.
 - Restore plain camera names and recording or activity times on dashboard cards. Center connection and action feedback on the picture. The Live confirmation clears after about 1.5 seconds.
 - Align dashboard snapshot and expand icons with their circular controls. Expanded playback keeps its existing toolbar and badges.
 

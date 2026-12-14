@@ -4178,9 +4178,6 @@ const Si = V`
   :host([inline]) .state-title[data-status="unavailable"]::before {
     background-color: rgba(255, 255, 255, 0.5);
   }
-  .dashboard-status [data-speaking]::before {
-    background-color: var(--ha-color-green-60, #00ac49);
-  }
 
   @media (prefers-reduced-motion: no-preference) {
     .dashboard-status [data-status="live"] {
@@ -6478,7 +6475,7 @@ let g = class extends M {
           ${this.menuOpen ? h`<div class="menu-dismiss" @click=${() => this.dismissMenu()}></div>` : d}
         </div>
         <div class="sr-only" aria-live="polite" aria-atomic="true">
-          ${r?.announcement ? a(this.hass, r.announcement) : this.statusAnnouncement}
+          ${r?.announcement ? a(this.hass, r.announcement) : this.inline && this.talkbackTalking && n === d ? a(this.hass, "talkback.talking") : this.statusAnnouncement}
         </div>
       </section>
       ${p ? h`
@@ -6492,7 +6489,7 @@ let g = class extends M {
   // hass updates, microphone changes and feedback must not restart it.
   updateLiveConfirmation() {
     const t = this.mode === "live" && this.mediaStatus === "ready" && this.inlineStarted && !this.suspended && !this.liveDisconnected && !this.nativeRestarting ? this.session : void 0;
-    t !== this.inlineLiveSession && (this.clearLiveConfirmation(), t !== void 0 && (this.inlineLiveSession = t, this.inlineLiveTimer = window.setTimeout(() => {
+    t === this.inlineLiveSession && !(this.talkbackTalking && this.inlineLiveTimer !== void 0) || (this.clearLiveConfirmation(), this.inlineLiveSession = t, !(t === void 0 || this.talkbackTalking) && (this.inlineLiveTimer = window.setTimeout(() => {
       this.inlineLiveTimer = void 0, this.requestUpdate();
     }, 1450)));
   }
@@ -6660,7 +6657,7 @@ let g = class extends M {
     if (this.suspended || this.waitingForCamera || w(this.activeEntity()) || this.mediaStatus === "error" || this.mediaStatus === "compatibility") return d;
     const e = this.shouldShowTalkControl();
     let t = this.viewerFeedback, i = !1;
-    if ((!t || t.kind !== "error") && (this.doorActionStatus === "working" ? t = { source: "door", kind: "status", message: a(this.hass, this.doorActionLabelKey()) } : e && (this.talkbackRequesting || this.talkbackTalking) ? t = { source: "session", kind: "status", message: a(
+    if ((!t || t.kind !== "error") && (this.doorActionStatus === "working" ? t = { source: "door", kind: "status", message: a(this.hass, this.doorActionLabelKey()) } : e && (this.talkbackRequesting || !this.inline && this.talkbackTalking) ? t = { source: "session", kind: "status", message: a(
       this.hass,
       this.talkbackTalking ? "talkback.talking" : "talkback.requesting_microphone"
     ) } : !t && this.snapshotActionStatus === "working" ? t = { source: "snapshot", kind: "status", message: a(this.hass, "snapshot.saving") } : !t && e && this.talkbackReason && this.mediaStatus === "ready" && (i = !0, t = { source: "session", kind: "status", message: a(

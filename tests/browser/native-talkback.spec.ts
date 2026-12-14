@@ -273,11 +273,12 @@ for (const [language, talk, open, unlock, requesting, release] of [
       await expect(door).toBeEnabled();
       await expect(button).toBeDisabled();
       expect(await bounds()).toEqual(loading);
-      await player.evaluate(element => {
+      const setSpeaking = (talking: boolean) => player.evaluate((element, active) => {
         element.dispatchEvent(new CustomEvent("ring-talkback-state", {
-          detail: { ready: true, requesting: false, talking: false },
+          detail: { ready: true, requesting: false, talking: active },
         }));
-      });
+      }, talking);
+      await setSpeaking(false);
       for (const control of [button, door]) {
         await expect(control).toBeEnabled();
         await expect(control.locator("svg")).toHaveCSS("color", "rgb(255, 255, 255)");
@@ -285,6 +286,14 @@ for (const [language, talk, open, unlock, requesting, release] of [
       await expectLabel(button, talk[0], talk[1]);
       await expectLabel(door, verb, instruction);
       expect(await bounds()).toEqual(loading);
+      await setSpeaking(true);
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await expect(button).toHaveAccessibleName(release);
+      await expect(card.locator(".dashboard-status")).toHaveCount(0);
+      expect(await bounds()).toEqual(loading);
+      await setSpeaking(false);
+      await expect(button).toHaveAttribute("aria-pressed", "false");
+      await expect(card.locator(".dashboard-status")).toHaveCount(0);
     });
   }
 
