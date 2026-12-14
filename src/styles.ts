@@ -1316,7 +1316,29 @@ export const dialogStyles = css`
     min-height: 64px;
     gap: var(--ha-space-2, 8px);
     padding: var(--target-inset) var(--target-inset) 14px;
+    background: transparent;
+  }
+
+  /* Crossfade the two vertical fades without darkening their overlap.
+     The longer fade protects the name and age on bright recordings. */
+  :host([inline]) .header::before,
+  :host([inline]) .header::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    pointer-events: none;
+    height: 67px;
+    background: linear-gradient(rgb(0 0 0 / 55%), transparent);
+  }
+  :host([inline]) .header::before {
+    mask-image: linear-gradient(to right, transparent 90px, black 164px);
+  }
+  :host([inline]) .header::after {
+    height: 82px;
     background: linear-gradient(#000c, transparent);
+    mask-image: linear-gradient(to right, black 90px, transparent 164px);
+    mix-blend-mode: plus-lighter;
   }
 
   :host([inline]) button {
@@ -1341,7 +1363,7 @@ export const dialogStyles = css`
     /* Center the original 20 + 16 px text block on the 42 px face.
        Reserve the subtitle height even in Live to keep the name fixed. */
     margin-block-start: calc(var(--face-inset) + 3px);
-    margin-inline-start: calc(var(--face-inset) + clamp(0px, 50cqw - 164px, 8px));
+    margin-inline-start: calc(var(--face-inset) + clamp(0px, 50cqw - 164px, 4px));
   }
 
   /* Center the icon and the painted face on the same hit target, even
@@ -1359,9 +1381,34 @@ export const dialogStyles = css`
     margin: 0;
   }
 
-  :host([inline]) .mode-switch {
-    position: static;
+  /* Two adjacent 44/48px targets surround the 84 × 42px switch.
+     Move the painted circles and their icons inward by the same amount. */
+  :host([inline]) .header .mode-switch {
+    position: relative;
+    inset: auto;
     transform: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  :host([inline]) .mode-button::before {
+    inset: calc(3px + var(--face-inset));
+  }
+
+  :host([inline]) .mode-button.recording::before {
+    inset-inline: calc(3px + 2 * var(--face-inset)) 3px;
+  }
+
+  :host([inline]) .mode-button.live::before {
+    inset-inline: 3px calc(3px + 2 * var(--face-inset));
+  }
+
+  :host([inline]) .mode-button.recording > svg {
+    inset-inline-start: var(--face-inset);
+  }
+
+  :host([inline]) .mode-button.live > .mode-icon-live {
+    inset-inline-end: var(--face-inset);
   }
 
   :host([inline]) .header .header-actions {
@@ -1387,12 +1434,11 @@ export const dialogStyles = css`
     left: 8px;
   }
 
-  /* On narrow Live cards the browser's mute button occupies the end of
-     a labeled pair. Reserve its row before the video connects too.
-     A short card needs the space for the heading and PiP instead. */
-  @container ring-view-inline (320px <= width < 460px) and (height >= 220px) {
+  /* Match the native viewer's raised row. On shorter cards keep the
+     targets below a centered 28px status and above the audio controls. */
+  @container ring-view-inline (320px <= width < 540px) and (height >= 220px) {
     :host([inline]) .visitor-controls:has(.visitor-action-dock:not(.icon-only, .door-only, .talk-only)) {
-      bottom: 48px;
+      bottom: clamp(48px, 50cqh - 66px, 58px);
     }
   }
 
@@ -1419,11 +1465,6 @@ export const dialogStyles = css`
     display: grid;
     grid-template-columns: minmax(0, 1fr) max-content minmax(max-content, 1fr);
     gap: 8px;
-  }
-
-  :host .header.has-pip .mode-switch {
-    position: static;
-    transform: none;
   }
 
   :host .header.has-pip .header-copy {
@@ -1809,7 +1850,15 @@ export const dialogStyles = css`
   }
   @media (forced-colors: none) {
     :host([inline]) .header .mode-switch {
+      background: transparent;
+    }
+    :host([inline]) .mode-switch::before {
+      content: "";
+      position: absolute;
+      inset: var(--face-inset) calc(2 * var(--face-inset));
+      border-radius: inherit;
       background: rgba(0, 0, 0, 0.45);
+      pointer-events: none;
     }
     .camera-control:where(:enabled:not(.active, .working, .success, .error, .contact-open)) {
       color: var(--ha-color-white, #fff);

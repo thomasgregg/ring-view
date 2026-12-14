@@ -708,6 +708,49 @@ test("dashboard identity and painted icons align with native control faces, and 
   }
 });
 
+test("dashboard switch keeps its full touch targets inside a compact header", async ({ page }) => {
+  await page.goto("/demo/?dashboard=interactive&dashboard_start=recording&name=1&activity=1&snapshot_button=1");
+  const card = page.locator("ring-view-dialog[inline]");
+  const header = card.locator(".header");
+  await expect(header.locator("h2")).toBeVisible();
+  for (const viewport of [1280, 390]) {
+    await page.setViewportSize({ width: viewport, height: 844 });
+    await page.locator("#card-root").evaluate(el => { el.style.cssText = "width:374px;height:374px"; });
+    const target = viewport === 390 ? 48 : 44;
+    const geometry = await header.evaluate(el => {
+      const frame = el.getBoundingClientRect();
+      const modes = el.querySelector(".mode-switch")!;
+      const box = modes.getBoundingClientRect();
+      const pill = getComputedStyle(modes, "::before");
+      const tabs = Array.from(modes.querySelectorAll("button"), button => {
+        const rect = button.getBoundingClientRect();
+        const face = getComputedStyle(button, "::before");
+        const icon = button.querySelector(".mode-icon")!.getBoundingClientRect();
+        const x = rect.x + parseFloat(face.left);
+        const y = rect.y + parseFloat(face.top);
+        return {
+          target: [rect.width, rect.height],
+          circle: [rect.right - parseFloat(face.right) - x, rect.bottom - parseFloat(face.bottom) - y],
+          center: [x + 18 - frame.left, y + 18 - frame.top],
+          icon: [icon.x + icon.width / 2 - x, icon.y + icon.height / 2 - y],
+        };
+      });
+      return {
+        tabs,
+        name: el.querySelector("h2")!.getBoundingClientRect().left - frame.left,
+        pill: [parseFloat(pill.width), parseFloat(pill.height), box.top + parseFloat(pill.top) - frame.top],
+        fades: ["::before", "::after"].map(part => getComputedStyle(el, part).height),
+      };
+    });
+    expect(geometry.name).toBe(12);
+    expect(geometry.fades).toEqual(["67px", "82px"]);
+    expect(geometry.pill).toEqual([84, 42, 8]);
+    expect(geometry.tabs).toEqual([166, 208].map(x => ({
+      target: [target, target], circle: [36, 36], center: [x, 29], icon: [18, 18],
+    })));
+  }
+});
+
 test("dashboard matches HA badge and visible button insets with the name hidden", async ({ page }) => {
   await page.goto("/demo/?dashboard=interactive&dashboard_start=live&live_platform=generic&snapshot_button=1&delay=60000");
   const card = page.locator("ring-view-dialog[inline]");

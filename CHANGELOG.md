@@ -2,6 +2,12 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.20] - 2026-12-14
+
+- The interactive dashboard’s Recording / Live switch now matches the 42 px camera buttons while keeping the full tap areas.
+- The camera name and recording age sit 12 px from the left on standard cards. The gradient stays darker behind the text and fades more gently over the controls.
+- On narrower cards, labeled Talk and door buttons now sit at the same height as in expanded Live. Short cards adjust the spacing to clear the status and playback controls.
+
 ## [0.16.0-beta.19] - 2026-12-14
 
 - Manual snapshots are available only in Live. Last recording hides the camera button on the dashboard and in the expanded viewer because some browsers block frame capture.
