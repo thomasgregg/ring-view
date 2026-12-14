@@ -214,7 +214,7 @@ test("keeps the expanded frame stable as Recording and Live report different siz
   }).toBeCloseTo(4 / 3, 2);
 });
 
-test("keeps all three buttons in place while connecting", async ({page}) => {
+async function enableBrowserPip(page: Page) {
   await page.addInitScript(() => {
     Object.defineProperties(document, {
       pictureInPictureEnabled: { configurable: true, value: true },
@@ -224,6 +224,55 @@ test("keeps all three buttons in place while connecting", async ({page}) => {
       configurable: true, value: async () => {},
     });
   });
+}
+
+for (const mode of ["last_recording", "live"]) {
+  test("keeps dashboard controls fixed from on-demand " + mode + " through video readiness", async ({ page }) => {
+    await enableBrowserPip(page);
+    await page.goto("/demo/?dashboard=interactive&dashboard_start=on_demand&snapshot_button=1&delay=60000&name=1&mode=" + mode);
+    const pip = page.locator(".pip-action");
+    const stream = page.locator("ha-camera-stream");
+    const geometry = async () => {
+      const positions = [];
+      for (const width of [320, 390, 500]) {
+        await page.locator("#card-root").evaluate((root, w) => {
+          root.style.width = w + "px";
+          root.style.height = "320px";
+        }, width);
+        const boxes = await page.locator(".header-actions button").evaluateAll(buttons =>
+          buttons.map(button => {
+            const box = button.getBoundingClientRect();
+            const card = button.closest(".dialog")!.getBoundingClientRect();
+            return [box.x - card.x, box.y - card.y, box.width, box.height];
+          }));
+        expect(boxes).toHaveLength(3);
+        positions.push(boxes);
+      }
+      return positions;
+    };
+    await expect(pip).toBeVisible();
+    await expect(pip).toBeDisabled();
+    await expect(pip).toHaveAccessibleName("Picture-in-picture available when video is ready");
+    await expect(pip).toHaveCSS("color", "rgba(255, 255, 255, 0.38)");
+    const before = await geometry();
+    await pip.evaluate(button => (button as HTMLButtonElement).click());
+    await expect(stream).toHaveCount(0);
+    await page.locator(".initial-start-surface").click();
+    await expect(stream).toHaveCount(1);
+    await expect(pip).toBeDisabled();
+    expect(await geometry()).toEqual(before);
+    // HA can signal readiness before it attaches the playable video.
+    await stream.evaluate(host => host.dispatchEvent(new CustomEvent("load")));
+    await expect(pip).toBeDisabled();
+    await installVideo(page);
+    await expect(pip).toBeEnabled();
+    await expect(pip).toHaveAccessibleName("Enter picture-in-picture");
+    expect(await geometry()).toEqual(before);
+  });
+}
+
+test("keeps all three buttons in place while connecting", async ({page}) => {
+  await enableBrowserPip(page);
   await page.goto(base.replace("delay=0", "delay=60000") + "&snapshot_button=1");
   await page.locator(".preview").click();
   const pip = page.locator(".pip-action");

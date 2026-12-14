@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **0.16.0-beta.14** puts the camera name and recording time at the top left of the dashboard picture. The **Talk** button lights up while you speak. Connection messages appear in the center. The expanded viewer keeps its existing controls. [Talkback settings](docs/configuration.md#talkback-provider) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **0.16.0-beta.15** keeps the dashboard controls in place from the first preview. On supported browsers, [picture-in-picture](#picture-in-picture) is dimmed until video is ready. On-demand playback still waits for a tap. [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 
@@ -243,8 +243,8 @@ Common starting points:
 
 ### Picture-in-picture
 
-1. Start **Live** or **Last recording** on the interactive card or in fullscreen.
-2. On the dashboard, look beside or below **Expand**. In expanded native Live, look at the lower right of the video. Expanded recordings and fallback Live use the header or **⋮**. It dims while the video loads and disappears if the player cannot provide a compatible video.
+1. Start **Live** or **Last recording** on the interactive card or in fullscreen. On a supported dashboard, the PiP button is visible from the first still image and stays dimmed until a compatible video is ready.
+2. On the dashboard, look beside or below **Expand**. In expanded native Live, look at the lower right of the video. Expanded recordings and fallback Live use the header or **⋮**. In fullscreen the button can disappear if the player cannot provide a compatible video.
 3. Select **Return to viewer** on the camera card to bring the video back. The expanded viewer minimizes while the video floats. Entering picture-in-picture releases the microphone and cancels an unfinished door hold.
 
 **Switching dashboards?** Start in fullscreen to keep the same session when

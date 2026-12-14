@@ -2,6 +2,12 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.15] - 2026-12-14
+
+- On supported browsers, interactive dashboards show a dimmed picture-in-picture (PiP) button from the first still image. It becomes available when the video is ready.
+- Keep Snapshot, PiP and Expand in place as a recording or Live starts, including on narrow cards. On-demand cards still wait for a tap before starting playback.
+- The existing **Show picture-in-picture button** setting and expanded viewer behavior are unchanged.
+
 ## [0.16.0-beta.14] - 2026-12-14
 
 - The active **Talk** button now shows when you’re speaking on the dashboard. The centered **Talking** pill is gone. Microphone prompts, reconnect warnings and the expanded viewer’s **Talking** indicator remain.

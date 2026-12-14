@@ -31,12 +31,13 @@ async function openViewer(page: Page, query: string): Promise<void> {
 test("uses separate utility surfaces and always keeps dashboard enlarge", async ({
   page,
 }) => {
+  await page.addInitScript(() => Object.defineProperty(document, "pictureInPictureEnabled", { value: false }));
   await page.goto(
     "/demo/?dashboard=interactive&dashboard_start=live"
       + "&snapshot_button=1&live_platform=generic&name=1&activity=1",
   );
   await expect(page.getByRole("img", { name: "Synthetic demo camera media" })).toBeVisible();
-  // The synthetic image-only player has no video once loading completes.
+  // The browser blocks PiP, so Snapshot is adjacent to Expand.
   await expect(page.locator(".media-badge[data-status='live']")).toBeAttached();
   await expect(page.locator(".pip-action")).toHaveCount(0);
 

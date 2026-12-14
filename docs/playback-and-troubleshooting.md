@@ -97,8 +97,7 @@ Other inline WebRTC players can use Document Picture-in-Picture. If Home
 Assistant removes the card, the floating window reconnects to the camera.
 It closes if playback does not resume within 30 seconds.
 
-- **Dimmed icon** — The player is connecting. Wait until video is ready.
-  An image-only player can lose the icon when loading finishes.
+- **Dimmed icon** — On an interactive dashboard, tap the preview to start playback and wait for video. An image-only player keeps the dashboard button dimmed. In fullscreen, the button can disappear if the player has no compatible video.
 - **No icon** — Check **Card appearance → Show picture-in-picture button**, then check [player support](compatibility.md#picture-in-picture).
   If your Companion app uses a separate player, try the same dashboard in a browser.
 - **Request rejected** — Check the site’s picture-in-picture permission and

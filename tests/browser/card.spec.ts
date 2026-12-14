@@ -1750,6 +1750,7 @@ test("keeps the name, modes and two camera actions aligned after Live connects",
   page,
 }) => {
   const cameraName = "Thomas Gregg Front Door Camera With A Long Name";
+  await page.addInitScript(() => Object.defineProperty(document, "pictureInPictureEnabled", { value: false }));
   await page.goto(
     `/demo/?dashboard=interactive&dashboard_start=live&snapshot_button=1&doorbell=1&name=1&activity=1&activity_age=9000&camera_name=${encodeURIComponent(cameraName)}`,
   );
@@ -1761,8 +1762,7 @@ test("keeps the name, modes and two camera actions aligned after Live connects",
     name: "Open fullscreen camera viewer",
   });
   const snapshot = card.getByRole("button", { name: "Take snapshot" });
-  // The image-only fixture drops its reserved PiP slot on readiness.
-  // Wait for that layout and for the transient confirmation to clear.
+  // Verify the two-action layout in a browser that blocks PiP.
   await expect(card.getByRole("img", { name: "Synthetic demo camera media" })).toBeVisible();
   await expect(card.locator(".pip-action, .dashboard-status")).toHaveCount(0);
   await expect(card.locator(".header .media-badge, ring-view-activity-time")).toHaveCount(0);

@@ -78,6 +78,7 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
+  Reflect.deleteProperty(HTMLVideoElement.prototype, "requestPictureInPicture");
   document.body.replaceChildren();
   vi.restoreAllMocks();
   for (const key of ["hidden", "visibilityState", "pictureInPictureEnabled", "pictureInPictureElement", "exitPictureInPicture"]) {
@@ -418,14 +419,15 @@ it("immediately replaces inline controls with Return to viewer without unloading
 it.each(["loadeddata", "canplay", "playing"])(
   "exposes initial recording PiP when width first becomes available at %s without switching modes",
   async signal => {
+    enableBrowserPip();
     const first = await mount("last_recording", true, 0);
     const second = await mount("last_recording", true, 0);
-    expect(first.button()?.disabled ?? true).toBe(true);
+    expect(first.button()?.disabled).toBe(true);
     Object.defineProperty(first.video, "videoWidth", { configurable: true, value: 640 });
     first.video.dispatchEvent(new Event(signal));
     await flush();
     expect(first.button()?.disabled).toBe(false);
-    expect(second.button()?.disabled ?? true).toBe(true);
+    expect(second.button()?.disabled).toBe(true);
     first.button()!.click();
     await flush();
     expect(owner).toBe(first.video);
@@ -433,7 +435,14 @@ it.each(["loadeddata", "canplay", "playing"])(
   },
 );
 
-it("leaves an on-demand poster idle until a direct tap, then offers recording PiP", async () => {
+function enableBrowserPip() {
+  Object.defineProperty(HTMLVideoElement.prototype, "requestPictureInPicture", {
+    configurable: true, value: vi.fn(),
+  });
+}
+
+it.each(["live", "last_recording"] as const)("reserves disabled PiP on the idle %s dashboard without starting playback", async mode => {
+  enableBrowserPip();
   const dialog = document.createElement("ring-view-dialog");
   dialog.hass = {
     states: {
@@ -443,18 +452,45 @@ it("leaves an on-demand poster idle until a direct tap, then offers recording Pi
   };
   document.body.append(dialog);
   const config = normalizeConfig({ recording_entity: "camera.clip", live_entity: "camera.clip" });
-  dialog.showInline({ config, mode: "last_recording", start: "on_demand" });
+  dialog.showInline({ config, mode, start: "on_demand" });
   dialog.setInlineVisible(true);
   await flush();
   const root = dialog.shadowRoot!;
-  expect(root.querySelector("video, .pip-action, .media-badge")).toBeNull();
+  const pip = root.querySelector<HTMLButtonElement>(".pip-action")!;
+  expect(pip?.disabled).toBe(true);
+  expect(pip.getAttribute("aria-disabled")).toBe("true");
+  expect(pip.title).toBe("Picture-in-picture available when video is ready");
+  pip.click();
+  await flush();
+  expect(HTMLVideoElement.prototype.requestPictureInPicture).not.toHaveBeenCalled();
+  expect(root.querySelector("video, ring-view-native-camera-adapter, .media-badge")).toBeNull();
+  expect(TestCameraStream.active).toBe(0);
   root.querySelector<HTMLButtonElement>(".initial-start-surface")!.click();
   await flush();
-  const video = root.querySelector("video")!;
+  const stream = root.querySelector("ring-view-native-camera-adapter")?.shadowRoot?.querySelector("ha-camera-stream");
+  const video = root.querySelector("video") ?? document.createElement("video");
+  if (stream) stream.shadowRoot!.append(video);
   simulateVideo(video);
   video.dispatchEvent(new Event("canplay"));
   await flush();
-  expect(root.querySelector<HTMLButtonElement>(".pip-action")?.disabled).toBe(false);
-  expect(root.querySelector(".media-badge")).toBeNull();
-  expect(TestCameraStream.active).toBe(0);
+  expect(root.querySelector(".pip-action")).toBe(pip);
+  expect(pip.disabled).toBe(false);
+  expect(pip.getAttribute("aria-disabled")).toBe("false");
+  if (mode === "last_recording") expect(root.querySelector(".media-badge")).toBeNull();
+  expect(TestCameraStream.active).toBe(mode === "live" ? 1 : 0);
+  dialog.stopInline();
+});
+
+it.each(["hidden", "blocked", "missing API"] as const)("omits idle PiP when %s", async reason => {
+  if (reason !== "missing API") enableBrowserPip();
+  if (reason === "blocked") Object.defineProperty(document, "pictureInPictureEnabled", { value: false });
+  const dialog = document.createElement("ring-view-dialog");
+  dialog.hass = { states: {}, hassUrl: (path = "") => path, callWS: async () => ({}) as never };
+  document.body.append(dialog);
+  const config = normalizeConfig({ recording_entity: "camera.clip", live_entity: "camera.live", show_pip_button: reason !== "hidden" });
+  dialog.showInline({ config, mode: "last_recording", start: "on_demand" });
+  dialog.setInlineVisible(true);
+  await flush();
+  expect(dialog.shadowRoot!.querySelector(".pip-action, .has-pip")).toBeNull();
+  dialog.stopInline();
 });

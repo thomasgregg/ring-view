@@ -306,6 +306,8 @@ Open **Card appearance → Show picture-in-picture button** below **Show Talk an
 show_pip_button: false
 ```
 
+On supported browsers the interactive dashboard reserves the PiP button from the first still image. It stays dimmed until a compatible video is ready. If Live is selected on demand and Snapshot is enabled, its button also keeps its place until you start Live. Neither control starts playback automatically.
+
 The setting does not change the browser’s own playback controls. To restore the button, turn the switch on or remove the line. On a supported player, start the video, select the PiP button beside **Expand** on the dashboard, or directly below it in narrow layouts. In [native expanded Live](compatibility.md#expanded-live-viewer), use the bottom right. For expanded recordings and fallback Live, use the header or **⋮** on compact screens. Use **Return to viewer** on the card to bring it back. [Dashboard navigation and troubleshooting](playback-and-troubleshooting.md#picture-in-picture)
 
 ### Settings that control different parts of the experience

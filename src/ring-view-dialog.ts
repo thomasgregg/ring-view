@@ -499,6 +499,9 @@ export class RingViewDialog extends LitElement {
 
   private shouldShowPictureAction(): boolean {
     if (this.nativeViewer || !this.config?.show_pip_button) return false;
+    // HA can report ready before attaching its video. Reserve the dashboard
+    // slot from the still image onward. Only an eligible video enables it.
+    if (this.inline) return this.pip.visible || supportsPictureInPicture();
     if (this.mediaStatus === "ready") return this.pip.visible || this.pip.waitingForVideo;
     return (this.mediaStatus === "pending" || this.mediaStatus === "retrying"
       || this.mediaStatus === "playback-blocked" || this.recordingPreparationActive)
@@ -1102,7 +1105,7 @@ export class RingViewDialog extends LitElement {
     const entityId = this.snapshotEntityId();
     const connected = this.hass?.connection?.connected !== false;
     const working = this.snapshotActionStatus === "working";
-    const disabled = working || !entityId || !connected;
+    const disabled = working || !entityId || !connected || (this.inline && !this.inlineStarted);
     const labelKey: TranslationKey | undefined = !connected
       ? "snapshot.connection_failed"
       : !entityId
@@ -1155,7 +1158,8 @@ export class RingViewDialog extends LitElement {
     return Boolean(
       this.config?.show_snapshot_button
       && this.mode === "live"
-      && (!this.inline || this.inlineStarted),
+      // On narrow cards this slot determines whether PiP sits below Expand.
+      && (!this.inline || this.inlineStarted || this.shouldShowPictureAction()),
     );
   }
 
@@ -1175,6 +1179,7 @@ export class RingViewDialog extends LitElement {
       || !config
       || !entityId
       || !this.shouldShowSnapshotAction()
+      || (this.inline && !this.inlineStarted)
       || this.snapshotActionStatus === "working"
     ) {
       return;
