@@ -732,6 +732,16 @@ test("dashboard matches HA badge and visible button insets with the name hidden"
     expect(box.y + inset - video.y).toBeCloseTo(8, 0);
     expect(video.x + video.width - box.x - box.width + inset).toBeCloseTo(8, 0);
     expect(box.height - 2 * inset).toBe(42);
+    const snapshot = (await card.locator(".snapshot-camera").boundingBox())!;
+    const pip = await card.locator(".pip-action").count()
+      ? await card.locator(".pip-action").boundingBox() : null;
+    if (pip && pip.y > box.y) {
+      expect(pip.x).toBeCloseTo(box.x, 0);
+      expect(pip.y - box.y).toBeCloseTo(50, 0);
+    }
+    const rowEnd = pip && pip.y === box.y ? pip : box;
+    expect(rowEnd.x - snapshot.x).toBeCloseTo(50, 0);
+    if (rowEnd !== box) expect(box.x - rowEnd.x).toBeCloseTo(50, 0);
     const tabs = (await card.locator(".mode-switch").boundingBox())!;
     expect(tabs.x + tabs.width / 2).toBeCloseTo(video.x + video.width / 2, 0);
   }

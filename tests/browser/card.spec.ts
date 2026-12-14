@@ -1746,35 +1746,36 @@ test("uses the top-left activity position when the camera name is hidden", async
   );
 });
 
-test("keeps name, centered progress, modes, and fullscreen action separate at responsive widths", async ({
+test("keeps the name, modes and two camera actions aligned after Live connects", async ({
   page,
 }) => {
   const cameraName = "Thomas Gregg Front Door Camera With A Long Name";
   await page.goto(
-    `/demo/?dashboard=interactive&dashboard_start=live&snapshot_button=1&doorbell=1&name=1&activity=1&delay=60000&activity_age=9000&camera_name=${encodeURIComponent(cameraName)}`,
+    `/demo/?dashboard=interactive&dashboard_start=live&snapshot_button=1&doorbell=1&name=1&activity=1&activity_age=9000&camera_name=${encodeURIComponent(cameraName)}`,
   );
   const root = page.locator("#card-root");
   const card = page.locator("ring-view");
   const heading = card.getByRole("heading", { name: cameraName });
-  const activity = card.locator(".media-badge[data-status='connecting']");
   const modeSwitch = card.getByRole("tablist", { name: "Camera view" });
   const expand = card.getByRole("button", {
     name: "Open fullscreen camera viewer",
   });
   const snapshot = card.getByRole("button", { name: "Take snapshot" });
-  await expect(activity).toHaveText("Connecting…");
-  await expect(activity).toHaveCSS("font-size", "12px");
+  // The image-only fixture drops its reserved PiP slot on readiness.
+  // Wait for that layout and for the transient confirmation to clear.
+  await expect(card.getByRole("img", { name: "Synthetic demo camera media" })).toBeVisible();
+  await expect(card.locator(".pip-action, .dashboard-status")).toHaveCount(0);
+  await expect(card.locator(".header .media-badge, ring-view-activity-time")).toHaveCount(0);
 
   for (const width of [320, 340, 360, 480, 720]) {
     await root.evaluate((element, value) => {
       element.style.width = `${value}px`;
     }, width);
     await page.evaluate(() => new Promise(requestAnimationFrame));
-    const [cardBox, headingBox, activityBox, modeBox, snapshotBox, expandBox] =
+    const [cardBox, headingBox, modeBox, snapshotBox, expandBox] =
       await Promise.all([
         card.boundingBox(),
         heading.boundingBox(),
-        activity.boundingBox(),
         modeSwitch.boundingBox(),
         snapshot.boundingBox(),
         expand.boundingBox(),
@@ -1782,16 +1783,14 @@ test("keeps name, centered progress, modes, and fullscreen action separate at re
     if (
       !cardBox
       || !headingBox
-      || !activityBox
       || !modeBox
       || !snapshotBox
       || !expandBox
     ) {
-      throw new Error(`Responsive activity geometry unavailable at ${width}px`);
+      throw new Error(`Responsive header geometry unavailable at ${width}px`);
     }
-    expect(headingBox.y + headingBox.height).toBeLessThanOrEqual(activityBox.y);
     expect(headingBox.x + headingBox.width).toBeLessThanOrEqual(modeBox.x - 8);
-    expect(activityBox.x + activityBox.width / 2).toBeCloseTo(cardBox.x + cardBox.width / 2, 0);
+    expect(modeBox.x + modeBox.width / 2).toBeCloseTo(cardBox.x + cardBox.width / 2, 0);
     expect(modeBox.x + modeBox.width).toBeLessThanOrEqual(snapshotBox.x - 8);
     expect(
       Math.abs(snapshotBox.x + 42 + 8 - expandBox.x),
