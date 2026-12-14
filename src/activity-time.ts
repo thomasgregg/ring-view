@@ -24,6 +24,18 @@ export class RingViewActivityTime extends LitElement {
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.82);
     }
 
+    /* Keep a long localized age readable without shrinking the type or
+       pushing the mode switch. Short cards retain the one-line ellipsis. */
+    @container ring-view-inline (height >= 190px) {
+      :host([dashboard]) span {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: normal;
+        text-wrap: balance;
+      }
+    }
+
     svg {
       width: 15px;
       height: 15px;

@@ -641,7 +641,12 @@ test("dashboard identity and painted icons align with native control faces, and 
         const time = (await age.boundingBox())!;
         expect(time.x).toBe(name.x);
         expect(time.y).toBe(name.y + name.height);
-        expect(time.height).toBe(16);
+        expect([16, 32]).toContain(time.height);
+        if (width >= 360) expect(time.height).toBe(16);
+        const overflow = await age.locator("span").evaluate(el => ({
+          x: el.scrollWidth - el.clientWidth, y: el.scrollHeight - el.clientHeight,
+        }));
+        expect(overflow).toEqual({ x: 0, y: 0 });
         expect(time.x + time.width).toBeLessThanOrEqual(tabs.x);
       }
       // Test the center of the painted path against the painted circle.

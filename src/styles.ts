@@ -1310,6 +1310,7 @@ export const dialogStyles = css`
       minmax(0, 1fr) auto
       minmax(var(--ring-view-header-actions-width), 1fr);
     min-height: 64px;
+    gap: var(--ha-space-2, 8px);
     /* Match HA's visible inset without shrinking the 44/48px hit areas
        or moving the switcher away from the horizontal center. */
     --face-inset: max(0px, (var(--ring-view-control-size) - 42px) / 2);
@@ -1444,12 +1445,6 @@ export const dialogStyles = css`
 
   @container ring-view-inline (320px <= width < 340px) and (height >= 190px) {
     :host([inline]) .header { --ring-view-control-size: 44px; }
-  }
-
-  @container ring-view-inline (width < 356px) {
-    :host([inline]) .header {
-      gap: 4px;
-    }
   }
 
   /* Width alone chooses the anchor, independent of status and locale. */

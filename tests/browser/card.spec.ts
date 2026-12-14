@@ -1599,7 +1599,7 @@ test("keeps a long inline camera name clear of header controls at every card wid
     name: "Open fullscreen camera viewer",
   });
   await expect(heading).toBeVisible();
-  await expect(heading).toHaveCSS("font-size", "12px");
+  await expect(heading).toHaveCSS("font-size", "16px");
   await expect(heading).toHaveCSS("text-overflow", "ellipsis");
 
   for (const width of [320, 340, 360, 480, 720]) {
@@ -1790,7 +1790,7 @@ test("keeps name, centered progress, modes, and fullscreen action separate at re
       throw new Error(`Responsive activity geometry unavailable at ${width}px`);
     }
     expect(headingBox.y + headingBox.height).toBeLessThanOrEqual(activityBox.y);
-    expect(headingBox.x + headingBox.width).toBeLessThanOrEqual(modeBox.x - 4);
+    expect(headingBox.x + headingBox.width).toBeLessThanOrEqual(modeBox.x - 8);
     expect(activityBox.x + activityBox.width / 2).toBeCloseTo(cardBox.x + cardBox.width / 2, 0);
     expect(modeBox.x + modeBox.width).toBeLessThanOrEqual(snapshotBox.x - 8);
     expect(
@@ -1882,7 +1882,7 @@ test("localizes activity text without letting a longer format reach the controls
   if (!activityBox || !modeBox) {
     throw new Error("Localized activity geometry unavailable");
   }
-  expect(activityBox.x + activityBox.width).toBeLessThanOrEqual(modeBox.x - 4);
+  expect(activityBox.x + activityBox.width).toBeLessThanOrEqual(modeBox.x - 8);
 });
 
 test("keeps the native-sized expanded title when the dashboard name is hidden", async ({ page }) => {
