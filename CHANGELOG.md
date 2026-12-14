@@ -2,6 +2,10 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.21] - 2026-12-14
+
+- Moving the pointer between dashboard controls no longer brightens the entire camera preview. Individual buttons still highlight on hover, and the preview still responds when pressed.
+
 ## [0.16.0-beta.20] - 2026-12-14
 
 - The interactive dashboard’s Recording / Live switch now matches the 42 px camera buttons while keeping the full tap areas.

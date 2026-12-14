@@ -92,6 +92,29 @@ test("uses separate utility surfaces and always keeps dashboard enlarge", async 
   await expect(page.getByRole("button", { name: "Enter fullscreen" })).toHaveCount(0);
 });
 
+test("crossing the dashboard toolbar leaves the recording preview transparent until pressed", async ({ page }) => {
+  await page.goto("/demo/?dashboard=interactive&dashboard_start=on_demand&mode=last_recording&aspect=1:1");
+  await page.locator("#card-root").evaluate(root => { root.style.width = "374px"; });
+  const surface = page.getByRole("button", { name: "Play last recording" });
+  await expect(surface).toBeVisible();
+  await expect(surface).toHaveCSS("cursor", "pointer");
+  const modes = (await page.locator(".mode-switch").boundingBox())!;
+  const actions = (await page.locator(".header-actions").boundingBox())!;
+  const gap = (modes.x + modes.width + actions.x) / 2;
+  const y = modes.y + modes.height / 2;
+
+  // The gap between Live and the camera controls belongs to the underlying play button.
+  for (const x of [modes.x + modes.width * 0.75, gap, actions.x + actions.width - 22, gap]) {
+    await page.mouse.move(x, y);
+    expect(await surface.evaluate(el => el.matches(":hover"))).toBe(x === gap);
+    await expect(surface).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  }
+  await page.mouse.down();
+  await expect(surface).toHaveCSS("background-color", "rgba(255, 255, 255, 0.07)");
+  await page.mouse.up();
+  await expect(surface).toHaveCount(0);
+});
+
 test("keeps selected, hover, and keyboard focus states inside their hit targets", async ({
   page,
 }) => {

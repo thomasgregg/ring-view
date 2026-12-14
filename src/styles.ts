@@ -671,10 +671,6 @@ export const dialogStyles = css`
     -webkit-tap-highlight-color: transparent;
   }
 
-  .initial-start-surface:hover {
-    background: rgba(255, 255, 255, 0.035);
-  }
-
   .initial-start-surface:active {
     background: rgba(255, 255, 255, 0.07);
   }
