@@ -228,11 +228,9 @@ export function normalizeConfig(config: RingViewConfig, partial = false, hass?: 
   validateConfig(config, partial, hass);
   const legacyInline = config.dashboard_behavior === "interactive";
   const hasDashboardSettings = config.dashboard_controls !== undefined || config.dashboard_tap_action !== undefined;
-  // Before independent dashboard settings, omitted behavior meant open_viewer.
-  // Hidden start values on still cards must never turn on Live after an edit.
-  const independent = config.dashboard_behavior === undefined && (hasDashboardSettings
-    || config.opening_view !== undefined || config.dashboard_autoplay !== undefined);
-  const start = legacyInline || independent ? config.dashboard_start : undefined;
+  // Only legacy interactive cards used dashboard_start. Modern controls
+  // must never activate a dormant Live start from older YAML.
+  const start = legacyInline ? config.dashboard_start : undefined;
   const forcedView = start === "on_demand" ? undefined : start;
   const autoplay = config.dashboard_autoplay ?? (forcedView !== undefined);
   const preferred = config.remember_last_mode
@@ -240,7 +238,9 @@ export function normalizeConfig(config: RingViewConfig, partial = false, hass?: 
     : config.default_mode ?? DEFAULTS.opening_view;
   const opening = config.opening_view ?? (autoplay && forcedView ? forcedView : preferred);
   // A pre-migration lock with no placement was fullscreen-only.
-  const legacyLock = config.door_entity && !independent && LEGACY_KEYS.some(key => config[key] !== undefined);
+  const modernDashboard = config.dashboard_behavior === undefined && (hasDashboardSettings
+    || config.opening_view !== undefined || config.dashboard_autoplay !== undefined);
+  const legacyLock = config.door_entity && !modernDashboard && LEGACY_KEYS.some(key => config[key] !== undefined);
   return {
     type: config.type ?? CARD_TYPE,
     recording_entity: config.recording_entity,

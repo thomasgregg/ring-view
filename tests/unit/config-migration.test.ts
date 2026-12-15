@@ -112,6 +112,18 @@ describe("legacy card migration", () => {
     }
   });
 
+  it.each([
+    { dashboard_controls: true }, { dashboard_tap_action: "play" },
+    { opening_view: "live" }, { dashboard_autoplay: true },
+  ] as const)("ignores dormant legacy starts alongside %j", modern => {
+    const expected = normalizeConfig({ ...base, ...modern });
+    for (const dashboard_start of modes) {
+      const mixed = normalizeConfig({ ...base, ...modern, dashboard_start });
+      expect(mixed).toEqual(expected);
+      expect(normalizeConfig(compactConfig(mixed))).toEqual(expected);
+    }
+  });
+
   it("documents single-camera setup without retired provider choices", () => {
     const readme = readFileSync("README.md", "utf8");
     const docs = readFileSync("docs/configuration.md", "utf8");

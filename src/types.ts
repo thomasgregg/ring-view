@@ -179,12 +179,9 @@ export interface NormalizedConfig extends Required<
 export interface ConfigFormSchema {
   name: string;
   type?: "grid" | "expandable" | "constant" | "divider";
-  value?: string;
   expanded?: boolean;
-  title?: string;
   flatten?: boolean;
   required?: boolean;
-  column_min_width?: string;
   iconPath?: string;
   schema?: ConfigFormSchema[];
   selector?: Record<string, unknown>;

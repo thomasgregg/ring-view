@@ -2,6 +2,14 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.17.0-beta.4] - 2026-12-15
+
+- Keep playback idle when modern dashboard settings are mixed with an old, inactive `dashboard_start`. Existing interactive cards retain their startup behavior.
+- Omit the default MQTT recording choice from saved YAML and preserve explicit manual selection. Remove obsolete camera selector labels in English, German and French.
+- Keep the puppy and parcel preview in the picker and editor. Each rendered card now exposes its loaded version in the `data-ring-view-version` HTML attribute for cache troubleshooting.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
 ## [0.17.0-beta.3] - 2026-12-15
 
 - Preview the card with a smaller puppy and parcel illustration in the card picker, editor and fullscreen preview.

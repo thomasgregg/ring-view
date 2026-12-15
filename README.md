@@ -155,7 +155,7 @@ For Ring cameras, use the [Ring integration](https://www.home-assistant.io/integ
 
 Find Ring View in **Settings → Marketplace** in Home Assistant.
 
-1. Select **Ring View** under **Settings → Marketplace**. Choose **0.17.0-beta.3** in the version list, or use the [manual installation guide](docs/configuration.md#manual-installation).
+1. Select **Ring View** under **Settings → Marketplace**. Choose **0.17.0-beta.4** in the version list, or use the [manual installation guide](docs/configuration.md#manual-installation).
 2. Refresh Home Assistant.
 3. Edit your dashboard, select **Add card → Ring View**, and choose your camera. Check **Advanced camera settings** if a stream is missing.
 
@@ -307,7 +307,7 @@ the compact thumbnail, the blueprint can optionally save the fresh frame in
 opt-in because files served through `/local` are publicly accessible to anyone
 who knows their URL.
 
-[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.3/blueprints/automation/ring_view/doorbell_notification.yaml)
+[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.4/blueprints/automation/ring_view/doorbell_notification.yaml)
 
 To update the blueprint, reimport it and choose **Overwrite**. Match the available playback sources to those in **Advanced camera settings** and leave missing sources empty. Choose English, French or German and optionally name the entrance. Each doorbell gets its own alert tag.
 

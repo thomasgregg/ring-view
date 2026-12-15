@@ -46,7 +46,7 @@ const mount = async (hass: HomeAssistant, config: CardInput = base) => {
   const form = editor.shadowRoot!.querySelector("ha-form") as HTMLElement & {
     computeLabel: (s: ConfigFormSchema) => string;
     computeHelper: (s: ConfigFormSchema) => string | undefined;
-    schema: ConfigFormSchema[]; data: RingViewConfig & { _camera?: string; _recordings?: string; _live?: string; _snapshot?: string };
+    schema: ConfigFormSchema[]; data: RingViewConfig & { _camera?: string };
   };
   const change = async (patch: Record<string, unknown>) => {
     form.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { ...form.data, ...patch } } }));
@@ -138,6 +138,24 @@ describe("native setup and integration detection", () => {
     expect(form.data.recording_selection).toBe("selected");
     await change({ recording_entity: "camera.clip" });
     expect(form.data.last_activity_entity).toBeUndefined();
+  });
+
+  it("omits the default MQTT choice and preserves manual selection through discovery", async () => {
+    const { hass, mqtt, add } = household();
+    mqtt();
+    const entity = "select.events";
+    const input = { entity, recording_selection: "newest" } as const;
+    const saved = saveInput(input);
+    expect(saved).toEqual({ type: "custom:ring-view", entity });
+    expect(resolveCard(saved, hass).recording_selection).toBe("selected");
+    add("binary_sensor.motion", "mqtt", "m").attributes.lastMotionTime = 500;
+    expect(resolveCard(saved, hass).recording_selection).toBe("newest");
+    const { change, changes } = await mount(hass, saved);
+    await change({ recording_selection: "selected" });
+    expect(changes[0]).toEqual({ ...saved, recording_selection: "selected" });
+    await change({ recording_selection: "newest" });
+    expect(changes[1]).toEqual(saved);
+    expect(saveInput({ ...input, last_activity_entity: false })).toEqual({ ...saved, last_activity_entity: false });
   });
 
   it("keeps a working camera selectable before its first press and during an optional source outage", async () => {

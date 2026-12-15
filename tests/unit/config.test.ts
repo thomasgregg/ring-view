@@ -57,7 +57,7 @@ describe("configuration", () => {
     [{ default_mode: "live", dashboard_start: "last_recording" }, "live", false, true],
     [{ dashboard_behavior: "open_viewer", dashboard_start: "live" }, "last_recording", false, true],
     [{ opening_view: "last_used", dashboard_start: "live", autoplay_recording: true,
-      fullscreen_autoplay_recording: false }, "last_used", true, false],
+      fullscreen_autoplay_recording: false }, "last_used", false, false],
     [{ opening_view: "last_recording", dashboard_autoplay: false, default_mode: "live",
       remember_last_mode: true, dashboard_start: "live" }, "last_recording", false, true],
   ] as const)("resolves playback preferences %j", (input, view, dashboard, fullscreen) => {

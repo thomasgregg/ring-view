@@ -1,3 +1,4 @@
+import { version } from "../../package.json";
 import { resolveCard } from "../../src/utilities/camera-resolver";
 import samplePoster from "../../demo/camera-preview.webp?inline";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -106,6 +107,12 @@ describe("card stream lifecycle", () => {
     expect(TestCameraStream.active).toBe(0);
   });
 
+  it("identifies the loaded bundle on the card without adding a configuration option", async () => {
+    const card = await mount();
+    expect(card.getAttribute("data-ring-view-version")).toBe(version);
+    expect(card.shadowRoot?.textContent).not.toContain(version);
+  });
+
   it("never mounts a camera stream for the dashboard preview", async () => {
     const card = await mount();
     expect(card.shadowRoot?.querySelector("ring-view-native-camera-adapter")).toBeNull();
@@ -115,12 +122,13 @@ describe("card stream lifecycle", () => {
 
   const dashboardSettings = [false, true].flatMap(dashboard_controls =>
     (["fullscreen", "play"] as const).flatMap(dashboard_tap_action =>
-      (["on_demand", "last_recording", "live"] as const).map(dashboard_start => ({
-        dashboard_controls, dashboard_tap_action, dashboard_start,
+      (["on_demand", "last_recording", "live"] as const).map(start => ({
+        dashboard_controls, dashboard_tap_action, dashboard_autoplay: start !== "on_demand",
+        opening_view: start === "live" ? "live" as const : "last_recording" as const,
       }))));
 
   it.each(dashboardSettings)(
-    "handles controls=$dashboard_controls, tap=$dashboard_tap_action, start=$dashboard_start",
+    "handles controls=$dashboard_controls, tap=$dashboard_tap_action, autoplay=$dashboard_autoplay, view=$opening_view",
     async settings => {
       const card = document.createElement("ring-view");
       card.setConfig({
@@ -134,7 +142,7 @@ describe("card stream lifecycle", () => {
       await flush();
 
       const controls = settings.dashboard_controls;
-      const idle = settings.dashboard_start === "on_demand";
+      const idle = !settings.dashboard_autoplay;
       const fullscreen = settings.dashboard_tap_action === "fullscreen";
       const inline = card.shadowRoot!.querySelector<RingViewDialog>("ring-view-dialog[inline]");
       expect(TestCameraStream.active).toBe(idle ? 0 : 1);
@@ -147,7 +155,7 @@ describe("card stream lifecycle", () => {
         expect(root.querySelectorAll('[role="tab"]')).toHaveLength(controls ? 2 : 0);
         expect(Boolean(root.querySelector(".expand"))).toBe(controls);
         expect(root.querySelector(".poster")?.getAttribute("data-entity-id"))
-          .toBe(settings.dashboard_start === "live" ? "camera.live" : "camera.recording");
+          .toBe(settings.opening_view === "live" ? "camera.live" : "camera.recording");
         if (!controls) {
           expect(root.querySelector(".camera-control, .door-action, .talk-action")).toBeNull();
         }
@@ -548,7 +556,7 @@ describe("card stream lifecycle", () => {
     expect(root.querySelectorAll(".pip-action, .expand, .mode-button")).toHaveLength(4);
     expect(root.querySelector(".recording")?.getAttribute("aria-selected")).toBe("true");
     expect(root.querySelector(".visitor-controls, .snapshot-camera")).toBeNull();
-    card.setConfig({ ...options, dashboard_start: "live" });
+    card.setConfig({ ...options, dashboard_autoplay: true, opening_view: "live" });
     await flush();
     expect(root.querySelector(".live")?.getAttribute("aria-selected")).toBe("true");
     expect(root.querySelectorAll(".snapshot-camera, .talk-action, .door-action")).toHaveLength(3);

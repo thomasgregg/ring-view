@@ -2,6 +2,7 @@ import { mdiBellRingOutline, mdiPictureInPictureBottomRightOutline } from "@mdi/
 import { LitElement, html, nothing, type PropertyValues } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import { customElement, property, state } from "lit/decorators.js";
+import { version } from "../package.json";
 import samplePoster from "../demo/camera-preview.webp?inline";
 import "./activity-time";
 import { previewActions } from "./dashboard-controls";
@@ -209,6 +210,7 @@ export class RingView extends LitElement {
 
   public connectedCallback(): void {
     super.connectedCallback();
+    this.dataset.ringViewVersion = version;
     document.addEventListener("viewer-closed", this.handleViewerClosed);
     document.addEventListener("ring-view-picture-changed", this.refreshPicture);
     this.refreshPicture();

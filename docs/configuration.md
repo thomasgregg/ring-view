@@ -6,7 +6,7 @@
 
 Check that Home Assistant Core is **2026.12.2 or later** before installing this build.
 
-1. Download `ring-view.js` from [0.17.0-beta.3](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.3).
+1. Download `ring-view.js` from [0.17.0-beta.4](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.4).
 2. Copy it to `<config>/www/ring-view.js`.
 3. Add `/local/ring-view.js` as a **JavaScript module** under **Settings → Dashboards → Resources**.
 4. Refresh the browser. After upgrades, a hard refresh may be necessary.
@@ -52,7 +52,7 @@ Open **Dashboard** for controls, opening view, automatic playback, tap behavior 
 | `type` | Card picker | `custom:ring-view` | `custom:ring-view` | Required in YAML. The card picker sets this automatically. |
 | `entity` | Camera | Required for new cards | `camera.*` or Ring-MQTT Event Select | Primary camera for automatic detection. Existing explicit pairs can omit this field. |
 | `recording_entity` | Advanced camera settings → Recording entity | Automatic | `camera.*`, Ring-MQTT Event Select or `false` | A camera with a recording URL, Ring Last recording or Ring-MQTT Event Select. |
-| `recording_selection` | Advanced camera settings → Event | `newest` | `newest`, `selected` | `newest` maps the category from `last_activity_entity` to that category's slot 1 before playback. `selected` preserves the Event Select choice for manual history browsing. It has no effect on camera recording sources. |
+| `recording_selection` | Advanced camera settings → Event | `newest` | `newest`, `selected` | `newest` maps the category from `last_activity_entity` to that category's slot 1 before playback. `selected` preserves the Event Select choice for manual history browsing. Without an activity source, Event Select uses the selected event. The editor omits the default `newest` value. This setting has no effect on camera recording sources. |
 | `live_entity` | Advanced camera settings → Live stream | Automatic | `camera.*` or `false` | Camera entity for live video in Home Assistant. |
 | `dashboard_controls` | Dashboard → Show camera controls | `false` | `true`, `false` | Show the toolbar, player controls and configured visitor actions in the card. |
 | `dashboard_tap_action` | Dashboard → Tap image | `fullscreen` | `fullscreen`, `play` | Open the viewer or start playback in the card. A running player without controls always opens fullscreen on tap. |
@@ -279,6 +279,8 @@ Automatic media starts only while the card is visible. Dashboard audio starts mu
 
 The editor, fullscreen preview and card picker use a bundled, puppy and parcel illustration. Home Assistant’s camera selectors can still display real thumbnails. Switch Recording and Live in the editor or expand the preview to check fullscreen controls. The editor always shows **Simulate doorbell** and **Preview fullscreen** below the picture. Enabling **Show camera controls** also shows the fullscreen icon on the picture. The editor initially shows Live when it can display Talk, Snapshot or a Live-only door action on the dashboard. Select Last recording to check the recording controls. Changing the preview mode leaves the configured startup view unchanged.
 
+If you still see the previous illustration after an update, reload the dashboard. The browser keeps the old card code in memory until the page reloads. To check the running version, inspect the `<ring-view>` element in your browser. Its `data-ring-view-version` attribute shows the loaded version starting with 0.17.0-beta.4.
+
 **Simulate doorbell** shows the amber bell for 12 seconds, even without a configured doorbell entity. In Recording, **Open live view** switches the preview to Live. The simulation sends no doorbell event. Playback, microphone, door, snapshot and PiP actions stay inactive.
 
 ### Migration from older cards
@@ -293,7 +295,7 @@ Existing YAML still works. To convert a card, change a setting in the visual edi
 | `dashboard_behavior` | `interactive` becomes `dashboard_controls: true`, `dashboard_tap_action: play` and `preview_source: default`. The old interactive card followed the opening view even if a different preview was saved. `open_viewer` uses the current dashboard defaults. |
 | `dashboard_start` | On an interactive card, `live` or `last_recording` enables `dashboard_autoplay` and fixes the opening view to that tab. `on_demand` leaves autoplay off. |
 
-**Which setting wins?** Explicit current settings take precedence. An active automatic start takes priority over an old remembered view. With `open_viewer` or no dashboard settings beyond the old start value, autoplay stays off. Transitional beta configurations that already specify dashboard controls, tap behavior or an opening view without `dashboard_behavior` can still use their active `dashboard_start`. When converting by hand, replace related settings together.
+**Which setting wins?** Explicit current settings take precedence. An active automatic start takes priority over an old remembered view. Only `dashboard_behavior: interactive` activates the old `dashboard_start` setting. For a new card, use `dashboard_autoplay: true` and `opening_view: live` to start Live automatically. Showing controls or changing the tap action alone keeps playback idle.
 
 **Remembered views.** Both remembered options use the same browser storage as before. `last_used_or_live` opens Live if the browser has no saved choice or storage is unavailable. The editor displays **Last used view** with a note about Live. Choosing a fixed view and then **Last used view** restores the usual Last recording fallback.
 

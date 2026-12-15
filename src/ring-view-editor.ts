@@ -315,7 +315,6 @@ export class RingViewEditor extends LitElement {
         ${localize(this.hass, "editor.reset_sources")}
       </ha-button>`;
     }
-    if (schema.name === "sources" && schema.title) return schema.title;
     const key = LABELS[schema.name];
     return key ? localize(this.hass, key) : undefined;
   };

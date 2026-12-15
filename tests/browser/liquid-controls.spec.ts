@@ -125,7 +125,7 @@ test("highlights preview actions on hover without activating them", async ({ pag
     card.preview = true;
     card.setConfig({
       recording_entity: "camera.latest_recording", live_entity: "camera.live_view",
-      dashboard_controls: true, dashboard_start: "live", show_snapshot_button: true,
+      dashboard_controls: true, dashboard_autoplay: true, opening_view: "live", show_snapshot_button: true,
       show_pip_button: true, two_way_audio: true, door_entity: "lock.front_door",
     });
     editor.append(card);

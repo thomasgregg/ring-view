@@ -193,8 +193,8 @@ export function saveInput(input: CardInput): CardInput {
     if (input[key] === undefined) delete result[key];
     else result[key] = input[key];
   }
-  if (input.recording_selection === "selected" || (input.recording_selection === "newest" && !input.last_activity_entity)) {
-    result.recording_selection = input.recording_selection;
-  }
+  // "newest" is implicit and falls back to "selected" without activity.
+  // Keep a deliberate manual choice even before automatic discovery finishes.
+  if (input.recording_selection === "selected") result.recording_selection = "selected";
   return result;
 }
