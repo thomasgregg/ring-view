@@ -198,7 +198,7 @@ recording, Ring View requests the matching **(Transcoded)** delivery path.
 Ring-MQTT can take several seconds to prepare that URL, during which Ring View
 shows the **Loading…** badge.
 
-The **Integration** field shows the available Ring and Ring-MQTT setups. If both can be combined, **Mixed** is available. Select a camera, then open **Advanced camera settings** to review or override its assignments. Use **Reset to automatic** to restore a detected pairing. Home Assistant’s native camera picker shows thumbnails when available. Switch between Recording and Live, expand the still preview or choose **Simulate doorbell**. The editor and fullscreen preview use a generated garden image. Preview controls cannot operate devices or start playback.
+The **Integration** field shows Ring-MQTT as soon as the editor detects Event Select or a Ring-MQTT snapshot. For Live, select a separate RTSP camera or choose **Mixed** to use the official Ring Live camera. Select a camera, then open **Advanced camera settings** to review or override its assignments. Use **Reset to automatic** to restore a detected pairing. Home Assistant’s native camera picker shows thumbnails when available. Switch between Recording and Live, expand the still preview or choose **Simulate doorbell**. The editor and fullscreen preview use a generated garden image. Preview controls cannot operate devices or start playback.
 
 Tap the card to open the viewer. The history icon selects the latest recording;
 the red dot selects Live. Ring View's own controls use consistent dark,

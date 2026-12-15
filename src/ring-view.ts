@@ -130,7 +130,7 @@ export class RingView extends LitElement {
     const base = { type: CARD_TYPE, grid_options: { rows: "auto" as const } };
     if (hass) {
       const choices = cameraChoices(hass);
-      for (const recording of [...choices.ring, ...choices.mqttCameras]) {
+      for (const recording of [...choices.ring, ...choices.mqtt]) {
         const kind = choices.ring.includes(recording) ? "ring" : "mqtt";
         const pair = cameraSetup(hass, choices, kind, recording);
         if (pair?.live_entity) return compactConfig(normalizeConfig({ ...base, ...pair }));
@@ -985,7 +985,7 @@ if (!window.customCards.some((card) => card.type === CARD_TAG)) {
     ): { config: RingViewConfig } | null => {
       if (!entityId.startsWith("camera.") && !entityId.startsWith("select.")) return null;
       const choices = cameraChoices(hass);
-      for (const recording of [...choices.ring, ...choices.mqttCameras]) {
+      for (const recording of [...choices.ring, ...choices.mqtt]) {
         const kind = choices.ring.includes(recording) ? "ring" : "mqtt";
         const pair = cameraSetup(hass, choices, kind, recording);
         if (pair?.live_entity && [recording, pair.live_entity].includes(entityId)) {

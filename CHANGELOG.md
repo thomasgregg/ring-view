@@ -2,6 +2,10 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## Unreleased
+
+- Show Ring-MQTT when Event Select or a Ring-MQTT snapshot is available. If Live cannot be matched automatically, the editor explains how to select a stream or use Mixed. Incomplete selections leave the card unchanged.
+
 ## [0.16.0-beta.23] - 2026-12-15
 
 Ring View and the bundled doorbell notification blueprint now require **Home Assistant Core 2026.12.2 or later**. The card bundle is identical to beta 22. No configuration changes are needed.

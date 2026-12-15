@@ -250,5 +250,10 @@
   "config.opening_view": "opening_view must be last_recording, live, last_used, or last_used_or_live.",
   "config.dashboard_autoplay": "dashboard_autoplay must be true or false.",
   "config.fullscreen_autoplay_recording": "fullscreen_autoplay_recording must be true or false.",
-  "editor.last_used_live_fallback": "Opens Live if this browser has no saved view."
+  "editor.last_used_live_fallback": "Opens Live if this browser has no saved view.",
+  "editor.mqtt_choose_stream": "Couldn’t match Live automatically. Select this camera’s RTSP stream.",
+  "editor.mqtt_add_stream": "Ring-MQTT needs a live stream. Add this camera’s RTSP stream to Home Assistant.",
+  "editor.mqtt_use_mixed": "For Ring Live, choose Mixed.",
+  "editor.mqtt_events": "Ring-MQTT snapshots detected. Enable Event Select for recordings.",
+  "editor.mqtt_events_mixed": "Ring-MQTT snapshots detected. Enable Event Select for recordings or choose Mixed to use Ring recordings."
 }

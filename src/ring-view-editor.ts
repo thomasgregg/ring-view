@@ -49,7 +49,7 @@ function cameras(choices: CameraChoices, kind?: SetupKind) {
     ...(choices.snapshots.length ? choices.ring : []),
     ...(choices.ringStreams.length ? choices.mqtt : []),
   ];
-  return kind === "mqtt" ? choices.mqttCameras : kind === "ring" ? choices.ring : [];
+  return kind === "mqtt" ? choices.mqtt : kind === "ring" ? choices.ring : [];
 }
 
 // The native HA picker draws entity pictures. Represent an MQTT event selector
@@ -79,6 +79,18 @@ function setupFields(hass: HomeAssistant, choices: CameraChoices, kind?: SetupKi
     fields.push({ name: "_camera", required: true, selector: { entity: { include_entities } } });
   }
   return fields;
+}
+
+function mqttHint(hass: HomeAssistant, choices: CameraChoices, config: EditorData): string | undefined {
+  if (config._integration !== "mqtt") return;
+  const mixed = availableIntegrations(choices).includes("mixed");
+  if (!choices.mqtt.length) {
+    return localize(hass, mixed ? "editor.mqtt_events_mixed" : "editor.mqtt_events");
+  }
+  if (choices.streams.includes(config.live_entity)) return;
+  if (!config.recording_entity && choices.streams.length) return localize(hass, "editor.choose_camera");
+  const hint = localize(hass, choices.streams.length ? "editor.mqtt_choose_stream" : "editor.mqtt_add_stream");
+  return mixed && choices.ringStreams.length ? hint + " " + localize(hass, "editor.mqtt_use_mixed") : hint;
 }
 
 function configSchema(
@@ -125,9 +137,15 @@ function configSchema(
     }, true));
   }
 
+  const setupSelectors = setupFields(hass, choices, kind);
+  const mqttDraft = pending?.kind === "mqtt";
+  // With no eligible sources there is nothing to pick. Keep the integration
+  // switch and the native warning visible until HA supplies the missing entity.
+  if (mqttDraft && (!choices.mqtt.length || !choices.streams.length)) return setupSelectors;
   const sources: ConfigFormSchema[] = [
     { name: "recording_entity", required: true,
-      selector: { entity: { filter: [{ domain: "camera" }, { domain: "select" }] } } },
+      selector: { entity: mqttDraft ? { include_entities: choices.mqtt }
+        : { filter: [{ domain: "camera" }, { domain: "select" }] } } },
   ];
   if (event) {
     sources.push(pick("recording_selection", {
@@ -135,7 +153,8 @@ function configSchema(
     }, true));
   }
   sources.push(
-    { name: "live_entity", required: true, selector: { entity: { domain: "camera" } } },
+    { name: "live_entity", required: true,
+      selector: { entity: mqttDraft ? { include_entities: choices.streams } : { domain: "camera" } } },
     ...(still || !kind || (kind !== "ring" && choices.snapshots.length)
       || ["snapshot", "newest"].includes(config.preview_source)
       ? [{ name: "snapshot_entity", required: (!!pending && kind === "mixed" && !event)
@@ -158,7 +177,7 @@ function configSchema(
   if (!hass.states[config.live_entity]) status = "editor.no_live";
   if (!hass.states[config.recording_entity]) status = "editor.choose_camera";
   const setup = [
-    ...setupFields(hass, choices, kind),
+    ...setupSelectors,
     { ...group("sources", mdiTune, sources),
       title: localize(hass, "editor.sources") + (status ? " · " + localize(hass, status) : ""),
       expanded: !!pending || !config._camera || !hass.states[config.live_entity] },
@@ -328,16 +347,18 @@ export class RingViewEditor extends LitElement {
     if (!this.hass || !this.config) return nothing;
     const choices = cameraChoices(this.hass, this.config);
     const data = this.formData(choices);
+    const hint = mqttHint(this.hass, choices, data);
     const warnings = this.draft ? [] : validateEntities(this.hass, this.config).filter(
       (warning) =>
-        warning.kind !== "compatibility" ||
-        (this.nativeChecked && !this.nativeAvailable),
+        !(hint && warning.kind === "live") &&
+        (warning.kind !== "compatibility" || (this.nativeChecked && !this.nativeAvailable)),
     );
 
     const recordingSensor = !this.config.last_activity_entity
       ? recordingTimestampSensor(this.hass, this.config.recording_entity, true) : undefined;
     const disabledRecordingSensor = recordingSensor && this.hass.entities?.[recordingSensor]?.disabled_by != null;
     return html`
+      ${hint ? html`<ha-alert alert-type="warning">${hint}</ha-alert>` : nothing}
       ${!this.draft && disabledRecordingSensor ? html`<ha-alert alert-type="info">${localize(this.hass, "editor.enable_recording_timestamp")}</ha-alert>` : nothing}
       ${warnings.length
         ? html`
@@ -362,9 +383,9 @@ export class RingViewEditor extends LitElement {
         @value-changed=${this.valueChanged}
       ></ha-form>
       ${this.draft ? html`
-        ${this.draft.confirm ? html`
+        ${this.draft.confirm && !hint ? html`
           <ha-alert alert-type="warning">${localize(this.hass, "editor.match_hint")}</ha-alert>
-          <ha-button @click=${() => this.commitSources(this.draft!.sources)}>
+          <ha-button @click=${() => this.proposeSources(this.draft!.kind, this.draft!.sources, true)}>
             ${localize(this.hass, "editor.apply_sources")}
           </ha-button>` : nothing}
         <ha-button appearance="plain" @click=${() => { this.draft = undefined; }}>
@@ -457,6 +478,15 @@ export class RingViewEditor extends LitElement {
     // Entity selectors can emit undefined when a required selection is cleared.
     sources = { ...sources, recording_entity: sources.recording_entity || "", live_entity: sources.live_entity || "" };
     const { recording_entity: recording, live_entity: live, snapshot_entity: snapshot } = sources;
+    if (kind === "mqtt") {
+      // A stale event, still camera or expired stream cannot complete a draft,
+      // including when the user confirms a manual mapping after an HA update.
+      const choices = cameraChoices(hass);
+      if (!choices.mqtt.includes(recording) || !choices.streams.includes(live)) {
+        this.draft = { kind, sources: { ...sources, live_entity: "" } };
+        return;
+      }
+    }
     if (!recording || !live || (kind === "mixed" && !snapshot && !recording.startsWith("select."))) {
       this.draft = { kind, sources };
       return;

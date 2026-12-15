@@ -8,7 +8,6 @@ export type SetupKind = "ring" | "mqtt" | "mixed";
 export interface CameraChoices {
   ring: string[];
   mqtt: string[];
-  mqttCameras: string[];
   snapshots: string[];
   streams: string[];
   ringStreams: string[];
@@ -16,7 +15,7 @@ export interface CameraChoices {
 
 // Never match cameras across integrations by their name, area or list position.
 export function cameraChoices(hass: HomeAssistant, current?: RingViewConfig): CameraChoices {
-  const result: CameraChoices = { ring: [], mqtt: [], mqttCameras: [], snapshots: [], streams: [], ringStreams: [] };
+  const result: CameraChoices = { ring: [], mqtt: [], snapshots: [], streams: [], ringStreams: [] };
   const eventDevices = new Set<string>();
   const stills: string[] = [];
   for (const [id, entity] of Object.entries(hass.states)) {
@@ -27,7 +26,8 @@ export function cameraChoices(hass: HomeAssistant, current?: RingViewConfig): Ca
     if (isRingMqttEventSelect(hass, id)
       && ("recordingUrl" in entity.attributes || entry?.unique_id?.endsWith("_event_select")
         || entry?.original_name === "Event Select" || device?.manufacturer?.trim().toLowerCase() === "ring")) {
-      result.mqtt.push(id);
+      // Ignore stale discoveries, but keep a configured source editable during an outage.
+      if (!entityIsUnavailable(entity) || current?.recording_entity === id) result.mqtt.push(id);
       if (entry?.device_id) eventDevices.add(entry.device_id);
     }
     if (!id.startsWith("camera.")) continue;
@@ -36,7 +36,7 @@ export function cameraChoices(hass: HomeAssistant, current?: RingViewConfig): Ca
       else if (entity.state !== "unavailable" || entry.translation_key === "last_recording") result.ring.push(id);
     } else if (supportsStream(entity)) {
       if (!entityIsUnavailable(entity)) result.streams.push(id);
-    } else if (entry?.platform === "mqtt") {
+    } else if (entry?.platform === "mqtt" && (!entityIsUnavailable(entity) || current?.snapshot_entity === id)) {
       stills.push(id);
     }
   }
@@ -47,20 +47,14 @@ export function cameraChoices(hass: HomeAssistant, current?: RingViewConfig): Ca
     return device && (eventDevices.has(device)
       || hass.devices?.[device]?.manufacturer?.trim().toLowerCase() === "ring");
   });
-  // Events work with Ring Live in Mixed. Standalone MQTT needs its own
-  // stream. An explicit RTSP mapping is evidence for this card only.
-  result.mqttCameras = result.mqtt.filter(id =>
-    !entityIsUnavailable(hass.states[id]) && (
-      pairedSource(hass, id, result.streams)
-      || (id === current?.recording_entity && result.streams.includes(current.live_entity))
-    ));
   return result;
 }
 
 export function availableIntegrations(choices: CameraChoices): SetupKind[] {
   const kinds: SetupKind[] = [];
   if (choices.ring.length) kinds.push("ring");
-  if (choices.mqttCameras.length) kinds.push("mqtt");
+  // Detection is independent of whether cameraSetup can also supply Live.
+  if (choices.mqtt.length || choices.snapshots.length) kinds.push("mqtt");
   if ((choices.ring.length && choices.snapshots.length)
     || (choices.ringStreams.length && choices.mqtt.length)) kinds.push("mixed");
   return kinds;
