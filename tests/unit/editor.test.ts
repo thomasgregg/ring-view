@@ -109,7 +109,7 @@ describe("visual editor", () => {
     await update({ dashboard_start: "live" });
     expect(emitted[0]).toMatchObject({ ...external, dashboard_start: "live", dashboard_controls: false });
     expect(emitted[0]).not.toHaveProperty("dashboard_behavior");
-    expect(form.schema.filter(field => !field.schema && !field.name.startsWith("_")).map(field => field.name))
+    expect(form.schema.find(field => field.name === "dashboard")?.schema?.map(field => field.name))
       .toEqual(["dashboard_controls", "dashboard_start"]);
     await update({ dashboard_start: "on_demand", dashboard_controls: true });
     const checkDepth = (schema: ConfigFormSchema[], depth = 0): string[] => schema.flatMap(field => {
@@ -154,7 +154,7 @@ describe("visual editor", () => {
       schema: ConfigFormSchema[]; data: RingViewConfig; computeLabel: (s: ConfigFormSchema) => string;
     };
     expect(root.querySelector("button, select, style")).toBeNull();
-    expect(root.querySelector("ha-settings-row img")?.getAttribute("src")).toBeTruthy();
+    expect(root.querySelector("ha-settings-row, img")).toBeNull();
     expect(form.computeLabel(form.schema[0]!)).toBe("Integration");
     expect(form.schema[0]?.selector).toEqual({ select: { mode: "box", options: [
       { value: "ring", label: "Ring" }, { value: "mqtt", label: "Ring-MQTT" },
@@ -350,7 +350,7 @@ describe("visual editor", () => {
     );
   });
 
-  it("groups related settings in five single-level native expandable sections", async () => {
+  it("groups related settings in six single-level native expandable sections", async () => {
     const editor = document.createElement("ring-view-editor");
     editor.hass = hass;
     editor.setConfig({
@@ -366,12 +366,14 @@ describe("visual editor", () => {
     expect(editor.shadowRoot?.querySelector(".settings-group")).toBeNull();
 
     const schema = (forms?.[0] as HTMLElement & { schema?: ConfigFormSchema[] }).schema ?? [];
-    expect(schema.filter(field => !field.schema && !field.name.startsWith("_")).map(field => field.name)).toEqual([
+    expect(schema.find(field => field.name === "dashboard")?.schema?.map(field => field.name)).toEqual([
       "dashboard_controls", "dashboard_start", "dashboard_tap_action", "preview_source",
     ]);
+    expect(schema.filter(field => field.type !== "expandable").map(field => field.name))
+      .toEqual(["_integration", "_camera"]);
     const sections = schema.filter(field => field.type === "expandable");
     expect(sections.map(field => field.name)).toEqual([
-      "sources", "card_appearance", "features", "door_access", "playback",
+      "sources", "dashboard", "card_appearance", "features", "door_access", "playback",
     ]);
     for (const section of sections) {
       expect(section.flatten && Boolean(section.iconPath)).toBe(true);
@@ -490,7 +492,7 @@ describe("visual editor", () => {
       | null;
     const previewFields = () =>
       form?.schema
-        ?.filter(field => !field.schema && !field.name.startsWith("_")).map((field) => ({
+        ?.find(field => field.name === "dashboard")?.schema?.map((field) => ({
           name: field.name,
           required: field.required ?? false,
         }));
@@ -642,8 +644,8 @@ describe("visual editor", () => {
     const defaultMode = viewerBehavior?.schema?.find(
       (field) => field.name === "default_mode",
     );
-    expect(viewerBehavior?.schema?.map((field) => field.name)).toEqual([
-      "_general", "default_mode", "remember_last_mode", "_fullscreen",
+    expect(viewerBehavior?.schema?.flatMap(field => field.schema ?? [field]).map(field => field.name)).toEqual([
+      "_general", "default_mode", "remember_last_mode", "_before_fullscreen", "_fullscreen",
       "autoplay_recording",
       "recording_muted",
       "live_muted",
@@ -706,7 +708,7 @@ describe("visual editor", () => {
         ],
       },
     });
-    const dashboardPreview = form?.schema?.filter(field => !field.schema && !field.name.startsWith("_"));
+    const dashboardPreview = form?.schema?.find(field => field.name === "dashboard")?.schema;
     expect(dashboardPreview?.map(field => field.name)).toEqual([
       "dashboard_controls", "dashboard_start", "dashboard_tap_action", "preview_source",
     ]);
@@ -741,11 +743,11 @@ describe("visual editor", () => {
       | null;
     expect(
       form?.schema
-        ?.filter(field => !field.schema && !field.name.startsWith("_")).map((field) => field.name),
+        ?.find(field => field.name === "dashboard")?.schema?.map((field) => field.name),
     ).toEqual([
       "dashboard_controls", "dashboard_start", "dashboard_tap_action", "preview_source",
     ]);
-    expect(form?.schema?.find(field => field.name === "playback")?.schema?.filter(field => field.name.startsWith("dashboard_"))
+    expect(form?.schema?.find(field => field.name === "playback")?.schema?.flatMap(field => field.schema ?? [field]).filter(field => field.name.startsWith("dashboard_"))
       .map(field => field.name)).toEqual([
       "dashboard_recording_muted",
       "dashboard_live_muted",

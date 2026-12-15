@@ -105,7 +105,7 @@ test("progressively reveals related dashboard preview settings", async ({ page }
     };
     const visiblePreviewFields = () =>
       form.schema
-        .filter(field => !field.schema && !field.name.startsWith("_")).map((field) => ({
+        .find(field => field.name === "dashboard")!.schema!.map((field) => ({
           name: field.name,
           required: field.required ?? false,
         }));
@@ -201,19 +201,19 @@ test("places recording sound choices beside the playback behavior they control",
       schema: FormSchema[];
       computeLabel: (schema: FormSchema) => string;
     };
-    const dashboard = form.schema.filter(field => !field.schema && !field.name.startsWith("_"));
-    const viewer = form.schema.find((field) => field.name === "playback")!;
-    const recording = viewer.schema?.find((field) => field.name === "recording_muted")!;
-    const live = viewer.schema?.find((field) => field.name === "live_muted")!;
-    const dashboardRecording = viewer.schema?.find(
+    const dashboard = form.schema.find(field => field.name === "dashboard")!.schema!;
+    const viewer = form.schema.find((field) => field.name === "playback")!.schema!.flatMap(field => field.schema ?? [field]);
+    const recording = viewer.find((field) => field.name === "recording_muted")!;
+    const live = viewer.find((field) => field.name === "live_muted")!;
+    const dashboardRecording = viewer.find(
       (field) => field.name === "dashboard_recording_muted",
     )!;
-    const dashboardLive = viewer.schema?.find(
+    const dashboardLive = viewer.find(
       (field) => field.name === "dashboard_live_muted",
     )!;
     return {
       dashboard: dashboard.map((field) => field.name),
-      viewer: viewer.schema?.map((field) => field.name),
+      viewer: viewer.map((field) => field.name),
       recordingLabel: form.computeLabel(recording),
       liveLabel: form.computeLabel(live),
       dashboardRecordingLabel: form.computeLabel(dashboardRecording),
@@ -227,8 +227,8 @@ test("places recording sound choices beside the playback behavior they control",
     ],
     viewer: [
       "_general", "default_mode", "remember_last_mode",
-      "_audio_dashboard", "dashboard_recording_muted", "dashboard_live_muted",
-      "_fullscreen",
+      "_before_dashboard", "_audio_dashboard", "dashboard_recording_muted", "dashboard_live_muted",
+      "_before_fullscreen", "_fullscreen",
       "autoplay_recording",
       "recording_muted",
       "live_muted",

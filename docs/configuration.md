@@ -23,7 +23,7 @@ For installation through the Home Assistant Marketplace, see [Get started](../RE
 
 Choose **Camera** to apply a known pairing. Ring View checks device identity before matching sources and asks you to review uncertain combinations. A camera change clears the custom title, door lock and contact. Review door access before saving. The integration and camera pickers write the individual entity settings shown under **Camera sources**. They add no new YAML keys.
 
-Dashboard controls are on the main page. Each section opens directly from that page. **Playback & audio** groups the initial view, dashboard and fullscreen settings. Only reachable dashboard modes have sound switches. Home Assistant supplies the editor controls and preview.
+Open **Dashboard** for controls, startup, tap behavior and the preview image. Each section opens directly from that page. **Playback & audio** groups the initial view, dashboard and fullscreen settings. Only reachable dashboard modes have sound switches. Home Assistant supplies the editor controls and preview.
 
 | YAML option | Editor location | Default | Accepted values | Purpose |
 | --- | --- | --- | --- | --- |
@@ -31,12 +31,12 @@ Dashboard controls are on the main page. Each section opens directly from that p
 | `recording_entity` | Camera sources → Recordings | Required | `camera.*` or `select.*` entity ID | Official Ring Last recording camera, or the Ring-MQTT Event Select entity whose current option identifies the recording to play. |
 | `recording_selection` | Camera sources → Event | `newest` | `newest`, `selected` | `newest` maps the category from `last_activity_entity` to that category's slot 1 before playback. `selected` preserves the Event Select choice for manual history browsing. It has no effect on camera recording sources. |
 | `live_entity` | Camera sources → Live stream | Required | `camera.*` entity ID | Camera entity that starts the Ring live view. |
-| `dashboard_controls` | Show camera controls | `false` | `true`, `false` | Show the toolbar, player controls and configured visitor actions in the card. |
-| `dashboard_tap_action` | Tap image | `fullscreen` | `fullscreen`, `play` | Open the viewer or start playback in the card. A running player without controls always opens fullscreen on tap. |
-| `dashboard_start` | Start automatically | `on_demand` | `on_demand`, `last_recording`, `live` | Wait for a tap or start Recording or Live when the card becomes visible. |
+| `dashboard_controls` | Dashboard → Show camera controls | `false` | `true`, `false` | Show the toolbar, player controls and configured visitor actions in the card. |
+| `dashboard_tap_action` | Dashboard → Tap image | `fullscreen` | `fullscreen`, `play` | Open the viewer or start playback in the card. A running player without controls always opens fullscreen on tap. |
+| `dashboard_start` | Dashboard → Start automatically | `on_demand` | `on_demand`, `last_recording`, `live` | Wait for a tap or start Recording or Live when the card becomes visible. |
 | `dashboard_recording_muted` | Playback & audio → Dashboard → Mute recordings | `true` | `true`, `false` | Starts recordings muted on the dashboard. |
 | `dashboard_live_muted` | Playback & audio → Dashboard → Mute Live | `true` | `true`, `false` | Starts Live muted on the dashboard. |
-| `preview_source` | Preview image | `last_recording` | `last_recording`, `live`, `default`, `snapshot`, `newest` | With automatic start off. Choose the still image. `default` follows the opening view. `newest` compares the snapshot and recording. |
+| `preview_source` | Dashboard → Preview image | `last_recording` | `last_recording`, `live`, `default`, `snapshot`, `newest` | With automatic start off. Choose the still image. `default` follows the opening view. `newest` compares the snapshot and recording. |
 | `preview_fallback` | YAML only · If capture times cannot be compared | `last_recording` | `last_recording`, `snapshot` | Used with `preview_source: newest`. Select the still to show if Ring View cannot determine which image is newer. |
 | `default_mode` | Playback & audio → General → Initial view | `last_recording` | `last_recording`, `live` | View selected when the viewer opens. |
 | `remember_last_mode` | Playback & audio → General → Remember last view | `false` | `true`, `false` | Remembers the most recent view in the current browser and uses it instead of `default_mode`. |

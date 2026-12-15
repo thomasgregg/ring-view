@@ -1,5 +1,3 @@
-/// <reference types="vite/client" />
-import ringViewIcon from "../docs/images/ring-view-icon.svg?inline";
 import { recordingTimestampSensor } from "./utilities/activity-time";
 import {
   mdiCameraControl,
@@ -7,6 +5,7 @@ import {
   mdiLockOpenVariantOutline,
   mdiPaletteOutline,
   mdiPlayCircleOutline,
+  mdiViewDashboardOutline,
 } from "@mdi/js";
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -194,9 +193,13 @@ function configSchema(
 
   const reachable = (mode: "live" | "last_recording") => config.dashboard_controls ||
     (idle ? config.remember_last_mode || config.default_mode === mode : config.dashboard_start === mode);
+  // HA handles wrapping and spacing, including a single column on narrow screens.
+  const muteFields = (schema: ConfigFormSchema[]): ConfigFormSchema[] =>
+    schema.length > 1 ? [{ type: "grid", name: "", schema }] : schema;
   // All sections are siblings. Conditional fields never open another panel.
   return [
-    ...setup, heading("_dashboard"), ...dashboard,
+    ...setup,
+    group("dashboard", mdiViewDashboardOutline, dashboard),
     group("card_appearance", mdiPaletteOutline, [
       toggle("show_name"), { name: "name", selector: { text: {} } },
       ...(config.two_way_audio || config.door_entity ? [toggle("show_action_button_labels")] : []),
@@ -212,11 +215,16 @@ function configSchema(
     group("playback", mdiPlayCircleOutline, [
       heading("_general"), pick("default_mode", modes), toggle("remember_last_mode"),
       ...(needsInlineViewer(config) ? [
+        { name: "_before_dashboard", type: "divider" as const },
         heading("_audio_dashboard"),
-        ...(reachable("last_recording") ? [toggle("dashboard_recording_muted")] : []),
-        ...(reachable("live") ? [toggle("dashboard_live_muted")] : []),
+        ...muteFields([
+          ...(reachable("last_recording") ? [toggle("dashboard_recording_muted")] : []),
+          ...(reachable("live") ? [toggle("dashboard_live_muted")] : []),
+        ]),
       ] : []),
-      heading("_fullscreen"), toggle("autoplay_recording"), toggle("recording_muted"), toggle("live_muted"),
+      { name: "_before_fullscreen", type: "divider" },
+      heading("_fullscreen"), toggle("autoplay_recording"),
+      ...muteFields([toggle("recording_muted"), toggle("live_muted")]),
     ]),
   ];
 }
@@ -261,7 +269,7 @@ const LABELS: Record<string, TranslationKey> = {
   _integration: "editor.integration",
   _camera: "common.camera",
   _general: "editor.general",
-  _dashboard: "editor.dashboard",
+  dashboard: "editor.dashboard",
   _audio_dashboard: "editor.dashboard",
   _fullscreen: "editor.fullscreen",
   _listen_only: "editor.listen_only",
@@ -330,10 +338,6 @@ export class RingViewEditor extends LitElement {
       ? recordingTimestampSensor(this.hass, this.config.recording_entity, true) : undefined;
     const disabledRecordingSensor = recordingSensor && this.hass.entities?.[recordingSensor]?.disabled_by != null;
     return html`
-      <ha-settings-row>
-        <img slot="prefix" src=${ringViewIcon} width="40" height="40" alt="" />
-        <span slot="heading">Ring View</span>
-      </ha-settings-row>
       ${!this.draft && disabledRecordingSensor ? html`<ha-alert alert-type="info">${localize(this.hass, "editor.enable_recording_timestamp")}</ha-alert>` : nothing}
       ${warnings.length
         ? html`

@@ -99,7 +99,7 @@ describe("native setup and integration detection", () => {
       recording_entity: "select.events", live_entity: "camera.generic", preview_fallback: "snapshot",
     });
     expect(section("_integration")?.value).toBe("Ring-MQTT");
-    expect(section("preview_source")).toBeUndefined();
+    expect(section("dashboard")?.schema?.some(field => field.name === "preview_source")).toBe(false);
     await change({ show_name: true });
     expect(changes[0]).toMatchObject({ preview_fallback: "snapshot", preview_source: "last_recording" });
   });
@@ -190,7 +190,10 @@ describe("native setup and integration detection", () => {
     const { hass, ring } = household();
     ring();
     const { section } = await mount(hass, { ...base, ...options });
-    const names = section("playback")!.schema!.map(field => field.name);
+    const fields = section("playback")!.schema!;
+    expect(fields.filter(field => field.type === "divider")).toHaveLength(expected.length ? 2 : 1);
+    expect(fields.filter(field => field.type === "grid")).toHaveLength(expected.length === 2 ? 2 : 1);
+    const names = fields.flatMap(field => field.schema ?? [field]).map(field => field.name);
     expect(names.filter(name => name.startsWith("dashboard_"))).toEqual(expected);
     expect(names.includes("_audio_dashboard")).toBe(expected.length > 0);
     expect(names.slice(-4)).toEqual(["_fullscreen", "autoplay_recording", "recording_muted", "live_muted"]);

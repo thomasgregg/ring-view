@@ -157,7 +157,7 @@ export interface NormalizedConfig extends Required<
 
 export interface ConfigFormSchema {
   name: string;
-  type?: "grid" | "expandable" | "constant";
+  type?: "grid" | "expandable" | "constant" | "divider";
   value?: string;
   expanded?: boolean;
   title?: string;

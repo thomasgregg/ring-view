@@ -206,7 +206,7 @@ native playback, volume, timeline, and fullscreen controls remain unchanged.
 
 ### Choose how the dashboard card works
 
-Choose **Show camera controls**, **Start automatically** and **Tap image** directly in the editor. With automatic playback off, choose a **Preview image**. The default is a still that opens fullscreen. To play directly on the dashboard, choose **Play in card**. If controls are hidden, a second tap opens fullscreen.
+Open **Dashboard** in the editor to configure **Show camera controls**, **Start automatically** and **Tap image**. With automatic playback off, choose a **Preview image**. The default is a still that opens fullscreen. To play directly on the dashboard, choose **Play in card**. If controls are hidden, a second tap opens fullscreen.
 
 **Playback & audio** has independent sound switches for the dashboard and fullscreen. In a Sections dashboard, the card requires at least **12 columns**.
 New cards use automatic height; an explicitly selected row count, including
