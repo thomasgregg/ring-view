@@ -19,7 +19,7 @@ closed. The included
 [Ring View doorbell notification blueprint](../blueprints/automation/ring_view/doorbell_notification.yaml)
 runs in Home Assistant instead.
 
-[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.4/blueprints/automation/ring_view/doorbell_notification.yaml)
+[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.5/blueprints/automation/ring_view/doorbell_notification.yaml)
 
 ### Setup
 

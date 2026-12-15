@@ -1,14 +1,14 @@
-var bt = "M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z", Bi = "M10,21H14A2,2 0 0,1 12,23A2,2 0 0,1 10,21M21,19V20H3V19L5,17V11C5,7.9 7.03,5.17 10,4.29C10,4.19 10,4.1 10,4A2,2 0 0,1 12,2A2,2 0 0,1 14,4C14,4.1 14,4.19 14,4.29C16.97,5.17 19,7.9 19,11V17L21,19M17,11A5,5 0 0,0 12,6A5,5 0 0,0 7,11V18H17V11M19.75,3.19L18.33,4.61C20.04,6.3 21,8.6 21,11H23C23,8.07 21.84,5.25 19.75,3.19M1,11H3C3,8.6 3.96,6.3 5.67,4.61L4.25,3.19C2.16,5.25 1,8.07 1,11Z", Tt = "M20,4H16.83L15,2H9L7.17,4H4A2,2 0 0,0 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6A2,2 0 0,0 20,4M20,18H4V6H8.05L9.88,4H14.12L15.95,6H20V18M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15Z", ri = "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 12 16.41 20 12 20M16.59 7.58L10 14.17L7.41 11.59L6 13L10 17L18 9L16.59 7.58Z", Cn = "M17 3H5C3.89 3 3 3.9 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V7L17 3M19 19H5V5H16.17L19 7.83V19M12 12C10.34 12 9 13.34 9 15S10.34 18 12 18 15 16.66 15 15 13.66 12 12 12M6 6H15V10H6V6Z", Pn = "M16,11H18V13H16V11M12,3H19C20.11,3 21,3.89 21,5V19H22V21H2V19H10V5C10,3.89 10.89,3 12,3M12,5V19H19V5H12Z", St = "M12,3C10.89,3 10,3.89 10,5H3V19H2V21H22V19H21V5C21,3.89 20.11,3 19,3H12M12,5H19V19H12V5M5,11H7V13H5V11Z", Mn = "M14 15C14 16.11 13.11 17 12 17S10 16.11 10 15 10.9 13 12 13 14 13.9 14 15M18 4V20C18 21.1 17.11 22 16 22H8C6.9 22 6 21.11 6 20V4C6 2.9 6.9 2 8 2H16C17.11 2 18 2.9 18 4M10.5 7C10.5 7.83 11.17 8.5 12 8.5S13.5 7.83 13.5 7 12.83 5.5 12 5.5 10.5 6.17 10.5 7M16 10H8V20H16V10Z", Ln = "M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z", In = "M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17V19H5V14H7V17H10Z", Fi = "M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3", oi = "M12,4V2A10,10 0 0,0 2,12H4A8,8 0 0,1 12,4Z", Ut = "M10 13C11.1 13 12 13.89 12 15C12 16.11 11.11 17 10 17S8 16.11 8 15 8.9 13 10 13M18 1C15.24 1 13 3.24 13 6V8H4C2.9 8 2 8.9 2 10V20C2 21.1 2.9 22 4 22H16C17.1 22 18 21.1 18 20V10C18 8.9 17.1 8 16 8H15V6C15 4.34 16.34 3 18 3S21 4.34 21 6V8H23V6C23 3.24 20.76 1 18 1M16 10V20H4V10H16Z", Rt = "M12,2A3,3 0 0,1 15,5V11A3,3 0 0,1 12,14A3,3 0 0,1 9,11V5A3,3 0 0,1 12,2M19,11C19,14.53 16.39,17.44 13,17.93V21H11V17.93C7.61,17.44 5,14.53 5,11H7A5,5 0 0,0 12,16A5,5 0 0,0 17,11H19Z", zt = "M19,11C19,12.19 18.66,13.3 18.1,14.28L16.87,13.05C17.14,12.43 17.3,11.74 17.3,11H19M15,11.16L9,5.18V5A3,3 0 0,1 12,2A3,3 0 0,1 15,5V11L15,11.16M4.27,3L21,19.73L19.73,21L15.54,16.81C14.77,17.27 13.91,17.58 13,17.72V21H11V17.72C7.72,17.23 5,14.41 5,11H6.7C6.7,14 9.24,16.1 12,16.1C12.81,16.1 13.6,15.91 14.31,15.58L12.65,13.92L12,14A3,3 0 0,1 9,11V10.28L3,4.27L4.27,3Z", Vn = "M12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2C17.5,2 22,6 22,11A6,6 0 0,1 16,17H14.2C13.9,17 13.7,17.2 13.7,17.5C13.7,17.6 13.8,17.7 13.8,17.8C14.2,18.3 14.4,18.9 14.4,19.5C14.5,20.9 13.4,22 12,22M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C12.3,20 12.5,19.8 12.5,19.5C12.5,19.3 12.4,19.2 12.4,19.1C12,18.6 11.8,18.1 11.8,17.5C11.8,16.1 12.9,15 14.3,15H16A4,4 0 0,0 20,11C20,7.1 16.4,4 12,4M6.5,10C7.3,10 8,10.7 8,11.5C8,12.3 7.3,13 6.5,13C5.7,13 5,12.3 5,11.5C5,10.7 5.7,10 6.5,10M9.5,6C10.3,6 11,6.7 11,7.5C11,8.3 10.3,9 9.5,9C8.7,9 8,8.3 8,7.5C8,6.7 8.7,6 9.5,6M14.5,6C15.3,6 16,6.7 16,7.5C16,8.3 15.3,9 14.5,9C13.7,9 13,8.3 13,7.5C13,6.7 13.7,6 14.5,6M17.5,10C18.3,10 19,10.7 19,11.5C19,12.3 18.3,13 17.5,13C16.7,13 16,12.3 16,11.5C16,10.7 16.7,10 17.5,10Z", Wi = "M19,11H11V17H19V11M23,19V5C23,3.88 22.1,3 21,3H3A2,2 0 0,0 1,5V19A2,2 0 0,0 3,21H21A2,2 0 0,0 23,19M21,19H3V4.97H21V19Z", Et = "M19,11H11V17H19V11M17,15H13V13H17V15M21,3H3A2,2 0 0,0 1,5V19A2,2 0 0,0 3,21H21A2,2 0 0,0 23,19V5C23,3.88 22.1,3 21,3M21,19H3V4.97H21V19Z", ji = "M8,5.14V19.14L19,12.14L8,5.14Z", Dn = "M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M10,16.5L16,12L10,7.5V16.5Z", Hn = "M3,13H5.79L10.1,4.79L11.28,13.75L14.5,9.66L17.83,13H21V15H17L14.67,12.67L9.92,18.73L8.94,11.31L7,15H3V13Z", On = "M3,17V19H9V17H3M3,5V7H13V5H3M13,21V19H21V17H13V15H11V21H13M7,9V11H3V13H7V15H9V9H7M21,13V11H11V13H21M15,9H17V7H21V5H17V3H15V9Z", Un = "M19,5V7H15V5H19M9,5V11H5V5H9M19,13V19H15V13H19M9,17V19H5V17H9M21,3H13V9H21V3M11,3H3V13H11V3M21,11H13V21H21V11M11,15H3V21H11V15Z";
-const Qe = globalThis, qt = Qe.ShadowRoot && (Qe.ShadyCSS === void 0 || Qe.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Nt = /* @__PURE__ */ Symbol(), si = /* @__PURE__ */ new WeakMap();
-let Ki = class {
+var bt = "M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z", Ni = "M10,21H14A2,2 0 0,1 12,23A2,2 0 0,1 10,21M21,19V20H3V19L5,17V11C5,7.9 7.03,5.17 10,4.29C10,4.19 10,4.1 10,4A2,2 0 0,1 12,2A2,2 0 0,1 14,4C14,4.1 14,4.19 14,4.29C16.97,5.17 19,7.9 19,11V17L21,19M17,11A5,5 0 0,0 12,6A5,5 0 0,0 7,11V18H17V11M19.75,3.19L18.33,4.61C20.04,6.3 21,8.6 21,11H23C23,8.07 21.84,5.25 19.75,3.19M1,11H3C3,8.6 3.96,6.3 5.67,4.61L4.25,3.19C2.16,5.25 1,8.07 1,11Z", St = "M20,4H16.83L15,2H9L7.17,4H4A2,2 0 0,0 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6A2,2 0 0,0 20,4M20,18H4V6H8.05L9.88,4H14.12L15.95,6H20V18M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15Z", ri = "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 12 16.41 20 12 20M16.59 7.58L10 14.17L7.41 11.59L6 13L10 17L18 9L16.59 7.58Z", Cn = "M17 3H5C3.89 3 3 3.9 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V7L17 3M19 19H5V5H16.17L19 7.83V19M12 12C10.34 12 9 13.34 9 15S10.34 18 12 18 15 16.66 15 15 13.66 12 12 12M6 6H15V10H6V6Z", Pn = "M16,11H18V13H16V11M12,3H19C20.11,3 21,3.89 21,5V19H22V21H2V19H10V5C10,3.89 10.89,3 12,3M12,5V19H19V5H12Z", Tt = "M12,3C10.89,3 10,3.89 10,5H3V19H2V21H22V19H21V5C21,3.89 20.11,3 19,3H12M12,5H19V19H12V5M5,11H7V13H5V11Z", Mn = "M14 15C14 16.11 13.11 17 12 17S10 16.11 10 15 10.9 13 12 13 14 13.9 14 15M18 4V20C18 21.1 17.11 22 16 22H8C6.9 22 6 21.11 6 20V4C6 2.9 6.9 2 8 2H16C17.11 2 18 2.9 18 4M10.5 7C10.5 7.83 11.17 8.5 12 8.5S13.5 7.83 13.5 7 12.83 5.5 12 5.5 10.5 6.17 10.5 7M16 10H8V20H16V10Z", Ln = "M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z", $n = "M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17V19H5V14H7V17H10Z", Fi = "M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3", oi = "M12,4V2A10,10 0 0,0 2,12H4A8,8 0 0,1 12,4Z", Ot = "M10 13C11.1 13 12 13.89 12 15C12 16.11 11.11 17 10 17S8 16.11 8 15 8.9 13 10 13M18 1C15.24 1 13 3.24 13 6V8H4C2.9 8 2 8.9 2 10V20C2 21.1 2.9 22 4 22H16C17.1 22 18 21.1 18 20V10C18 8.9 17.1 8 16 8H15V6C15 4.34 16.34 3 18 3S21 4.34 21 6V8H23V6C23 3.24 20.76 1 18 1M16 10V20H4V10H16Z", Rt = "M12,2A3,3 0 0,1 15,5V11A3,3 0 0,1 12,14A3,3 0 0,1 9,11V5A3,3 0 0,1 12,2M19,11C19,14.53 16.39,17.44 13,17.93V21H11V17.93C7.61,17.44 5,14.53 5,11H7A5,5 0 0,0 12,16A5,5 0 0,0 17,11H19Z", zt = "M19,11C19,12.19 18.66,13.3 18.1,14.28L16.87,13.05C17.14,12.43 17.3,11.74 17.3,11H19M15,11.16L9,5.18V5A3,3 0 0,1 12,2A3,3 0 0,1 15,5V11L15,11.16M4.27,3L21,19.73L19.73,21L15.54,16.81C14.77,17.27 13.91,17.58 13,17.72V21H11V17.72C7.72,17.23 5,14.41 5,11H6.7C6.7,14 9.24,16.1 12,16.1C12.81,16.1 13.6,15.91 14.31,15.58L12.65,13.92L12,14A3,3 0 0,1 9,11V10.28L3,4.27L4.27,3Z", Dn = "M12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2C17.5,2 22,6 22,11A6,6 0 0,1 16,17H14.2C13.9,17 13.7,17.2 13.7,17.5C13.7,17.6 13.8,17.7 13.8,17.8C14.2,18.3 14.4,18.9 14.4,19.5C14.5,20.9 13.4,22 12,22M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C12.3,20 12.5,19.8 12.5,19.5C12.5,19.3 12.4,19.2 12.4,19.1C12,18.6 11.8,18.1 11.8,17.5C11.8,16.1 12.9,15 14.3,15H16A4,4 0 0,0 20,11C20,7.1 16.4,4 12,4M6.5,10C7.3,10 8,10.7 8,11.5C8,12.3 7.3,13 6.5,13C5.7,13 5,12.3 5,11.5C5,10.7 5.7,10 6.5,10M9.5,6C10.3,6 11,6.7 11,7.5C11,8.3 10.3,9 9.5,9C8.7,9 8,8.3 8,7.5C8,6.7 8.7,6 9.5,6M14.5,6C15.3,6 16,6.7 16,7.5C16,8.3 15.3,9 14.5,9C13.7,9 13,8.3 13,7.5C13,6.7 13.7,6 14.5,6M17.5,10C18.3,10 19,10.7 19,11.5C19,12.3 18.3,13 17.5,13C16.7,13 16,12.3 16,11.5C16,10.7 16.7,10 17.5,10Z", Bi = "M19,11H11V17H19V11M23,19V5C23,3.88 22.1,3 21,3H3A2,2 0 0,0 1,5V19A2,2 0 0,0 3,21H21A2,2 0 0,0 23,19M21,19H3V4.97H21V19Z", Et = "M19,11H11V17H19V11M17,15H13V13H17V15M21,3H3A2,2 0 0,0 1,5V19A2,2 0 0,0 3,21H21A2,2 0 0,0 23,19V5C23,3.88 22.1,3 21,3M21,19H3V4.97H21V19Z", ji = "M8,5.14V19.14L19,12.14L8,5.14Z", In = "M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M10,16.5L16,12L10,7.5V16.5Z", Vn = "M3,13H5.79L10.1,4.79L11.28,13.75L14.5,9.66L17.83,13H21V15H17L14.67,12.67L9.92,18.73L8.94,11.31L7,15H3V13Z", Hn = "M3,17V19H9V17H3M3,5V7H13V5H3M13,21V19H21V17H13V15H11V21H13M7,9V11H3V13H7V15H9V9H7M21,13V11H11V13H21M15,9H17V7H21V5H17V3H15V9Z", On = "M19,5V7H15V5H19M9,5V11H5V5H9M19,13V19H15V13H19M9,17V19H5V17H9M21,3H13V9H21V3M11,3H3V13H11V3M21,11H13V21H21V11M11,15H3V21H11V15Z";
+const Ge = globalThis, Ut = Ge.ShadowRoot && (Ge.ShadyCSS === void 0 || Ge.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, qt = /* @__PURE__ */ Symbol(), si = /* @__PURE__ */ new WeakMap();
+let Wi = class {
   constructor(t, i, n) {
-    if (this._$cssResult$ = !0, n !== Nt) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+    if (this._$cssResult$ = !0, n !== qt) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
     this.cssText = t, this.t = i;
   }
   get styleSheet() {
     let t = this.o;
     const i = this.t;
-    if (qt && t === void 0) {
+    if (Ut && t === void 0) {
       const n = i !== void 0 && i.length === 1;
       n && (t = si.get(i)), t === void 0 && ((this.o = t = new CSSStyleSheet()).replaceSync(this.cssText), n && si.set(i, t));
     }
@@ -18,28 +18,28 @@ let Ki = class {
     return this.cssText;
   }
 };
-const zn = (e) => new Ki(typeof e == "string" ? e : e + "", void 0, Nt), J = (e, ...t) => {
+const zn = (e) => new Wi(typeof e == "string" ? e : e + "", void 0, qt), Z = (e, ...t) => {
   const i = e.length === 1 ? e[0] : t.reduce((n, r, o) => n + ((s) => {
     if (s._$cssResult$ === !0) return s.cssText;
     if (typeof s == "number") return s;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + s + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(r) + e[o + 1], e[0]);
-  return new Ki(i, e, Nt);
-}, qn = (e, t) => {
-  if (qt) e.adoptedStyleSheets = t.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
+  return new Wi(i, e, qt);
+}, Un = (e, t) => {
+  if (Ut) e.adoptedStyleSheets = t.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
   else for (const i of t) {
-    const n = document.createElement("style"), r = Qe.litNonce;
+    const n = document.createElement("style"), r = Ge.litNonce;
     r !== void 0 && n.setAttribute("nonce", r), n.textContent = i.cssText, e.appendChild(n);
   }
-}, ai = qt ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
+}, ai = Ut ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
   let i = "";
   for (const n of t.cssRules) i += n.cssText;
   return zn(i);
 })(e) : e;
-const { is: Nn, defineProperty: Bn, getOwnPropertyDescriptor: Fn, getOwnPropertyNames: Wn, getOwnPropertySymbols: jn, getPrototypeOf: Kn } = Object, ut = globalThis, di = ut.trustedTypes, Gn = di ? di.emptyScript : "", Qn = ut.reactiveElementPolyfillSupport, Le = (e, t) => e, nt = { toAttribute(e, t) {
+const { is: qn, defineProperty: Nn, getOwnPropertyDescriptor: Fn, getOwnPropertyNames: Bn, getOwnPropertySymbols: jn, getPrototypeOf: Wn } = Object, ut = globalThis, di = ut.trustedTypes, Kn = di ? di.emptyScript : "", Gn = ut.reactiveElementPolyfillSupport, Le = (e, t) => e, nt = { toAttribute(e, t) {
   switch (t) {
     case Boolean:
-      e = e ? Gn : null;
+      e = e ? Kn : null;
       break;
     case Object:
     case Array:
@@ -64,7 +64,7 @@ const { is: Nn, defineProperty: Bn, getOwnPropertyDescriptor: Fn, getOwnProperty
       }
   }
   return i;
-} }, Bt = (e, t) => !Nn(e, t), ci = { attribute: !0, type: String, converter: nt, reflect: !1, useDefault: !1, hasChanged: Bt };
+} }, Nt = (e, t) => !qn(e, t), ci = { attribute: !0, type: String, converter: nt, reflect: !1, useDefault: !1, hasChanged: Nt };
 Symbol.metadata ??= /* @__PURE__ */ Symbol("metadata"), ut.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
 let be = class extends HTMLElement {
   static addInitializer(t) {
@@ -76,7 +76,7 @@ let be = class extends HTMLElement {
   static createProperty(t, i = ci) {
     if (i.state && (i.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((i = Object.create(i)).wrapped = !0), this.elementProperties.set(t, i), !i.noAccessor) {
       const n = /* @__PURE__ */ Symbol(), r = this.getPropertyDescriptor(t, n, i);
-      r !== void 0 && Bn(this.prototype, t, r);
+      r !== void 0 && Nn(this.prototype, t, r);
     }
   }
   static getPropertyDescriptor(t, i, n) {
@@ -95,13 +95,13 @@ let be = class extends HTMLElement {
   }
   static _$Ei() {
     if (this.hasOwnProperty(Le("elementProperties"))) return;
-    const t = Kn(this);
+    const t = Wn(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
     if (this.hasOwnProperty(Le("finalized"))) return;
     if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(Le("properties"))) {
-      const i = this.properties, n = [...Wn(i), ...jn(i)];
+      const i = this.properties, n = [...Bn(i), ...jn(i)];
       for (const r of n) this.createProperty(r, i[r]);
     }
     const t = this[Symbol.metadata];
@@ -147,7 +147,7 @@ let be = class extends HTMLElement {
   }
   createRenderRoot() {
     const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return qn(t, this.constructor.elementStyles), t;
+    return Un(t, this.constructor.elementStyles), t;
   }
   connectedCallback() {
     this.renderRoot ??= this.createRenderRoot(), this.enableUpdating(!0), this._$EO?.forEach((t) => t.hostConnected?.());
@@ -179,7 +179,7 @@ let be = class extends HTMLElement {
   requestUpdate(t, i, n, r = !1, o) {
     if (t !== void 0) {
       const s = this.constructor;
-      if (r === !1 && (o = this[t]), n ??= s.getPropertyOptions(t), !((n.hasChanged ?? Bt)(o, i) || n.useDefault && n.reflect && o === this._$Ej?.get(t) && !this.hasAttribute(s._$Eu(t, n)))) return;
+      if (r === !1 && (o = this[t]), n ??= s.getPropertyOptions(t), !((n.hasChanged ?? Nt)(o, i) || n.useDefault && n.reflect && o === this._$Ej?.get(t) && !this.hasAttribute(s._$Eu(t, n)))) return;
       this.C(t, i, n);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
@@ -247,51 +247,51 @@ let be = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-be.elementStyles = [], be.shadowRootOptions = { mode: "open" }, be[Le("elementProperties")] = /* @__PURE__ */ new Map(), be[Le("finalized")] = /* @__PURE__ */ new Map(), Qn?.({ ReactiveElement: be }), (ut.reactiveElementVersions ??= []).push("2.1.2");
-const Ft = globalThis, li = (e) => e, rt = Ft.trustedTypes, hi = rt ? rt.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, Gi = "$lit$", te = `lit$${Math.random().toFixed(9).slice(2)}$`, Qi = "?" + te, Zn = `<${Qi}>`, he = document, Oe = () => he.createComment(""), Ue = (e) => e === null || typeof e != "object" && typeof e != "function", Wt = Array.isArray, Xn = (e) => Wt(e) || typeof e?.[Symbol.iterator] == "function", wt = `[ 	
+be.elementStyles = [], be.shadowRootOptions = { mode: "open" }, be[Le("elementProperties")] = /* @__PURE__ */ new Map(), be[Le("finalized")] = /* @__PURE__ */ new Map(), Gn?.({ ReactiveElement: be }), (ut.reactiveElementVersions ??= []).push("2.1.2");
+const Ft = globalThis, li = (e) => e, rt = Ft.trustedTypes, hi = rt ? rt.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, Ki = "$lit$", te = `lit$${Math.random().toFixed(9).slice(2)}$`, Gi = "?" + te, Qn = `<${Gi}>`, he = document, He = () => he.createComment(""), Oe = (e) => e === null || typeof e != "object" && typeof e != "function", Bt = Array.isArray, Yn = (e) => Bt(e) || typeof e?.[Symbol.iterator] == "function", wt = `[ 	
 \f\r]`, Ee = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ui = /-->/g, pi = />/g, se = RegExp(`>|${wt}(?:([^\\s"'>=/]+)(${wt}*=${wt}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), vi = /'/g, gi = /"/g, Zi = /^(?:script|style|textarea|title)$/i, Yn = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), v = Yn(1), ne = /* @__PURE__ */ Symbol.for("lit-noChange"), l = /* @__PURE__ */ Symbol.for("lit-nothing"), mi = /* @__PURE__ */ new WeakMap(), ce = he.createTreeWalker(he, 129);
-function Xi(e, t) {
-  if (!Wt(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+\f\r"'\`<>=]|("|')|))|$)`, "g"), vi = /'/g, gi = /"/g, Qi = /^(?:script|style|textarea|title)$/i, Jn = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), v = Jn(1), ne = /* @__PURE__ */ Symbol.for("lit-noChange"), l = /* @__PURE__ */ Symbol.for("lit-nothing"), mi = /* @__PURE__ */ new WeakMap(), ce = he.createTreeWalker(he, 129);
+function Yi(e, t) {
+  if (!Bt(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return hi !== void 0 ? hi.createHTML(t) : t;
 }
-const Jn = (e, t) => {
+const Zn = (e, t) => {
   const i = e.length - 1, n = [];
   let r, o = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", s = Ee;
   for (let c = 0; c < i; c++) {
     const d = e[c];
     let p, h, u = -1, g = 0;
-    for (; g < d.length && (s.lastIndex = g, h = s.exec(d), h !== null); ) g = s.lastIndex, s === Ee ? h[1] === "!--" ? s = ui : h[1] !== void 0 ? s = pi : h[2] !== void 0 ? (Zi.test(h[2]) && (r = RegExp("</" + h[2], "g")), s = se) : h[3] !== void 0 && (s = se) : s === se ? h[0] === ">" ? (s = r ?? Ee, u = -1) : h[1] === void 0 ? u = -2 : (u = s.lastIndex - h[2].length, p = h[1], s = h[3] === void 0 ? se : h[3] === '"' ? gi : vi) : s === gi || s === vi ? s = se : s === ui || s === pi ? s = Ee : (s = se, r = void 0);
+    for (; g < d.length && (s.lastIndex = g, h = s.exec(d), h !== null); ) g = s.lastIndex, s === Ee ? h[1] === "!--" ? s = ui : h[1] !== void 0 ? s = pi : h[2] !== void 0 ? (Qi.test(h[2]) && (r = RegExp("</" + h[2], "g")), s = se) : h[3] !== void 0 && (s = se) : s === se ? h[0] === ">" ? (s = r ?? Ee, u = -1) : h[1] === void 0 ? u = -2 : (u = s.lastIndex - h[2].length, p = h[1], s = h[3] === void 0 ? se : h[3] === '"' ? gi : vi) : s === gi || s === vi ? s = se : s === ui || s === pi ? s = Ee : (s = se, r = void 0);
     const b = s === se && e[c + 1].startsWith("/>") ? " " : "";
-    o += s === Ee ? d + Zn : u >= 0 ? (n.push(p), d.slice(0, u) + Gi + d.slice(u) + te + b) : d + te + (u === -2 ? c : b);
+    o += s === Ee ? d + Qn : u >= 0 ? (n.push(p), d.slice(0, u) + Ki + d.slice(u) + te + b) : d + te + (u === -2 ? c : b);
   }
-  return [Xi(e, o + (e[i] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), n];
+  return [Yi(e, o + (e[i] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), n];
 };
 class ze {
   constructor({ strings: t, _$litType$: i }, n) {
     let r;
     this.parts = [];
     let o = 0, s = 0;
-    const c = t.length - 1, d = this.parts, [p, h] = Jn(t, i);
+    const c = t.length - 1, d = this.parts, [p, h] = Zn(t, i);
     if (this.el = ze.createElement(p, n), ce.currentNode = this.el.content, i === 2 || i === 3) {
       const u = this.el.content.firstChild;
       u.replaceWith(...u.childNodes);
     }
     for (; (r = ce.nextNode()) !== null && d.length < c; ) {
       if (r.nodeType === 1) {
-        if (r.hasAttributes()) for (const u of r.getAttributeNames()) if (u.endsWith(Gi)) {
+        if (r.hasAttributes()) for (const u of r.getAttributeNames()) if (u.endsWith(Ki)) {
           const g = h[s++], b = r.getAttribute(u).split(te), x = /([.?@])?(.*)/.exec(g);
           d.push({ type: 1, index: o, name: x[2], strings: b, ctor: x[1] === "." ? er : x[1] === "?" ? tr : x[1] === "@" ? ir : pt }), r.removeAttribute(u);
         } else u.startsWith(te) && (d.push({ type: 6, index: o }), r.removeAttribute(u));
-        if (Zi.test(r.tagName)) {
+        if (Qi.test(r.tagName)) {
           const u = r.textContent.split(te), g = u.length - 1;
           if (g > 0) {
             r.textContent = rt ? rt.emptyScript : "";
-            for (let b = 0; b < g; b++) r.append(u[b], Oe()), ce.nextNode(), d.push({ type: 2, index: ++o });
-            r.append(u[g], Oe());
+            for (let b = 0; b < g; b++) r.append(u[b], He()), ce.nextNode(), d.push({ type: 2, index: ++o });
+            r.append(u[g], He());
           }
         }
-      } else if (r.nodeType === 8) if (r.data === Qi) d.push({ type: 2, index: o });
+      } else if (r.nodeType === 8) if (r.data === Gi) d.push({ type: 2, index: o });
       else {
         let u = -1;
         for (; (u = r.data.indexOf(te, u + 1)) !== -1; ) d.push({ type: 7, index: o }), u += te.length - 1;
@@ -307,10 +307,10 @@ class ze {
 function Ae(e, t, i = e, n) {
   if (t === ne) return t;
   let r = n !== void 0 ? i._$Co?.[n] : i._$Cl;
-  const o = Ue(t) ? void 0 : t._$litDirective$;
+  const o = Oe(t) ? void 0 : t._$litDirective$;
   return r?.constructor !== o && (r?._$AO?.(!1), o === void 0 ? r = void 0 : (r = new o(e), r._$AT(e, i, n)), n !== void 0 ? (i._$Co ??= [])[n] = r : i._$Cl = r), r !== void 0 && (t = Ae(e, r._$AS(e, t.values), r, n)), t;
 }
-class $n {
+class Xn {
   constructor(t, i) {
     this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = i;
   }
@@ -357,7 +357,7 @@ class Fe {
     return this._$AB;
   }
   _$AI(t, i = this) {
-    t = Ae(this, t, i), Ue(t) ? t === l || t == null || t === "" ? (this._$AH !== l && this._$AR(), this._$AH = l) : t !== this._$AH && t !== ne && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Xn(t) ? this.k(t) : this._(t);
+    t = Ae(this, t, i), Oe(t) ? t === l || t == null || t === "" ? (this._$AH !== l && this._$AR(), this._$AH = l) : t !== this._$AH && t !== ne && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Yn(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -366,13 +366,13 @@ class Fe {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== l && Ue(this._$AH) ? this._$AA.nextSibling.data = t : this.T(he.createTextNode(t)), this._$AH = t;
+    this._$AH !== l && Oe(this._$AH) ? this._$AA.nextSibling.data = t : this.T(he.createTextNode(t)), this._$AH = t;
   }
   $(t) {
-    const { values: i, _$litType$: n } = t, r = typeof n == "number" ? this._$AC(t) : (n.el === void 0 && (n.el = ze.createElement(Xi(n.h, n.h[0]), this.options)), n);
+    const { values: i, _$litType$: n } = t, r = typeof n == "number" ? this._$AC(t) : (n.el === void 0 && (n.el = ze.createElement(Yi(n.h, n.h[0]), this.options)), n);
     if (this._$AH?._$AD === r) this._$AH.p(i);
     else {
-      const o = new $n(r, this), s = o.u(this.options);
+      const o = new Xn(r, this), s = o.u(this.options);
       o.p(i), this.T(s), this._$AH = o;
     }
   }
@@ -381,10 +381,10 @@ class Fe {
     return i === void 0 && mi.set(t.strings, i = new ze(t)), i;
   }
   k(t) {
-    Wt(this._$AH) || (this._$AH = [], this._$AR());
+    Bt(this._$AH) || (this._$AH = [], this._$AR());
     const i = this._$AH;
     let n, r = 0;
-    for (const o of t) r === i.length ? i.push(n = new Fe(this.O(Oe()), this.O(Oe()), this, this.options)) : n = i[r], n._$AI(o), r++;
+    for (const o of t) r === i.length ? i.push(n = new Fe(this.O(He()), this.O(He()), this, this.options)) : n = i[r], n._$AI(o), r++;
     r < i.length && (this._$AR(n && n._$AB.nextSibling, r), i.length = r);
   }
   _$AR(t = this._$AA.nextSibling, i) {
@@ -410,11 +410,11 @@ class pt {
   _$AI(t, i = this, n, r) {
     const o = this.strings;
     let s = !1;
-    if (o === void 0) t = Ae(this, t, i, 0), s = !Ue(t) || t !== this._$AH && t !== ne, s && (this._$AH = t);
+    if (o === void 0) t = Ae(this, t, i, 0), s = !Oe(t) || t !== this._$AH && t !== ne, s && (this._$AH = t);
     else {
       const c = t;
       let d, p;
-      for (t = o[0], d = 0; d < o.length - 1; d++) p = Ae(this, c[n + d], i, d), p === ne && (p = this._$AH[d]), s ||= !Ue(p) || p !== this._$AH[d], p === l ? t = l : t !== l && (t += (p ?? "") + o[d + 1]), this._$AH[d] = p;
+      for (t = o[0], d = 0; d < o.length - 1; d++) p = Ae(this, c[n + d], i, d), p === ne && (p = this._$AH[d]), s ||= !Oe(p) || p !== this._$AH[d], p === l ? t = l : t !== l && (t += (p ?? "") + o[d + 1]), this._$AH[d] = p;
     }
     s && !r && this.j(t);
   }
@@ -469,7 +469,7 @@ const or = (e, t, i) => {
   let r = n._$litPart$;
   if (r === void 0) {
     const o = i?.renderBefore ?? null;
-    n._$litPart$ = r = new Fe(t.insertBefore(Oe(), o), o, void 0, i ?? {});
+    n._$litPart$ = r = new Fe(t.insertBefore(He(), o), o, void 0, i ?? {});
   }
   return r._$AI(e), r;
 };
@@ -500,8 +500,8 @@ F._$litElement$ = !0, F.finalized = !0, jt.litElementHydrateSupport?.({ LitEleme
 const sr = jt.litElementPolyfillSupport;
 sr?.({ LitElement: F });
 (jt.litElementVersions ??= []).push("4.2.2");
-const Yi = { ATTRIBUTE: 1 }, Kt = (e) => (...t) => ({ _$litDirective$: e, values: t });
-let Gt = class {
+const Ji = { ATTRIBUTE: 1 }, Wt = (e) => (...t) => ({ _$litDirective$: e, values: t });
+let Kt = class {
   constructor(t) {
   }
   get _$AU() {
@@ -517,9 +517,9 @@ let Gt = class {
     return this.render(...i);
   }
 };
-const Ji = "important", ar = " !" + Ji, ot = Kt(class extends Gt {
+const Zi = "important", ar = " !" + Zi, ot = Wt(class extends Kt {
   constructor(e) {
-    if (super(e), e.type !== Yi.ATTRIBUTE || e.name !== "style" || e.strings?.length > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
+    if (super(e), e.type !== Ji.ATTRIBUTE || e.name !== "style" || e.strings?.length > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
   }
   render(e) {
     return Object.keys(e).reduce((t, i) => {
@@ -536,7 +536,7 @@ const Ji = "important", ar = " !" + Ji, ot = Kt(class extends Gt {
       if (r != null) {
         this.ft.add(n);
         const o = typeof r == "string" && r.endsWith(ar);
-        n.includes("-") || o ? i.setProperty(n, o ? r.slice(0, -11) : r, o ? Ji : "") : i[n] = r;
+        n.includes("-") || o ? i.setProperty(n, o ? r.slice(0, -11) : r, o ? Zi : "") : i[n] = r;
       }
     }
     return ne;
@@ -547,7 +547,7 @@ const ve = (e) => (t, i) => {
     customElements.define(e, t);
   }) : customElements.define(e, t);
 };
-const dr = { attribute: !0, type: String, converter: nt, reflect: !1, hasChanged: Bt }, cr = (e = dr, t, i) => {
+const dr = { attribute: !0, type: String, converter: nt, reflect: !1, hasChanged: Nt }, cr = (e = dr, t, i) => {
   const { kind: n, metadata: r } = i;
   let o = globalThis.litPropertyMetadata.get(r);
   if (o === void 0 && globalThis.litPropertyMetadata.set(r, o = /* @__PURE__ */ new Map()), n === "setter" && ((e = Object.create(e)).wrapped = !0), o.set(i.name, e), n === "accessor") {
@@ -568,16 +568,16 @@ const dr = { attribute: !0, type: String, converter: nt, reflect: !1, hasChanged
   }
   throw Error("Unsupported decorator location: " + n);
 };
-function y(e) {
+function _(e) {
   return (t, i) => typeof i == "object" ? cr(e, t, i) : ((n, r, o) => {
     const s = r.hasOwnProperty(o);
     return r.constructor.createProperty(o, n), s ? Object.getOwnPropertyDescriptor(r, o) : void 0;
   })(e, t, i);
 }
 function m(e) {
-  return y({ ...e, state: !0, attribute: !1 });
+  return _({ ...e, state: !0, attribute: !1 });
 }
-const lr = "0.17.0-beta.4", yt = "data:image/webp;base64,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", hr = {
+const lr = "0.17.0-beta.5", _t = "data:image/webp;base64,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", hr = {
   "viewer.pip_waiting": "Bild-in-Bild verfügbar, sobald das Video bereit ist",
   "viewer.pip_return": "Zurück zur Kamera",
   "viewer.pip_enter": "Bild-in-Bild starten",
@@ -1366,12 +1366,12 @@ function gr(e) {
   const t = typeof document > "u" ? void 0 : document.documentElement.lang, i = typeof navigator > "u" ? void 0 : navigator.language;
   return e?.language || e?.locale?.language || t || i || "en";
 }
-function $i(e) {
+function Xi(e) {
   const [t = ""] = gr(e).trim().toLowerCase().split(/[-_]/);
   return vr(t) ? t : "en";
 }
 function a(e, t, i = {}) {
-  return (Ct[$i(e)][t] ?? Ct.en[t]).replace(
+  return (Ct[Xi(e)][t] ?? Ct.en[t]).replace(
     /\{([a-z_]+)\}/gi,
     (r, o) => o in i ? String(i[o]) : r
   );
@@ -1408,18 +1408,18 @@ function st(e, t, i) {
     deviceId: n?.device_id ?? void 0
   };
 }
-function Qt(e, t) {
+function Gt(e, t) {
   const i = e.entities?.[t]?.device_id;
   return i ? Object.values(e.entities ?? {}).filter((n) => n.device_id === i && n.disabled_by == null && !!e.states[n.entity_id]).map((n) => n.entity_id).sort() : [];
 }
 function en(e, t, i) {
-  const n = Qt(e, t).filter((r) => {
+  const n = Gt(e, t).filter((r) => {
     const o = e.states[r], s = e.entities?.[r];
     return !!(o && s && i(r, o, s));
   });
   return n.length === 1 ? n[0] : void 0;
 }
-const wr = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?(Z|[+-]\d{2}:?\d{2})?$/i, yr = /^-?\d+(?:\.\d+)?$/, _r = 1e11, kr = [
+const wr = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?(Z|[+-]\d{2}:?\d{2})?$/i, _r = /^-?\d+(?:\.\d+)?$/, yr = 1e11, kr = [
   "lastDingTime",
   "lastMotionTime",
   "lastDing",
@@ -1429,15 +1429,15 @@ function xr(e) {
   const t = Number(e[1]), i = Number(e[2]), n = Number(e[3]), r = Number(e[4]), o = Number(e[5]), s = Number(e[6] ?? 0), c = new Date(Date.UTC(t, i, 0)).getUTCDate();
   return i >= 1 && i <= 12 && n >= 1 && n <= c && r >= 0 && r <= 23 && o >= 0 && o <= 59 && s >= 0 && s <= 59;
 }
-function I(e) {
+function $(e) {
   if (typeof e != "string" && typeof e != "number") return;
   const t = String(e).trim();
   if (!t || ["unknown", "unavailable", "none", "null"].includes(t.toLowerCase()))
     return;
-  if (yr.test(t)) {
+  if (_r.test(t)) {
     const o = Number(t);
     if (!Number.isFinite(o)) return;
-    const s = Math.abs(o) < _r ? o * 1e3 : o;
+    const s = Math.abs(o) < yr ? o * 1e3 : o;
     return Number.isFinite(new Date(s).getTime()) ? s : void 0;
   }
   const i = t.match(wr);
@@ -1446,37 +1446,37 @@ function I(e) {
   return Number.isFinite(r) ? r : void 0;
 }
 function nn(e) {
-  return I(e?.state);
+  return $(e?.state);
 }
-function Ze(e) {
+function Qe(e) {
   const t = e.filter((i) => i !== void 0);
   return t.length > 0 ? Math.max(...t) : void 0;
 }
 function fi(e) {
   if (!(!e || tn.has(e.state)))
-    return Ze(
+    return Qe(
       kr.map(
-        (t) => I(e.attributes[t])
+        (t) => $(e.attributes[t])
       )
     );
 }
 function le(e, t) {
   const i = e.states[t], n = i && !tn.has(i.state), r = n ? [nn(i)] : [];
-  if (!t.startsWith("binary_sensor.") || (n && r.push(fi(i)), st(e, "activity", t).provider !== "mqtt")) return Ze(r);
-  for (const s of Qt(e, t))
+  if (!t.startsWith("binary_sensor.") || (n && r.push(fi(i)), st(e, "activity", t).provider !== "mqtt")) return Qe(r);
+  for (const s of Gt(e, t))
     s === t || !s.startsWith("binary_sensor.") || st(e, "activity", s).provider !== "mqtt" || r.push(fi(e.states[s]));
-  return Ze(r);
+  return Qe(r);
 }
 function Ar(e) {
   const t = Math.abs(e);
   return t < 60 ? { unit: "second", seconds: 1 } : t < 3600 ? { unit: "minute", seconds: 60 } : t < 86400 ? { unit: "hour", seconds: 3600 } : t < 2629746 ? { unit: "day", seconds: 86400 } : t < 31556952 ? { unit: "month", seconds: 2629746 } : { unit: "year", seconds: 31556952 };
 }
-function Tr(e, t) {
+function Sr(e, t) {
   const i = Math.trunc(e / t);
   return Object.is(i, -0) ? 0 : i;
 }
 function rn(e, t, i = Date.now(), n = !1) {
-  const r = $i(e), o = (t - i) / 1e3, { unit: s, seconds: c } = Ar(o), d = Tr(o, c), p = new Intl.RelativeTimeFormat(r, {
+  const r = Xi(e), o = (t - i) / 1e3, { unit: s, seconds: c } = Ar(o), d = Sr(o, c), p = new Intl.RelativeTimeFormat(r, {
     numeric: "auto",
     style: "short"
   }).format(d, s), h = r === "en" ? p.replace(/\b(sec|min|hr)\./g, "$1") : p, u = new Intl.RelativeTimeFormat(r, {
@@ -1494,27 +1494,27 @@ function rn(e, t, i = Date.now(), n = !1) {
     title: a(e, n ? "recording_time.title" : "activity.title", { time: g })
   };
 }
-function Zt(e, t) {
+function Qt(e, t) {
   const i = e.entities?.[t];
   return t.startsWith("sensor.") && i?.platform === "ring" && (i.translation_key === "last_recording" || !!i.unique_id?.endsWith("-last_recording"));
 }
-function qe(e, t, i = !1) {
+function Ue(e, t, i = !1) {
   const n = e.entities?.[t];
   if (n?.platform !== "ring" || !n.device_id) return;
-  const r = Object.values(e.entities ?? {}).filter((o) => o.device_id === n?.device_id && Zt(e, o.entity_id) && (i || o.disabled_by == null && !!e.states[o.entity_id]));
+  const r = Object.values(e.entities ?? {}).filter((o) => o.device_id === n?.device_id && Qt(e, o.entity_id) && (i || o.disabled_by == null && !!e.states[o.entity_id]));
   return r.length === 1 ? r[0]?.entity_id : void 0;
 }
-function Xe(e, t) {
+function Ye(e, t) {
   if (!(t.activityDisabled || !t.last_activity_entity && !t.recording_entity))
-    return t.last_activity_entity || qe(e, t.recording_entity);
+    return t.last_activity_entity || Ue(e, t.recording_entity);
 }
-var Sr = Object.defineProperty, Rr = Object.getOwnPropertyDescriptor, vt = (e, t, i, n) => {
+var Tr = Object.defineProperty, Rr = Object.getOwnPropertyDescriptor, vt = (e, t, i, n) => {
   for (var r = n > 1 ? void 0 : n ? Rr(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (r = (n ? s(t, i, r) : s(r)) || r);
-  return n && r && Sr(t, i, r), r;
+  return n && r && Tr(t, i, r), r;
 };
 const Er = 3e4;
-let Te = class extends F {
+let Se = class extends F {
   constructor() {
     super(...arguments), this.dashboard = !1;
   }
@@ -1524,14 +1524,14 @@ let Te = class extends F {
   render() {
     const e = this.hass && this.entityId ? le(this.hass, this.entityId) : void 0;
     if (e === void 0) return l;
-    const t = this.hass && this.entityId && Zt(this.hass, this.entityId), i = rn(this.hass, e, Date.now(), !!t);
+    const t = this.hass && this.entityId && Qt(this.hass, this.entityId), i = rn(this.hass, e, Date.now(), !!t);
     if (this.dashboard) {
       const n = t ? i.relative : a(this.hass, "activity.relative", { time: i.relative });
       return v`<span aria-label=${i.accessible} title=${i.title}>${n}</span>`;
     }
     return v`
       <svg viewBox="0 0 24 24" aria-hidden="true" class=${t ? "history" : "activity"}>
-        <path d=${t ? Fi : Hn}></path>
+        <path d=${t ? Fi : Vn}></path>
       </svg>
       <span aria-label=${i.accessible} title=${i.title}>
         ${i.relative}
@@ -1552,7 +1552,7 @@ let Te = class extends F {
     this.refreshTimer !== void 0 && (window.clearTimeout(this.refreshTimer), this.refreshTimer = void 0);
   }
 };
-Te.styles = J`
+Se.styles = Z`
     :host([dashboard]) {
       display: block;
       min-width: 0;
@@ -1591,19 +1591,19 @@ Te.styles = J`
     }
   `;
 vt([
-  y({ attribute: !1 })
-], Te.prototype, "hass", 2);
+  _({ attribute: !1 })
+], Se.prototype, "hass", 2);
 vt([
-  y({ attribute: "entity-id" })
-], Te.prototype, "entityId", 2);
+  _({ attribute: "entity-id" })
+], Se.prototype, "entityId", 2);
 vt([
-  y({ type: Boolean })
-], Te.prototype, "dashboard", 2);
-Te = vt([
+  _({ type: Boolean })
+], Se.prototype, "dashboard", 2);
+Se = vt([
   ve("ring-view-activity-time")
-], Te);
+], Se);
 const bi = /* @__PURE__ */ new Set(["unknown", "unavailable"]), Cr = 12e3;
-function Xt(e, t) {
+function Yt(e, t) {
   return e === void 0 || e === "ring" || t === "doorbell" && (e === "press" || e === "single_press" || e === "ding");
 }
 function on(e, t, i, n = Date.now()) {
@@ -1612,42 +1612,42 @@ function on(e, t, i, n = Date.now()) {
     return Pr(e, i, n);
   if (e.startsWith("binary_sensor.")) {
     if (t.state === "off" && i.state === "on") {
-      const h = ye(i), u = ye(t);
-      return _t(i) ? h !== void 0 && de(h, n) && (u === void 0 || h > u) : !i.last_updated || de(I(i.last_updated), n);
+      const h = _e(i), u = _e(t);
+      return yt(i) ? h !== void 0 && de(h, n) && (u === void 0 || h > u) : !i.last_updated || de($(i.last_updated), n);
     }
     if (t.state !== "on" || i.state !== "on") return !1;
-    const s = ye(t), c = ye(i);
-    if (_t(t) || _t(i))
+    const s = _e(t), c = _e(i);
+    if (yt(t) || yt(i))
       return s !== void 0 && c !== void 0 && c > s && de(c, n);
-    const d = I(t.last_updated), p = I(i.last_updated);
+    const d = $(t.last_updated), p = $(i.last_updated);
     return d !== void 0 && p !== void 0 && p > d && de(p, n);
   }
-  if (!e.startsWith("event.") || !Xt(i.attributes.event_type, i.attributes.device_class))
+  if (!e.startsWith("event.") || !Yt(i.attributes.event_type, i.attributes.device_class))
     return !1;
-  const r = I(t.state), o = I(i.state);
+  const r = $(t.state), o = $(i.state);
   return o === void 0 ? !1 : de(o, n) && (r === void 0 || o > r);
 }
 function Pr(e, t, i) {
-  return e.startsWith("binary_sensor.") ? t.state !== "on" ? !1 : de(ye(t), i) : e.startsWith("event.") && Xt(t.attributes.event_type, t.attributes.device_class) && de(I(t.state), i);
+  return e.startsWith("binary_sensor.") ? t.state !== "on" ? !1 : de(_e(t), i) : e.startsWith("event.") && Yt(t.attributes.event_type, t.attributes.device_class) && de($(t.state), i);
 }
 function de(e, t) {
   if (e === void 0) return !1;
   const i = t - e;
   return i >= -5e3 && i <= Cr;
 }
-function ye(e) {
+function _e(e) {
   const t = [
-    I(e.attributes.lastDingTime),
-    I(e.attributes.lastDing)
+    $(e.attributes.lastDingTime),
+    $(e.attributes.lastDing)
   ].filter((i) => i !== void 0);
   return t.length > 0 ? Math.max(...t) : void 0;
 }
-function _t(e) {
+function yt(e) {
   return e.attributes.lastDingTime !== void 0 || e.attributes.lastDing !== void 0;
 }
 function sn(e, t = Date.now()) {
   if (!e) return t;
-  const i = e.entity_id.startsWith("event.") ? I(e.state) : ye(e) ?? I(e.last_updated);
+  const i = e.entity_id.startsWith("event.") ? $(e.state) : _e(e) ?? $(e.last_updated);
   return Math.min(i ?? t, t);
 }
 const Mr = [
@@ -1658,25 +1658,25 @@ const Mr = [
   "last_video_id",
   "eventId",
   "event_id"
-], Ir = 3e4, Vr = {
+], $r = 3e4, Dr = {
   ding: "Ding",
   motion: "Motion",
   person: "Person",
   on_demand: "On-demand"
 };
-function Dr(e) {
+function Ir(e) {
   const t = e.trim().toLowerCase();
   return t === "" || t.includes("<recording not found>") || t.includes("<transcoding in progress>");
 }
-function Q(e) {
+function G(e) {
   if (e)
     for (const t of Mr) {
       const i = e.attributes[t];
-      if (!(typeof i != "string" || Dr(i)))
+      if (!(typeof i != "string" || Ir(i)))
         return i.trim();
     }
 }
-function Hr(e) {
+function Vr(e) {
   let t;
   try {
     t = new URL(e, "http://homeassistant.local");
@@ -1702,14 +1702,14 @@ function Hr(e) {
   return Number.isFinite(g) ? g + r * 1e3 : void 0;
 }
 function ge(e, t = Date.now()) {
-  const i = Q(e);
+  const i = G(e);
   if (!i) return !1;
-  const n = Hr(i);
-  return n === void 0 || n - t > Ir;
+  const n = Vr(i);
+  return n === void 0 || n - t > $r;
 }
 function Ce(e) {
   if (!e) return;
-  const t = Q(e), i = e.attributes.eventId ?? e.attributes.event_id;
+  const t = G(e), i = e.attributes.eventId ?? e.attributes.event_id;
   if (t) return `${String(i ?? "")}:${t}`;
   for (const n of ["last_video_id", "entity_picture"]) {
     const r = e.attributes[n];
@@ -1731,7 +1731,7 @@ function ie(e) {
         return `${t}:${String(i)}`;
     }
 }
-function Or(e) {
+function Hr(e) {
   const t = e?.state.trim(), i = e?.attributes.options;
   if (!t || /\s\(transcoded\)$/i.test(t) || !Array.isArray(i))
     return;
@@ -1740,7 +1740,7 @@ function Or(e) {
     (o) => typeof o == "string" && o.toLowerCase() === n
   );
 }
-function Ur(e) {
+function Or(e) {
   if (typeof e == "string")
     switch (e.trim().toLowerCase().replace(/[\s-]+/g, "_")) {
       case "ding":
@@ -1765,14 +1765,14 @@ function zr(e) {
     e.attributes.event_timestamp,
     e.state
   ]) {
-    const i = I(t);
+    const i = $(t);
     if (i !== void 0) return i;
   }
 }
-function qr(e) {
+function Ur(e) {
   if (!e || e.state === "unknown" || e.state === "unavailable")
     return [];
-  const t = [], i = Ur(
+  const t = [], i = Or(
     e.attributes.category ?? e.attributes.event_type ?? e.attributes.eventType
   ), n = zr(e);
   if (i && n !== void 0) {
@@ -1783,7 +1783,7 @@ function qr(e) {
       recordingReady: typeof s != "string" || s.trim().toLowerCase() === "ready"
     });
   }
-  const r = I(
+  const r = $(
     e.attributes.lastDingTime ?? e.attributes.lastDing
   );
   r !== void 0 && t.push({
@@ -1791,7 +1791,7 @@ function qr(e) {
     timestamp: r,
     recordingReady: !0
   });
-  const o = I(
+  const o = $(
     e.attributes.lastMotionTime ?? e.attributes.lastMotion
   );
   return o !== void 0 && t.push({
@@ -1800,22 +1800,22 @@ function qr(e) {
     recordingReady: !0
   }), t;
 }
-function Nr(e, t) {
+function qr(e, t) {
   return [.../* @__PURE__ */ new Set([
     t,
-    ...Qt(e, t)
+    ...Gt(e, t)
   ])].flatMap(
-    (r) => qr(e.states[r])
+    (r) => Ur(e.states[r])
   ).reduce(
     (r, o) => r === void 0 || o.timestamp > r.timestamp ? o : r,
     void 0
   );
 }
-function Br(e, t, i, n = !1) {
+function Nr(e, t, i, n = !1) {
   if (!t || !i) return;
-  const r = Nr(e, t), o = i.attributes.options;
+  const r = qr(e, t), o = i.attributes.options;
   if (!r || !Array.isArray(o)) return;
-  const s = `${Vr[r.category]} 1`, c = o.find(
+  const s = `${Dr[r.category]} 1`, c = o.find(
     (h) => typeof h == "string" && h.toLowerCase() === s.toLowerCase()
   ), d = o.find(
     (h) => typeof h == "string" && h.toLowerCase() === `${s} (transcoded)`.toLowerCase()
@@ -1827,44 +1827,44 @@ function Br(e, t, i, n = !1) {
       recordingReady: r.recordingReady
     };
 }
-function W(e, t) {
+function B(e, t) {
   if (!t.startsWith("select.")) return !1;
   const i = st(e, "recording", t);
   if (i.provider !== "mqtt") return !1;
   const n = i.registry?.unique_id?.toLowerCase(), r = i.registry?.original_name?.trim().toLowerCase();
   return n?.endsWith("_event_select") === !0 || r === "event select" || "recordingUrl" in (i.entity?.attributes ?? {}) || !!i.deviceId && e.devices?.[i.deviceId]?.manufacturer?.toLowerCase() === "ring" && "eventId" in (i.entity?.attributes ?? {});
 }
-function yi(e, t) {
+function _i(e, t) {
   if (!t) return !1;
   const i = e.states[t]?.state;
   return i !== void 0 && i !== "unavailable" && i !== "unknown";
 }
 function an(e, t) {
-  return t.recording_entity.startsWith("camera.") ? t.recording_entity : yi(e, t.snapshot_entity) ? t.snapshot_entity : yi(e, t.live_entity) ? t.live_entity : t.live_entity || t.snapshot_entity || "";
+  return t.recording_entity.startsWith("camera.") ? t.recording_entity : _i(e, t.snapshot_entity) ? t.snapshot_entity : _i(e, t.live_entity) ? t.live_entity : t.live_entity || t.snapshot_entity || "";
 }
-const Fr = 2, Wr = 1;
+const Fr = 2, Br = 1;
 function k(e) {
   return !e || e.state === "unavailable" || e.state === "unknown";
 }
-function Se(e) {
+function Te(e) {
   return (Number(e?.attributes.supported_features ?? 0) & Fr) !== 0;
 }
 function dn(e, t) {
-  if (t.startsWith("select.")) return W(e, t);
+  if (t.startsWith("select.")) return B(e, t);
   if (!t.startsWith("camera.")) return !1;
   const i = e.entities?.[t], n = e.states[t];
-  return i?.platform === "ring" && Se(n) ? !1 : Q(n) ? !0 : Se(n) || i?.translation_key === "live_view" ? !1 : i?.platform === "ring" || i?.platform === void 0 || n?.attributes.last_video_id != null;
+  return i?.platform === "ring" && Te(n) ? !1 : G(n) ? !0 : Te(n) || i?.translation_key === "live_view" ? !1 : i?.platform === "ring" || i?.platform === void 0 || n?.attributes.last_video_id != null;
 }
-function Yt(e, t) {
-  return st(e, "live", t).provider === "official_ring" && Se(e.states[t]);
+function Jt(e, t) {
+  return st(e, "live", t).provider === "official_ring" && Te(e.states[t]);
 }
-function Ye(e) {
-  return (Number(e?.attributes.supported_features ?? 0) & Wr) !== 0;
+function Je(e) {
+  return (Number(e?.attributes.supported_features ?? 0) & Br) !== 0;
 }
 function jr(e) {
-  return !!(Q(e) || e?.attributes.entity_picture);
+  return !!(G(e) || e?.attributes.entity_picture);
 }
-function Kr(e, t) {
+function Wr(e, t) {
   if (!e || !t) return [];
   if (!t.live_entity && !t.recording_entity && !t.snapshot_entity)
     return [{ kind: "snapshot", message: a(e, "config.no_sources") }];
@@ -1872,7 +1872,7 @@ function Kr(e, t) {
   t.recording_entity && k(i) ? r.push({
     kind: "recording",
     message: a(e, "warning.unavailable", {
-      name: G(i, t.recording_entity)
+      name: K(i, t.recording_entity)
     })
   }) : t.recording_entity && !dn(e, t.recording_entity) ? r.push({ kind: "recording", message: a(e, "editor.invalid_recording") }) : t.recording_entity && !jr(i) && r.push({
     kind: "recording",
@@ -1880,12 +1880,12 @@ function Kr(e, t) {
   }), t.live_entity && k(n) ? r.push({
     kind: "live",
     message: a(e, "warning.unavailable", {
-      name: G(n, t.live_entity)
+      name: K(n, t.live_entity)
     })
-  }) : t.live_entity && !Se(n) && !t.entity ? r.push({
+  }) : t.live_entity && !Te(n) && !t.entity ? r.push({
     kind: "live",
     message: a(e, "warning.live_stream")
-  }) : t.live_entity && t.two_way_audio && t.talkback_provider === "ring_view" && !Yt(e, t.live_entity) && r.push({
+  }) : t.live_entity && t.two_way_audio && t.talkback_provider === "ring_view" && !Jt(e, t.live_entity) && r.push({
     kind: "talkback",
     message: a(e, "warning.talkback_unsupported")
   });
@@ -1895,7 +1895,7 @@ function Kr(e, t) {
     k(s) && r.push({
       kind: "snapshot",
       message: a(e, "warning.unavailable", {
-        name: G(s, t.snapshot_entity)
+        name: K(s, t.snapshot_entity)
       }) + (k(n) ? "" : " " + a(e, "editor.snapshot_fallback"))
     });
   } else o && r.push({
@@ -1907,7 +1907,7 @@ function Kr(e, t) {
     k(s) ? r.push({
       kind: "last_activity",
       message: a(e, "warning.unavailable", {
-        name: G(s, t.last_activity_entity)
+        name: K(s, t.last_activity_entity)
       })
     }) : le(e, t.last_activity_entity) === void 0 && r.push({
       kind: "last_activity",
@@ -1919,9 +1919,9 @@ function Kr(e, t) {
     k(s) && !(s?.state === "unknown" && t.doorbell_entity.startsWith("event.")) ? r.push({
       kind: "doorbell",
       message: a(e, "warning.unavailable", {
-        name: G(s, t.doorbell_entity)
+        name: K(s, t.doorbell_entity)
       })
-    }) : Array.isArray(s?.attributes.event_types) && !s.attributes.event_types.some((c) => Xt(c, s.attributes.device_class)) && r.push({
+    }) : Array.isArray(s?.attributes.event_types) && !s.attributes.event_types.some((c) => Yt(c, s.attributes.device_class)) && r.push({
       kind: "doorbell",
       message: a(e, "warning.doorbell_event")
     });
@@ -1931,9 +1931,9 @@ function Kr(e, t) {
     k(s) ? r.push({
       kind: "door",
       message: a(e, "warning.unavailable", {
-        name: G(s, t.door_entity)
+        name: K(s, t.door_entity)
       })
-    }) : t.door_action === "open" && !Ye(s) && r.push({
+    }) : t.door_action === "open" && !Je(s) && r.push({
       kind: "door",
       message: a(e, "warning.door_open_unsupported")
     });
@@ -1943,7 +1943,7 @@ function Kr(e, t) {
     k(s) && r.push({
       kind: "door_contact",
       message: a(e, "warning.unavailable", {
-        name: G(s, t.door_contact_entity)
+        name: K(s, t.door_contact_entity)
       })
     });
   }
@@ -1952,10 +1952,10 @@ function Kr(e, t) {
     message: a(e, "warning.compatibility")
   }), r;
 }
-function G(e, t) {
+function K(e, t) {
   return e?.attributes.friendly_name || t;
 }
-const Gr = [
+const Kr = [
   "timestamp",
   "capture_timestamp",
   "captured_at",
@@ -1963,7 +1963,7 @@ const Gr = [
   "last_recording_at",
   "recording_timestamp"
 ];
-function Qr(e) {
+function Gr(e) {
   if (typeof e == "number")
     return !Number.isFinite(e) || e <= 0 ? void 0 : e < 1e12 ? e * 1e3 : e;
   if (typeof e != "string" || e.trim() === "") return;
@@ -1975,57 +1975,57 @@ function Qr(e) {
 }
 function at(e) {
   if (e)
-    for (const t of Gr) {
-      const i = Qr(e.attributes[t]);
+    for (const t of Kr) {
+      const i = Gr(e.attributes[t]);
       if (i !== void 0) return i;
     }
 }
-function Zr(e) {
+function Qr(e) {
   return ie(e) ?? Ce(e);
 }
-function Xr(e, t, i) {
+function Yr(e, t, i) {
   if (t.preview_source !== "newest" || !t.snapshot_entity || !t.recording_entity.startsWith("camera.")) return;
   const n = e.states[t.recording_entity], r = ie(n);
-  if (!r?.startsWith("last_video_id:") || k(n) || !Q(n))
+  if (!r?.startsWith("last_video_id:") || k(n) || !G(n))
     return;
-  const o = qe(e, t.recording_entity), s = o ? nn(e.states[o]) : void 0;
+  const o = Ue(e, t.recording_entity), s = o ? nn(e.states[o]) : void 0;
   if (!(s === void 0 || s <= 0 || s > Date.now() + 5e3))
     return i && (i.marker === r || i.timestamp === s) ? i : { marker: r, timestamp: s };
 }
-function Z(e, t) {
+function Q(e, t) {
   return an(e, t);
 }
-function Yr(e, t, i, n) {
+function Jr(e, t, i, n) {
   const r = t.recording_entity, o = t.snapshot_entity;
-  if (!o) return Z(e, t);
+  if (!o) return Q(e, t);
   const s = e.states[r], c = e.states[o], d = !k(s), p = !k(c);
   if (d && !p)
-    return Z(e, t);
+    return Q(e, t);
   if (p && !d) return o;
   if (d && p) {
     const h = at(s) ?? (n?.marker === ie(s) ? n?.timestamp : void 0), u = at(c);
     if (h !== void 0 && u !== void 0)
-      return h !== u ? u > h ? o : Z(e, t) : t.preview_fallback === "snapshot" ? o : Z(e, t);
+      return h !== u ? u > h ? o : Q(e, t) : t.preview_fallback === "snapshot" ? o : Q(e, t);
     if (i !== void 0)
-      return i === "snapshot" ? o : Z(e, t);
+      return i === "snapshot" ? o : Q(e, t);
   }
-  return t.preview_fallback === "snapshot" ? o : Z(e, t);
+  return t.preview_fallback === "snapshot" ? o : Q(e, t);
 }
-function Jr(e, t, i, n, r) {
+function Zr(e, t, i, n, r) {
   switch (t.preview_source) {
     case "live":
       return t.live_entity;
     case "snapshot":
-      return t.snapshot_entity ?? Z(e, t);
+      return t.snapshot_entity ?? Q(e, t);
     case "newest":
-      return Yr(e, t, n, r);
+      return Jr(e, t, n, r);
     case "default":
-      return i === "live" ? t.live_entity : Z(e, t);
+      return i === "live" ? t.live_entity : Q(e, t);
     default:
-      return Z(e, t);
+      return Q(e, t);
   }
 }
-const $r = "/media/ring-view";
+const Xr = "/media/ring-view";
 function gt(e) {
   const t = e.trim().replace(/\/{2,}/g, "/");
   return t.length > 1 ? t.replace(/\/+$/, "") : t;
@@ -2062,7 +2062,7 @@ function Mt(e, t) {
 }
 function ro(e, t) {
   const i = e.states[t.live_entity];
-  return (t.name || G(i, t.live_entity.split(".", 2)[1] || "ring-camera")).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-{2,}/g, "-").replace(/^-+|-+$/g, "") || "ring-camera";
+  return (t.name || K(i, t.live_entity.split(".", 2)[1] || "ring-camera")).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-{2,}/g, "-").replace(/^-+|-+$/g, "") || "ring-camera";
 }
 function me(e, t) {
   return e.find((i) => i.type === t)?.value ?? "00";
@@ -2090,11 +2090,11 @@ function oo(e, t) {
     `${me(r, "hour")}-${me(r, "minute")}-${me(r, "second")}-${o}`
   ].join("_");
 }
-function _i(e, t, i = /* @__PURE__ */ new Date()) {
+function yi(e, t, i = /* @__PURE__ */ new Date()) {
   const n = gt(t.snapshot_directory), r = oo(i, e.config?.time_zone);
   return `${n}/${ro(e, t)}_${r}.jpg`;
 }
-const Jt = "custom:ring-view", Lt = "ring-view", so = "Ring View", A = {
+const Zt = "custom:ring-view", Lt = "ring-view", so = "Ring View", A = {
   opening_view: "last_recording",
   recording_selection: "newest",
   fullscreen_autoplay_recording: !0,
@@ -2114,7 +2114,7 @@ const Jt = "custom:ring-view", Lt = "ring-view", so = "Ring View", A = {
   preview_source: "last_recording",
   preview_fallback: "last_recording",
   show_snapshot_button: !1,
-  snapshot_directory: $r,
+  snapshot_directory: Xr,
   aspect_ratio: "auto",
   fit_mode: "contain"
 }, ki = /* @__PURE__ */ new Set(["last_recording", "live"]), ao = /* @__PURE__ */ new Set(["newest", "selected"]), co = /* @__PURE__ */ new Set([
@@ -2140,7 +2140,7 @@ function wo(e, t) {
   if (typeof e != "string" || !/^(camera|select)\.[a-z0-9_]+$/.test(e))
     throw new Error(a(t, "config.recording_source_required"));
 }
-function yo(e, t = !1, i) {
+function _o(e, t = !1, i) {
   if (!e || typeof e != "object")
     throw new Error(a(i, "config.invalid"));
   if ((!t || e.recording_entity !== "") && wo(e.recording_entity, i), (!t || e.live_entity !== "") && xi(e.live_entity, "config.live_entity", i), e.name !== void 0 && typeof e.name != "string") throw new Error(a(i, "config.invalid"));
@@ -2218,7 +2218,7 @@ const cn = [
   "autoplay_recording",
   "dashboard_behavior",
   "dashboard_start"
-], _o = /* @__PURE__ */ new Set([
+], yo = /* @__PURE__ */ new Set([
   ...cn,
   "preview",
   "appearance",
@@ -2226,11 +2226,11 @@ const cn = [
   "performance",
   "show_mode_icon"
 ]);
-function Ne(e, t = !1, i) {
-  yo(e, t, i);
+function qe(e, t = !1, i) {
+  _o(e, t, i);
   const n = e.dashboard_behavior === "interactive", r = e.dashboard_controls !== void 0 || e.dashboard_tap_action !== void 0, o = n ? e.dashboard_start : void 0, s = o === "on_demand" ? void 0 : o, c = e.dashboard_autoplay ?? s !== void 0, d = e.remember_last_mode ? e.default_mode === "live" ? "last_used_or_live" : "last_used" : e.default_mode ?? A.opening_view, p = e.opening_view ?? (c && s ? s : d), h = e.dashboard_behavior === void 0 && (r || e.opening_view !== void 0 || e.dashboard_autoplay !== void 0), u = e.door_entity && !h && cn.some((g) => e[g] !== void 0);
   return {
-    type: e.type ?? Jt,
+    type: e.type ?? Zt,
     recording_entity: e.recording_entity,
     recording_selection: e.recording_selection ?? A.recording_selection,
     live_entity: e.live_entity,
@@ -2270,13 +2270,13 @@ function Ne(e, t = !1, i) {
   };
 }
 function Ai(e, t) {
-  return Object.fromEntries(Object.entries(e).filter(([i]) => !_o.has(i) && !Object.hasOwn(t, i)));
+  return Object.fromEntries(Object.entries(e).filter(([i]) => !yo.has(i) && !Object.hasOwn(t, i)));
 }
-function Ti(e) {
-  const { recording_entity: t, live_entity: i } = e, n = Ne({ recording_entity: t, live_entity: i }, !0);
+function Si(e) {
+  const { recording_entity: t, live_entity: i } = e, n = qe({ recording_entity: t, live_entity: i }, !0);
   return Object.fromEntries(Object.entries(e).filter(([r, o]) => r === "type" || r === "recording_entity" || r === "live_entity" ? !0 : o === void 0 || o === n[r] ? !1 : r === "recording_selection" ? t.startsWith("select.") : r.startsWith("door_") ? !!e.door_entity : !0));
 }
-function It(e) {
+function $t(e) {
   switch (e) {
     case "16:9":
       return 16 / 9;
@@ -2303,32 +2303,32 @@ function we(e, t, i) {
   }, o = r(t);
   return o.length > 0 && r(i).some((s) => o.includes(s));
 }
-const O = [
+const H = [
   "live_entity",
   "recording_entity",
   "snapshot_entity",
   "last_activity_entity",
   "doorbell_entity"
-], X = (e) => !!(e.live_entity && e.recording_entity), q = (e) => !e.live_entity && !e.recording_entity, U = (e) => e.entity || e.recording_entity || e.live_entity || e.snapshot_entity || "";
+], Y = (e) => !!(e.live_entity && e.recording_entity), U = (e) => !e.live_entity && !e.recording_entity, O = (e) => e.entity || e.recording_entity || e.live_entity || e.snapshot_entity || "";
 function hn(e, t) {
   const i = e.entities?.[t];
   return !i?.disabled_by && !(i?.device_id && e.devices?.[i.device_id]?.disabled_by);
 }
-function We(e, t) {
-  return !e.states[t] || !hn(e, t) ? !1 : t.startsWith("camera.") ? !0 : W(e, t);
+function Be(e, t) {
+  return !e.states[t] || !hn(e, t) ? !1 : t.startsWith("camera.") ? !0 : B(e, t);
 }
 function un(e, t) {
   return Object.keys(e.entities ?? {}).filter((i) => /^(camera|select|event|binary_sensor)\./.test(i) && hn(e, i) && we(e, t, i));
 }
-const Si = /* @__PURE__ */ new WeakMap();
+const Ti = /* @__PURE__ */ new WeakMap();
 function Ri(e, t, i) {
   const n = t.entities;
   if (e.entities !== n || e.devices !== t.devices) return !0;
   const r = (s) => e.states[s] !== t.states[s];
   if (r(i.entity)) return !0;
   if (!n) return !1;
-  let o = Si.get(n);
-  (!o || o.devices !== t.devices) && (o = { devices: t.devices, ids: /* @__PURE__ */ new Map() }, Si.set(n, o));
+  let o = Ti.get(n);
+  (!o || o.devices !== t.devices) && (o = { devices: t.devices, ids: /* @__PURE__ */ new Map() }, Ti.set(n, o));
   for (const s of [i.entity, i.recording_entity]) {
     if (!s || !["ring", "mqtt", "generic"].includes(n[s]?.platform ?? "")) continue;
     let c = o.ids.get(s);
@@ -2338,18 +2338,18 @@ function Ri(e, t, i) {
 }
 function dt(e, t, i) {
   if (!e) return t.startsWith("select.") ? { recording_entity: t } : { snapshot_entity: t };
-  const n = e.entities?.[t], r = e.states[t]?.attributes, o = (f) => e.entities?.[f]?.platform, s = i?.entity === t, c = (f) => Se(e.states[f]) || e.entities?.[f]?.translation_key === "live_view" || s && i.live_entity === f && k(e.states[f]), d = n?.platform === "ring", p = W(e, t), h = {};
-  if (t.startsWith("select.") ? h.recording_entity = t : c(t) ? h.live_entity = t : d || Q(e.states[t]) || r?.last_video_id != null || s && i.recording_entity === t && k(e.states[t]) ? h.recording_entity = t : h.snapshot_entity = t, !d && !p && !["mqtt", "generic"].includes(n?.platform ?? "")) return h;
+  const n = e.entities?.[t], r = e.states[t]?.attributes, o = (f) => e.entities?.[f]?.platform, s = i?.entity === t, c = (f) => Te(e.states[f]) || e.entities?.[f]?.translation_key === "live_view" || s && i.live_entity === f && k(e.states[f]), d = n?.platform === "ring", p = B(e, t), h = {};
+  if (t.startsWith("select.") ? h.recording_entity = t : c(t) ? h.live_entity = t : d || G(e.states[t]) || r?.last_video_id != null || s && i.recording_entity === t && k(e.states[t]) ? h.recording_entity = t : h.snapshot_entity = t, !d && !p && !["mqtt", "generic"].includes(n?.platform ?? "")) return h;
   const u = un(e, t).filter((f) => e.states[f] || s && (f === i.live_entity || f === i.recording_entity) && f.startsWith("camera.")), g = (f) => {
     const E = u.filter(f);
     return E.length === 1 ? E[0] : void 0;
-  }, b = u.filter((f) => f.startsWith("camera.")), x = g((f) => f.startsWith("select.") && We(e, f)), R = n?.device_id && e.devices?.[n.device_id]?.manufacturer?.toLowerCase() === "ring";
+  }, b = u.filter((f) => f.startsWith("camera.")), x = g((f) => f.startsWith("select.") && Be(e, f)), R = n?.device_id && e.devices?.[n.device_id]?.manufacturer?.toLowerCase() === "ring";
   if (!d && !p && !x && !R && !b.some((f) => o(f) === "ring")) return h;
-  const T = (f, E) => g((H) => H.startsWith("camera.") && o(H) === f && c(H) === E), S = (f) => o(f) === "ring" && k(e.states[f]) && !c(f) && !e.entities?.[f]?.translation_key && !Q(e.states[f]) && e.states[f]?.attributes.last_video_id == null && !(s && i.recording_entity === f);
-  if (S(t)) return { snapshot_entity: t };
-  const B = b.filter((f) => o(f) === "ring" && !c(f) && !S(f));
-  if (["ring", "generic"].some((f) => b.filter((E) => o(E) === f && c(E)).length > 1) || B.length > 1) return h;
-  h.live_entity ??= T("ring", !0) ?? T("generic", !0), h.recording_entity ??= B[0] ?? x, h.snapshot_entity ??= T("mqtt", !1);
+  const S = (f, E) => g((V) => V.startsWith("camera.") && o(V) === f && c(V) === E), T = (f) => o(f) === "ring" && k(e.states[f]) && !c(f) && !e.entities?.[f]?.translation_key && !G(e.states[f]) && e.states[f]?.attributes.last_video_id == null && !(s && i.recording_entity === f);
+  if (T(t)) return { snapshot_entity: t };
+  const N = b.filter((f) => o(f) === "ring" && !c(f) && !T(f));
+  if (["ring", "generic"].some((f) => b.filter((E) => o(E) === f && c(E)).length > 1) || N.length > 1) return h;
+  h.live_entity ??= S("ring", !0) ?? S("generic", !0), h.recording_entity ??= N[0] ?? x, h.snapshot_entity ??= S("mqtt", !1);
   const oe = g((f) => f.startsWith("binary_sensor.") && o(f) === "mqtt" && ("lastDingTime" in e.states[f].attributes || "lastDing" in e.states[f].attributes || e.entities?.[f]?.unique_id?.endsWith("_ding") === !0));
   return h.doorbell_entity = g((f) => {
     if (!f.startsWith("event.") || o(f) !== "ring") return !1;
@@ -2358,18 +2358,18 @@ function dt(e, t, i) {
   }) ?? oe, h.recording_entity?.startsWith("select.") && (h.last_activity_entity = g((f) => f.startsWith("binary_sensor.") && o(f) === "mqtt" && ("lastMotionTime" in e.states[f].attributes || "lastMotion" in e.states[f].attributes)) ?? oe), h;
 }
 function Ei(e, t) {
-  return t.startsWith("select.") && !!e?.entities?.[t] && !k(e.states[t]) && !W(e, t);
+  return t.startsWith("select.") && !!e?.entities?.[t] && !k(e.states[t]) && !B(e, t);
 }
-function $(e, t, i) {
-  if (!e || typeof e != "object" || !("entity" in e)) return Ne(e, !1, t);
+function X(e, t, i) {
+  if (!e || typeof e != "object" || !("entity" in e)) return qe(e, !1, t);
   const { entity: n, ...r } = e;
   if (typeof n != "string" || !/^(camera|select)\.[a-z0-9_]+$/.test(n) || Ei(t, n))
     throw new Error(a(t, "editor.choose_camera"));
   const o = dt(t, n, i), s = e.recording_entity;
   if (typeof s == "string" && Ei(t, s))
     throw new Error(a(t, "editor.invalid_recording"));
-  s !== void 0 && s !== o.recording_entity && e.last_activity_entity === void 0 && (o.last_activity_entity = typeof s == "string" && s.startsWith("select.") && t && W(t, s) ? dt(t, s).last_activity_entity : void 0);
-  for (const p of O) {
+  s !== void 0 && s !== o.recording_entity && e.last_activity_entity === void 0 && (o.last_activity_entity = typeof s == "string" && s.startsWith("select.") && t && B(t, s) ? dt(t, s).last_activity_entity : void 0);
+  for (const p of H) {
     const h = e[p];
     if (h === !1) delete o[p];
     else if (h !== void 0) {
@@ -2391,24 +2391,24 @@ function $(e, t, i) {
     last_activity_entity: o.last_activity_entity
   };
   c.recording_entity.startsWith("select.") && !c.last_activity_entity && (c.recording_selection = "selected");
-  const d = Ne(c, !0, t);
-  return d.entity = n, d.snapshotDisabled = e.snapshot_entity === !1, d.activityDisabled = e.last_activity_entity === !1, X(d) || (d.opening_view = d.recording_entity ? "last_recording" : "live"), !d.live_entity && d.preview_source === "live" && (d.preview_source = "last_recording"), !d.recording_entity && ["last_recording", "newest"].includes(d.preview_source) && (d.preview_source = d.snapshot_entity ? "snapshot" : "live"), !d.snapshot_entity && ["snapshot", "newest"].includes(d.preview_source) && (d.preview_source = "default"), q(d) && (d.dashboard_autoplay = !1, d.dashboard_controls = !1, d.dashboard_tap_action = "fullscreen", d.show_pip_button = !1, d.preview_source = "snapshot"), d;
+  const d = qe(c, !0, t);
+  return d.entity = n, d.snapshotDisabled = e.snapshot_entity === !1, d.activityDisabled = e.last_activity_entity === !1, Y(d) || (d.opening_view = d.recording_entity ? "last_recording" : "live"), !d.live_entity && d.preview_source === "live" && (d.preview_source = "last_recording"), !d.recording_entity && ["last_recording", "newest"].includes(d.preview_source) && (d.preview_source = d.snapshot_entity ? "snapshot" : "live"), !d.snapshot_entity && ["snapshot", "newest"].includes(d.preview_source) && (d.preview_source = "default"), U(d) && (d.dashboard_autoplay = !1, d.dashboard_controls = !1, d.dashboard_tap_action = "fullscreen", d.show_pip_button = !1, d.preview_source = "snapshot"), d;
 }
 function ko(e) {
   if (!("entity" in e)) {
-    const r = Ne(e);
-    return { ...Ai(e, r), ...Ti(r) };
+    const r = qe(e);
+    return { ...Ai(e, r), ...Si(r) };
   }
   const t = { ...e, recording_entity: "", live_entity: "" };
   delete t.snapshot_entity, delete t.doorbell_entity, delete t.last_activity_entity;
-  const i = Ne(t, !0), n = { ...Ai(t, i), ...Ti(i), entity: e.entity };
-  for (const r of O)
+  const i = qe(t, !0), n = { ...Ai(t, i), ...Si(i), entity: e.entity };
+  for (const r of H)
     e[r] === void 0 ? delete n[r] : n[r] = e[r];
   return e.recording_selection === "selected" && (n.recording_selection = "selected"), n;
 }
-const Y = Kt(class extends Gt {
+const J = Wt(class extends Kt {
   constructor(e) {
-    if (super(e), e.type !== Yi.ATTRIBUTE || e.name !== "class" || e.strings?.length > 2) throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.");
+    if (super(e), e.type !== Ji.ATTRIBUTE || e.name !== "class" || e.strings?.length > 2) throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.");
   }
   render(e) {
     return " " + Object.keys(e).filter((t) => e[t]).join(" ") + " ";
@@ -2429,7 +2429,7 @@ const Y = Kt(class extends Gt {
   }
 });
 const xo = {}, Ao = (e, t = xo) => e._$AH = t;
-const xe = Kt(class extends Gt {
+const xe = Wt(class extends Kt {
   constructor() {
     super(...arguments), this.key = l;
   }
@@ -2440,7 +2440,7 @@ const xe = Kt(class extends Gt {
     return t !== this.key && (Ao(e), this.key = t), i;
   }
 });
-function To(e) {
+function So(e) {
   return e === "live" ? v`<span class="mode-icon mode-icon-live" aria-hidden="true"></span>` : v`
     <svg class="mode-icon mode-icon-recording" viewBox="0 0 24 24" aria-hidden="true">
       <path d=${Fi}></path>
@@ -2453,7 +2453,7 @@ function pn(e, t) {
     e === "live" ? "common.live" : "common.last_recording"
   );
 }
-const vn = J`
+const vn = Z`
   .picture-return, .picture-badge {
     position: absolute;
     display: flex;
@@ -2495,7 +2495,7 @@ const vn = J`
     flex-shrink: 0;
     fill: currentColor;
   }
-`, gn = J`
+`, gn = Z`
   .header-copy {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -2557,7 +2557,7 @@ const vn = J`
   @media (forced-colors: active) {
     .media-badge { border: 1px solid CanvasText; }
   }
-`, So = J`
+`, To = Z`
   :host {
     --ring-view-focus-color: rgba(255, 255, 255, 0.92);
     display: block;
@@ -2729,7 +2729,7 @@ const vn = J`
       display: none;
     }
   }
-`, mn = J`
+`, mn = Z`
   ${vn}
 
   :host([inline]) .dialog[inert] {
@@ -4568,7 +4568,7 @@ var Ro = Object.defineProperty, Eo = Object.getOwnPropertyDescriptor, j = (e, t,
     (s = e[o]) && (r = (n ? s(t, i, r) : s(r)) || r);
   return n && r && Ro(t, i, r), r;
 };
-function Ie(e) {
+function $e(e) {
   return v`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${e}></path></svg>`;
 }
 function fn(e, t, i, n) {
@@ -4578,7 +4578,7 @@ function fn(e, t, i, n) {
       type="button" role="tab" aria-label=${c} title=${c}
       aria-selected=${String(t === o)} tabindex=${i && t === o ? "0" : "-1"}
       @click=${i ? () => i(o) : void 0} @keydown=${n}>
-      ${To(o)}
+      ${So(o)}
     </button>`;
   };
   return v`<div class="mode-switch" role="tablist" aria-label=${a(e, "viewer.camera_view")}>
@@ -4596,7 +4596,7 @@ function bn({
   expand: c
 }) {
   const d = +(r !== l) + +(o !== l), p = a(e, "viewer.expand_aria");
-  return v`<header class=${Y({
+  return v`<header class=${J({
     header: !0,
     "without-controls": !c,
     "has-pip": o !== l,
@@ -4612,7 +4612,7 @@ function bn({
       ${n}
       ${d ? v`<div class="camera-actions">${r}${o}</div>` : l}
       ${c ? v`<button class="icon-button camera-control expand" type="button"
-        aria-label=${p} title=${p} @click=${c}>${Ie(In)}</button>` : l}
+        aria-label=${p} title=${p} @click=${c}>${$e($n)}</button>` : l}
     </div>
     ${s}
   </header>`;
@@ -4651,15 +4651,15 @@ function wn({
     </header>
   `;
 }
-function yn(e, t) {
+function _n(e, t) {
   const i = a(e, "ring.alert");
   return v`<span class="ring-indicator" role="status" aria-live="polite" aria-label=${i} title=${i}>
-    ${xe(t, Ie(Bi))}
+    ${xe(t, $e(Ni))}
     <span class="sr-only">${i}</span>
   </span>`;
 }
-function _n(e, t, i) {
-  return v`<div class=${Y({
+function yn(e, t, i) {
+  return v`<div class=${J({
     "state-layer": !0,
     "doorbell-alert-layer": !0,
     "with-visitor-controls": t
@@ -4671,11 +4671,11 @@ function _n(e, t, i) {
     </div></div>
   </div>`;
 }
-function Vt(e, t, i) {
-  const n = !q(t) && (i || t.dashboard_controls), r = n && !!t.live_entity && t.two_way_audio && Yt(e, t.live_entity), o = n && !!t.door_entity && t.door_control_location !== (i ? "dashboard_only" : "viewer_only"), s = n && !!t.live_entity && !t.snapshotDisabled && t.show_snapshot_button;
+function Dt(e, t, i) {
+  const n = !U(t) && (i || t.dashboard_controls), r = n && !!t.live_entity && t.two_way_audio && Jt(e, t.live_entity), o = n && !!t.door_entity && t.door_control_location !== (i ? "dashboard_only" : "viewer_only"), s = n && !!t.live_entity && !t.snapshotDisabled && t.show_snapshot_button;
   return { talk: r, snapshot: s, door: o, liveDoor: o && t.door_control_visibility === "live_only" };
 }
-let N = class extends F {
+let q = class extends F {
   constructor() {
     super(...arguments), this.expanded = !1, this.keyDown = (e) => {
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
@@ -4689,13 +4689,13 @@ let N = class extends F {
     e?.isConnected && !e.open && e.showModal();
   }
   render() {
-    const { config: e, hass: t, mode: i, expanded: n } = this, r = !q(e) && (n || e.dashboard_controls), o = i === "live", s = Vt(t, e, n), c = o && s.talk, d = s.door && (o || !s.liveDoor), p = e.show_action_button_labels, h = e.door_action === "open", u = (T, S, B) => v`<span aria-hidden="true"
-      title=${B} class="icon-button ${n ? "chrome-action" : "camera-control"} ${T}">${Ie(S)}</span>`, g = a(t, "talkback.talk_short"), b = a(t, h ? "door.open_short" : "door.unlock"), x = {
+    const { config: e, hass: t, mode: i, expanded: n } = this, r = !U(e) && (n || e.dashboard_controls), o = i === "live", s = Dt(t, e, n), c = o && s.talk, d = s.door && (o || !s.liveDoor), p = e.show_action_button_labels, h = e.door_action === "open", u = (S, T, N) => v`<span aria-hidden="true"
+      title=${N} class="icon-button ${n ? "chrome-action" : "camera-control"} ${S}">${$e(T)}</span>`, g = a(t, "talkback.talk_short"), b = a(t, h ? "door.open_short" : "door.unlock"), x = {
       hass: t,
-      modes: r && X(e) ? fn(t, i, this.select, this.keyDown) : l,
-      bell: this.ringingUntil ? yn(t, this.ringingUntil) : l,
-      snapshot: o && s.snapshot ? u("more snapshot-camera", Tt, a(t, "snapshot.options")) : l,
-      pip: r && e.show_pip_button ? u("pip-action", Wi, a(t, "editor.show_pip_button")) : l
+      modes: r && Y(e) ? fn(t, i, this.select, this.keyDown) : l,
+      bell: this.ringingUntil ? _n(t, this.ringingUntil) : l,
+      snapshot: o && s.snapshot ? u("more snapshot-camera", St, a(t, "snapshot.options")) : l,
+      pip: r && e.show_pip_button ? u("pip-action", Bi, a(t, "editor.show_pip_button")) : l
     }, R = v`<div class="body">
       ${n ? v`<img class="poster" src=${this.poster || l} alt=${this.cameraName}>` : r || e.show_name || this.activityId || this.ringingUntil ? bn({
       ...x,
@@ -4704,27 +4704,27 @@ let N = class extends F {
       expand: r ? this.toggleViewer ?? (() => {
       }) : void 0
     }) : l}
-      ${this.ringingUntil && e.live_entity && !o ? _n(t, c || d, () => this.select?.("live")) : l}
-      ${c || d ? v`<div class="visitor-controls" aria-hidden="true"><div class=${Y({
+      ${this.ringingUntil && e.live_entity && !o ? yn(t, c || d, () => this.select?.("live")) : l}
+      ${c || d ? v`<div class="visitor-controls" aria-hidden="true"><div class=${J({
       "visitor-action-dock": !0,
       "door-only": !c,
       "talk-only": !d,
       "icon-only": !p
     })}>
         ${c ? v`<span class="visitor-action camera-control talk-action" title=${g}>
-          ${Ie(zt)}${p ? v`<span>${g}</span>` : l}
+          ${$e(zt)}${p ? v`<span>${g}</span>` : l}
         </span>` : l}
         ${d ? v`<span class="visitor-action camera-control door-action" title=${b}>
-          ${Ie(h ? St : Ut)}
+          ${$e(h ? Tt : Ot)}
           ${p ? v`<span class="door-action-copy">${b}</span>` : l}
         </span>` : l}
       </div></div>` : l}
     </div>`;
     return !n || !this.toggleViewer ? R : v`<dialog class="dialog" aria-label=${a(t, "editor.preview_fullscreen")}
-      @cancel=${(T) => {
-      T.preventDefault(), this.toggleViewer?.();
+      @cancel=${(S) => {
+      S.preventDefault(), this.toggleViewer?.();
     }}
-      @keydown=${(T) => T.stopPropagation()}>
+      @keydown=${(S) => S.stopPropagation()}>
       ${wn({
       ...x,
       title: this.cameraName,
@@ -4735,7 +4735,7 @@ let N = class extends F {
     </dialog>`;
   }
 };
-N.styles = [mn, J`
+q.styles = [mn, Z`
     :host, :host([inline]) { display: block; position: absolute; inset: 0; z-index: auto; }
     :host([inline]) .body { background: transparent; }
     dialog.dialog {
@@ -4746,39 +4746,39 @@ N.styles = [mn, J`
     dialog .body { aspect-ratio: var(--ring-view-aspect-ratio, 16 / 9); }
   `];
 j([
-  y({ attribute: !1 })
-], N.prototype, "hass", 2);
+  _({ attribute: !1 })
+], q.prototype, "hass", 2);
 j([
-  y({ attribute: !1 })
-], N.prototype, "config", 2);
+  _({ attribute: !1 })
+], q.prototype, "config", 2);
 j([
-  y({ attribute: !1 })
-], N.prototype, "mode", 2);
+  _({ attribute: !1 })
+], q.prototype, "mode", 2);
 j([
-  y({ attribute: !1 })
-], N.prototype, "cameraName", 2);
+  _({ attribute: !1 })
+], q.prototype, "cameraName", 2);
 j([
-  y({ attribute: !1 })
-], N.prototype, "activityId", 2);
+  _({ attribute: !1 })
+], q.prototype, "activityId", 2);
 j([
-  y({ attribute: !1 })
-], N.prototype, "poster", 2);
+  _({ attribute: !1 })
+], q.prototype, "poster", 2);
 j([
-  y({ attribute: !1 })
-], N.prototype, "expanded", 2);
+  _({ attribute: !1 })
+], q.prototype, "expanded", 2);
 j([
-  y({ attribute: !1 })
-], N.prototype, "ringingUntil", 2);
+  _({ attribute: !1 })
+], q.prototype, "ringingUntil", 2);
 j([
-  y({ attribute: !1 })
-], N.prototype, "select", 2);
+  _({ attribute: !1 })
+], q.prototype, "select", 2);
 j([
-  y({ attribute: !1 })
-], N.prototype, "toggleViewer", 2);
-N = j([
+  _({ attribute: !1 })
+], q.prototype, "toggleViewer", 2);
+q = j([
   ve("ring-view-preview-controls")
-], N);
-let ee, K;
+], q);
+let ee, W;
 function Co(e) {
   return ee?.entityId === e.live_entity ? ee : void 0;
 }
@@ -4786,24 +4786,24 @@ function Ci() {
   if (!(!document.pictureInPictureEnabled || window.top !== window || typeof HTMLVideoElement.prototype.requestPictureInPicture != "function"))
     return document.querySelector("home-assistant")?.shadowRoot ?? void 0;
 }
-class $t {
+class Xt {
   constructor(t, i) {
     this.entityId = t, this.connection = i, this.player = document.createElement("ring-view-native-camera-adapter"), this.disposed = !1, this.close = () => {
-      this.disposed || (this.disposed = !0, this.unwatch(), window.clearTimeout(this.timer), this.player.remove(), K === this && (K = void 0), ee === this && (ee = void 0, this.notify()));
+      this.disposed || (this.disposed = !0, this.unwatch(), window.clearTimeout(this.timer), this.player.remove(), W === this && (W = void 0), ee === this && (ee = void 0, this.notify()));
     }, this.player.style.cssText = "position:fixed;inset:0 auto auto 0;width:1px;height:1px;opacity:0;pointer-events:none", this.player.inert = !0, this.player.controls = !1, this.player.allowExoPlayer = !1, this.player.connection = i;
   }
   static acquire(t, i) {
-    if (K?.entityId === t && K.connection === i && K.player.isConnected && K.video?.srcObject) {
-      const n = K;
-      return K = void 0, window.clearTimeout(n.timer), n.unwatch(), n;
+    if (W?.entityId === t && W.connection === i && W.player.isConnected && W.video?.srcObject) {
+      const n = W;
+      return W = void 0, window.clearTimeout(n.timer), n.unwatch(), n;
     }
-    return new $t(t, i);
+    return new Xt(t, i);
   }
   park(t) {
     return this.disposed || !t.isConnected || this.connection?.connected === !1 || this.player.pictureSource?.video !== t || !t.srcObject ? !1 : (this.player.stopTalking(), ee?.close(), ee = this, this.video = t, t.addEventListener("leavepictureinpicture", this.close), t.addEventListener("emptied", this.close), t.addEventListener("error", this.close), window.addEventListener("pagehide", this.close), this.connection?.addEventListener?.("disconnected", this.close), document.dispatchEvent(new Event("ring-view-picture-changed")), !0);
   }
   returnPicture() {
-    return ee !== this || (K?.close(), ee = void 0, K = this, this.video?.removeEventListener("leavepictureinpicture", this.close), this.timer = window.setTimeout(this.close, 3500), this.video?.matches(":picture-in-picture") && document.exitPictureInPicture().catch(this.close), this.notify()), "live";
+    return ee !== this || (W?.close(), ee = void 0, W = this, this.video?.removeEventListener("leavepictureinpicture", this.close), this.timer = window.setTimeout(this.close, 3500), this.video?.matches(":picture-in-picture") && document.exitPictureInPicture().catch(this.close), this.notify()), "live";
   }
   notify() {
     document.dispatchEvent(new Event("ring-view-picture-changed")), document.dispatchEvent(new Event("viewer-closed"));
@@ -4816,9 +4816,9 @@ function Po(e) {
   if (!(typeof MediaStream > "u" || !(e.srcObject instanceof MediaStream) || !e.srcObject.getVideoTracks().length || window.top !== window))
     return window.documentPictureInPicture;
 }
-let _e;
+let ye;
 function Mo(e) {
-  return _e?.entityId === e.live_entity ? _e : void 0;
+  return ye?.entityId === e.live_entity ? ye : void 0;
 }
 class Lo {
   constructor(t, i, n) {
@@ -4830,7 +4830,7 @@ class Lo {
         window.clearTimeout(this.timer), this.status.textContent = "";
       }, this.screen.srcObject = o, this.screen.onerror = this.close);
     }, this.close = () => {
-      this.closed || (this.closed = !0, this.releaseSource(), window.clearTimeout(this.timer), window.removeEventListener("pagehide", this.close), this.popup.removeEventListener("pagehide", this.close), this.connection?.removeEventListener?.("disconnected", this.close), this.screen.srcObject = null, this.adapter?.remove(), this.popup.closed || this.popup.close(), _e === this && (_e = void 0, document.dispatchEvent(new Event("ring-view-picture-changed")), document.dispatchEvent(new Event("viewer-closed"))), this.onClose?.());
+      this.closed || (this.closed = !0, this.releaseSource(), window.clearTimeout(this.timer), window.removeEventListener("pagehide", this.close), this.popup.removeEventListener("pagehide", this.close), this.connection?.removeEventListener?.("disconnected", this.close), this.screen.srcObject = null, this.adapter?.remove(), this.popup.closed || this.popup.close(), ye === this && (ye = void 0, document.dispatchEvent(new Event("ring-view-picture-changed")), document.dispatchEvent(new Event("viewer-closed"))), this.onClose?.());
     };
     const r = t.document;
     r.body.style.cssText = "margin:0;background:black;color:white;display:grid;place-items:center;height:100vh;font:14px system-ui", this.screen = r.createElement("video"), this.screen.style.cssText = "width:100vw;height:100vh;object-fit:contain;display:block", this.screen.autoplay = !0, this.screen.playsInline = !0, this.screen.muted = !0, this.screen.disablePictureInPicture = !0, this.screen.srcObject = i.srcObject, this.muted = i.muted, this.source = i, i.addEventListener("volumechange", this.syncSource), i.addEventListener("loadedmetadata", this.syncSource), this.status = r.createElement("span"), this.status.style.position = "absolute", r.body.append(this.screen, this.status), t.addEventListener("pagehide", this.close, { once: !0 }), window.addEventListener("pagehide", this.close, { once: !0 });
@@ -4839,7 +4839,7 @@ class Lo {
     this.source?.removeEventListener("volumechange", this.syncSource), this.source?.removeEventListener("loadedmetadata", this.syncSource), this.source = void 0;
   }
   handoff(t, i, n) {
-    return this.closed || this.popup.closed || location.pathname === this.path || i?.connected === !1 || !document.body.isConnected ? !1 : (this.releaseSource(), this.onClose = void 0, _e?.close(), _e = this, this.entityId = t.entity_id, this.connection = i, i?.addEventListener?.("disconnected", this.close), this.status.textContent = n, this.screen.srcObject = null, document.dispatchEvent(new Event("ring-view-picture-changed")), queueMicrotask(() => {
+    return this.closed || this.popup.closed || location.pathname === this.path || i?.connected === !1 || !document.body.isConnected ? !1 : (this.releaseSource(), this.onClose = void 0, ye?.close(), ye = this, this.entityId = t.entity_id, this.connection = i, i?.addEventListener?.("disconnected", this.close), this.status.textContent = n, this.screen.srcObject = null, document.dispatchEvent(new Event("ring-view-picture-changed")), queueMicrotask(() => {
       if (this.closed || this.popup.closed) return this.close();
       const r = this.adapter = document.createElement("ring-view-native-camera-adapter");
       r.style.cssText = "position:fixed;inset:0 auto auto 0;width:1px;height:1px;opacity:0;pointer-events:none", r.inert = !0, r.stateObj = t, r.connection = i, r.controls = !1, r.allowExoPlayer = !1, r.muted = this.muted, r.addEventListener("native-media-error", this.close), r.addEventListener("native-media-ready", this.follow), r.addEventListener("native-video-changed", this.follow), r.addEventListener("ring-view-media-aspect-ratio", this.follow), this.timer = window.setTimeout(this.close, 3e4), (document.querySelector("home-assistant")?.shadowRoot ?? document.body).append(r);
@@ -4850,10 +4850,10 @@ class Lo {
   }
 }
 const ct = "ring-view-live-entity", lt = "ring-view-recording-entity", ei = "ring-view-mode", ht = "ring-view-ringing-until";
-function Dt() {
+function It() {
   return `${window.location.pathname}${window.location.search}${window.location.hash}`;
 }
-function Ve(e = window.location.search) {
+function De(e = window.location.search) {
   const t = e instanceof URLSearchParams ? e : new URLSearchParams(e), i = t.get(ct) ?? "", n = t.get(lt) ?? "", r = t.get(ei);
   if (i && !/^camera\.[a-z0-9_]+$/.test(i) || n && !/^(camera|select)\.[a-z0-9_]+$/.test(n) || !(r === "live" ? i : n) || r !== "live" && r !== "last_recording")
     return;
@@ -4865,10 +4865,10 @@ function Ve(e = window.location.search) {
     ringingUntil: s !== void 0 && Number.isFinite(s) ? s : void 0
   };
 }
-function De(e, t) {
+function Ie(e, t) {
   return e?.liveEntity === t.live_entity && e.recordingEntity === t.recording_entity;
 }
-function Io(e, t) {
+function $o(e, t) {
   const i = new URL(e, window.location.origin);
   return t.liveEntity ? i.searchParams.set(ct, t.liveEntity) : i.searchParams.delete(ct), t.recordingEntity ? i.searchParams.set(lt, t.recordingEntity) : i.searchParams.delete(lt), i.searchParams.set(ei, t.mode), t.ringingUntil !== void 0 && t.ringingUntil > Date.now() ? i.searchParams.set(ht, String(t.ringingUntil)) : i.searchParams.delete(ht), `${i.pathname}${i.search}${i.hash}`;
 }
@@ -4876,7 +4876,7 @@ function kn(e) {
   const t = new URL(e, window.location.origin);
   return t.searchParams.delete(ct), t.searchParams.delete(lt), t.searchParams.delete(ei), t.searchParams.delete(ht), `${t.pathname}${t.search}${t.hash}`;
 }
-function Je(e, t) {
+function Ze(e, t) {
   try {
     const i = window.history.state && typeof window.history.state == "object" ? window.history.state : {};
     let n = i;
@@ -4892,27 +4892,27 @@ function Je(e, t) {
   } catch {
   }
 }
-const He = "ring-view-dialog", Pe = 12e3;
+const Ve = "ring-view-dialog", Pe = 12e3;
 let ue;
-function Vo(e) {
+function Do(e) {
   ue = e;
 }
-function Do(e) {
+function Io(e) {
   ue === e && (ue = void 0);
 }
 function je(e) {
   return ue?.minimizedFor(e) ? ue : Co(e) ?? Mo(e);
 }
-function Ho(e) {
+function Vo(e) {
   return !e.restored || !ue?.isOpenFor(e) ? !1 : (ue.adoptRestoredDialog(e), !0);
 }
-function $e(e, t) {
-  if (Ho(t)) return;
-  const i = kn(Dt());
-  Je(i), e.dispatchEvent(
+function Xe(e, t) {
+  if (Vo(t)) return;
+  const i = kn(It());
+  Ze(i), e.dispatchEvent(
     new CustomEvent("show-dialog", {
       detail: {
-        dialogTag: He,
+        dialogTag: Ve,
         dialogImport: () => Promise.resolve().then(() => fs),
         dialogParams: { ...t, returnUrl: i },
         addHistory: !0
@@ -4922,7 +4922,7 @@ function $e(e, t) {
     })
   );
 }
-const Oo = 9e3, Uo = "http://ring-view.invalid", Pi = /* @__PURE__ */ new WeakMap();
+const Ho = 9e3, Oo = "http://ring-view.invalid", Pi = /* @__PURE__ */ new WeakMap();
 function et(e, t, i, n) {
   if (!i) return "";
   const r = t?.attributes.entity_picture, o = typeof r == "string" && r.length > 0 ? e.hassUrl(r) : e.hassUrl(`/api/camera_proxy/${encodeURIComponent(i)}`);
@@ -4937,21 +4937,21 @@ function zo(e, t) {
 }
 function Mi(e) {
   try {
-    const t = new URL(e, Uo);
+    const t = new URL(e, Oo);
     return !t.pathname.includes("/api/camera_proxy/") || !t.searchParams.has("token") ? void 0 : (t.searchParams.delete("token"), t.href);
   } catch {
     return;
   }
 }
-async function qo(e, t, i, n) {
+async function Uo(e, t, i, n) {
   const r = await xn(e, t), o = r.includes("?") ? "&" : "?";
-  return `${r}${o}width=${Ht(i)}&height=${Ht(n)}`;
+  return `${r}${o}width=${Vt(i)}&height=${Vt(n)}`;
 }
-async function No(e, t, i) {
+async function qo(e, t, i) {
   const n = await xn(e, t), r = n.includes("?") ? "&" : "?";
-  return `${n}${r}width=${Ht(i)}`;
+  return `${n}${r}width=${Vt(i)}`;
 }
-function Ht(e) {
+function Vt(e) {
   return Math.max(1, Math.ceil(Number.isFinite(e) ? e : 1));
 }
 async function xn(e, t) {
@@ -4970,7 +4970,7 @@ async function xn(e, t) {
   });
   for (const [d, p] of r) p.expiresAt <= o && r.delete(d);
   r.set(n, {
-    expiresAt: o + Oo,
+    expiresAt: o + Ho,
     promise: c
   });
   try {
@@ -4979,9 +4979,9 @@ async function xn(e, t) {
     throw r.get(n)?.promise === c && r.delete(n), d;
   }
 }
-const Bo = "ring-view:mode:";
+const No = "ring-view:mode:";
 function An(e) {
-  return `${Bo}${e.recording_entity}|${e.live_entity}`;
+  return `${No}${e.recording_entity}|${e.live_entity}`;
 }
 function fe(e) {
   if (e.opening_view === "live" || e.opening_view === "last_recording") return e.opening_view;
@@ -5000,7 +5000,7 @@ function Fo(e, t) {
     } catch {
     }
 }
-const Wo = "ring-view-media-aspect-ratio", jo = 1e-3;
+const Bo = "ring-view-media-aspect-ratio", jo = 1e-3;
 function Li(e, t) {
   if (!(!Number.isFinite(e) || !Number.isFinite(t) || e <= 0 || t <= 0))
     return e / t;
@@ -5008,27 +5008,27 @@ function Li(e, t) {
 function pe(e) {
   return e instanceof HTMLVideoElement ? Li(e.videoWidth, e.videoHeight) : Li(e.naturalWidth, e.naturalHeight);
 }
-function Be(e, t) {
+function Ne(e, t) {
   return e === void 0 || t === void 0 ? e === t : Math.abs(e - t) <= jo * Math.max(e, t);
 }
 function ti(e, t) {
-  return new CustomEvent(Wo, {
+  return new CustomEvent(Bo, {
     detail: { aspectRatio: e, mediaKind: t },
     bubbles: !0,
     composed: !0
   });
 }
-var Ko = Object.defineProperty, Go = Object.getOwnPropertyDescriptor, V = (e, t, i, n) => {
-  for (var r = n > 1 ? void 0 : n ? Go(t, i) : t, o = e.length - 1, s; o >= 0; o--)
+var Wo = Object.defineProperty, Ko = Object.getOwnPropertyDescriptor, D = (e, t, i, n) => {
+  for (var r = n > 1 ? void 0 : n ? Ko(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (r = (n ? s(t, i, r) : s(r)) || r);
-  return n && r && Ko(t, i, r), r;
+  return n && r && Wo(t, i, r), r;
 };
-const Ii = () => /\b(?:HeadlessChrome|Chrome|Chromium)\//.test(navigator.userAgent), Tn = J`
+const $i = () => /\b(?:HeadlessChrome|Chrome|Chromium)\//.test(navigator.userAgent), Sn = Z`
   mask-image:
     radial-gradient(circle at 50% calc(50% - 12px), transparent 37px, black 38px),
     linear-gradient(transparent calc(100% - 64px), black calc(100% - 64px));
-`, Vi = ["emptied", "pause", "play", "loadeddata", "playing", "resize", "error"], ke = "ha-camera-stream", Qo = 8e3, Di = "ring-view-native-layout", Hi = "ring-view-webrtc-reconnect";
-async function Zo(e, t) {
+`, Di = ["emptied", "pause", "play", "loadeddata", "playing", "resize", "error"], ke = "ha-camera-stream", Go = 8e3, Ii = "ring-view-native-layout", Vi = "ring-view-webrtc-reconnect";
+async function Qo(e, t) {
   if (customElements.get(e)) return !0;
   let i;
   try {
@@ -5050,7 +5050,7 @@ async function ii() {
     await (await window.loadCardHelpers?.())?.importMoreInfoControl?.("camera");
   } catch {
   }
-  return Zo(ke, Qo);
+  return Qo(ke, Go);
 }
 let P = class extends F {
   constructor() {
@@ -5092,7 +5092,7 @@ let P = class extends F {
       this.stopTalking(), this.dispatchEvent(new Event("native-live-resume"));
     }, this.badgePinned = !1, this.unobserveMedia = (e) => {
       if (e instanceof HTMLVideoElement)
-        for (const t of Vi)
+        for (const t of Di)
           e.removeEventListener(t, this.observeRestart);
       e.removeEventListener("load", this.handleObservedMediaDimensions), e.removeEventListener("loadedmetadata", this.handleObservedMediaDimensions), e.removeEventListener("loadeddata", this.handleObservedMediaDimensions), e.removeEventListener("resize", this.handleObservedMediaDimensions), e.removeEventListener("error", this.handleObservedMediaDimensions);
     }, this.handleSurfaceClick = (e) => {
@@ -5152,7 +5152,7 @@ let P = class extends F {
   }
   setVideoRestarting(e) {
     if (this.restartingVideo !== e) {
-      if (this.clearRestartVideo(), this.restartingVideo = e, e && Ii() && e.setAttribute("data-rv-restarting", ""), e && this.live) {
+      if (this.clearRestartVideo(), this.restartingVideo = e, e && $i() && e.setAttribute("data-rv-restarting", ""), e && this.live) {
         const t = this.live.player.pictureSource?.video.poster;
         t?.startsWith("data:image/") && (e.poster = t);
       }
@@ -5213,7 +5213,7 @@ let P = class extends F {
   attachLive(e) {
     if (!this.stateObj) return;
     if (!this.live) {
-      this.live = $t.acquire(this.stateObj.entity_id, this.connection);
+      this.live = Xt.acquire(this.stateObj.entity_id, this.connection);
       const i = this.live.player;
       this.liveListeners = new AbortController();
       const n = { signal: this.liveListeners.signal };
@@ -5420,7 +5420,7 @@ let P = class extends F {
       i.has(n) || (i.add(n), n.host.localName === "ha-web-rtc-player" && this.prepareReconnectIndicator(n), this.mediaObserver?.observe(n, { childList: !0, subtree: !0 }), n.querySelectorAll("*").forEach((r) => {
         if ((r instanceof HTMLImageElement || r instanceof HTMLVideoElement) && !this.observedMedia.has(r)) {
           if (this.observedMedia.add(r), r instanceof HTMLVideoElement)
-            for (const o of Vi)
+            for (const o of Di)
               r.addEventListener(o, this.observeRestart);
           r.addEventListener("load", this.handleObservedMediaDimensions), r.addEventListener("loadedmetadata", this.handleObservedMediaDimensions), r.addEventListener("loadeddata", this.handleObservedMediaDimensions), r.addEventListener("resize", this.handleObservedMediaDimensions), r.addEventListener("error", this.handleObservedMediaDimensions);
         }
@@ -5429,22 +5429,22 @@ let P = class extends F {
     }
   }
   prepareReconnectIndicator(e) {
-    if (e.getElementById(Hi)) return;
+    if (e.getElementById(Vi)) return;
     const t = document.createElement("style");
-    t.id = Hi, t.textContent = `
+    t.id = Vi, t.textContent = `
       video#remote-stream:not(:fullscreen) + .reconnecting:has(> ha-spinner) {
         display: none !important;
       }
-    `, Ii() && (t.textContent += `
+    `, $i() && (t.textContent += `
         video#remote-stream[controls]:not(:fullscreen):is([data-rv-restarting], :has(+ .reconnecting > ha-spinner))::-webkit-media-controls {
-          ${Tn.cssText}
+          ${Sn.cssText}
         }
       `), e.append(t);
   }
   prepareNativeRoot(e) {
-    if (this.useViewer || e.getElementById(Di)) return;
+    if (this.useViewer || e.getElementById(Ii)) return;
     const t = document.createElement("style");
-    t.id = Di, t.textContent = `
+    t.id = Ii, t.textContent = `
       :host {
         display: block;
         width: 100%;
@@ -5498,7 +5498,7 @@ let P = class extends F {
   }
   reportMediaAspectRatio(e) {
     const t = pe(e), i = e instanceof HTMLVideoElement ? "video" : "image";
-    t === void 0 || this.lastAspectRatio?.kind === i && Be(this.lastAspectRatio.ratio, t) || (this.lastAspectRatio = { ratio: t, kind: i }, this.dispatchEvent(ti(t, i)));
+    t === void 0 || this.lastAspectRatio?.kind === i && Ne(this.lastAspectRatio.ratio, t) || (this.lastAspectRatio = { ratio: t, kind: i }, this.dispatchEvent(ti(t, i)));
   }
   dispatchFailure(e) {
     this.dispatchEvent(
@@ -5510,7 +5510,7 @@ let P = class extends F {
     );
   }
 };
-P.styles = J`
+P.styles = Z`
     :host {
       display: block;
       width: 100%;
@@ -5522,7 +5522,7 @@ P.styles = J`
     }
 
     video[data-rv-restarting][controls]:not(:fullscreen)::-webkit-media-controls {
-      ${Tn}
+      ${Sn}
     }
 
     ha-camera-player,
@@ -5532,58 +5532,58 @@ P.styles = J`
       height: 100%;
     }
   `;
-V([
-  y({ attribute: !1 })
+D([
+  _({ attribute: !1 })
 ], P.prototype, "expandedLive", 2);
-V([
-  y({ attribute: !1 })
+D([
+  _({ attribute: !1 })
 ], P.prototype, "persistentLive", 2);
-V([
+D([
   m()
 ], P.prototype, "useLocalPlayer", 2);
-V([
-  y({ attribute: !1 })
+D([
+  _({ attribute: !1 })
 ], P.prototype, "stateObj", 2);
-V([
-  y({ type: Boolean })
+D([
+  _({ type: Boolean })
 ], P.prototype, "controls", 2);
-V([
-  y({ type: Boolean })
+D([
+  _({ type: Boolean })
 ], P.prototype, "muted", 2);
-V([
-  y({ type: Boolean, attribute: "allow-exoplayer" })
+D([
+  _({ type: Boolean, attribute: "allow-exoplayer" })
 ], P.prototype, "allowExoPlayer", 2);
-V([
-  y({ type: Number, attribute: !1 })
+D([
+  _({ type: Number, attribute: !1 })
 ], P.prototype, "aspectRatio", 2);
-V([
-  y({ attribute: !1 })
+D([
+  _({ attribute: !1 })
 ], P.prototype, "fitMode", 2);
-V([
-  y({ type: Boolean, attribute: "passive-surface" })
+D([
+  _({ type: Boolean, attribute: "passive-surface" })
 ], P.prototype, "passiveSurface", 2);
-V([
-  y({ type: Boolean })
+D([
+  _({ type: Boolean })
 ], P.prototype, "nativeTalkback", 2);
-V([
-  y({ attribute: !1 })
+D([
+  _({ attribute: !1 })
 ], P.prototype, "connection", 2);
-V([
+D([
   m()
 ], P.prototype, "streamGeneration", 2);
-V([
+D([
   m()
 ], P.prototype, "nativeAvailable", 2);
-P = V([
+P = D([
   ve("ring-view-native-camera-adapter")
 ], P);
-const Xo = (e) => e ?? l;
-var Yo = Object.defineProperty, Jo = Object.getOwnPropertyDescriptor, z = (e, t, i, n) => {
-  for (var r = n > 1 ? void 0 : n ? Jo(t, i) : t, o = e.length - 1, s; o >= 0; o--)
+const Yo = (e) => e ?? l;
+var Jo = Object.defineProperty, Zo = Object.getOwnPropertyDescriptor, z = (e, t, i, n) => {
+  for (var r = n > 1 ? void 0 : n ? Zo(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (r = (n ? s(t, i, r) : s(r)) || r);
-  return n && r && Yo(t, i, r), r;
+  return n && r && Jo(t, i, r), r;
 };
-const $o = 3e3;
+const Xo = 3e3;
 function es(e, t) {
   if (t instanceof DOMException) {
     if (t.name === "NotAllowedError") return a(e, "talkback.permission_denied");
@@ -5728,7 +5728,7 @@ let L = class extends F {
         autoplay
         playsinline
         controls
-        poster=${Xo(this.poster)}
+        poster=${Yo(this.poster)}
         .muted=${this.actualMuted}
         @loadedmetadata=${this.handleVideoDimensions}
         @resize=${this.handleVideoDimensions}
@@ -5742,7 +5742,7 @@ let L = class extends F {
       ` : l}
       ${!this.externalControls && i && this.readyDispatched && !this.playbackBlocked ? v`<div class="talkback-controls">
         <button
-          class=${Y({ "talk-button": !0, active: e })}
+          class=${J({ "talk-button": !0, active: e })}
           type="button"
           aria-label=${r.full}
           title=${r.full}
@@ -5926,7 +5926,7 @@ let L = class extends F {
   }
   reportVideoAspectRatio(e) {
     const t = pe(e);
-    t === void 0 || Be(this.lastAspectRatio, t) || (this.lastAspectRatio = t, this.dispatchEvent(ti(t)));
+    t === void 0 || Ne(this.lastAspectRatio, t) || (this.lastAspectRatio = t, this.dispatchEvent(ti(t)));
   }
   handleConnectionState(e) {
     e !== this.connectionToken || !this.peerConnection || (this.connectionState = this.peerConnection.connectionState, this.connectionState === "connected" ? this.showStatusMessage("") : this.connectionState === "disconnected" ? (this.cancelActivePress(), this.externalControls || this.showStatusMessage(a(this.hass, "talkback.temporarily_disconnected"))) : this.connectionState === "failed" && this.fail(a(this.hass, "viewer.live_failed")));
@@ -5944,7 +5944,7 @@ let L = class extends F {
       })
     ), e && (this.statusMessageTimeout = window.setTimeout(() => {
       this.statusMessageTimeout = void 0, this.showStatusMessage("");
-    }, $o));
+    }, Xo));
   }
   dispatchTalkbackState() {
     const e = {
@@ -5992,7 +5992,7 @@ let L = class extends F {
     return v`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${e}></path></svg>`;
   }
 };
-L.styles = J`
+L.styles = Z`
     :host {
       --action-icon-size: 23px;
       position: absolute;
@@ -6138,22 +6138,22 @@ L.styles = J`
 
   `;
 z([
-  y({ attribute: !1 })
+  _({ attribute: !1 })
 ], L.prototype, "hass", 2);
 z([
-  y({ attribute: !1 })
+  _({ attribute: !1 })
 ], L.prototype, "entityId", 2);
 z([
-  y({ type: Boolean })
+  _({ type: Boolean })
 ], L.prototype, "muted", 2);
 z([
-  y({ attribute: !1 })
+  _({ attribute: !1 })
 ], L.prototype, "fitMode", 2);
 z([
-  y({ attribute: !1 })
+  _({ attribute: !1 })
 ], L.prototype, "poster", 2);
 z([
-  y({ type: Boolean })
+  _({ type: Boolean })
 ], L.prototype, "externalControls", 2);
 z([
   m()
@@ -6184,11 +6184,11 @@ async function ts(e, t) {
   const r = await e.callWS({ type: "camera/capabilities", entity_id: t });
   return r?.two_way_audio === !0 && Array.isArray(r.frontend_stream_types) && r.frontend_stream_types.includes("web_rtc");
 }
-function Sn(e, t, i) {
-  return i !== "home_assistant" && Yt(e, t);
+function Tn(e, t, i) {
+  return i !== "home_assistant" && Jt(e, t);
 }
 async function is(e, t, i) {
-  const n = Sn(e, t, i) ? "ring_view" : "none";
+  const n = Tn(e, t, i) ? "ring_view" : "none";
   if (i === "ring_view") return n;
   let r;
   try {
@@ -6206,7 +6206,7 @@ async function is(e, t, i) {
 }
 class tt extends Error {
 }
-class Oi {
+class Hi {
   constructor(t, i) {
     this.image = t, this.video = document.createElement("video"), this.prompted = !1;
     const n = this.video;
@@ -6279,10 +6279,10 @@ function Me(e) {
 async function xt(e) {
   Me(e) && await document.exitPictureInPicture();
 }
-function Ot() {
+function Ht() {
   return !!(document.pictureInPictureEnabled && typeof document.exitPictureInPicture == "function" && typeof HTMLVideoElement.prototype.requestPictureInPicture == "function");
 }
-const Ui = [
+const Oi = [
   "loadedmetadata",
   "loadeddata",
   "canplay",
@@ -6294,7 +6294,7 @@ const Ui = [
 class ns {
   constructor(t, i, n, r) {
     this.changed = t, this.onEnter = i, this.onLeave = n, this.onFailure = r, this.entered = !1, this.available = !1, this.waiting = !1, this.refresh = () => {
-      const o = this.source?.video, s = !!(o?.isConnected && !o.error && !o.disablePictureInPicture && document.pictureInPictureEnabled && typeof document.exitPictureInPicture == "function" && typeof o.requestPictureInPicture == "function" && (this.source?.mjpeg || o.readyState >= 1 && o.videoWidth > 0)), c = !!(!s && o?.isConnected && !o.error && !o.disablePictureInPicture && !o.readyState && typeof o.requestPictureInPicture == "function" && Ot());
+      const o = this.source?.video, s = !!(o?.isConnected && !o.error && !o.disablePictureInPicture && document.pictureInPictureEnabled && typeof document.exitPictureInPicture == "function" && typeof o.requestPictureInPicture == "function" && (this.source?.mjpeg || o.readyState >= 1 && o.videoWidth > 0)), c = !!(!s && o?.isConnected && !o.error && !o.disablePictureInPicture && !o.readyState && typeof o.requestPictureInPicture == "function" && Ht());
       s === this.available && c === this.waiting || (this.waiting = c, this.available = s, this.changed());
     }, this.enter = () => {
       this.entered || (this.entered = !0, this.onEnter(), this.changed());
@@ -6316,17 +6316,17 @@ class ns {
     !this.busy && !this.active && this.visible && this.recordingPicture?.prepare();
   }
   bind(t, i) {
-    const n = t?.mjpeg && i && !t.video.disablePictureInPicture ? Oi.imageFor(t.video) : void 0;
+    const n = t?.mjpeg && i && !t.video.disablePictureInPicture ? Hi.imageFor(t.video) : void 0;
     if (n && n === this.recordingPicture?.image) {
       this.refresh();
       return;
     }
-    const r = n && i ? new Oi(n, i) : void 0;
+    const r = n && i ? new Hi(n, i) : void 0;
     r && (t = { video: r.video, mjpeg: !0, request: () => r.request() });
     const o = t?.video;
     if (this.source?.video !== o) {
       this.reset(!!o), this.recordingPicture = r, o?.addEventListener("enterpictureinpicture", this.enter), o?.addEventListener("leavepictureinpicture", this.leave);
-      for (const s of Ui)
+      for (const s of Oi)
         o?.addEventListener(s, this.refresh);
     }
     this.source = t, this.refresh(), o && !this.entered && Me(o) && this.enter();
@@ -6381,7 +6381,7 @@ class ns {
     const n = this.source?.video;
     if (n) {
       this.source = void 0, this.operation = void 0, this.available = !1, this.waiting = !1, n.removeEventListener("enterpictureinpicture", this.enter), n.removeEventListener("leavepictureinpicture", this.leave);
-      for (const r of Ui)
+      for (const r of Oi)
         n.removeEventListener(r, this.refresh);
       i || xt(n).catch(() => {
       }), this.recordingPicture?.dispose(), this.recordingPicture = void 0, this.end(!t), this.dashboard?.close(), this.dashboard = void 0, this.changed();
@@ -6412,12 +6412,12 @@ class rs {
     this.clearTimeout(), this.generation += 1;
   }
 }
-var os = Object.defineProperty, ss = Object.getOwnPropertyDescriptor, _ = (e, t, i, n) => {
+var os = Object.defineProperty, ss = Object.getOwnPropertyDescriptor, y = (e, t, i, n) => {
   for (var r = n > 1 ? void 0 : n ? ss(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (r = (n ? s(t, i, r) : s(r)) || r);
   return n && r && os(t, i, r), r;
 };
-const as = 20, ds = 2500, cs = 1600, At = /* @__PURE__ */ new WeakMap(), Ke = new EventTarget(), ls = 2e3, hs = 3e3, us = 2e3, ps = 3e3, zi = 15e3, vs = 7e4, gs = 1250;
+const as = 20, ds = 2500, cs = 1600, At = /* @__PURE__ */ new WeakMap(), We = new EventTarget(), ls = 2e3, hs = 3e3, us = 2e3, ps = 3e3, zi = 15e3, vs = 7e4, gs = 1250;
 function ms(e) {
   const t = e instanceof Error ? e.message.toLowerCase() : String(e).toLowerCase();
   return /timeout|timed out/.test(t) ? "snapshot.timeout" : /unauthorized|forbidden|permission denied/.test(t) ? "snapshot.permission_failed" : /cannot write|can't write|no access to path|read-only|readonly/.test(t) ? "snapshot.write_failed" : /connection|websocket|service api unavailable/.test(t) ? "snapshot.connection_failed" : /no image|could not provide|not supported|snapshot unavailable/.test(t) ? "snapshot.camera_failed" : /refresh control unavailable/.test(t) ? "snapshot.refresh_unavailable" : "snapshot.failed";
@@ -6477,7 +6477,7 @@ let w = class extends F {
         if (i.signal.aborted || !o.size || !/^image\/(jpeg|png|webp)$/i.test(o.type))
           throw new Error("Invalid snapshot response");
         const s = o.type === "image/jpeg" ? "jpg" : o.type.slice(6);
-        this.saveImage(o, _i(e, this.config).split("/").pop().replace(/jpg$/, s));
+        this.saveImage(o, yi(e, this.config).split("/").pop().replace(/jpg$/, s));
       } catch {
         if (this.download !== i || !this.open) return;
         this.downloadError("snapshot.download_failed");
@@ -6498,7 +6498,7 @@ let w = class extends F {
         await e.callService(
           "camera",
           "snapshot",
-          { filename: _i(e, t) },
+          { filename: yi(e, t) },
           { entity_id: i }
         ), this.finishSnapshot(n);
       } catch (r) {
@@ -6556,13 +6556,13 @@ let w = class extends F {
       this.mode !== "live" || typeof e.detail?.hasAudio != "boolean" || this.liveMuted && e.detail.hasAudio === !1 || (this.liveHasAudio = this.liveHasAudio === !0 || e.detail.hasAudio, this.mediaStatus === "ready" && this.liveHasAudio ? this.statusAnnouncement = a(this.hass, "viewer.live_connected_audio") : this.mediaStatus === "ready" && this.liveHasAudio === !1 && (this.statusAnnouncement = a(this.hass, "viewer.live_connected_no_audio")));
     }, this.handleRecordingVideoError = (e) => {
       if (this.mode !== "last_recording" || !this.acceptsMediaEvent(e)) return;
-      const t = this.hass && W(this.hass, this.activeEntityId()), i = e?.currentTarget, n = this.hass?.entities?.[this.activeEntityId()]?.platform === "ring" && this.activeEntityId().startsWith("camera.") && this.mediaStatus === "pending" && i instanceof HTMLVideoElement && !this.recordingPlayback.has(i) && i.error?.code !== 1 && i.error?.code !== 3, r = t ? this.activeEntity()?.state : Ce(this.activeEntity());
+      const t = this.hass && B(this.hass, this.activeEntityId()), i = e?.currentTarget, n = this.hass?.entities?.[this.activeEntityId()]?.platform === "ring" && this.activeEntityId().startsWith("camera.") && this.mediaStatus === "pending" && i instanceof HTMLVideoElement && !this.recordingPlayback.has(i) && i.error?.code !== 1 && i.error?.code !== 3, r = t ? this.activeEntity()?.state : Ce(this.activeEntity());
       if ((t || n) && r !== void 0 && ge(this.activeEntity()) && this.recordingPlaybackRetriedSource !== r) {
         this.recordingPlaybackRetriedSource = r, this.lifecycle.dispose(), this.recordingVideoFailed = !1, this.statusAnnouncement = a(this.hass, "viewer.loading_recording"), this.startMedia();
         return;
       }
       if (t) {
-        const o = Or(this.activeEntity());
+        const o = Hr(this.activeEntity());
         if (o !== void 0 && !this.recordingTranscodeFallbackAttempted) {
           this.recordingTranscodeFallbackAttempted = !0, this.recordingRefreshAttempted = !0, this.recordingVideoFailed = !0, this.refreshRingMqttRecording(o);
           return;
@@ -6717,7 +6717,7 @@ let w = class extends F {
         this.adoptRestoredDialog(e), this.syncUrl();
         return;
       }
-      this.open && this.finishClose(!1, !1), this.inline = !1, this.config = e.config, this.resetAutoAspectRatio(), this.opener = e.opener, this.returnUrl = e.returnUrl ?? kn(Dt()), this.mode = X(this.config) ? e.mode : this.config.recording_entity ? "last_recording" : "live", this.liveMuted = e.restored && this.mode === "live" ? !0 : this.config.live_muted, this.recordingStarted = this.mode === "live" || this.config.fullscreen_autoplay_recording, this.resetMediaAttempt(), this.automaticLiveRetry = !e.restored, this.pageUnloading = !1, this.suspended = !1, this.statusAnnouncement = "", this.resetVisitorActions(), this.resetSnapshotAction(), this.lastDoorbellEntity = this.config.doorbell_entity ? this.hass.states[this.config.doorbell_entity] : void 0, this.setRingingUntil(e.ringingUntil), this.open = !0, Vo(this), this.syncUrl(), this.attachGlobalListeners(), e.restored && this.mode === "live" ? this.prepareAutomaticLiveResume() : this.startMedia(), this.updateComplete.then(() => this.focusInitialControl());
+      this.open && this.finishClose(!1, !1), this.inline = !1, this.config = e.config, this.resetAutoAspectRatio(), this.opener = e.opener, this.returnUrl = e.returnUrl ?? kn(It()), this.mode = Y(this.config) ? e.mode : this.config.recording_entity ? "last_recording" : "live", this.liveMuted = e.restored && this.mode === "live" ? !0 : this.config.live_muted, this.recordingStarted = this.mode === "live" || this.config.fullscreen_autoplay_recording, this.resetMediaAttempt(), this.automaticLiveRetry = !e.restored, this.pageUnloading = !1, this.suspended = !1, this.statusAnnouncement = "", this.resetVisitorActions(), this.resetSnapshotAction(), this.lastDoorbellEntity = this.config.doorbell_entity ? this.hass.states[this.config.doorbell_entity] : void 0, this.setRingingUntil(e.ringingUntil), this.open = !0, Do(this), this.syncUrl(), this.attachGlobalListeners(), e.restored && this.mode === "live" ? this.prepareAutomaticLiveResume() : this.startMedia(), this.updateComplete.then(() => this.focusInitialControl());
     }
   }
   showInline(e) {
@@ -6748,10 +6748,10 @@ let w = class extends F {
     this.finishClose();
   }
   connectedCallback() {
-    super.connectedCallback(), Ke.addEventListener("change", this.refreshDoor);
+    super.connectedCallback(), We.addEventListener("change", this.refreshDoor);
   }
   disconnectedCallback() {
-    if (Ke.removeEventListener("change", this.refreshDoor), this.inline && this.mode === "live" && this.pip.active && !this.pageUnloading) {
+    if (We.removeEventListener("change", this.refreshDoor), this.inline && this.mode === "live" && this.pip.active && !this.pageUnloading) {
       const e = this.activeEntity();
       e && !k(e) && this.pip.handoff(e, this.hass?.connection, a(this.hass, "viewer.connecting_live"));
     }
@@ -6767,7 +6767,7 @@ let w = class extends F {
     this.minimized !== e && (e && this.dismissMenu(!1), this.minimized = e, document.dispatchEvent(new Event("ring-view-picture-changed")));
   }
   minimizeForPicture() {
-    this.inline || !this.open || this.minimized || (this.managedPicture = history.state?.dialog === He, this.setMinimized(!0), this.returnUrl && this.config && De(Ve(), this.config) && Je(this.returnUrl, null), this.managedPicture && this.notifyDialogClosed(), this.opener?.isConnected && this.opener.focus({ preventScroll: !0 }));
+    this.inline || !this.open || this.minimized || (this.managedPicture = history.state?.dialog === Ve, this.setMinimized(!0), this.returnUrl && this.config && Ie(De(), this.config) && Ze(this.returnUrl, null), this.managedPicture && this.notifyDialogClosed(), this.opener?.isConnected && this.opener.focus({ preventScroll: !0 }));
   }
   leavePicture(e) {
     if (this.open) {
@@ -6776,11 +6776,11 @@ let w = class extends F {
         return;
       }
       if (!(!this.minimized || !this.config)) {
-        if (e || this.pageUnloading || document.hidden || !this.isConnected || this.mediaStatus !== "ready" || Dt() !== this.returnUrl || history.state?.dialog && history.state.dialog !== He) {
+        if (e || this.pageUnloading || document.hidden || !this.isConnected || this.mediaStatus !== "ready" || It() !== this.returnUrl || history.state?.dialog && history.state.dialog !== Ve) {
           this.finishClose(!1, !1);
           return;
         }
-        this.managedPicture ? $e(this.opener?.isConnected ? this.opener : this, {
+        this.managedPicture ? Xe(this.opener?.isConnected ? this.opener : this, {
           config: this.config,
           mode: this.mode,
           opener: this.opener,
@@ -6790,7 +6790,7 @@ let w = class extends F {
     }
   }
   shouldShowPictureAction() {
-    return !this.showControls || this.nativeViewer || !this.config?.show_pip_button ? !1 : this.inline ? this.pip.visible || Ot() : this.mediaStatus === "ready" ? this.pip.visible || this.pip.waitingForVideo : (this.mediaStatus === "pending" || this.mediaStatus === "retrying" || this.mediaStatus === "playback-blocked" || this.recordingPreparationActive) && Ot();
+    return !this.showControls || this.nativeViewer || !this.config?.show_pip_button ? !1 : this.inline ? this.pip.visible || Ht() : this.mediaStatus === "ready" ? this.pip.visible || this.pip.waitingForVideo : (this.mediaStatus === "pending" || this.mediaStatus === "retrying" || this.mediaStatus === "playback-blocked" || this.recordingPreparationActive) && Ht();
   }
   get showSnapshotMenu() {
     return this.showControls && this.mode === "live" && !!this.config?.live_entity && !this.config.snapshotDisabled && this.config.show_snapshot_button;
@@ -6801,7 +6801,7 @@ let w = class extends F {
       type="button" aria-haspopup="menu" aria-expanded=${String(this.menuOpen)}
       aria-controls="viewer-menu" aria-label=${e} title=${e}
       @click=${this.toggleMenu} @keydown=${this.handleMenuTrigger}>
-      ${this.icon(Tt)}
+      ${this.icon(St)}
     </button>`;
   }
   renderViewerHeader(e, t) {
@@ -6871,7 +6871,7 @@ let w = class extends F {
     return v`
       <button
         type="button"
-        class=${Y({
+        class=${J({
       "pip-action": !0,
       "icon-button": !0,
       "camera-control": this.inline,
@@ -6889,7 +6889,7 @@ let w = class extends F {
       this.dismissMenu(), this.syncPictureSource(), this.pip.toggle(this.inline && this.mode === "live");
     }}
       >
-        ${this.icon(this.pip.active ? Et : Wi)}
+        ${this.icon(this.pip.active ? Et : Bi)}
       </button>
     `;
   }
@@ -6909,7 +6909,7 @@ let w = class extends F {
   }
   render() {
     if (!this.open || !this.hass || !this.config) return l;
-    const e = this.dialogTitle(), t = !this.inline || this.config.show_name, i = Xe(this.hass, this.config), n = q(this.config) ? void 0 : this.mediaBadge(), r = this.inline && (this.ringing && (this.mode !== "live" || !this.inlineStarted) || n?.state === "reconnecting" || n?.state === "disconnected" || this.mediaStatus === "awaiting-resume" || this.mediaStatus === "playback-blocked") ? l : this.renderFeedback(), o = this.mode === "last_recording" && i && (this.inline || !n && (this.mediaStatus === "idle" || this.mediaStatus === "ready")) ? le(this.hass, i) !== void 0 : !1, s = It(this.config.aspect_ratio) ?? this.autoAspectRatio ?? 16 / 9, c = n ? v`<span class="media-badge" data-status=${n.state} aria-hidden="true"
+    const e = this.dialogTitle(), t = !this.inline || this.config.show_name, i = Ye(this.hass, this.config), n = U(this.config) ? void 0 : this.mediaBadge(), r = this.inline && (this.ringing && (this.mode !== "live" || !this.inlineStarted) || n?.state === "reconnecting" || n?.state === "disconnected" || this.mediaStatus === "awaiting-resume" || this.mediaStatus === "playback-blocked") ? l : this.renderFeedback(), o = this.mode === "last_recording" && i && (this.inline || !n && (this.mediaStatus === "idle" || this.mediaStatus === "ready")) ? le(this.hass, i) !== void 0 : !1, s = $t(this.config.aspect_ratio) ?? this.autoAspectRatio ?? 16 / 9, c = n ? v`<span class="media-badge" data-status=${n.state} aria-hidden="true"
           ><span>${a(this.hass, n.label)}</span></span>` : !this.inline && o ? v`<ring-view-activity-time class="media-badge"
             .hass=${this.hass}
             .entityId=${i}
@@ -7011,10 +7011,10 @@ let w = class extends F {
     }
   }
   renderRingIndicator() {
-    return this.ringing ? yn(this.hass, this.ringingUntil) : l;
+    return this.ringing ? _n(this.hass, this.ringingUntil) : l;
   }
   renderModeSwitch() {
-    return X(this.config) ? fn(this.hass, this.mode, (e) => this.selectMode(e), this.handleTabKeyDown) : l;
+    return Y(this.config) ? fn(this.hass, this.mode, (e) => this.selectMode(e), this.handleTabKeyDown) : l;
   }
   snapshotEntityId() {
     return this.hass && this.config ? io(this.hass, this.config) : void 0;
@@ -7103,7 +7103,7 @@ let w = class extends F {
       ?data-idle=${i && this.visitorIdle}
       role=${n ? "alert" : "status"} aria-live=${n ? "assertive" : "polite"}
       aria-atomic="true">
-      ${this.inline ? l : this.icon(n || i ? bt : t.source === "session" ? Rt : t.source === "door" ? this.doorActionIcon() : this.snapshotActionStatus === "success" ? ri : Tt)}
+      ${this.inline ? l : this.icon(n || i ? bt : t.source === "session" ? Rt : t.source === "door" ? this.doorActionIcon() : this.snapshotActionStatus === "success" ? ri : St)}
       <span id=${t.source === "door" ? "ring-view-door-feedback" : l}>${t.message}</span>
     </div>`;
   }
@@ -7119,7 +7119,7 @@ let w = class extends F {
         ?data-resume=${this.mediaStatus === "playback-blocked" || this.mediaStatus === "awaiting-resume"}
         ?data-idle=${this.visitorIdle}>
         <div
-          class=${Y({
+          class=${J({
       "visitor-action-dock": !0,
       "door-only": e && !t,
       "talk-only": t && !e,
@@ -7130,7 +7130,7 @@ let w = class extends F {
         >
           ${t ? v`
                 <button
-                  class=${Y({
+                  class=${J({
       "visitor-action": !0,
       "camera-control": !0,
       "talk-action": !0,
@@ -7157,7 +7157,7 @@ let w = class extends F {
               ` : l}
           ${e ? v`
                 <button
-                  class=${Y({
+                  class=${J({
       "visitor-action": !0,
       "camera-control": !0,
       "door-action": !0,
@@ -7200,12 +7200,12 @@ let w = class extends F {
     `;
   }
   shouldShowDoorControl() {
-    return !!(this.showControls && this.config?.door_entity && !q(this.config) && (this.config.door_control_location === "dashboard_and_viewer" || this.config.door_control_location === (this.inline ? "dashboard_only" : "viewer_only")) && (!this.inline || this.config.door_control_visibility === "all_views" || ["pending", "retrying", "ready", "playback-blocked"].includes(
+    return !!(this.showControls && this.config?.door_entity && !U(this.config) && (this.config.door_control_location === "dashboard_and_viewer" || this.config.door_control_location === (this.inline ? "dashboard_only" : "viewer_only")) && (!this.inline || this.config.door_control_visibility === "all_views" || ["pending", "retrying", "ready", "playback-blocked"].includes(
       this.mediaStatus
     )) && (this.mode === "live" || this.config.door_control_visibility === "all_views"));
   }
   shouldShowTalkControl() {
-    return !!(this.showControls && this.mode === "live" && this.config?.two_way_audio && ["pending", "ready"].includes(this.mediaStatus) && (this.activeTalkback === "ring_view" || this.activeTalkback === "home_assistant" || this.activeTalkback === "detecting" && this.hass && Sn(this.hass, this.config.live_entity, this.config.talkback_provider)));
+    return !!(this.showControls && this.mode === "live" && this.config?.two_way_audio && ["pending", "ready"].includes(this.mediaStatus) && (this.activeTalkback === "ring_view" || this.activeTalkback === "home_assistant" || this.activeTalkback === "detecting" && this.hass && Tn(this.hass, this.config.live_entity, this.config.talkback_provider)));
   }
   doorEntity() {
     const e = this.config?.door_entity;
@@ -7223,18 +7223,18 @@ let w = class extends F {
   }
   doorActionDisabled() {
     const e = this.doorEntity();
-    return !this.config?.door_entity || this.doorContactState() === "open" || k(e) || e?.state === "jammed" || this.doorPending() || this.doorActionStatus === "working" || this.doorActionStatus === "success" || this.doorWaitingForLiveVideo() ? !0 : this.config.door_action === "open" ? !Ye(e) || ["open", "opening"].includes(e?.state ?? "") : ["unlocked", "unlocking", "open", "opening"].includes(e?.state ?? "");
+    return !this.config?.door_entity || this.doorContactState() === "open" || k(e) || e?.state === "jammed" || this.doorPending() || this.doorActionStatus === "working" || this.doorActionStatus === "success" || this.doorWaitingForLiveVideo() ? !0 : this.config.door_action === "open" ? !Je(e) || ["open", "opening"].includes(e?.state ?? "") : ["unlocked", "unlocking", "open", "opening"].includes(e?.state ?? "");
   }
   doorActionLabelKey() {
     const e = this.doorEntity();
-    return this.doorContactState() === "open" ? "door.contact_open" : k(e) ? "door.unavailable" : e?.state === "jammed" ? "door.jammed" : this.config?.door_action === "open" && !Ye(e) ? "door.open_unsupported" : this.doorWaitingForLiveVideo() ? this.config?.door_action === "open" ? "door.open_when_ready" : "door.unlock_when_ready" : this.doorPending() || this.doorActionStatus === "working" || this.config?.door_action === "unlock" && e?.state === "unlocking" || this.config?.door_action === "open" && e?.state === "opening" ? this.config?.door_action === "open" ? "door.opening" : "door.unlocking" : this.config?.door_action === "open" && e?.state === "open" ? "door.opened" : this.config?.door_action === "unlock" && ["unlocked", "open"].includes(e?.state ?? "") ? "door.unlocked" : this.doorActionStatus === "success" ? this.config?.door_action === "open" ? "door.open_sent" : "door.unlock_sent" : this.config?.door_hold_to_activate ? this.config.door_action === "open" ? "door.hold_to_open" : "door.hold_to_unlock" : this.config?.door_action === "open" ? "door.open" : "door.unlock";
+    return this.doorContactState() === "open" ? "door.contact_open" : k(e) ? "door.unavailable" : e?.state === "jammed" ? "door.jammed" : this.config?.door_action === "open" && !Je(e) ? "door.open_unsupported" : this.doorWaitingForLiveVideo() ? this.config?.door_action === "open" ? "door.open_when_ready" : "door.unlock_when_ready" : this.doorPending() || this.doorActionStatus === "working" || this.config?.door_action === "unlock" && e?.state === "unlocking" || this.config?.door_action === "open" && e?.state === "opening" ? this.config?.door_action === "open" ? "door.opening" : "door.unlocking" : this.config?.door_action === "open" && e?.state === "open" ? "door.opened" : this.config?.door_action === "unlock" && ["unlocked", "open"].includes(e?.state ?? "") ? "door.unlocked" : this.doorActionStatus === "success" ? this.config?.door_action === "open" ? "door.open_sent" : "door.unlock_sent" : this.config?.door_hold_to_activate ? this.config.door_action === "open" ? "door.hold_to_open" : "door.hold_to_unlock" : this.config?.door_action === "open" ? "door.open" : "door.unlock";
   }
   doorWaitingForLiveVideo() {
     return !!(this.config?.door_control_visibility === "live_only" && (this.mode !== "live" || this.mediaStatus !== "ready" || this.suspended));
   }
   doorActionIcon() {
     const e = this.doorEntity(), t = this.doorContactState();
-    return t === "open" ? St : t === "closed" ? Pn : t === "unknown" || k(e) || e?.state === "jammed" || this.config?.door_action === "open" && !Ye(e) || this.doorActionStatus === "error" ? bt : this.doorActionStatus === "working" ? oi : this.doorActionStatus === "success" ? ri : this.config?.door_action === "open" ? St : Ut;
+    return t === "open" ? Tt : t === "closed" ? Pn : t === "unknown" || k(e) || e?.state === "jammed" || this.config?.door_action === "open" && !Je(e) || this.doorActionStatus === "error" ? bt : this.doorActionStatus === "working" ? oi : this.doorActionStatus === "success" ? ri : this.config?.door_action === "open" ? Tt : Ot;
   }
   talkbackPlayer() {
     return this.activeTalkback === "home_assistant" ? this.shadowRoot?.querySelector("ring-view-native-camera-adapter") ?? null : this.shadowRoot?.querySelector("ring-view-ring-webrtc-player") ?? null;
@@ -7258,7 +7258,7 @@ let w = class extends F {
     }
     this.cancelDoorHold(), this.clearDoorFeedback(), this.doorActionStatus = "working";
     const n = ++this.doorActionToken, r = e.connection ?? e.callService ?? e, o = At.get(r) ?? /* @__PURE__ */ new Set();
-    At.set(r, o), o.add(t), Ke.dispatchEvent(new Event("change"));
+    At.set(r, o), o.add(t), We.dispatchEvent(new Event("change"));
     let s, c = !1;
     try {
       if (!e.callService) throw new Error("Home Assistant service API unavailable");
@@ -7287,7 +7287,7 @@ let w = class extends F {
         n === this.doorActionToken && (this.doorFeedbackTimer = void 0, this.clearViewerFeedback("door"), this.doorActionStatus = "idle");
       }, hs);
     } finally {
-      window.clearTimeout(s), o.delete(t), Ke.dispatchEvent(new Event("change"));
+      window.clearTimeout(s), o.delete(t), We.dispatchEvent(new Event("change"));
     }
   }
   clearDoorFeedback() {
@@ -7308,26 +7308,26 @@ let w = class extends F {
   }
   renderMedia(e, t) {
     const i = this.activeEntity(), n = this.activeEntityId();
-    if (q(this.config))
+    if (U(this.config))
       return v`<div class="media-frame" role="group">
         ${k(i) ? v`<div class="state-layer" role="status">${a(this.hass, "viewer.entity_unavailable")}</div>` : v`<img class="poster" src=${et(this.hass, i, n)} alt=${this.dialogTitle()}>`}
       </div>`;
-    const r = this.session, o = k(i), s = !o && !this.suspended && (this.mode === "live" || this.recordingStarted), c = It(this.config.aspect_ratio), d = this.activePosterEntityId(), p = d === this.config.recording_entity ? wi(this.hass.states[d]) : d === this.config.snapshot_entity ? String(this.hass.states[d]?.attributes.timestamp ?? "") : this.mode === "last_recording" ? wi(i) : void 0, h = et(
+    const r = this.session, o = k(i), s = !o && !this.suspended && (this.mode === "live" || this.recordingStarted), c = $t(this.config.aspect_ratio), d = this.activePosterEntityId(), p = d === this.config.recording_entity ? wi(this.hass.states[d]) : d === this.config.snapshot_entity ? String(this.hass.states[d]?.attributes.timestamp ?? "") : this.mode === "last_recording" ? wi(i) : void 0, h = et(
       this.hass,
       this.hass.states[d],
       d,
       p
     ), u = this.mode === "last_recording" ? ie(i) : void 0, g = `${n}:${r}:${u ?? ""}`;
-    let b = this.mode === "last_recording" ? Q(i) : void 0;
+    let b = this.mode === "last_recording" ? G(i) : void 0;
     const x = this.renderRoot.querySelector(".video-fallback");
     u && this.activeClip?.key === g && x && this.recordingPlayback.has(x) ? b = this.activeClip.url : b && (this.activeClip = { key: g, url: b });
-    const R = this.mode === "last_recording" && n.startsWith("select."), T = s && ["pending", "ready", "playback-blocked"].includes(this.mediaStatus), S = !!(T && b && !this.recordingVideoFailed && !this.recordingPreparationActive), B = T && !S && !R && this.activeTalkback !== "detecting", oe = !!(s && this.mode === "live" && this.activeTalkback === "ring_view"), f = this.inline && (this.config.dashboard_tap_action === "fullscreen" || !this.showControls && this.inlineStarted), E = !!(this.inline && !this.inlineStarted || this.mode === "last_recording" && !this.recordingStarted);
+    const R = this.mode === "last_recording" && n.startsWith("select."), S = s && ["pending", "ready", "playback-blocked"].includes(this.mediaStatus), T = !!(S && b && !this.recordingVideoFailed && !this.recordingPreparationActive), N = S && !T && !R && this.activeTalkback !== "detecting", oe = !!(s && this.mode === "live" && this.activeTalkback === "ring_view"), f = this.inline && (this.config.dashboard_tap_action === "fullscreen" || !this.showControls && this.inlineStarted), E = !!(this.inline && !this.inlineStarted || this.mode === "last_recording" && !this.recordingStarted);
     return v`
       <div
         class="media-frame"
-        role=${this.showControls && X(this.config) ? "tabpanel" : "group"}
-        @ring-view-media-aspect-ratio=${(H) => this.handlePlayerAspectRatio(H, r)}
-        aria-labelledby=${!this.showControls || !X(this.config) ? l : this.mode === "live" ? "ring-view-tab-live" : "ring-view-tab-recording"}
+        role=${this.showControls && Y(this.config) ? "tabpanel" : "group"}
+        @ring-view-media-aspect-ratio=${(V) => this.handlePlayerAspectRatio(V, r)}
+        aria-labelledby=${!this.showControls || !Y(this.config) ? l : this.mode === "live" ? "ring-view-tab-live" : "ring-view-tab-recording"}
       >
         <img
           class="poster"
@@ -7340,7 +7340,7 @@ let w = class extends F {
           @error=${this.handlePosterError}
         />
         ${f ? v`<button type="button" class="initial-start-surface expand-surface"
-              ?data-transport=${this.showControls && T}
+              ?data-transport=${this.showControls && S}
               aria-label=${a(this.hass, "viewer.expand_aria")}
               @click=${this.expand}></button>` : E ? v`
               <button
@@ -7357,7 +7357,7 @@ let w = class extends F {
                 @click=${this.mode === "live" ? this.startInlineLive : this.startRecording}
               ></button>
             ` : l}
-        ${B ? xe(
+        ${N ? xe(
       `${n}:${this.session}`,
       v`
                 ${oe ? v`
@@ -7406,7 +7406,7 @@ let w = class extends F {
                     `}
               `
     ) : l}
-        ${S ? xe(
+        ${T ? xe(
       `${g}:recording-video`,
       v`
               <video
@@ -7415,7 +7415,7 @@ let w = class extends F {
                 .defaultPlaybackRate=${1}
                 .playbackRate=${1}
                 .src=${b}
-                class=${Y({
+                class=${J({
         "video-fallback": !0,
         pending: this.mediaStatus === "pending"
       })}
@@ -7426,8 +7426,8 @@ let w = class extends F {
                 .controls=${this.showControls}
                 tabindex=${this.showControls ? "0" : "-1"}
                 @canplay=${this.handleRecordingCanPlay}
-                @loadedmetadata=${(H) => this.handleRecordingDimensions(H, r)}
-                @resize=${(H) => this.handleRecordingDimensions(H, r)}
+                @loadedmetadata=${(V) => this.handleRecordingDimensions(V, r)}
+                @resize=${(V) => this.handleRecordingDimensions(V, r)}
                 @error=${this.handleRecordingVideoError}
                 @play=${this.handleRecordingPlay}
                 @ratechange=${this.handleRecordingRateChange}
@@ -7437,7 +7437,7 @@ let w = class extends F {
               ></video>
             `
     ) : l}
-        ${this.renderStateLayer(o, S)}
+        ${this.renderStateLayer(o, T)}
         ${!this.inline && (e !== l || t !== l) ? v`<div class="video-status"
               ?data-native=${this.nativeViewer && this.mediaStatus === "ready"}>
               ${e}${t}
@@ -7449,7 +7449,7 @@ let w = class extends F {
   renderStateLayer(e, t) {
     if (this.config?.live_entity && this.ringing && (this.mode !== "live" || this.inline && !this.inlineStarted)) {
       const n = this.shouldShowDoorControl() || this.shouldShowTalkControl();
-      return _n(this.hass, n, () => this.selectMode("live"));
+      return yn(this.hass, n, () => this.selectMode("live"));
     }
     if (this.mediaStatus === "playback-blocked" && t && !this.showControls)
       return v`<div class="state-layer blocking-state"><button class="action-button primary"
@@ -7539,7 +7539,7 @@ let w = class extends F {
     return l;
   }
   renderAlternateModeButton() {
-    if (!X(this.config)) return l;
+    if (!Y(this.config)) return l;
     const e = this.mode === "live" ? "last_recording" : "live";
     return v`
       <button class="action-button" type="button" @click=${() => this.selectMode(e)}>
@@ -7563,7 +7563,7 @@ let w = class extends F {
     }
   }
   startMedia() {
-    if (this.config && q(this.config)) {
+    if (this.config && U(this.config)) {
       this.mediaStatus = "idle";
       return;
     }
@@ -7587,7 +7587,7 @@ let w = class extends F {
       this.mediaStatus = "error", this.statusAnnouncement = a(this.hass, "viewer.entity_unavailable");
       return;
     }
-    const e = this.mode === "last_recording" && this.hass && W(this.hass, this.activeEntityId());
+    const e = this.mode === "last_recording" && this.hass && B(this.hass, this.activeEntityId());
     if (!(e && this.prepareNewestRingMqttRecording())) {
       if (this.mode === "last_recording" && e && (!ge(this.activeEntity()) || this.recordingVideoFailed)) {
         if (this.recordingRefreshAttempted) {
@@ -7622,9 +7622,9 @@ let w = class extends F {
     this.cancelRecordingPreparation(!0), this.newestRecordingMarker = void 0, this.cancelTalkPress(), this.retryCount = 0, this.liveDisconnected = !1, this.recordingMuted = this.mode === "last_recording" && !!this.config && (this.inline ? this.config.dashboard_recording_muted : this.config.recording_muted), this.liveHasAudio = void 0, this.recordingVideoFailed = !1, this.recordingPlaybackRetriedSource = void 0, this.talkbackReady = !1, this.talkbackRequesting = !1, this.talkbackTalking = !1;
   }
   prepareNewestRingMqttRecording() {
-    if (!this.open || this.suspended || !this.hass || !this.config || this.mode !== "last_recording" || !this.recordingStarted || this.inline && !this.inlineStarted || this.config.recording_selection !== "newest" || !W(this.hass, this.activeEntityId()) || this.recordingPreparationActive)
+    if (!this.open || this.suspended || !this.hass || !this.config || this.mode !== "last_recording" || !this.recordingStarted || this.inline && !this.inlineStarted || this.config.recording_selection !== "newest" || !B(this.hass, this.activeEntityId()) || this.recordingPreparationActive)
       return !1;
-    const e = this.activeEntity(), t = Br(
+    const e = this.activeEntity(), t = Nr(
       this.hass,
       this.config.last_activity_entity,
       e
@@ -7651,7 +7651,7 @@ let w = class extends F {
     this.applyAutoAspectRatio(e.detail.aspectRatio, r);
   }
   applyAutoAspectRatio(e, t) {
-    this.config?.aspect_ratio !== "auto" || e === void 0 || !this.inline && this.autoAspectRatioSource === "held" || t === "poster" && this.autoAspectRatioSource !== void 0 && this.autoAspectRatioSource !== "poster" || (this.autoAspectRatioSource = t, !Be(this.autoAspectRatio, e) && (this.autoAspectRatio = e, this.inline && this.dispatchEvent(ti(e))));
+    this.config?.aspect_ratio !== "auto" || e === void 0 || !this.inline && this.autoAspectRatioSource === "held" || t === "poster" && this.autoAspectRatioSource !== void 0 && this.autoAspectRatioSource !== "poster" || (this.autoAspectRatioSource = t, !Ne(this.autoAspectRatio, e) && (this.autoAspectRatio = e, this.inline && this.dispatchEvent(ti(e))));
   }
   resetAutoAspectRatio(e) {
     this.autoAspectRatio = e, this.autoAspectRatioSource = e === void 0 ? void 0 : "held";
@@ -7718,7 +7718,7 @@ let w = class extends F {
         requireNewEvent: i,
         timer: o,
         resolve: r,
-        url: Q(s),
+        url: G(s),
         event: ie(s)
       };
     });
@@ -7727,7 +7727,7 @@ let w = class extends F {
     const e = this.pendingRecordingUpdate;
     if (!e || !this.hass) return;
     const t = this.hass.states[e.entityId], i = Ce(t);
-    t?.state.trim() === e.option && i !== void 0 && i !== e.baseline && Q(t) !== e.url && (!e.event || !e.requireNewEvent || ie(t) && ie(t) !== e.event) && ge(t) && this.finishPendingRecordingUpdate("updated");
+    t?.state.trim() === e.option && i !== void 0 && i !== e.baseline && G(t) !== e.url && (!e.event || !e.requireNewEvent || ie(t) && ie(t) !== e.event) && ge(t) && this.finishPendingRecordingUpdate("updated");
   }
   finishPendingRecordingUpdate(e) {
     const t = this.pendingRecordingUpdate;
@@ -7812,8 +7812,8 @@ let w = class extends F {
     return this.hass?.states[this.activeEntityId()];
   }
   dialogTitle() {
-    return this.config?.name?.trim() ? this.config.name.trim() : G(
-      this.hass?.states[U(this.config)],
+    return this.config?.name?.trim() ? this.config.name.trim() : K(
+      this.hass?.states[O(this.config)],
       a(this.hass, "common.camera")
     );
   }
@@ -7872,28 +7872,28 @@ let w = class extends F {
     }, t);
   }
   syncUrl() {
-    if (this.inline || this.minimized || !this.open || !this.config || !this.returnUrl || q(this.config)) return;
-    const e = Io(this.returnUrl, {
+    if (this.inline || this.minimized || !this.open || !this.config || !this.returnUrl || U(this.config)) return;
+    const e = $o(this.returnUrl, {
       liveEntity: this.config.live_entity,
       recordingEntity: this.config.recording_entity,
       mode: this.mode,
       ringingUntil: this.ringingUntil
     });
-    Je(e, e);
+    Ze(e, e);
   }
   finishClose(e = !0, t = !0) {
     if (!this.open) return;
     const i = this.inline;
     this.clearLiveConfirmation(), this.minimized && (t = !1), this.open = !1, this.setMinimized(!1), this.pip.reset(), this.clearAutomaticLiveRecovery();
     const n = this.opener, r = this.returnUrl, o = this.config;
-    this.renderRoot.querySelector("ring-view-ring-webrtc-player")?.stopTalking(), this.lifecycle.dispose(), this.releaseInlineLive(), this.session = this.lifecycle.current(), this.mediaStatus = "idle", Do(this), this.suspended = !1, this.resetMediaAttempt(), this.automaticLiveRetry = !0, this.recordingStarted = !0, this.statusAnnouncement = "", this.resetVisitorActions(), this.resetSnapshotAction(), this.setRingingUntil(), this.lastDoorbellEntity = void 0, this.detachGlobalListeners(), t && document.fullscreenElement && document.exitFullscreen().catch(() => {
-    }), t && r && o && De(Ve(), o) && Je(r, null), i || this.dispatchEvent(
+    this.renderRoot.querySelector("ring-view-ring-webrtc-player")?.stopTalking(), this.lifecycle.dispose(), this.releaseInlineLive(), this.session = this.lifecycle.current(), this.mediaStatus = "idle", Io(this), this.suspended = !1, this.resetMediaAttempt(), this.automaticLiveRetry = !0, this.recordingStarted = !0, this.statusAnnouncement = "", this.resetVisitorActions(), this.resetSnapshotAction(), this.setRingingUntil(), this.lastDoorbellEntity = void 0, this.detachGlobalListeners(), t && document.fullscreenElement && document.exitFullscreen().catch(() => {
+    }), t && r && o && Ie(De(), o) && Ze(r, null), i || this.dispatchEvent(
       new CustomEvent("viewer-closed", { bubbles: !0, composed: !0 })
     ), t && this.notifyDialogClosed(), this.config = void 0, this.returnUrl = void 0, this.inlineStarted = !0, e && n?.isConnected && n.focus(), this.opener = void 0;
   }
   notifyDialogClosed() {
     this.dispatchEvent(new CustomEvent("dialog-closed", {
-      detail: { dialog: He },
+      detail: { dialog: Ve },
       bubbles: !0,
       composed: !0
     }));
@@ -7904,157 +7904,157 @@ let w = class extends F {
   claimInlineLive(e = !1) {
     const t = this.config?.live_entity;
     if (!this.inline || !t) return !0;
-    const i = Ge.get(t);
+    const i = Ke.get(t);
     if (i && i !== this) {
       if (!e) return !1;
       i.pauseForInlineTakeover();
     }
-    return Ge.set(t, this), !0;
+    return Ke.set(t, this), !0;
   }
   releaseInlineLive() {
     const e = this.config?.live_entity;
-    e && Ge.get(e) === this && Ge.delete(e);
+    e && Ke.get(e) === this && Ke.delete(e);
   }
   pauseForInlineTakeover() {
     !this.inline || !this.open || this.mode !== "live" || (this.resetVisitorActions(), this.clearAutomaticLiveRecovery(), this.lifecycle.dispose(), this.releaseInlineLive(), this.session = this.lifecycle.current(), this.automaticLiveRetry = !1, this.mediaStatus = "awaiting-resume", this.statusAnnouncement = a(this.hass, "viewer.resume_live"));
   }
 };
 w.styles = mn;
-_([
-  y({ attribute: !1 })
+y([
+  _({ attribute: !1 })
 ], w.prototype, "hass", 2);
-_([
-  y({ attribute: !1 })
+y([
+  _({ attribute: !1 })
 ], w.prototype, "config", 2);
-_([
-  y({ type: Boolean, reflect: !0 })
+y([
+  _({ type: Boolean, reflect: !0 })
 ], w.prototype, "open", 2);
-_([
-  y({ type: Boolean, reflect: !0 })
+y([
+  _({ type: Boolean, reflect: !0 })
 ], w.prototype, "inline", 2);
-_([
-  y({ attribute: !1 })
+y([
+  _({ attribute: !1 })
 ], w.prototype, "dashboardPoster", 2);
-_([
-  y({ type: Boolean, reflect: !0 })
+y([
+  _({ type: Boolean, reflect: !0 })
 ], w.prototype, "minimized", 2);
-_([
+y([
   m()
 ], w.prototype, "ringing", 2);
-_([
+y([
   m()
 ], w.prototype, "loadedPoster", 2);
-_([
+y([
   m()
 ], w.prototype, "mode", 2);
-_([
+y([
   m()
 ], w.prototype, "nativeViewer", 2);
-_([
+y([
   m()
 ], w.prototype, "nativeControlsHidden", 2);
-_([
+y([
   m()
 ], w.prototype, "visitorHovered", 2);
-_([
+y([
   m()
 ], w.prototype, "waitingForCamera", 2);
-_([
+y([
   m()
 ], w.prototype, "nativeRestarting", 2);
-_([
+y([
   m()
 ], w.prototype, "liveDisconnected", 2);
-_([
+y([
   m()
 ], w.prototype, "mediaStatus", 2);
-_([
+y([
   m()
 ], w.prototype, "session", 2);
-_([
+y([
   m()
 ], w.prototype, "suspended", 2);
-_([
+y([
   m()
 ], w.prototype, "recordingMuted", 2);
-_([
+y([
   m()
 ], w.prototype, "recordingStarted", 2);
-_([
+y([
   m()
 ], w.prototype, "liveMuted", 2);
-_([
+y([
   m()
 ], w.prototype, "liveHasAudio", 2);
-_([
+y([
   m()
 ], w.prototype, "recordingVideoFailed", 2);
-_([
+y([
   m()
 ], w.prototype, "recordingPreparationActive", 2);
-_([
+y([
   m()
 ], w.prototype, "recordingFailureDetail", 2);
-_([
+y([
   m()
 ], w.prototype, "retryCount", 2);
-_([
+y([
   m()
 ], w.prototype, "statusAnnouncement", 2);
-_([
+y([
   m()
 ], w.prototype, "activeTalkback", 2);
-_([
+y([
   m()
 ], w.prototype, "talkbackReason", 2);
-_([
+y([
   m()
 ], w.prototype, "talkbackReady", 2);
-_([
+y([
   m()
 ], w.prototype, "talkbackRequesting", 2);
-_([
+y([
   m()
 ], w.prototype, "talkbackTalking", 2);
-_([
+y([
   m()
 ], w.prototype, "doorActionStatus", 2);
-_([
+y([
   m()
 ], w.prototype, "snapshotActionStatus", 2);
-_([
+y([
   m()
 ], w.prototype, "snapshotFeedbackMessage", 2);
-_([
+y([
   m()
 ], w.prototype, "feedbackBySource", 2);
-_([
+y([
   m()
 ], w.prototype, "inlineStarted", 2);
-_([
+y([
   m()
 ], w.prototype, "autoAspectRatio", 2);
-_([
+y([
   m()
 ], w.prototype, "menuOpen", 2);
-_([
+y([
   m()
 ], w.prototype, "download", 2);
-w = _([
-  ve(He)
+w = y([
+  ve(Ve)
 ], w);
-const Ge = /* @__PURE__ */ new Map(), fs = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const Ke = /* @__PURE__ */ new Map(), fs = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   get RingViewDialog() {
     return w;
   }
 }, Symbol.toStringTag, { value: "Module" }));
-var bs = Object.defineProperty, ws = Object.getOwnPropertyDescriptor, D = (e, t, i, n) => {
+var bs = Object.defineProperty, ws = Object.getOwnPropertyDescriptor, I = (e, t, i, n) => {
   for (var r = n > 1 ? void 0 : n ? ws(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (r = (n ? s(t, i, r) : s(r)) || r);
   return n && r && bs(t, i, r), r;
 };
-const ys = 1e4, _s = 640, ks = 16 / 9, qi = 16, Ni = /* @__PURE__ */ new WeakMap();
+const _s = 1e4, ys = 640, ks = 16 / 9, Ui = 16, qi = /* @__PURE__ */ new WeakMap();
 let M = class extends F {
   constructor() {
     super(...arguments), this.preview = !1, this.intrinsicGridHeight = !1, this.previewFailed = !1, this.editorExpanded = !1, this.ringAlertVisible = !1, this.previewIntersecting = !1, this.previewVisible = !1, this.previewRequestId = 0, this.lastRingAlertAt = 0, this.previewMarkersInitialized = !1, this.inlinePausedForViewer = !1, this.selectEditorMode = (e) => {
@@ -8080,7 +8080,7 @@ let M = class extends F {
       if (e && e.returnPicture() !== "live") return;
       this.updateRingAlert();
       const t = this.renderRoot.querySelector(".preview") ?? void 0;
-      $e(t ?? this, {
+      Xe(t ?? this, {
         config: this.config,
         mode: (e || this.ringAlertVisible) && this.config?.live_entity ? "live" : fe(this.config),
         opener: t,
@@ -8090,7 +8090,7 @@ let M = class extends F {
       if (!this.config) return;
       e.stopPropagation();
       const t = e.currentTarget;
-      t.stopInline(), this.inlinePausedForViewer = !0, $e(t, {
+      t.stopInline(), this.inlinePausedForViewer = !0, Xe(t, {
         config: this.config,
         mode: e.detail.mode,
         opener: t,
@@ -8106,7 +8106,7 @@ let M = class extends F {
       !(e.currentTarget instanceof HTMLImageElement) || e.currentTarget.dataset.entityId !== this.previewEntityId() || this.applyAutoAspectRatio(pe(e.currentTarget));
     }, this.handleInlineAspectRatio = (e) => {
       const { aspectRatio: t } = e.detail;
-      this.config?.aspect_ratio !== "auto" || e.currentTarget !== this.renderRoot.querySelector("ring-view-dialog[inline]") || t === void 0 || Be(this.inlineAspectRatio, t) || (this.inlineAspectRatio = t);
+      this.config?.aspect_ratio !== "auto" || e.currentTarget !== this.renderRoot.querySelector("ring-view-dialog[inline]") || t === void 0 || Ne(this.inlineAspectRatio, t) || (this.inlineAspectRatio = t);
     }, this.handleDocumentVisibility = () => {
       this.updatePreviewVisibility();
     };
@@ -8115,11 +8115,11 @@ let M = class extends F {
     return await Promise.resolve().then(() => Rs), document.createElement("ring-view-editor");
   }
   static getStubConfig(e) {
-    const t = e ? Object.keys(e.states).filter((s) => We(e, s)) : [], i = t.filter((s) => !k(e.states[s])), n = i.length ? i : t, r = n.filter((s) => s.startsWith("camera.") && Se(e.states[s])), o = r.find((s) => e?.entities?.[s]?.platform === "ring") ?? n.find((s) => s.startsWith("select.")) ?? r[0] ?? n[0] ?? "camera.live_view";
-    return { type: Jt, entity: o, grid_options: { rows: "auto" } };
+    const t = e ? Object.keys(e.states).filter((s) => Be(e, s)) : [], i = t.filter((s) => !k(e.states[s])), n = i.length ? i : t, r = n.filter((s) => s.startsWith("camera.") && Te(e.states[s])), o = r.find((s) => e?.entities?.[s]?.platform === "ring") ?? n.find((s) => s.startsWith("select.")) ?? r[0] ?? n[0] ?? "camera.live_view";
+    return { type: Zt, entity: o, grid_options: { rows: "auto" } };
   }
   setConfig(e) {
-    const t = $(e, this.hass, this.config);
+    const t = X(e, this.hass, this.config);
     this.input = e, this.applyConfig(t);
   }
   applyConfig(e) {
@@ -8141,7 +8141,7 @@ let M = class extends F {
     ), i.min_rows = Math.max(3, e?.min_rows ?? 3), e?.max_rows !== void 0 && (i.max_rows = Math.max(3, e.max_rows)), i);
   }
   connectedCallback() {
-    super.connectedCallback(), this.dataset.ringViewVersion = lr, document.addEventListener("viewer-closed", this.handleViewerClosed), document.addEventListener("ring-view-picture-changed", this.refreshPicture), this.refreshPicture(), this.inlinePausedForViewer && this.config && !this.pictureViewer && !De(Ve(), this.config) && (this.inlinePausedForViewer = !1), this.updateRingAlert(), this.updateComplete.then(() => {
+    super.connectedCallback(), this.dataset.ringViewVersion = lr, document.addEventListener("viewer-closed", this.handleViewerClosed), document.addEventListener("ring-view-picture-changed", this.refreshPicture), this.refreshPicture(), this.inlinePausedForViewer && this.config && !this.pictureViewer && !Ie(De(), this.config) && (this.inlinePausedForViewer = !1), this.updateRingAlert(), this.updateComplete.then(() => {
       !this.isConnected || this.isInCardPicker() || (this.setupPreviewLifecycle(), this.initializeInlineViewer());
     });
   }
@@ -8155,26 +8155,26 @@ let M = class extends F {
     const t = e.get("hass");
     if (!t || this.input && "entity" in this.input && Ri(t, this.hass, this.input)) return !0;
     if (this.config.preview_source === "newest" && (this.config.last_activity_entity || this.config.activityDisabled)) {
-      const i = qe(this.hass, this.config.recording_entity);
-      if (qe(t, this.config.recording_entity) !== i || i && t.states[i] !== this.hass.states[i])
+      const i = Ue(this.hass, this.config.recording_entity);
+      if (Ue(t, this.config.recording_entity) !== i || i && t.states[i] !== this.hass.states[i])
         return !0;
     }
-    return t.language !== this.hass.language || t.locale?.language !== this.hass.locale?.language || t.states[this.config.recording_entity] !== this.hass.states[this.config.recording_entity] || t.states[this.config.live_entity] !== this.hass.states[this.config.live_entity] || this.config.snapshot_entity !== void 0 && t.states[this.config.snapshot_entity] !== this.hass.states[this.config.snapshot_entity] || t.entities !== this.hass.entities || le(t, Xe(t, this.config) ?? "") !== le(this.hass, Xe(this.hass, this.config) ?? "") || this.config.doorbell_entity !== void 0 && t.states[this.config.doorbell_entity] !== this.hass.states[this.config.doorbell_entity] || this.config.door_entity !== void 0 && t.states[this.config.door_entity] !== this.hass.states[this.config.door_entity] || this.config.door_contact_entity !== void 0 && t.states[this.config.door_contact_entity] !== this.hass.states[this.config.door_contact_entity];
+    return t.language !== this.hass.language || t.locale?.language !== this.hass.locale?.language || t.states[this.config.recording_entity] !== this.hass.states[this.config.recording_entity] || t.states[this.config.live_entity] !== this.hass.states[this.config.live_entity] || this.config.snapshot_entity !== void 0 && t.states[this.config.snapshot_entity] !== this.hass.states[this.config.snapshot_entity] || t.entities !== this.hass.entities || le(t, Ye(t, this.config) ?? "") !== le(this.hass, Ye(this.hass, this.config) ?? "") || this.config.doorbell_entity !== void 0 && t.states[this.config.doorbell_entity] !== this.hass.states[this.config.doorbell_entity] || this.config.door_entity !== void 0 && t.states[this.config.door_entity] !== this.hass.states[this.config.door_entity] || this.config.door_contact_entity !== void 0 && t.states[this.config.door_contact_entity] !== this.hass.states[this.config.door_contact_entity];
   }
   willUpdate(e) {
     if (!this.hass || !this.config) return;
     if (this.input && "entity" in this.input && e.has("hass")) {
       const p = e.get("hass");
       if (!p || Ri(p, this.hass, this.input)) {
-        const h = $(this.input, this.hass, this.config);
+        const h = X(this.input, this.hass, this.config);
         JSON.stringify(this.config) !== JSON.stringify(h) && this.applyConfig(h);
       }
     }
     if (this.observePreviewMedia(), e.has("preview") && !this.preview && this.resetEditorPreview(), !this.preview && e.has("hass") && this.detectDoorbellEvent(e.get("hass")), this.isInCardPicker()) return;
-    const t = this.editorDialog(), i = t ? Ni.get(t) : void 0, n = i && U(i.config) === U(this.config) && i.config.recording_entity === this.config.recording_entity && i.config.live_entity === this.config.live_entity;
+    const t = this.editorDialog(), i = t ? qi.get(t) : void 0, n = i && O(i.config) === O(this.config) && i.config.recording_entity === this.config.recording_entity && i.config.live_entity === this.config.live_entity;
     t && i?.config !== this.config && (n ? this.restoreEditorPreview(i, this.config) : (this.resetEditorPreview(), this.previewLiveActions(!1)));
-    const r = this.previewEntityId(), o = t ? yt : et(this.hass, this.hass.states[r], r), s = r !== this.activePreviewEntityId, c = o !== this.lastFallbackPoster, d = !s && zo(this.lastFallbackPoster, o);
-    (s || c) && (this.activePreviewEntityId = r, this.lastFallbackPoster = o, this.lastPoster = o, this.lastPreviewSize = void 0, this.previewRequestId += 1, this.previewFailed = !1, d || (this.autoAspectRatio = n ? i.ratio : void 0)), t && Ni.set(t, {
+    const r = this.previewEntityId(), o = t ? _t : et(this.hass, this.hass.states[r], r), s = r !== this.activePreviewEntityId, c = o !== this.lastFallbackPoster, d = !s && zo(this.lastFallbackPoster, o);
+    (s || c) && (this.activePreviewEntityId = r, this.lastFallbackPoster = o, this.lastPoster = o, this.lastPreviewSize = void 0, this.previewRequestId += 1, this.previewFailed = !1, d || (this.autoAspectRatio = n ? i.ratio : void 0)), t && qi.set(t, {
       config: this.config,
       mode: this.editorMode,
       ringUntil: this.simulatedRingUntil,
@@ -8187,12 +8187,12 @@ let M = class extends F {
   }
   render() {
     if (!this.hass || !this.config) return l;
-    if (q(this.config) && !this.config.snapshot_entity)
+    if (U(this.config) && !this.config.snapshot_entity)
       return v`<ha-card><ha-alert alert-type="warning" role="status">
         ${a(this.hass, "config.no_sources")}
       </ha-alert></ha-card>`;
-    const e = this.previewEntityId(), t = this.hass.states[e], i = this.config.name || G(
-      this.hass.states[U(this.config)],
+    const e = this.previewEntityId(), t = this.hass.states[e], i = this.config.name || K(
+      this.hass.states[O(this.config)],
       a(this.hass, "common.camera")
     ), n = !!this.editorDialog() && !this.isInCardPicker(), r = this.preview ? this.editorMode ?? fe(this.config) : this.ringAlertVisible && this.config.live_entity ? "live" : fe(this.config), o = this.isInCardPicker(), s = o || this.preview, c = ae(this.config), d = !o && !n && !!e && k(t), p = c && !o ? this.inlineAspectRatio ?? (s ? this.autoAspectRatio : void 0) : this.autoAspectRatio, h = {
       "--ring-view-aspect-ratio": ln(
@@ -8223,10 +8223,10 @@ let M = class extends F {
           </div>
         </ha-card>
       `;
-    const x = !s, R = this.preview && (n || c) && r === "live" ? void 0 : Xe(this.hass, this.config), T = R ? le(this.hass, R) : void 0, S = T === void 0 ? void 0 : rn(this.hass, T, Date.now(), !!(R && Zt(this.hass, R))), B = x && q(this.config) ? a(this.hass, "card.open_named_image", { name: i }) : x ? a(this.hass, "card.open_viewer", {
+    const x = !s, R = this.preview && (n || c) && r === "live" ? void 0 : Ye(this.hass, this.config), S = R ? le(this.hass, R) : void 0, T = S === void 0 ? void 0 : rn(this.hass, S, Date.now(), !!(R && Qt(this.hass, R))), N = x && U(this.config) ? a(this.hass, "card.open_named_image", { name: i }) : x ? a(this.hass, "card.open_viewer", {
       name: i,
       mode: pn(r, this.hass)
-    }) : a(this.hass, "card.preview_alt", { name: i }), oe = S ? `${B}. ${S.accessible}.` : B;
+    }) : a(this.hass, "card.preview_alt", { name: i }), oe = T ? `${N}. ${T.accessible}.` : N;
     return v`
       <ha-card class=${s ? "safe-preview" : l}>
         <div
@@ -8237,7 +8237,7 @@ let M = class extends F {
           aria-label=${u ? g : oe}
           title=${u ? g : x ? a(
       this.hass,
-      q(this.config) ? "card.open_image" : r === "live" ? "card.open_live" : "card.open_recording"
+      U(this.config) ? "card.open_image" : r === "live" ? "card.open_live" : "card.open_recording"
     ) : l}
           @click=${x ? this.openViewer : void 0}
           @keydown=${x ? this.handleKeyDown : void 0}
@@ -8245,7 +8245,7 @@ let M = class extends F {
           ${(e || s) && !d && !this.previewFailed ? v`
                 <img
                   data-entity-id=${e}
-                  src=${o || n ? yt : this.lastPoster ?? ""}
+                  src=${o || n ? _t : this.lastPoster ?? ""}
                   alt=${a(this.hass, "card.preview_alt", { name: i })}
                   @load=${this.handlePreviewLoad}
                   @error=${this.handlePreviewError}
@@ -8256,15 +8256,15 @@ let M = class extends F {
           ${n || this.preview && !o && this.config.dashboard_controls ? v`<ring-view-preview-controls ?inline=${!this.editorExpanded}
                 ?inert=${!n} aria-hidden=${n ? l : "true"}
                 .hass=${this.hass} .config=${this.config} .mode=${r}
-                .cameraName=${i} .poster=${n ? yt : void 0}
+                .cameraName=${i} .poster=${n ? _t : void 0}
                 .expanded=${this.editorExpanded} .ringingUntil=${this.simulatedRingUntil}
                 .select=${n ? this.selectEditorMode : void 0}
                 .toggleViewer=${n ? this.toggleEditorViewer : void 0}
-                .activityId=${S ? R : void 0}
-              ></ring-view-preview-controls>` : this.config.show_name || S ? v`
+                .activityId=${T ? R : void 0}
+              ></ring-view-preview-controls>` : this.config.show_name || T ? v`
                 <div class="header-copy"><div class="camera-identity">
                   ${this.config.show_name ? v`<div class="name">${i}</div>` : l}
-                  ${S ? v`
+                  ${T ? v`
                         <ring-view-activity-time dashboard
                           aria-hidden="true"
                           .hass=${this.hass}
@@ -8277,7 +8277,7 @@ let M = class extends F {
           ${u ? v`<span class="picture-badge">${b}</span>` : l}
           ${!s && this.ringAlertVisible ? v`<div class="ring-alert" role="status">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d=${Bi}></path>
+                  <path d=${Ni}></path>
                 </svg>
                 <span>${a(this.hass, "ring.alert")}</span>
               </div>` : l}
@@ -8298,7 +8298,7 @@ let M = class extends F {
   // Local to the HA card editor. Do not write to the real viewer's storage,
   // navigation history, doorbell state or Home Assistant.
   previewLiveActions(e, t) {
-    const i = Vt(this.hass, this.config, e), n = t && Vt(this.hass, t, e);
+    const i = Dt(this.hass, this.config, e), n = t && Dt(this.hass, t, e);
     (i.talk && !n?.talk || i.snapshot && !n?.snapshot || i.liveDoor && !n?.liveDoor || t && t.show_action_button_labels !== this.config.show_action_button_labels && (i.talk || i.liveDoor)) && (this.editorMode = "live");
   }
   restoreEditorPreview(e, t) {
@@ -8315,7 +8315,7 @@ let M = class extends F {
   }
   previewEntityId() {
     const e = this.config, t = this.preview ? this.editorMode ?? (e.dashboard_autoplay ? fe(e) : void 0) : void 0;
-    return Jr(
+    return Zr(
       this.hass,
       t ? { ...e, preview_source: "default" } : e,
       t ?? fe(e),
@@ -8324,8 +8324,8 @@ let M = class extends F {
     );
   }
   observePreviewMedia() {
-    this.recordingTime = Xr(this.hass, this.config, this.recordingTime);
-    const e = this.hass?.states[this.config.recording_entity], t = k(e) ? void 0 : Zr(e), i = at(
+    this.recordingTime = Yr(this.hass, this.config, this.recordingTime);
+    const e = this.hass?.states[this.config.recording_entity], t = k(e) ? void 0 : Qr(e), i = at(
       this.config.snapshot_entity ? this.hass?.states[this.config.snapshot_entity] : void 0
     );
     if (!this.previewMarkersInitialized) {
@@ -8353,13 +8353,13 @@ let M = class extends F {
   }
   scheduleViewerRestore() {
     if (this.preview || this.restoreViewerTimer !== void 0 || !this.config || je(this.config)) return;
-    const e = Ve();
-    De(e, this.config) && (this.restoreViewerTimer = window.setTimeout(() => {
+    const e = De();
+    Ie(e, this.config) && (this.restoreViewerTimer = window.setTimeout(() => {
       if (this.restoreViewerTimer = void 0, this.preview || !this.isConnected || !this.hass || !this.config) return;
-      const t = Ve();
-      if (!De(t, this.config)) return;
+      const t = De();
+      if (!Ie(t, this.config)) return;
       const i = this.renderRoot.querySelector(".preview") ?? void 0;
-      ae(this.config) && (this.renderRoot.querySelector("ring-view-dialog[inline]")?.stopInline(), this.inlinePausedForViewer = !0), $e(i ?? this, {
+      ae(this.config) && (this.renderRoot.querySelector("ring-view-dialog[inline]")?.stopInline(), this.inlinePausedForViewer = !0), Xe(i ?? this, {
         config: this.config,
         mode: t.mode,
         opener: i,
@@ -8387,7 +8387,7 @@ let M = class extends F {
     e?.complete && this.applyAutoAspectRatio(pe(e));
   }
   applyAutoAspectRatio(e) {
-    this.config?.aspect_ratio !== "auto" || Be(this.autoAspectRatio, e) || (this.autoAspectRatio = e);
+    this.config?.aspect_ratio !== "auto" || Ne(this.autoAspectRatio, e) || (this.autoAspectRatio = e);
   }
   setupPreviewLifecycle() {
     if (this.isInCardPicker() || this.editorDialog() || this.previewIntersectionObserver || this.previewResizeObserver) return;
@@ -8417,7 +8417,7 @@ let M = class extends F {
       if (e) {
         this.refreshPreview(!0), this.previewRefreshTimer = window.setInterval(() => {
           this.refreshPreview(!0);
-        }, ys);
+        }, _s);
         return;
       }
       this.stopPreviewRefreshTimer(), this.previewRequestId += 1;
@@ -8430,15 +8430,15 @@ let M = class extends F {
     if (this.isInCardPicker() || this.editorDialog() || !this.previewVisible || !this.hass || !this.config) return;
     const t = this.renderRoot.querySelector(".preview");
     if (!t) return;
-    const i = Math.max(1, window.devicePixelRatio || 1), n = t.clientWidth || t.getBoundingClientRect().width, r = n > 0 ? n : _s, o = t.clientHeight || t.getBoundingClientRect().height, s = It(this.config.aspect_ratio) ?? ks, c = o > 0 ? o : r / s, d = Math.ceil(r * i), p = Math.ceil(c * i);
-    if (!e && this.lastPreviewSize && Math.abs(d - this.lastPreviewSize.width) < qi && Math.abs(p - this.lastPreviewSize.height) < qi)
+    const i = Math.max(1, window.devicePixelRatio || 1), n = t.clientWidth || t.getBoundingClientRect().width, r = n > 0 ? n : ys, o = t.clientHeight || t.getBoundingClientRect().height, s = $t(this.config.aspect_ratio) ?? ks, c = o > 0 ? o : r / s, d = Math.ceil(r * i), p = Math.ceil(c * i);
+    if (!e && this.lastPreviewSize && Math.abs(d - this.lastPreviewSize.width) < Ui && Math.abs(p - this.lastPreviewSize.height) < Ui)
       return;
     this.lastPreviewSize = { width: d, height: p };
     const h = this.previewEntityId();
     if (!h.startsWith("camera.")) return;
     const u = this.hass, g = ++this.previewRequestId;
     try {
-      const b = this.config.aspect_ratio === "auto" ? await No(u, h, d) : await qo(u, h, d, p);
+      const b = this.config.aspect_ratio === "auto" ? await qo(u, h, d) : await Uo(u, h, d, p);
       if (g !== this.previewRequestId || !this.isConnected || !this.previewVisible || this.previewEntityId() !== h)
         return;
       this.lastPoster = b, this.previewFailed = !1;
@@ -8465,54 +8465,54 @@ let M = class extends F {
     }
   }
 };
-M.styles = So;
-D([
-  y({ attribute: !1 })
+M.styles = To;
+I([
+  _({ attribute: !1 })
 ], M.prototype, "hass", 2);
-D([
-  y({ reflect: !0 })
+I([
+  _({ reflect: !0 })
 ], M.prototype, "layout", 2);
-D([
-  y({ type: Boolean })
+I([
+  _({ type: Boolean })
 ], M.prototype, "preview", 2);
-D([
-  y({
+I([
+  _({
     type: Boolean,
     reflect: !0,
     attribute: "intrinsic-grid-height"
   })
 ], M.prototype, "intrinsicGridHeight", 2);
-D([
+I([
   m()
 ], M.prototype, "config", 2);
-D([
+I([
   m()
 ], M.prototype, "previewFailed", 2);
-D([
+I([
   m()
 ], M.prototype, "editorMode", 2);
-D([
+I([
   m()
 ], M.prototype, "editorExpanded", 2);
-D([
+I([
   m()
 ], M.prototype, "simulatedRingUntil", 2);
-D([
+I([
   m()
 ], M.prototype, "lastPoster", 2);
-D([
+I([
   m()
 ], M.prototype, "autoAspectRatio", 2);
-D([
+I([
   m()
 ], M.prototype, "inlineAspectRatio", 2);
-D([
+I([
   m()
 ], M.prototype, "ringAlertVisible", 2);
-D([
+I([
   m()
 ], M.prototype, "pictureViewer", 2);
-M = D([
+M = I([
   ve(Lt)
 ], M);
 window.customCards = window.customCards || [];
@@ -8521,7 +8521,7 @@ window.customCards.some((e) => e.type === Lt) || window.customCards.push({
   name: so,
   description: a(void 0, "card.description"),
   preview: !0,
-  getEntitySuggestion: (e, t) => We(e, t) ? { config: { type: Jt, entity: t } } : null
+  getEntitySuggestion: (e, t) => Be(e, t) ? { config: { type: Zt, entity: t } } : null
 });
 var xs = Object.defineProperty, As = Object.getOwnPropertyDescriptor, Re = (e, t, i, n) => {
   for (var r = n > 1 ? void 0 : n ? As(t, i) : t, o = e.length - 1, s; o >= 0; o--)
@@ -8532,36 +8532,36 @@ function it(e, t) {
   const i = e.states[t];
   return !(t.startsWith("event.") && i?.state === "unknown") && k(i);
 }
-function Ts(e, t, i, n) {
-  const r = !!t.live_entity, o = !!t.recording_entity, s = X(t), c = q(t), d = W(e, t.recording_entity), p = !!t.snapshot_entity, h = (C) => ({ name: C, type: "constant" }), u = (C, mt, ft = !1) => ({
+function Ss(e, t, i, n) {
+  const r = !!t.live_entity, o = !!t.recording_entity, s = Y(t), c = U(t), d = B(e, t.recording_entity), p = !!t.snapshot_entity, h = (C) => ({ name: C, type: "constant" }), u = (C, mt, ft = !1) => ({
     name: C,
     required: ft,
     selector: { select: { mode: "dropdown", options: Object.entries(mt).map(
       ([Rn, En]) => ({ value: Rn, label: a(e, En) })
     ) } }
-  }), g = (C) => ({ name: C, selector: { boolean: {} } }), b = (C, mt, ft) => ({ name: C, iconPath: mt, type: "expandable", flatten: !0, schema: ft }), x = { last_recording: "common.last_recording", live: "common.live" }, R = !t.dashboard_autoplay, T = [
+  }), g = (C) => ({ name: C, selector: { boolean: {} } }), b = (C, mt, ft) => ({ name: C, iconPath: mt, type: "expandable", flatten: !0, schema: ft }), x = { last_recording: "common.last_recording", live: "common.live" }, R = !t.dashboard_autoplay, S = [
     g("dashboard_controls"),
     ...s ? [u("opening_view", { ...x, last_used: "editor.last_used" }, !0)] : [],
     g("dashboard_autoplay")
   ];
-  (R || t.dashboard_controls) && T.push(u("dashboard_tap_action", {
+  (R || t.dashboard_controls) && S.push(u("dashboard_tap_action", {
     fullscreen: "editor.tap_fullscreen",
     play: R ? "editor.tap_play" : "editor.tap_player"
-  }, !0)), R && (s || p) && (!d || r && p) && T.push(u("preview_source", {
+  }, !0)), R && (s || p) && (!d || r && p) && S.push(u("preview_source", {
     ...o && !d ? { last_recording: "editor.preview_recording" } : {},
     ...r ? { live: "editor.preview_live" } : {},
     ...s ? { default: "editor.preview_default" } : {},
     ...p ? { snapshot: "editor.preview_snapshot" } : {},
     ...o && p && !d ? { newest: "editor.preview_newest" } : {}
   }, !0));
-  const S = [
+  const T = [
     { name: "live_entity", selector: { entity: { domain: "camera" } } },
     { name: "recording_entity", selector: { entity: { filter: [{ domain: "camera" }, { domain: "select" }] } } }
   ];
-  d && S.push(u("recording_selection", {
+  d && T.push(u("recording_selection", {
     newest: "editor.recording_selection_newest",
     selected: "editor.recording_selection_selected"
-  }, !0)), S.push(
+  }, !0)), T.push(
     { name: "snapshot_entity", required: !t.entity && R && ["snapshot", "newest"].includes(t.preview_source), selector: { entity: { domain: "camera" } } },
     { name: "last_activity_entity", selector: { entity: { filter: [
       { domain: "sensor" },
@@ -8574,11 +8574,11 @@ function Ts(e, t, i, n) {
       { domain: "binary_sensor" }
     ] } } }
   );
-  const B = !O.some((C) => t[C] && it(e, t[C]));
-  !n && B && (!("entity" in i) || O.some((C) => i[C] !== void 0)) && S.push(h("_reset"));
+  const N = !H.some((C) => t[C] && it(e, t[C]));
+  !n && N && (!("entity" in i) || H.some((C) => i[C] !== void 0)) && T.push(h("_reset"));
   const f = [
-    { name: "_camera", required: !0, selector: { entity: { include_entities: Object.keys(e.states).filter((C) => We(e, C)) } } },
-    { ...b("sources", On, S), expanded: !!n || !B || c && !p }
+    { name: "_camera", required: !0, selector: { entity: { include_entities: Object.keys(e.states).filter((C) => Be(e, C)) } } },
+    { ...b("sources", Hn, T), expanded: !!n || !N || c && !p }
   ];
   if (n) return f;
   const E = [
@@ -8597,17 +8597,17 @@ function Ts(e, t, i, n) {
     viewer_only: "editor.door_location_viewer",
     dashboard_only: "editor.door_location_dashboard_only"
   }, !0)));
-  const H = [g("two_way_audio")];
-  t.two_way_audio && e.entities?.[t.live_entity]?.platform === "ring" && H.push({ name: "talkback_provider", selector: { select: { mode: "dropdown", options: [
+  const V = [g("two_way_audio")];
+  t.two_way_audio && e.entities?.[t.live_entity]?.platform === "ring" && V.push({ name: "talkback_provider", selector: { select: { mode: "dropdown", options: [
     { value: "auto", label: a(e, "editor.talkback_auto") },
     { value: "home_assistant", label: "Home Assistant" },
     { value: "ring_view", label: "Ring View" }
-  ] } } }), t.snapshotDisabled || (H.push(g("show_snapshot_button")), t.show_snapshot_button && H.push({ name: "snapshot_directory", required: !0, selector: { text: {} } }));
+  ] } } }), t.snapshotDisabled || (V.push(g("show_snapshot_button")), t.show_snapshot_button && V.push({ name: "snapshot_directory", required: !0, selector: { text: {} } }));
   const ni = (C) => (C === "live" ? r : o) && (t.dashboard_controls || t.opening_view === "last_used" || t.opening_view === C);
   return [
     ...f,
-    ...c ? [] : [b("dashboard", Un, T)],
-    b("card_appearance", Vn, [
+    ...c ? [] : [b("dashboard", On, S)],
+    b("card_appearance", Dn, [
       g("show_name"),
       { name: "name", selector: { text: {} } },
       ...!c && (t.two_way_audio && r || t.door_entity) ? [g("show_action_button_labels")] : [],
@@ -8622,10 +8622,10 @@ function Ts(e, t, i, n) {
         u("fit_mode", { contain: "editor.fit_contain", cover: "editor.fit_cover" })
       ] }
     ]),
-    ...r ? [b("features", Mn, H)] : [],
+    ...r ? [b("features", Mn, V)] : [],
     ...c ? [] : [
-      b("door_access", Ut, E),
-      b("playback", Dn, [
+      b("door_access", Ot, E),
+      b("playback", In, [
         ...ae(t) ? [
           h("_audio_dashboard"),
           ...ni("last_recording") ? [g("dashboard_recording_muted")] : [],
@@ -8639,7 +8639,7 @@ function Ts(e, t, i, n) {
     ]
   ];
 }
-const Ss = {
+const Ts = {
   recording_entity: "editor.recording_entity",
   recording_selection: "editor.recording_selection",
   live_entity: "editor.live_entity",
@@ -8689,11 +8689,11 @@ let re = class extends F {
         return v`<ha-button appearance="plain" @click=${this.resetSources}>
         ${a(this.hass, "editor.reset_sources")}
       </ha-button>`;
-      const t = Ss[e.name];
+      const t = Ts[e.name];
       return t ? a(this.hass, t) : void 0;
     }, this.computeHelper = (e) => {
       const t = this.draft?.input ?? this.input;
-      if (O.some((i) => e.name === i && t?.[i] === !1))
+      if (H.some((i) => e.name === i && t?.[i] === !1))
         return a(this.hass, "editor.source_disabled");
       if (e.name === "live_entity") return a(this.hass, "editor.source_hint");
       if (e.name === "opening_view" && this.config?.opening_view === "last_used_or_live")
@@ -8716,19 +8716,19 @@ let re = class extends F {
       }
     }, this.resetSources = () => {
       if (!this.hass || !this.config || !this.input) return;
-      const e = $(this.input, this.hass, this.config);
-      if (O.some((i) => e[i] && it(this.hass, e[i]))) return;
-      const t = { ...this.input, entity: U(e) };
-      for (const i of O) delete t[i];
+      const e = X(this.input, this.hass, this.config);
+      if (H.some((i) => e[i] && it(this.hass, e[i]))) return;
+      const t = { ...this.input, entity: O(e) };
+      for (const i of H) delete t[i];
       delete t.recording_selection, this.propose(t);
     }, this.valueChanged = (e) => {
       if (!this.config || !this.hass || !this.input) return;
       const t = this.formData(), i = { ...t, ...e.detail.value };
       if (i._camera !== t._camera) {
         const o = i._camera;
-        if (!o || !We(this.hass, o)) return;
+        if (!o || !Be(this.hass, o)) return;
         const s = { ...this.input, entity: o };
-        for (const c of O) delete s[c];
+        for (const c of H) delete s[c];
         delete s.recording_selection, delete s.preview_source, delete s.name, s.talkback_provider === "ring_view" && delete s.talkback_provider, delete s.door_entity, delete s.door_contact_entity, this.propose(s);
         return;
       }
@@ -8736,16 +8736,16 @@ let re = class extends F {
         const s = o;
         return !o.startsWith("_") && t[s] !== i[s];
       }).map((o) => [o, i[o]])), r = this.draft?.input ?? this.input;
-      if (O.some((o) => o in n)) {
-        if (!("entity" in r) && !O.some((s) => s in n && !i[s])) {
+      if (H.some((o) => o in n)) {
+        if (!("entity" in r) && !H.some((s) => s in n && !i[s])) {
           this.propose({ ...r, ...n });
           return;
         }
-        const o = { ...r, ...n, entity: U(t) };
+        const o = { ...r, ...n, entity: O(t) };
         if (!("entity" in r))
-          for (const s of O)
+          for (const s of H)
             r[s] ? o[s] = r[s] : s === "doorbell_entity" && (o[s] = !1);
-        for (const s of O) s in n && (o[s] = i[s] || !1);
+        for (const s of H) s in n && (o[s] = i[s] || !1);
         "recording_entity" in n && delete o.recording_selection, this.propose(o);
         return;
       }
@@ -8753,7 +8753,7 @@ let re = class extends F {
     };
   }
   setConfig(e) {
-    this.config = $(e, this.hass, this.config), this.input = e, this.draft = void 0;
+    this.config = X(e, this.hass, this.config), this.input = e, this.draft = void 0;
   }
   connectedCallback() {
     super.connectedCallback(), ii().then((e) => {
@@ -8761,17 +8761,17 @@ let re = class extends F {
     });
   }
   willUpdate() {
-    this.input && this.hass && (this.config = $(this.input, this.hass, this.config));
+    this.input && this.hass && (this.config = X(this.input, this.hass, this.config));
   }
   formData() {
-    const e = this.draft?.input ?? this.input, t = { ...this.draft ? $(e, this.hass, this.config) : this.config };
-    return t._camera = U(t), t.opening_view === "last_used_or_live" && (t.opening_view = "last_used"), !X(t) && t.preview_source === "default" && (t.preview_source = t.live_entity ? "live" : t.recording_entity ? "last_recording" : "snapshot"), t.recording_entity.startsWith("select.") && ["last_recording", "newest"].includes(t.preview_source) && (t.preview_source = t.snapshot_entity ? "snapshot" : "live"), t;
+    const e = this.draft?.input ?? this.input, t = { ...this.draft ? X(e, this.hass, this.config) : this.config };
+    return t._camera = O(t), t.opening_view === "last_used_or_live" && (t.opening_view = "last_used"), !Y(t) && t.preview_source === "default" && (t.preview_source = t.live_entity ? "live" : t.recording_entity ? "last_recording" : "snapshot"), t.recording_entity.startsWith("select.") && ["last_recording", "newest"].includes(t.preview_source) && (t.preview_source = t.snapshot_entity ? "snapshot" : "live"), t;
   }
   render() {
     if (!this.hass || !this.config || !this.input) return l;
-    const e = this.formData(), t = this.draft ? [] : Kr(this.hass, e).filter(
+    const e = this.formData(), t = this.draft ? [] : Wr(this.hass, e).filter(
       (r) => r.kind !== "compatibility" || this.nativeChecked && !this.nativeAvailable
-    ), i = e.recording_entity && !e.activityDisabled && !e.last_activity_entity ? qe(this.hass, e.recording_entity, !0) : void 0, n = i && this.hass.entities?.[i]?.disabled_by != null;
+    ), i = e.recording_entity && !e.activityDisabled && !e.last_activity_entity ? Ue(this.hass, e.recording_entity, !0) : void 0, n = i && this.hass.entities?.[i]?.disabled_by != null;
     return v`
       ${this.draft?.issue ? v`<ha-alert alert-type="warning">${a(this.hass, this.draft.issue)}</ha-alert>` : l}
       ${!this.draft && n ? v`<ha-alert alert-type="info">${a(this.hass, "editor.enable_recording_timestamp")}</ha-alert>` : l}
@@ -8790,7 +8790,7 @@ let re = class extends F {
       <ha-form
         .hass=${this.hass}
         .data=${e}
-        .schema=${Ts(this.hass, e, this.input, this.draft)}
+        .schema=${Ss(this.hass, e, this.input, this.draft)}
         .computeLabel=${this.computeLabel}
         .computeHelper=${this.computeHelper}
         @value-changed=${this.valueChanged}
@@ -8809,16 +8809,16 @@ let re = class extends F {
     `;
   }
   propose(e, t = !1) {
-    const i = this.hass, n = $(this.input, i, this.config);
+    const i = this.hass, n = X(this.input, i, this.config);
     let r;
     try {
-      r = $(e, i, n);
+      r = X(e, i, n);
     } catch {
       const u = e.recording_entity;
-      this.draft = { input: this.input, issue: typeof u == "string" && u.startsWith("select.") && !W(i, u) ? "editor.invalid_recording" : "config.no_sources" };
+      this.draft = { input: this.input, issue: typeof u == "string" && u.startsWith("select.") && !B(i, u) ? "editor.invalid_recording" : "config.no_sources" };
       return;
     }
-    if (q(r) && !r.snapshot_entity) {
+    if (U(r) && !r.snapshot_entity) {
       this.draft = { input: this.input, issue: "config.no_sources" };
       return;
     }
@@ -8827,27 +8827,27 @@ let re = class extends F {
       this.draft = { input: e, issue: "editor.invalid_recording" };
       return;
     }
-    if (U(n) !== U(r) && it(i, U(r)) || O.some((u) => o(u) && e[u] && it(i, r[u]))) {
+    if (O(n) !== O(r) && it(i, O(r)) || H.some((u) => o(u) && e[u] && it(i, r[u]))) {
       this.draft = { input: e, issue: "editor.offline_source" };
       return;
     }
-    const s = U(r), c = ["live_entity", "recording_entity", "snapshot_entity"], d = dt(i, s, n), p = (u) => {
+    const s = O(r), c = ["live_entity", "recording_entity", "snapshot_entity"], d = dt(i, s, n), p = (u) => {
       if (u === s) return !0;
       if (!we(i, s, u)) return !1;
       const g = dt(i, u);
-      return [s, u, d.recording_entity, g.recording_entity].some((x) => x && (i.entities?.[x]?.platform === "ring" || W(i, x))) && (Object.values(d).includes(u) || Object.values(g).includes(s) || g.live_entity === u && !!g.recording_entity && g.recording_entity === d.recording_entity || g.live_entity === u && !!g.snapshot_entity && g.snapshot_entity === d.snapshot_entity);
-    }, h = s === U(n) && c.some((u) => {
+      return [s, u, d.recording_entity, g.recording_entity].some((x) => x && (i.entities?.[x]?.platform === "ring" || B(i, x))) && (Object.values(d).includes(u) || Object.values(g).includes(s) || g.live_entity === u && !!g.recording_entity && g.recording_entity === d.recording_entity || g.live_entity === u && !!g.snapshot_entity && g.snapshot_entity === d.snapshot_entity);
+    }, h = s === O(n) && c.some((u) => {
       const g = n[u], b = r[u];
       return g === b || u === "snapshot_entity" && !g && n.live_entity && b && !we(i, s, b) ? !1 : !!(b && !p(b) || g && !p(g));
     });
-    if (!t && (h || O.some((u) => {
+    if (!t && (h || H.some((u) => {
       const g = r[u];
       return g && o(u) && !we(i, s, g) && (u === "live_entity" || u === "recording_entity" || u === "snapshot_entity" || i.entities?.[g]?.device_id);
     }))) {
       this.draft = { input: e, confirm: !0 };
       return;
     }
-    (h || o("live_entity") && !we(i, U(n), r.live_entity) || o("recording_entity") && !we(i, U(n), r.recording_entity)) && (e = { ...e, door_entity: void 0, door_contact_entity: void 0, name: void 0 }), o("live_entity") && e.talkback_provider === "ring_view" && i.entities?.[r.live_entity]?.platform !== "ring" && (e = { ...e, talkback_provider: void 0 }), this.emit(e);
+    (h || o("live_entity") && !we(i, O(n), r.live_entity) || o("recording_entity") && !we(i, O(n), r.recording_entity)) && (e = { ...e, door_entity: void 0, door_contact_entity: void 0, name: void 0 }), o("live_entity") && e.talkback_provider === "ring_view" && i.entities?.[r.live_entity]?.platform !== "ring" && (e = { ...e, talkback_provider: void 0 }), this.emit(e);
   }
   emit(e) {
     const t = ko(e);
@@ -8859,7 +8859,7 @@ let re = class extends F {
   }
 };
 Re([
-  y({ attribute: !1 })
+  _({ attribute: !1 })
 ], re.prototype, "hass", 2);
 Re([
   m()

@@ -2,6 +2,12 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.17.0-beta.5] - 2026-12-15
+
+- Replace the golden puppy in the garden with **Special delivery**, the simpler blue illustration of a white puppy and parcel, in the card picker, editor and fullscreen preview. Camera feeds and saved settings are unchanged.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
 ## [0.17.0-beta.4] - 2026-12-15
 
 - Keep playback idle when modern dashboard settings are mixed with an old, inactive `dashboard_start`. Existing interactive cards retain their startup behavior.
