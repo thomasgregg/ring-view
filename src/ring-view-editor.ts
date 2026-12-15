@@ -21,7 +21,7 @@ import type {
   NormalizedConfig,
   RingViewConfig,
 } from "./types";
-import { entityIsUnavailable, supportsStream, validateEntities } from "./utilities/entity-validation";
+import { entityIsUnavailable, isRecordingSource, supportsStream, validateEntities } from "./utilities/entity-validation";
 import { isRingMqttEventSelect } from "./utilities/recording-source";
 import { snapshotDirectoryWarning } from "./utilities/snapshot";
 import {
@@ -31,7 +31,7 @@ import {
 
 type SourceField = "_recordings" | "_live" | "_snapshot";
 type EditorData = NormalizedConfig & Partial<Record<SourceField | "_camera", string>>;
-type Draft = { sources: RingViewConfig; confirm?: boolean };
+type Draft = { sources: RingViewConfig; confirm?: boolean; invalidRecording?: boolean };
 const sourceKeys = ["recording_entity", "live_entity", "snapshot_entity",
   "last_activity_entity", "doorbell_entity"] as const;
 
@@ -40,8 +40,8 @@ function cameraFor(cameras: PhysicalCamera[], recording: string) {
 }
 
 // Keep the entity IDs in the form only. Unmatched manual choices stay in
-// Advanced camera settings, never presented as a different provider.
-function providerFields(camera: PhysicalCamera, config: RingViewConfig) {
+// Camera sources, never presented as a different provider.
+function providerFields(hass: HomeAssistant, camera: PhysicalCamera, config: RingViewConfig) {
   const fields: { name: SourceField; current: string; options: { label: string; value: string }[] }[] = [];
   const add = (name: SourceField, current: string, ring?: string, other?: string, label = "Ring-MQTT") => {
     if (ring && other && (current === ring || current === other)) {
@@ -50,8 +50,52 @@ function providerFields(camera: PhysicalCamera, config: RingViewConfig) {
   };
   add("_recordings", config.recording_entity, camera.ring, camera.mqtt);
   add("_live", config.live_entity, camera.ringLive, camera.stream, "RTSP");
-  add("_snapshot", config.snapshot_entity ?? config.live_entity, camera.ringLive, camera.snapshot);
+  const current = config.snapshot_entity ?? config.live_entity;
+  if (hass.entities?.[config.live_entity]?.platform === "generic" && (camera.ringLive || camera.snapshot)) {
+    // An unassigned snapshot follows Live. Keep that option visible alongside
+    // both still providers so an RTSP user can switch in either direction.
+    const options = [
+      ...(camera.ringLive ? [{ label: "Ring", value: camera.ringLive }] : []),
+      ...(camera.snapshot ? [{ label: "Ring-MQTT", value: camera.snapshot }] : []),
+      { label: camera.stream === config.live_entity ? "RTSP" : localize(hass, "common.live"), value: config.live_entity },
+    ];
+    if (options.some(option => option.value === current)) fields.push({ name: "_snapshot", current, options });
+  } else {
+    add("_snapshot", current, camera.ringLive, camera.snapshot);
+  }
   return fields;
+}
+
+function resetCandidate(
+  hass: HomeAssistant, config: RingViewConfig, choices: CameraChoices, camera?: PhysicalCamera,
+): RingViewConfig | undefined {
+  if (!camera) return;
+  // A temporary outage must never turn a reset into a provider change.
+  if (sourceKeys.some(key => {
+    const id = config[key];
+    return id && (key === "doorbell_entity" && id.startsWith("event.")
+      ? !hass.states[id] || hass.states[id]!.state === "unavailable"
+      : entityIsUnavailable(hass.states[id]));
+  })) return;
+  const automatic = cameraSetup(hass, choices, camera);
+  if (!automatic.live_entity) return;
+  if (sourceKeys.some(key => automatic[key] !== config[key])
+    || (camera.mqtt === config.recording_entity && automatic.recording_selection !== config.recording_selection)) {
+    return automatic;
+  }
+}
+
+function sourceSummary(hass: HomeAssistant, config: RingViewConfig, camera?: PhysicalCamera): string {
+  const { recording_entity: recording, live_entity: live, snapshot_entity: still } = config;
+  if (!camera || (live !== camera.ringLive && live !== camera.stream)
+    || (still && ![camera.snapshot, camera.ringLive, camera.stream].includes(still))) {
+    return localize(hass, "editor.custom");
+  }
+  const ring = recording === camera.ring || live === camera.ringLive || (still && still === camera.ringLive);
+  const mqtt = recording === camera.mqtt || (still && still === camera.snapshot);
+  if (ring && mqtt) return "Ring + Ring-MQTT";
+  if (mqtt) return "Ring-MQTT";
+  return live === camera.stream || (still && still === camera.stream) ? "Ring + RTSP" : "Ring";
 }
 
 function configSchema(
@@ -104,15 +148,17 @@ function configSchema(
     setupSelectors.push({ name: "_camera", required: true,
       selector: { entity: { include_entities: cameras.map(item => item.picture) } } });
   }
+  const sources: ConfigFormSchema[] = [];
   if (camera && !pending) {
-    for (const { name, options } of providerFields(camera, config)) {
-      setupSelectors.push({ name, required: true, selector: { select: { mode: "box", options } } });
+    for (const { name, options } of providerFields(hass, camera, config)) {
+      sources.push({ name, required: true, selector: { select: { mode: "box", options } } });
     }
   }
-  const sources: ConfigFormSchema[] = [
-    { name: "recording_entity", required: true,
-      selector: { entity: { filter: [{ domain: "camera" }, { domain: "select" }] } } },
-  ];
+  if (sources.length) {
+    sources.push({ name: "_before_overrides", type: "divider" }, heading("_overrides"));
+  }
+  sources.push({ name: "recording_entity", required: true,
+    selector: { entity: { filter: [{ domain: "camera" }, { domain: "select" }] } } });
   if (event) {
     sources.push(pick("recording_selection", {
       newest: "editor.recording_selection_newest", selected: "editor.recording_selection_selected",
@@ -133,19 +179,17 @@ function configSchema(
     ] } } },
   );
 
-  const automatic = camera && cameraSetup(hass, choices, camera);
-  const manual = !automatic || sourceKeys.some(key => automatic[key] !== config[key])
-    || (event && automatic.recording_selection !== config.recording_selection);
-  if (!pending && automatic?.live_entity && manual) sources.push(heading("_reset"));
-  let status: TranslationKey | undefined;
-  if (pending) status = "editor.check";
-  if (!hass.states[config.live_entity]) status = "editor.no_live";
-  if (!hass.states[config.recording_entity]) status = "editor.choose_camera";
+  if (!pending && resetCandidate(hass, config, choices, camera)) sources.push(heading("_reset"));
+  const needsReview = !!pending || entityIsUnavailable(hass.states[config.recording_entity])
+    || !isRecordingSource(hass, config.recording_entity)
+    || entityIsUnavailable(hass.states[config.live_entity]) || !supportsStream(hass.states[config.live_entity])
+    || (idle && ["snapshot", "newest"].includes(config.preview_source) && !still);
+  const summary = needsReview ? localize(hass, "editor.check") : sourceSummary(hass, config, camera);
   const setup = [
     ...setupSelectors,
     { ...group("sources", mdiTune, sources),
-      title: localize(hass, "editor.sources") + (status ? " · " + localize(hass, status) : ""),
-      expanded: !!pending || !config._camera || !hass.states[config.live_entity] },
+      title: localize(hass, "editor.sources") + " · " + summary,
+      expanded: needsReview || !config._camera },
   ];
   if (pending) return setup;
 
@@ -171,8 +215,8 @@ function configSchema(
     }
   }
   const listenOnly = hass.entities?.[config.live_entity]?.platform === "generic";
-  const features = [listenOnly && !config.two_way_audio ? heading("_listen_only") : toggle("two_way_audio")];
-  if (config.two_way_audio) {
+  const features = [listenOnly ? heading("_listen_only") : toggle("two_way_audio")];
+  if (config.two_way_audio && !listenOnly) {
     features.push({ name: "talkback_provider", selector: { select: { mode: "dropdown", options: [
       { value: "auto", label: localize(hass, "editor.talkback_auto") },
       { value: "home_assistant", label: "Home Assistant" },
@@ -192,7 +236,7 @@ function configSchema(
     group("dashboard", mdiViewDashboardOutline, dashboard),
     group("card_appearance", mdiPaletteOutline, [
       toggle("show_name"), { name: "name", selector: { text: {} } },
-      ...(config.two_way_audio || config.door_entity ? [toggle("show_action_button_labels")] : []),
+      ...((config.two_way_audio && !listenOnly) || config.door_entity ? [toggle("show_action_button_labels")] : []),
       toggle("show_pip_button"),
       { name: "", type: "grid", schema: [
         pick("aspect_ratio", { auto: "editor.aspect_auto", "16:9": "editor.aspect_widescreen",
@@ -251,7 +295,8 @@ const LABELS: Record<string, TranslationKey> = {
   show_action_button_labels: "editor.show_action_button_labels",
   show_pip_button: "editor.show_pip_button",
   preview_source: "editor.preview_source",
-  _recordings: "editor.recording_entity",
+  _recordings: "editor.recordings",
+  _overrides: "editor.overrides",
   _live: "editor.live_video",
   _snapshot: "editor.snapshot_image",
   _camera: "common.camera",
@@ -271,7 +316,7 @@ export class RingViewEditor extends LitElement {
   @state() private nativeAvailable = false;
   @state() private draft?: Draft;
   private remembered = new Map<string, Pick<RingViewConfig,
-    "last_activity_entity" | "recording_selection" | "preview_source">>();
+    "recording_selection" | "preview_source">>();
 
   private passthrough: Record<string, unknown> = {};
 
@@ -300,7 +345,7 @@ export class RingViewEditor extends LitElement {
     const camera = cameraFor(cameras, config.recording_entity);
     config._camera = camera?.picture;
     if (camera && !this.draft) {
-      for (const field of providerFields(camera, config)) config[field.name] = field.current;
+      for (const field of providerFields(this.hass!, camera, config)) config[field.name] = field.current;
     }
     // Display one Last used choice. Only a deliberate change replaces the fallback.
     if (config.opening_view === "last_used_or_live") config.opening_view = "last_used";
@@ -325,6 +370,9 @@ export class RingViewEditor extends LitElement {
       ? recordingTimestampSensor(this.hass, this.config.recording_entity, true) : undefined;
     const disabledRecordingSensor = recordingSensor && this.hass.entities?.[recordingSensor]?.disabled_by != null;
     return html`
+      ${this.draft && !this.draft.confirm ? html`<ha-alert alert-type="warning">${localize(this.hass,
+        this.draft.invalidRecording ? "editor.invalid_recording" : !data.recording_entity
+          ? "editor.choose_camera" : "editor.no_live")}</ha-alert>` : nothing}
       ${!this.draft && disabledRecordingSensor ? html`<ha-alert alert-type="info">${localize(this.hass, "editor.enable_recording_timestamp")}</ha-alert>` : nothing}
       ${warnings.length
         ? html`
@@ -366,6 +414,7 @@ export class RingViewEditor extends LitElement {
         ${localize(this.hass, "editor.reset_sources")}
       </ha-button>`;
     }
+    if (schema.name === "sources" && schema.title) return schema.title;
     const key = LABELS[schema.name];
     return key ? localize(this.hass, key) : undefined;
   };
@@ -413,9 +462,10 @@ export class RingViewEditor extends LitElement {
   private resetSources = () => {
     const choices = cameraChoices(this.hass!);
     const camera = cameraFor(physicalCameras(this.hass!, choices), this.config!.recording_entity);
-    if (!camera) return;
+    const automatic = resetCandidate(this.hass!, this.config!, choices, camera);
+    if (!automatic) return;
     this.remembered.clear();
-    this.proposeSources(cameraSetup(this.hass!, choices, camera));
+    this.proposeSources(automatic);
   };
 
   private changeProvider(camera: PhysicalCamera, choices: CameraChoices, field: SourceField, id: string) {
@@ -424,13 +474,16 @@ export class RingViewEditor extends LitElement {
     const sources: RingViewConfig = { recording_entity, live_entity, snapshot_entity,
       last_activity_entity, recording_selection, doorbell_entity };
     if (field === "_recordings") {
-      this.remembered.set(recording_entity, { last_activity_entity, recording_selection, preview_source });
+      this.remembered.set(recording_entity, { recording_selection, preview_source });
       const previous = this.remembered.get(id);
       const defaults = cameraSetup(this.hass!, choices, camera, id);
       sources.recording_entity = id;
       sources.recording_selection = previous?.recording_selection ?? defaults.recording_selection;
-      sources.last_activity_entity = previous ? previous.last_activity_entity : defaults.last_activity_entity;
-      if (previous) sources.preview_source = previous.preview_source;
+      const old = cameraSetup(this.hass!, choices, camera, recording_entity);
+      if (!last_activity_entity || last_activity_entity === old.last_activity_entity) {
+        sources.last_activity_entity = defaults.last_activity_entity;
+      }
+      if (previous?.preview_source) sources.preview_source = previous.preview_source;
     } else if (field === "_live") {
       // Keep an implicit Ring snapshot independent of the new stream.
       if (!snapshot_entity && live_entity === camera.ringLive && camera.snapshot) {
@@ -460,17 +513,18 @@ export class RingViewEditor extends LitElement {
     };
     if ((live !== this.config!.live_entity || this.draft)
       && (unavailable(live) || !supportsStream(hass.states[live]))) sources.live_entity = "";
-    if (recording !== this.config!.recording_entity && (unavailable(recording)
-      || (recording.startsWith("select.") && !isRingMqttEventSelect(hass, recording)))) {
+    const invalidRecording = !!recording && !isRecordingSource(hass, recording);
+    if (recording !== this.config!.recording_entity && (unavailable(recording) || invalidRecording)) {
       sources.recording_entity = "";
     }
     if (!sources.recording_entity || !sources.live_entity) {
-      this.draft = { sources };
+      this.draft = { sources, invalidRecording };
       return;
     }
+    const newCamera = !sameCamera(hass, recording, this.config!.recording_entity);
     const mismatch = sourceKeys.some(key => {
       const id = sources[key];
-      return id && (id !== this.config![key] || recording !== this.config!.recording_entity)
+      return id && (id !== this.config![key] || newCamera)
         && !sameCamera(hass, recording, id)
         && (key === "live_entity" || key === "snapshot_entity" || !!hass.entities?.[id]?.device_id);
     });
@@ -483,8 +537,11 @@ export class RingViewEditor extends LitElement {
 
   private commitSources(sources: RingViewConfig) {
     const previous = this.config!;
+    // The recording identifies the physical camera. An external stream may
+    // have a separate registry device even when it shows the same door.
     const changed = !sameCamera(this.hass!, previous.recording_entity, sources.recording_entity)
-      || !sameCamera(this.hass!, previous.live_entity, sources.live_entity);
+      || (!sameCamera(this.hass!, previous.live_entity, sources.live_entity)
+        && !sameCamera(this.hass!, sources.recording_entity, sources.live_entity));
     this.draft = undefined;
     if (changed) this.remembered.clear();
     const event = isRingMqttEventSelect(this.hass!, sources.recording_entity);
@@ -515,7 +572,7 @@ export class RingViewEditor extends LitElement {
     }
     const camera = cameraFor(cameras, before.recording_entity);
     if (camera && !this.draft) {
-      for (const { name, current, options } of providerFields(camera, before)) {
+      for (const { name, current, options } of providerFields(this.hass, camera, before)) {
         const id = value[name];
         if (id === current) continue;
         if (id && options.some(option => option.value === id)) this.changeProvider(camera, choices, name, id);
@@ -536,6 +593,9 @@ export class RingViewEditor extends LitElement {
       };
       this.proposeSources(sources);
       return;
+    }
+    if ("preview_source" in delta) {
+      for (const saved of this.remembered.values()) delete saved.preview_source;
     }
     if (Object.keys(delta).length) this.applyChanges(delta);
   };

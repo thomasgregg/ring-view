@@ -164,7 +164,7 @@ be treated accordingly.
 
 ## Visual editor
 
-Open **Door access** directly from the main page. The doorbell event belongs to **Advanced camera settings**. The two settings work independently.
+Open **Door access** directly from the main page. The doorbell event belongs to **Camera sources**. The two settings work independently.
 
 1. Initially, show only **Door lock**.
 2. Once a `lock.*` entity is selected, reveal the optional **Door contact

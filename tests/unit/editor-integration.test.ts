@@ -51,7 +51,8 @@ const mount = async (hass: HomeAssistant, config: RingViewConfig = base) => {
     form.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { ...form.data, ...patch } } }));
     await editor.updateComplete;
   };
-  const section = (name: string) => form.schema.find(item => item.name === name);
+  const section = (name: string) => form.schema.find(item => item.name === name)
+    ?? form.schema.find(item => item.name === "sources")?.schema?.find(item => item.name === name);
   return { editor, form, changes, change, section };
 };
 
@@ -73,7 +74,7 @@ describe("native setup and integration detection", () => {
     expect(section("_camera")?.selector).toMatchObject({
       entity: { include_entities: ["camera.clip"] },
     });
-    expect(section("sources")?.title).toBe("Erweiterte Kameraeinstellungen");
+    expect(section("sources")?.title).toBe("Kameraquellen · Ring");
     expect(section("sources")?.schema?.map(item => item.name)).toContain("snapshot_entity");
     expect(changes).toHaveLength(0);
   });
@@ -147,7 +148,13 @@ describe("native setup and integration detection", () => {
     const saved = { ...base, name: "Entrance", door_entity: "lock.front", two_way_audio: true };
     const { editor, change, changes, form, section } = await mount(hass, saved);
     expect(section("_camera")?.selector).toEqual({ entity: { include_entities: ["camera.clip"] } });
-    expect(form.schema.slice(0, 4).map(f => f.name)).toEqual(["_camera", "_recordings", "_snapshot", "sources"]);
+    expect(form.schema.map(f => f.name)).toEqual(["_camera", "sources", "dashboard", "card_appearance",
+      "features", "door_access", "playback"]);
+    expect(section("sources")?.schema?.slice(0, 5).map(f => f.name)).toEqual([
+      "_recordings", "_snapshot", "_before_overrides", "_overrides", "recording_entity",
+    ]);
+    expect(section("_before_overrides")?.type).toBe("divider");
+    expect(form.computeLabel(section("sources")!)).toBe("Kameraquellen · Ring");
     expect(section("_recordings")?.selector).toEqual({ select: { mode: "box", options: [
       { value: "camera.clip", label: "Ring" }, { value: "select.events", label: "Ring-MQTT" },
     ] } });
@@ -160,6 +167,7 @@ describe("native setup and integration detection", () => {
     expect(changes[1]).toMatchObject({ ...saved, recording_entity: "select.events", recording_selection: "selected" });
     expect(changes[1]).not.toHaveProperty("snapshot_entity");
     expect(form.data._camera).toBe("camera.clip");
+    expect(section("sources")?.title).toBe("Kameraquellen · Ring + Ring-MQTT");
     expect(editor.shadowRoot!.textContent).not.toContain("RTSP");
     expect(Object.keys(changes[1]!).some(key => key.startsWith("_"))).toBe(false);
     await change({ _snapshot: "camera.photo" });
@@ -296,7 +304,7 @@ describe("native setup and integration detection", () => {
     expect(changes[1]).toMatchObject({ ...base, name: "Eingang", door_entity: "lock.front", show_name: true });
     expect(changes[1]).not.toHaveProperty("last_activity_entity");
     expect(form.data._camera).toBe("camera.clip");
-    expect(section("sources")?.title).toBe("Erweiterte Kameraeinstellungen");
+    expect(section("sources")?.title).toBe("Kameraquellen · Ring");
     expect(section("sources")?.schema?.map(item => item.name)).not.toContain("_reset");
   });
 
@@ -365,6 +373,152 @@ describe("native setup and integration detection", () => {
     editor.shadowRoot!.querySelector<HTMLElement>("ha-button:not([appearance])")!.click();
     await editor.updateComplete;
     expect(changes).toHaveLength(0);
+  });
+
+  it("restores a matched Live stream without discarding the door or title", async () => {
+    const { hass, ring, add } = household();
+    ring();
+    add("camera.external", "generic", "outside", true);
+    const door = { name: "Entrance", door_entity: "lock.front", door_contact_entity: "binary_sensor.front" };
+    const external = { ...base, ...door, live_entity: "camera.external" };
+    const { form, editor, changes, section } = await mount(hass, external);
+    expect(section("sources")?.title).toBe("Kameraquellen · Benutzerdefiniert");
+    const host = document.createElement("div");
+    render(form.computeLabel(section("_reset")!), host);
+    host.querySelector<HTMLElement>("ha-button")!.click();
+    await editor.updateComplete;
+    expect(changes[0]).toMatchObject({ ...base, ...door });
+    const manual = await mount(hass, external);
+    await manual.change({ live_entity: "camera.live" });
+    expect(manual.changes[0]).toMatchObject({ ...base, ...door });
+  });
+
+  it("blocks even a stale reset button during an outage and recovers without emitting changes", async () => {
+    const { hass, ring, mqtt, add } = household();
+    ring();
+    mqtt();
+    add("camera.rtsp", "generic", "m", true);
+    const { form, editor, changes, section } = await mount(hass);
+    const host = document.createElement("div");
+    render(form.computeLabel(section("_reset")!), host);
+    hass.states["camera.live"]!.state = "unavailable";
+    host.querySelector<HTMLElement>("ha-button")!.click();
+    editor.hass = { ...hass };
+    await editor.updateComplete;
+    expect(section("_reset")).toBeUndefined();
+    expect(section("sources")?.title).toBe("Kameraquellen · Einstellungen prüfen");
+    expect(section("sources")?.expanded).toBe(true);
+    hass.states["camera.live"]!.state = "idle";
+    editor.hass = { ...hass };
+    await editor.updateComplete;
+    expect(section("_reset")).toBeDefined();
+    expect(form.data.live_entity).toBe("camera.live");
+    expect(changes).toHaveLength(0);
+  });
+
+  it("keeps Talk preferences and allows switching the implicit RTSP still", async () => {
+    const { hass, ring, mqtt, add } = household();
+    ring();
+    mqtt();
+    add("camera.rtsp", "generic", "m", true);
+    const { form, changes, change, section } = await mount(hass, {
+      ...base, live_entity: "camera.rtsp", two_way_audio: true, talkback_provider: "home_assistant",
+    });
+    expect(section("features")?.schema?.map(f => f.name)).toEqual(["_listen_only", "show_snapshot_button"]);
+    expect(section("sources")?.title).toBe("Kameraquellen · Ring + RTSP");
+    expect(form.data._snapshot).toBe("camera.rtsp");
+    await change({ _snapshot: "camera.photo" });
+    expect(changes[0]).toMatchObject({ snapshot_entity: "camera.photo", live_entity: "camera.rtsp",
+      two_way_audio: true, talkback_provider: "home_assistant" });
+    await change({ _snapshot: "camera.rtsp" });
+    expect(changes[1]).not.toHaveProperty("snapshot_entity");
+    await change({ _live: "camera.live" });
+    expect(section("features")?.schema?.map(f => f.name)).toContain("talkback_provider");
+    expect(changes[2]).toMatchObject({ ...base, two_way_audio: true, talkback_provider: "home_assistant" });
+  });
+
+  it("allows a manually mapped RTSP stream to use the matched MQTT snapshot", async () => {
+    const { hass, mqtt, add } = household();
+    mqtt();
+    add("camera.external", "generic", "outside", true);
+    const { form, change, changes } = await mount(hass, {
+      recording_entity: "select.events", live_entity: "camera.external",
+    });
+    expect(form.data._snapshot).toBe("camera.external");
+    await change({ _snapshot: "camera.photo" });
+    expect(changes[0]).toMatchObject({ snapshot_entity: "camera.photo", live_entity: "camera.external" });
+  });
+
+  it("keeps a custom activity sensor across save, reopen and provider changes", async () => {
+    const { hass, ring, mqtt, add } = household();
+    ring();
+    mqtt();
+    add("sensor.custom", "template", "external");
+    add("binary_sensor.motion", "mqtt", "m").attributes.lastMotionTime = "1";
+    const first = await mount(hass, { ...base, last_activity_entity: "sensor.custom" });
+    await first.change({ _recordings: "select.events" });
+    expect(first.changes[0]).toMatchObject({ recording_entity: "select.events", last_activity_entity: "sensor.custom" });
+    first.editor.remove();
+    const second = await mount(hass, first.changes[0]!);
+    await second.change({ _recordings: "camera.clip" });
+    expect(second.changes[0]).toMatchObject({ ...base, last_activity_entity: "sensor.custom" });
+  });
+
+  it("never restores a stale preview over a deliberate edit", async () => {
+    const { hass, ring, mqtt } = household();
+    ring();
+    mqtt();
+    const { change, changes } = await mount(hass, { ...base, preview_source: "newest", snapshot_entity: "camera.photo" });
+    await change({ _recordings: "select.events" });
+    await change({ preview_source: "live" });
+    await change({ _recordings: "camera.clip" });
+    expect(changes.at(-1)).toMatchObject({ ...base, preview_source: "live" });
+  });
+
+  it("indicates the temporary manual snapshot fallback even without a snapshot poster", async () => {
+    const { hass, ring, mqtt } = household();
+    ring();
+    mqtt();
+    hass.language = "en";
+    hass.states["camera.photo"]!.state = "unavailable";
+    const { editor, form, section, changes } = await mount(hass, { ...base, snapshot_entity: "camera.photo" });
+    expect(editor.shadowRoot!.textContent).toContain("Manual snapshots temporarily use the live camera.");
+    expect(section("sources")?.title).toBe("Camera sources · Ring + Ring-MQTT");
+    expect(form.data._snapshot).toBe("camera.photo");
+    expect(section("_reset")).toBeUndefined();
+    hass.states["camera.photo"]!.state = "idle";
+    editor.hass = { ...hass };
+    await editor.updateComplete;
+    expect(editor.shadowRoot!.textContent).not.toContain("temporarily");
+    expect(changes).toHaveLength(0);
+  });
+
+  it.each(["camera.live", "camera.photo", "camera.rtsp"])("rejects %s as a recording without saving", async id => {
+    const { hass, ring, mqtt, add } = household();
+    ring();
+    mqtt();
+    add("camera.rtsp", "generic", "m", true);
+    const { editor, changes, change, section } = await mount(hass);
+    await change({ recording_entity: id });
+    expect(changes).toHaveLength(0);
+    expect(section("sources")?.expanded).toBe(true);
+    expect(editor.shadowRoot!.textContent).toContain("Ring-MQTT Event Select");
+    await change({ recording_entity: "camera.clip" });
+    expect(changes[0]).toMatchObject(base);
+  });
+
+  it("recognizes an MQTT-only setup and keeps valid custom recording URLs available", async () => {
+    const { hass, mqtt, add } = household();
+    mqtt();
+    add("camera.rtsp", "generic", "m", true);
+    add("camera.custom", "custom", "m").attributes.video_url = "https://example.test/recording";
+    const { section, change, changes } = await mount(hass, {
+      recording_entity: "select.events", live_entity: "camera.rtsp", snapshot_entity: "camera.photo",
+    });
+    expect(section("sources")?.title).toBe("Kameraquellen · Ring-MQTT");
+    await change({ recording_entity: "camera.custom" });
+    expect(changes[0]).toMatchObject({ recording_entity: "camera.custom" });
+    expect(section("sources")?.title).toBe("Kameraquellen · Benutzerdefiniert");
   });
 
   it("keeps an ambiguous pairing local until confirmed and allows cancellation", async () => {

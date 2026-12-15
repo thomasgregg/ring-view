@@ -552,10 +552,10 @@ describe("visual editor", () => {
       computeLabel: (schema: ConfigFormSchema) => string;
       computeHelper: (schema: ConfigFormSchema) => string;
     };
-    expect(form.computeLabel({ name: "recording_entity" })).toBe("Recordings");
+    expect(form.computeLabel({ name: "recording_entity" })).toBe("Recording entity");
     editor.hass = { ...hass, language: "fr-CH" };
     await editor.updateComplete;
-    expect(form.computeLabel({ name: "recording_entity" })).toBe("Enregistrements");
+    expect(form.computeLabel({ name: "recording_entity" })).toBe("Entité d’enregistrement");
     expect(form.computeLabel({ name: "name" })).toBe("Nom de la caméra");
     expect(form.computeHelper({ name: "door_hold_to_activate" })).toBeUndefined();
     const mode = form.schema.find((field) => field.name === "dashboard")
@@ -594,7 +594,7 @@ describe("visual editor", () => {
         })
       | null;
     expect(form?.computeLabel?.({ name: "recording_entity" })).toBe(
-      "Aufnahmen",
+      "Aufnahmeentität",
     );
     expect(form?.computeLabel?.({ name: "playback" })).toBe(
       "Wiedergabe und Ton",
@@ -640,7 +640,7 @@ describe("visual editor", () => {
       (field) => field.name === "sources",
     );
     expect(form?.computeLabel?.({ name: "sources" })).toBe(
-      "Erweiterte Kameraeinstellungen",
+      "Kameraquellen",
     );
     expect(form?.computeLabel?.({ name: "two_way_audio" })).toBe(
       "Gegensprechen",

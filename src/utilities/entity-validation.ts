@@ -2,7 +2,7 @@ import { localize } from "../localize";
 import type { HassEntity, HomeAssistant, NormalizedConfig } from "../types";
 import { resolveActivityTimestamp } from "./activity-time";
 import { resolveEntitySource } from "./entity-sources";
-import { recordingUrl } from "./recording-source";
+import { isRingMqttEventSelect, recordingUrl } from "./recording-source";
 
 export const CAMERA_STREAM_FEATURE = 2;
 export const LOCK_OPEN_FEATURE = 1;
@@ -14,6 +14,19 @@ export function entityIsUnavailable(entity?: HassEntity): boolean {
 export function supportsStream(entity?: HassEntity): boolean {
   const features = Number(entity?.attributes.supported_features ?? 0);
   return (features & CAMERA_STREAM_FEATURE) !== 0;
+}
+
+// A poster alone does not make a Live or snapshot camera a recording.
+// Keep custom recording cameras that expose an actual recording URL.
+export function isRecordingSource(hass: HomeAssistant, id: string): boolean {
+  if (id.startsWith("select.")) return isRingMqttEventSelect(hass, id);
+  if (!id.startsWith("camera.")) return false;
+  const entry = hass.entities?.[id];
+  const entity = hass.states[id];
+  if (recordingUrl(entity)) return true;
+  if (supportsStream(entity) || entry?.translation_key === "live_view") return false;
+  return entry?.platform === "ring" || entry?.platform === undefined
+    || entity?.attributes.last_video_id != null;
 }
 
 export function supportsRingTalkback(
@@ -67,6 +80,8 @@ export function validateEntities(
         name: friendlyName(recording, config.recording_entity),
       }),
     });
+  } else if (!isRecordingSource(hass, config.recording_entity)) {
+    warnings.push({ kind: "recording", message: localize(hass, "editor.invalid_recording") });
   } else if (!recordingHasMedia(recording)) {
     warnings.push({
       kind: "recording",
@@ -99,14 +114,14 @@ export function validateEntities(
 
   const usesSnapshot = !config.dashboard_autoplay
     && ["snapshot", "newest"].includes(config.preview_source);
-  if (usesSnapshot && config.snapshot_entity) {
+  if (config.snapshot_entity) {
     const snapshot = hass.states[config.snapshot_entity];
     if (entityIsUnavailable(snapshot)) {
       warnings.push({
         kind: "snapshot",
         message: localize(hass, "warning.unavailable", {
           name: friendlyName(snapshot, config.snapshot_entity),
-        }),
+        }) + (entityIsUnavailable(live) ? "" : " " + localize(hass, "editor.snapshot_fallback")),
       });
     }
   } else if (usesSnapshot) {

@@ -2,6 +2,17 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.26] - 2026-12-15
+
+**Camera sources** now groups recording, live video and snapshot choices with the manual entity pickers. The collapsed header shows the configured providers. The section opens when a required source needs attention.
+
+- Restoring the detected Live stream for the same camera keeps its name, lock and door contact. Reset is unavailable while a configured source is offline.
+- Switching recording providers preserves custom activity sensors and deliberate dashboard preview changes.
+- The editor flags incompatible recording choices and shows when manual snapshots temporarily use the live camera.
+- RTSP setups can choose an available snapshot source even without a previous assignment. Listen-only streams keep your Talk preference for Ring Live.
+
+Requires **Home Assistant Core 2026.12.2 or later**. No YAML changes are needed.
+
 ## [0.16.0-beta.25] - 2026-12-15
 
 **Choose your camera first.** The visual editor replaces the Integration and Mixed choices with separate controls for **Recordings**, **Live video** and **Snapshot image**. Each control appears only when the selected camera has matching alternatives.
