@@ -7,7 +7,7 @@
 Ring View uses Home Assistant theme variables instead of fixed light or dark surfaces, so it follows the active dashboard theme.
 Ring View follows each user’s Home Assistant language for the card, editor, viewer, activity times, warnings and screen-reader announcements. French (`fr-FR`, `fr-CA`, `fr-CH` and other French variants), German and English are included. Other languages fall back to English. No card setting is required. Camera names remain as you configured them.
 
-The [notification blueprint](notifications.md) has its own language setting for English or German.
+The [notification blueprint](notifications.md) has its own language setting for English, German and French.
 
 The card supports keyboard activation, Escape to close, focus trapping and restoration, screen-reader status messages, visible focus treatment, responsive phone and tablet layouts, and device safe areas.
 
@@ -21,7 +21,10 @@ The card supports keyboard activation, Escape to close, focus trapping and resto
   configuration or browser storage, or write them to its logs.
 - The expanded viewer and notification links use the Live and recording entity
   IDs and view mode in the dashboard URL. Those names can reveal camera
-  locations if you share the link.
+  locations if you share the link. A viewer opened from a card also uses a
+  random reference in the URL. The current reference and the matching camera,
+  name and door settings stay in the tab’s session storage. The URL contains
+  no lock ID. Ring View uses only the mounted card to supply a lock.
 - The [notification blueprint](notifications.md#public-snapshot-privacy) uses
   authenticated previews by default. **External image address** writes a JPEG
   under `/config/www`. Anyone with its URL can view it. Clearing the setting

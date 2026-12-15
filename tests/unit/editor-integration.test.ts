@@ -565,6 +565,21 @@ describe("camera role and channel regressions", () => {
     expect(changes[0]).toEqual({ type: "custom:ring-view", entity: "camera.one", [key]: "camera.two" });
   });
 
+  it.each(["nvr", "other"])("checks legacy recording changes on %s before saving", async device => {
+    const { hass, add } = household();
+    add("camera.clip", "custom", "nvr").attributes.video_url = "/api/front";
+    add("camera.live", "custom", "nvr", true);
+    add("camera.rear", "custom", device).attributes.video_url = "/api/rear";
+    const { editor, changes, change } = await mount(hass, {
+      ...base, name: "Front", door_entity: "lock.front", door_contact_entity: "binary_sensor.front",
+      door_control_visibility: "all_views", door_hold_to_activate: false,
+    });
+    await change({ recording_entity: "camera.rear" });
+    expect(changes).toHaveLength(0);
+    editor.shadowRoot!.querySelector<HTMLElement>("ha-button:not([appearance])")!.click();
+    expect(changes).toEqual([{ type: "custom:ring-view", ...base, recording_entity: "camera.rear" }]);
+  });
+
   it("does not imply newest-event selection with an explicitly disabled activity source", () => {
     const { hass, mqtt } = household();
     mqtt();

@@ -19,7 +19,7 @@ closed. The included
 [Ring View doorbell notification blueprint](../blueprints/automation/ring_view/doorbell_notification.yaml)
 runs in Home Assistant instead.
 
-[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.7/blueprints/automation/ring_view/doorbell_notification.yaml)
+[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.8/blueprints/automation/ring_view/doorbell_notification.yaml)
 
 ### Setup
 
@@ -59,7 +59,9 @@ runs in Home Assistant instead.
 
 - A supported doorbell press sends an immediate **Someone is at the
   door** notification. Repeated Ring-MQTT presses are detected even while its
-  Ding sensor remains `on`.
+  Ding sensor remains `on` if its Ding timestamp advances. A binary sensor
+  without a Ding timestamp must return to `off` between presses. Battery and
+  other attribute changes alone cannot repeat the alert.
 - With Live configured, the alert and **View Live** open the fullscreen player. Without Live, tapping the alert opens your dashboard.
 - The automation waits up to **two minutes** for a new recording, a newer Ring-MQTT Ding snapshot or an updated camera image. A missing preview camera leaves the immediate alert in place.
 - A verified recording enables **Watch latest recording** if the recording source is configured. A snapshot only updates the image. Generic cameras may update their state without changing the image, so prefer a timestamped snapshot or a recording ID when freshness matters.

@@ -56,6 +56,58 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it.each(["disconnect", "restart", "recover"])("requires a fresh Live hold after %s", async reason => {
+  const { dialog, player } = await start({ door_entity: "lock.front", two_way_audio: false });
+  const callService = vi.fn(async () => undefined);
+  dialog.hass = { ...dialog.hass!, callService, states: { ...dialog.hass!.states,
+    "lock.front": { entity_id: "lock.front", state: "locked", attributes: {} },
+  } };
+  const stream = player!.stream;
+  const video = document.createElement("video");
+  let ready = 3;
+  Object.defineProperties(video, {
+    readyState: { get: () => ready }, videoWidth: { get: () => ready ? 640 : 0 },
+    videoHeight: { get: () => ready ? 480 : 0 },
+  });
+  stream.shadowRoot!.append(video);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  const status = (disconnected?: string) =>
+    signal(stream, "camera-stream-status-changed", { type: "web_rtc", disconnected });
+  signal(stream, "stream-type-changed", { type: "web_rtc" });
+  status();
+  await dialog.updateComplete;
+  const button = dialog.shadowRoot!.querySelector<HTMLButtonElement>(".door-action")!;
+  const hold = () => button.dispatchEvent(new KeyboardEvent("keydown", { key: " " }));
+  vi.useFakeTimers();
+  try {
+    expect(button.disabled).toBe(false);
+    hold();
+    await vi.advanceTimersByTimeAsync(800);
+    if (reason === "disconnect") status("disconnected");
+    else {
+      ready = 0;
+      video.dispatchEvent(new Event("emptied"));
+    }
+    const resume = () => {
+      ready = 3;
+      video.dispatchEvent(new Event("playing"));
+      status();
+    };
+    if (reason === "recover") resume();
+    await dialog.updateComplete;
+    expect(button.disabled).toBe(reason !== "recover");
+    await vi.advanceTimersByTimeAsync(801);
+    expect(callService).not.toHaveBeenCalled();
+    resume();
+    await dialog.updateComplete;
+    hold();
+    await vi.advanceTimersByTimeAsync(1600);
+    expect(callService).toHaveBeenCalledExactlyOnceWith("lock", "unlock", { entity_id: "lock.front" });
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it("pins the native status without reassigning the camera or disturbing the microphone", async () => {
   const { dialog, adapter, player } = await start();
   const camera = vi.fn();

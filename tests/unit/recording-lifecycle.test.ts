@@ -83,6 +83,51 @@ async function mountRingMqtt(recordingUrl?: string) {
 }
 
 describe("recording player lifecycle", () => {
+  it.each(["together", "id-first", "url-first"])("pairs an event with its own URL (%s)", async order => {
+    const first = "https://example.test/a.mp4", second = "https://example.test/b.mp4";
+    const { dialog, hass: h } = await mountRingMqtt(first);
+    const id = "select.front_door_events";
+    const video = () => dialog.shadowRoot!.querySelector<HTMLVideoElement>(".video-fallback");
+    const update = async (eventId: string, recordingUrl: string) => {
+      dialog.hass = { ...h, states: { ...h.states, [id]: {
+        ...h.states[id]!, attributes: { eventId, recordingUrl },
+      } } };
+      await flush();
+      video()?.dispatchEvent(new Event("canplay"));
+      await flush();
+    };
+    video()!.dispatchEvent(new Event("canplay"));
+    await flush();
+    if (order === "id-first") {
+      await update("event-2", first);
+      expect(video()).toBeNull();
+    }
+    if (order === "url-first") await update("event-1", second);
+    await update("event-2", second);
+    await vi.advanceTimersByTimeAsync(71_000);
+    expect(video()?.src).toBe(second);
+    expect(h.callService).not.toHaveBeenCalled();
+  });
+
+  it("never revives the previous clip on timeout or Retry while the new URL is missing", async () => {
+    const { dialog, hass: h } = await mountRingMqtt("https://example.test/old.mp4");
+    const id = "select.front_door_events";
+    const update = async (recordingUrl: string) => {
+      dialog.hass = { ...h, states: { ...h.states, [id]: {
+        ...h.states[id]!, attributes: { eventId: "event-2", recordingUrl },
+      } } };
+      await flush();
+    };
+    await update("https://example.test/old.mp4");
+    await vi.advanceTimersByTimeAsync(70_001);
+    const root = dialog.shadowRoot!;
+    root.querySelector<HTMLButtonElement>(".error-state .primary")!.click();
+    await flush();
+    expect(root.querySelector(".video-fallback")).toBeNull();
+    await update("https://example.test/new.mp4");
+    expect(root.querySelector<HTMLVideoElement>(".video-fallback")?.src).toBe("https://example.test/new.mp4");
+  });
+
   it("preserves paused video on signed URL rotation and remounts for a different event", async () => {
     const { dialog, hass: h } = await mountRingMqtt("https://example.test/a?first");
     const id = "select.front_door_events";

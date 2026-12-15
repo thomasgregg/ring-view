@@ -40,11 +40,8 @@ export function isDoorbellRingTransition(
         && currentDing > previousDing && isRecentTimestamp(currentDing, now);
     }
 
-    const previousUpdate = parseTimestampValue(previous.last_updated);
-    const currentUpdate = parseTimestampValue(current.last_updated);
-    return previousUpdate !== undefined
-      && currentUpdate !== undefined
-      && currentUpdate > previousUpdate && isRecentTimestamp(currentUpdate, now);
+    // An attribute update (e.g. battery level) is not evidence of another press.
+    return false;
   }
 
   if (

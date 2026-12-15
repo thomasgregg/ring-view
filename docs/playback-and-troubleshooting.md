@@ -34,6 +34,9 @@ uses its direct `recordingUrl`. Ring View refreshes an absent, nearly expired,
 or once-failed URL by re-selecting the current event and waiting for an explicit
 entity update; it never passes a select entity to the camera renderer. Normal
 Live uses Home Assistant's camera renderer and its WebRTC/HLS/MJPEG selection.
+If a new Ring or Ring-MQTT event ID arrives with the previous clip’s URL,
+the viewer waits up to 70 seconds for the replacement. Retry keeps the old
+clip hidden. Renewing a URL for the same event preserves playback position.
 The Talkback provider setting selects native audio or Ring View’s WebRTC player.
 
 Home Assistant's application-level dialog manager owns the viewer and its

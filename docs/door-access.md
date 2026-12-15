@@ -94,7 +94,15 @@ tap or click. Keyboard users hold Space or Enter for the same confirmation.
 
 The hold is cancelled if the viewer closes, its view changes, the page becomes
 hidden, focus is lost, the pointer is cancelled, or the lock becomes unsafe to
-operate.
+operate. With **Live only**, a video interruption also cancels the hold.
+After reconnection, start a new hold.
+
+When fullscreen reopens after a reload, Ring View checks the originating
+card’s door settings. If the browser lost the reference or a notification
+matches cards with conflicting settings, the viewer hides door actions.
+Close the viewer and open the intended card directly to use its lock.
+Changing an unverified camera channel in an older explicit configuration
+also requires confirmation and clears the previous name, lock and contact.
 
 ### Door-contact display logic
 

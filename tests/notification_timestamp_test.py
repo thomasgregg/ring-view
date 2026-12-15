@@ -53,6 +53,17 @@ class DingTests(unittest.TestCase):
                 value = template.render(trigger=trigger, now=lambda: now, as_timestamp=timestamp)
                 self.assertEqual(value.strip() == 'True', expected)
 
+    def test_markerless_battery_update_does_not_repeat_a_press(self):
+        now = datetime(2026, 10, 1, tzinfo=timezone.utc)
+        template = jinja2.Environment(undefined=jinja2.StrictUndefined).from_string(BLUEPRINT['conditions'][0]['value_template'])
+        for before, expected in [('off', True), ('on', False)]:
+            def sensor(state, battery, seconds):
+                return SimpleNamespace(entity_id='binary_sensor.ding', state=state,
+                                       attributes={'battery_level': battery}, last_updated=now.timestamp()-seconds)
+            trigger = SimpleNamespace(platform='state', from_state=sensor(before, 75, 4), to_state=sensor('on', 74, 0))
+            value = template.render(trigger=trigger, now=lambda: now, as_timestamp=timestamp)
+            self.assertEqual(value.strip() == 'True', expected)
+
     def test_plain_doorbell_event_types(self):
         now = datetime(2026, 10, 1, tzinfo=timezone.utc)
         template = jinja2.Environment(undefined=jinja2.StrictUndefined).from_string(BLUEPRINT['conditions'][0]['value_template'])

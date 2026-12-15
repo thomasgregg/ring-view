@@ -12,7 +12,7 @@ blueprint:
   domain: automation
   author: Thomas Gregg
   source_url: >-
-    https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.7/blueprints/automation/ring_view/doorbell_notification.yaml
+    https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.8/blueprints/automation/ring_view/doorbell_notification.yaml
   homeassistant:
     min_version: 2026.12.2
   input:
@@ -187,14 +187,8 @@ conditions:
             if current_epoch is none
               or (current_time is not none and current_time >= current_epoch)
             else current_epoch %}
-          {% set previous_has_marker = before is not none and (
-            'lastDingTime' in before.attributes or 'lastDing' in before.attributes
-          ) %}
           {% set current_has_marker =
             'lastDingTime' in after.attributes or 'lastDing' in after.attributes %}
-          {% set previous_update = as_timestamp(
-            before.last_updated, none
-          ) if before is not none else none %}
           {% set current_update = as_timestamp(after.last_updated, none) %}
           {% set pressed = current_ding if current_has_marker else current_update %}
           {{ after.state == 'on' and pressed is not none
@@ -204,16 +198,10 @@ conditions:
             or (recent_before and current_ding is not none
               and current_ding >= now().timestamp() - 12
               and current_ding <= now().timestamp() + 5)
-            or (before_state == 'on' and (
-              ((previous_has_marker or current_has_marker)
-                and previous_ding is not none
-                and current_ding is not none
-                and current_ding > previous_ding)
-              or (not previous_has_marker and not current_has_marker
-                and previous_update is not none
-                and current_update is not none
-                and current_update > previous_update)
-            ))
+            or (before_state == 'on'
+              and previous_ding is not none
+              and current_ding is not none
+              and current_ding > previous_ding)
           ) }}
         {% else %}
           {{ false }}

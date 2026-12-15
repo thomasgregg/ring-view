@@ -223,6 +223,7 @@ export class RingViewRingWebRtcPlayer extends LitElement {
   private audioSender?: RTCRtpSender;
   private remoteStream?: MediaStream;
   private localStream?: MediaStream;
+  private attachingStream?: MediaStream;
   private sessionId?: string;
   private pendingLocalCandidates: RTCIceCandidateInit[] = [];
   private pendingRemoteCandidates: RTCIceCandidateInit[] = [];
@@ -373,9 +374,15 @@ export class RingViewRingWebRtcPlayer extends LitElement {
     this.cancelActivePress();
     this.microphoneGeneration++;
     this.microphoneRequest = undefined;
-    this.localStream?.getTracks().forEach((track) => track.stop());
-    this.localStream = undefined;
+    this.stopLocalTracks();
     this.microphoneState = "not-requested";
+  }
+
+  private stopLocalTracks(): void {
+    this.attachingStream?.getTracks().forEach(track => track.stop());
+    this.attachingStream = undefined;
+    this.localStream?.getTracks().forEach(track => track.stop());
+    this.localStream = undefined;
   }
 
   public stopTalking = (): void => {
@@ -542,11 +549,11 @@ export class RingViewRingWebRtcPlayer extends LitElement {
           this.microphoneState = "failed";
           this.showStatusMessage(localize(this.hass, "talkback.microphone_ended"), "error");
         });
+        // PiP and teardown must be able to stop capture even if replaceTrack never settles.
+        this.attachingStream = localStream;
         await this.audioSender.replaceTrack(track);
-        if (stale()) {
-          localStream.getTracks().forEach((item) => item.stop());
-          return false;
-        }
+        if (stale()) return false;
+        if (track.readyState === "ended") throw new Error(localize(this.hass, "talkback.microphone_ended"));
 
         this.localStream?.getTracks().forEach((item) => item.stop());
         this.localStream = localStream;
@@ -554,11 +561,13 @@ export class RingViewRingWebRtcPlayer extends LitElement {
         this.showStatusMessage("");
         return true;
       } catch (error) {
-        localStream?.getTracks().forEach((track) => track.stop());
         if (stale()) return false;
+        localStream?.getTracks().forEach((track) => track.stop());
         this.microphoneState = "failed";
         this.showStatusMessage(describeMicrophoneError(this.hass, error), "error");
         return false;
+      } finally {
+        if (this.attachingStream === localStream) this.attachingStream = undefined;
       }
     })();
 
@@ -834,6 +843,7 @@ export class RingViewRingWebRtcPlayer extends LitElement {
       this.showStatusMessage("");
     } else if (this.connectionState === "disconnected") {
       this.cancelActivePress();
+      this.dispatchTalkbackState();
       if (!this.externalControls) {
         this.showStatusMessage(localize(this.hass, "talkback.temporarily_disconnected"));
       }
@@ -886,7 +896,8 @@ export class RingViewRingWebRtcPlayer extends LitElement {
 
   private dispatchTalkbackState(): void {
     const detail: RingTalkbackState = {
-      disconnected: this.connectionState === "disconnected",
+      disconnected: this.connectionState === "disconnected"
+        || (this.readyDispatched && this.connectionState !== "connected"),
       ready:
         this.connectionState === "connected"
         && this.readyDispatched
@@ -943,9 +954,8 @@ export class RingViewRingWebRtcPlayer extends LitElement {
       this.peerConnection.close();
       this.peerConnection = undefined;
     }
-    this.localStream?.getTracks().forEach((track) => track.stop());
+    this.stopLocalTracks();
     this.remoteStream?.getTracks().forEach((track) => track.stop());
-    this.localStream = undefined;
     this.remoteStream = undefined;
     this.audioSender = undefined;
     this.sessionId = undefined;

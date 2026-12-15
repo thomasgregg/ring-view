@@ -400,7 +400,9 @@ export class RingViewEditor extends LitElement {
       this.draft = { input, issue: "editor.offline_source" };
       return;
     }
-    const anchor = primary(next);
+    // Editing an explicit legacy recording also changes primary(next).
+    // Compare with the original camera until the source change is confirmed.
+    const anchor = "entity" in input ? primary(next) : primary(previous);
     // A recorder can group many unrelated camera channels under one device ID.
     // Only the Ring pairing rules establish that alternate streams share the same door.
     const media = ["live_entity", "recording_entity", "snapshot_entity"] as const;

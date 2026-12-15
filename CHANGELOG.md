@@ -2,6 +2,17 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.17.0-beta.8] - 2026-12-15
+
+- Restore fullscreen with the original card’s door settings. Hide door actions when a notification matches conflicting cards or the browser loses the saved reference.
+- Disable Live-only door actions during video loss and require a fresh hold after recovery.
+- Confirm channel changes in legacy camera pairs and clear the previous name, lock and contact on unverified changes.
+- Wait for a new recording URL when the event ID arrives first. Preserve paused playback when the same clip’s link renews.
+- Release the Ring View microphone immediately on close or PiP, even during track setup.
+- Ignore attribute-only changes on doorbell sensors without Ding timestamps. Re-import the [notification blueprint](https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.8/blueprints/automation/ring_view/doorbell_notification.yaml) to apply the same fix to phone alerts.
+
+No new YAML settings. Requires **Home Assistant Core 2026.12.2 or later**.
+
 ## [0.17.0-beta.7] - 2026-12-15
 
 - Rename **Dashboard** to **Card behavior** and **Tap image** to **Tap action**. Use **Card** and **Fullscreen** consistently in the audio and door controls in English, German and French.

@@ -5,6 +5,7 @@ import {
   currentUrl,
   removeRingViewUrl,
   replaceCurrentUrl,
+  viewerIdentity,
 } from "./utilities/dialog-url";
 
 export const RING_VIEW_DIALOG_TAG = "ring-view-dialog";
@@ -17,6 +18,7 @@ export interface RingViewDialogParams {
   ringingUntil?: number;
   returnUrl?: string;
   restored?: boolean;
+  cardId?: string;
   resumePicture?: boolean;
 }
 
@@ -28,9 +30,27 @@ interface ActiveRingViewDialog extends PictureOwner {
   minimizedFor(config: NormalizedConfig): boolean;
   isOpenFor(params: RingViewDialogParams): boolean;
   adoptRestoredDialog(params: RingViewDialogParams): void;
+  checkRestoreAccess(): void;
 }
 
 let activeRingViewDialog: ActiveRingViewDialog | undefined;
+
+// Notification links predate scoped restores. Account for cards that mount
+// later, including cards in a different shadow root on the same dashboard.
+const mounted = new Map<HTMLElement, NormalizedConfig>();
+export function trackViewerCard(card: HTMLElement, config?: NormalizedConfig): void {
+  if (config) mounted.set(card, config);
+  else mounted.delete(card);
+  activeRingViewDialog?.checkRestoreAccess();
+}
+
+export function conflictingViewer(config: NormalizedConfig): boolean {
+  for (const other of mounted.values()) {
+    if (config.live_entity === other.live_entity && config.recording_entity === other.recording_entity
+      && viewerIdentity(config) !== viewerIdentity(other)) return true;
+  }
+  return false;
+}
 
 export function registerActiveRingViewDialog(dialog: ActiveRingViewDialog): void {
   activeRingViewDialog = dialog;

@@ -141,7 +141,7 @@ describe("doorbell ring transitions", () => {
     )).toBe(false);
   });
 
-  it("uses last_updated only when neither binary-sensor state has a Ding marker", () => {
+  it("ignores attribute changes while a sensor without a Ding marker stays on", () => {
     const id = "binary_sensor.front_door_ding";
     const previous = {
       ...entity(id, "on"),
@@ -152,8 +152,9 @@ describe("doorbell ring transitions", () => {
       last_updated: "2026-09-12T14:20:10Z",
     };
 
-    expect(isDoorbellRingTransition(id, previous, current, now)).toBe(true);
-    expect(isDoorbellRingTransition(id, current, { ...current }, now)).toBe(false);
+    expect(isDoorbellRingTransition(id, previous, current, now)).toBe(false);
+    expect(isDoorbellRingTransition(id, previous, { ...current, attributes: { battery_level: 74 } }, now)).toBe(false);
+    expect(isDoorbellRingTransition(id, { ...previous, state: "off" }, current, now)).toBe(true);
     expect(isDoorbellRingTransition(
       id,
       entity(id, "on", undefined, { lastDingTime: "2026-09-12T14:19:13Z" }),

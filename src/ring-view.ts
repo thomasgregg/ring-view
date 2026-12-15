@@ -18,6 +18,7 @@ import {
   RING_ALERT_DURATION_MS,
   minimizedViewer,
   showRingViewDialog,
+  trackViewerCard,
 } from "./dialog-controller";
 import { localize } from "./localize";
 import {
@@ -48,6 +49,8 @@ import {
 } from "./utilities/media-aspect-ratio";
 import {
   decodeRingViewUrl,
+  rememberedViewer,
+  viewerIdentity,
   ringViewUrlMatchesConfig,
 } from "./utilities/dialog-url";
 import {
@@ -222,6 +225,7 @@ export class RingView extends LitElement {
     this.updateRingAlert();
     void this.updateComplete.then(() => {
       if (!this.isConnected || this.isInCardPicker()) return;
+      trackViewerCard(this, this.preview ? undefined : this.config);
       this.setupPreviewLifecycle();
       // Home Assistant can detach and later reinsert the same card while
       // switching dashboard views. No Lit update is guaranteed on reconnect,
@@ -232,6 +236,7 @@ export class RingView extends LitElement {
   }
 
   public disconnectedCallback(): void {
+    trackViewerCard(this);
     document.removeEventListener("viewer-closed", this.handleViewerClosed);
     document.removeEventListener("ring-view-picture-changed", this.refreshPicture);
     this.teardownPreviewLifecycle();
@@ -342,6 +347,7 @@ export class RingView extends LitElement {
     const props = changed as unknown as Map<PropertyKey, unknown>;
     const configChanged = props.has("config");
     if ((configChanged || changed.has("preview")) && !this.isInCardPicker()) {
+      if (this.isConnected) trackViewerCard(this, this.preview ? undefined : this.config);
       this.teardownPreviewLifecycle();
       this.setupPreviewLifecycle();
     }
@@ -739,6 +745,8 @@ export class RingView extends LitElement {
       if (this.preview || !this.isConnected || !this.hass || !this.config) return;
       const restore = decodeRingViewUrl();
       if (!ringViewUrlMatchesConfig(restore, this.config)) return;
+      const owner = restore.cardId === undefined ? undefined : rememberedViewer(restore.cardId);
+      if (owner !== undefined && owner !== viewerIdentity(this.config)) return;
       const trigger = this.renderRoot.querySelector<HTMLElement>(".preview") ?? undefined;
       if (needsInlineViewer(this.config)) {
         this.renderRoot
@@ -751,6 +759,7 @@ export class RingView extends LitElement {
         mode: restore.mode,
         opener: trigger,
         restored: true,
+        cardId: restore.cardId,
         ringingUntil:
           restore.ringingUntil !== undefined && restore.ringingUntil > Date.now()
             ? restore.ringingUntil

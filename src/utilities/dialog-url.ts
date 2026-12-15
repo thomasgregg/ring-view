@@ -2,6 +2,38 @@ import type { CameraMode, NormalizedConfig } from "../types";
 
 const LIVE_ENTITY_PARAM = "ring-view-live-entity";
 const RECORDING_ENTITY_PARAM = "ring-view-recording-entity";
+const CARD_PARAM = "ring-view-card";
+const SESSION_KEY = "ring-view:viewer";
+
+// Never put door identifiers in a recovery URL. Keep just the current
+// viewer's binding in this tab, and never reconstruct a lock from storage.
+export function viewerIdentity(config: NormalizedConfig): string {
+  return JSON.stringify([config.entity, config.live_entity, config.recording_entity,
+    config.snapshot_entity, config.doorbell_entity, config.door_entity,
+    config.door_contact_entity, config.door_action, config.door_hold_to_activate,
+    config.door_control_location, config.door_control_visibility, config.name]);
+}
+
+export function rememberViewer(config: NormalizedConfig): string {
+  try {
+    const id = Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-");
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify([id, viewerIdentity(config)]));
+    return id;
+  } catch {
+    return "unverified";
+  }
+}
+
+export function rememberedViewer(id: string): string | undefined {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(SESSION_KEY) ?? "null");
+    if (Array.isArray(stored) && stored[0] === id && typeof stored[1] === "string") return stored[1];
+  } catch {
+    // A replacement WebView may not have access to the previous tab's storage.
+  }
+  return undefined;
+}
+
 const MODE_PARAM = "ring-view-mode";
 const RINGING_UNTIL_PARAM = "ring-view-ringing-until";
 
@@ -10,6 +42,7 @@ export interface RingViewUrlState {
   recordingEntity: string;
   mode: CameraMode;
   ringingUntil?: number;
+  cardId?: string;
 }
 
 export function currentUrl(): string {
@@ -41,6 +74,7 @@ export function decodeRingViewUrl(
   return {
     liveEntity,
     recordingEntity,
+    cardId: params.get(CARD_PARAM) ?? undefined,
     mode,
     ringingUntil:
       ringingUntil !== undefined && Number.isFinite(ringingUntil)
@@ -67,6 +101,8 @@ export function createRingViewUrl(
   if (state.recordingEntity) url.searchParams.set(RECORDING_ENTITY_PARAM, state.recordingEntity);
   else url.searchParams.delete(RECORDING_ENTITY_PARAM);
   url.searchParams.set(MODE_PARAM, state.mode);
+  if (state.cardId !== undefined) url.searchParams.set(CARD_PARAM, state.cardId);
+  else url.searchParams.delete(CARD_PARAM);
   if (state.ringingUntil !== undefined && state.ringingUntil > Date.now()) {
     url.searchParams.set(RINGING_UNTIL_PARAM, String(state.ringingUntil));
   } else {
@@ -80,6 +116,7 @@ export function removeRingViewUrl(base: string): string {
   url.searchParams.delete(LIVE_ENTITY_PARAM);
   url.searchParams.delete(RECORDING_ENTITY_PARAM);
   url.searchParams.delete(MODE_PARAM);
+  url.searchParams.delete(CARD_PARAM);
   url.searchParams.delete(RINGING_UNTIL_PARAM);
   return `${url.pathname}${url.search}${url.hash}`;
 }

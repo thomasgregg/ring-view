@@ -313,7 +313,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
         .fitMode=${this.fitMode}
         .mjpegVideo=${Boolean(document.pictureInPictureEnabled
           && typeof customElements.get(NATIVE_TAG)?.prototype.requestPictureInPicture === "function")}
-        @camera-stream-status-changed=${this.notifyVideoChange}
+        @camera-stream-status-changed=${this.handleViewerStatus}
         @camera-capabilities-changed=${this.handleCameraCapabilities}
         @stream-type-changed=${this.handleStreamType}
         @microphone-changed=${this.handleMicrophone}
@@ -378,7 +378,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
         const display = this.renderRoot.querySelector("video");
         if (display && (event as CustomEvent<boolean>).detail) this.setVideoRestarting(display);
       }, options);
-      for (const name of ["native-live-resume", "native-media-error", "native-media-capabilities", "ring-talkback-state"]) {
+      for (const name of ["native-live-resume", "native-media-error", "native-media-capabilities", "ring-talkback-state", "native-connection-lost"]) {
         player.addEventListener(name, event => {
           this.dispatchEvent(new CustomEvent(name, { detail: (event as CustomEvent).detail }));
         }, options);
@@ -397,9 +397,12 @@ export class RingViewNativeCameraAdapter extends LitElement {
   }>): void => {
     this.notifyVideoChange();
     const status = event.detail;
-    if (status?.type && !status.connecting && !status.disconnected && !status.unavailable) {
-      this.handleReady();
+    if (!status) return;
+    const lost = Boolean(status.connecting || status.disconnected || status.unavailable);
+    if (this.ready && (lost || status.type)) {
+      this.dispatchEvent(new CustomEvent("native-connection-lost", { detail: lost }));
     }
+    if (this.useViewer && status.type && !lost) this.handleReady();
   };
 
   private handleCameraCapabilities = (event: CustomEvent): void => {

@@ -191,6 +191,24 @@ describe("Ring WebRTC player", () => {
     expect(player.videoElement?.isConnected).toBe(true);
   });
 
+  it.each(["remove", "pip"])("releases capture immediately on %s during track attachment", async action => {
+    const track = new MockTrack("audio");
+    const { player, peer } = await mount(async () => new MockMediaStream([track]) as unknown as MediaStream);
+    let finish!: () => void;
+    peer.replaceTrack.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve; }));
+    player.startTalking();
+    await flush();
+    expect(peer.replaceTrack).toHaveBeenCalledOnce();
+    if (action === "remove") player.remove();
+    else player.releaseMicrophone();
+    expect(track.enabled).toBe(false);
+    expect(track.stop).toHaveBeenCalledOnce();
+    finish();
+    await flush();
+    expect(track.stop).toHaveBeenCalledOnce();
+    expect(track.enabled).toBe(false);
+  });
+
   it("negotiates one sendrecv audio offer before microphone permission", async () => {
     const localStream = new MockMediaStream([new MockTrack("audio")]);
     const { player, peer, subscribeMessage } = await mount(
@@ -438,8 +456,13 @@ describe("Ring WebRTC player", () => {
     const cleanup = new Promise<void>((resolve) => { finishCleanup = resolve; });
     const unsubscribe = vi.fn(() => cleanup);
     const dialog = document.createElement("ring-view-dialog");
+    const callService = vi.fn(async () => undefined);
     dialog.hass = {
-      states: { "camera.live": { entity_id: "camera.live", state: "idle", attributes: { supported_features: 2 } } },
+      callService,
+      states: {
+        "camera.live": { entity_id: "camera.live", state: "idle", attributes: { supported_features: 2 } },
+        "lock.front": { entity_id: "lock.front", state: "locked", attributes: {} },
+      },
       entities: { "camera.live": { entity_id: "camera.live", platform: "ring" } },
       hassUrl: (path = "") => path,
       callWS: async () => ({ configuration: {} }) as never,
@@ -447,7 +470,8 @@ describe("Ring WebRTC player", () => {
     };
     document.body.append(dialog);
     dialog.showDialog({
-      config: normalizeConfig({ live_entity: "camera.live", recording_entity: "camera.recording", two_way_audio: true }),
+      config: normalizeConfig({ live_entity: "camera.live", recording_entity: "camera.recording",
+        two_way_audio: true, door_entity: "lock.front" }),
       mode: "live", restored: true,
     });
     await vi.advanceTimersByTimeAsync(0);
@@ -464,6 +488,11 @@ describe("Ring WebRTC player", () => {
     peer.onconnectionstatechange?.(new Event("connectionstatechange"));
     await vi.advanceTimersByTimeAsync(5000);
     expect(badge()).toBe("Disconnected");
+    const button = dialog.shadowRoot!.querySelector<HTMLButtonElement>(".door-action")!;
+    expect(button.disabled).toBe(true);
+    dispatchPointer(button, "pointerdown");
+    await vi.advanceTimersByTimeAsync(1650);
+    expect(callService).not.toHaveBeenCalled();
     peer.connectionState = "connected";
     peer.onconnectionstatechange?.(new Event("connectionstatechange"));
     await vi.advanceTimersByTimeAsync(0);

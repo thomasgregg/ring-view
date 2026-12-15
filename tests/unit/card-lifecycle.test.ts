@@ -1270,6 +1270,59 @@ describe("card stream lifecycle", () => {
     expect(TestCameraStream.active).toBe(0);
   });
 
+  it.each(["scoped", "lost", "notification", "late"])("restores safe access for shared cameras (%s)", async scenario => {
+    const callService = vi.fn(async () => undefined);
+    const add = async (door: string) => {
+      const card = document.createElement("ring-view");
+      card.setConfig({ live_entity: "camera.live", recording_entity: "camera.recording",
+        door_entity: door, opening_view: "live" });
+      card.hass = { ...hass, callService, states: { ...hass.states,
+        [door]: { entity_id: door, state: "locked", attributes: {} },
+      } };
+      document.body.append(card);
+      await card.updateComplete;
+      return card;
+    };
+    history.replaceState(null, "", "/");
+    await add("lock.gate");
+    const second = await add("lock.door");
+    second.shadowRoot!.querySelector<HTMLElement>(".preview")!.click();
+    await flush();
+    expect(getDialog()?.config?.door_entity).toBe("lock.door");
+    const url = new URL(history.state.refreshUrl, location.origin);
+    expect(url.search).not.toContain("lock.");
+    expect(url.searchParams.has("ring-view-card")).toBe(true);
+    document.body.replaceChildren();
+    if (scenario === "lost") sessionStorage.removeItem("ring-view:viewer");
+    if (scenario === "notification" || scenario === "late") url.searchParams.delete("ring-view-card");
+    history.replaceState(null, "", url);
+    vi.useFakeTimers();
+    await add("lock.gate");
+    const button = () => getDialog()?.shadowRoot!.querySelector<HTMLButtonElement>(".door-action");
+    const hold = () => button()!.dispatchEvent(new KeyboardEvent("keydown", { key: " " }));
+    if (scenario === "late") {
+      await vi.advanceTimersByTimeAsync(0);
+      expect(button()?.disabled).toBe(false);
+      hold();
+      await vi.advanceTimersByTimeAsync(800);
+    }
+    await add("lock.door");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(getDialog()?.open).toBe(true);
+    if (scenario === "scoped") {
+      expect(getDialog()?.config?.door_entity).toBe("lock.door");
+      hold();
+      await vi.advanceTimersByTimeAsync(1600);
+      expect(callService).toHaveBeenCalledExactlyOnceWith("lock", "unlock", { entity_id: "lock.door" });
+    } else {
+      expect(button()).toBeNull();
+      await vi.advanceTimersByTimeAsync(1600);
+      expect(callService).not.toHaveBeenCalled();
+    }
+    getDialog()?.close();
+    history.replaceState(null, "", "/");
+  });
+
   it("restores the matching viewer after Home Assistant rebuilds the frontend", async () => {
     const card = await mount();
     card.shadowRoot?.querySelector<HTMLElement>(".preview")?.click();

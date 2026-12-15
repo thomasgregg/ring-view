@@ -26,6 +26,7 @@ import {
   RING_ALERT_DURATION_MS,
   RING_VIEW_DIALOG_TAG,
   registerActiveRingViewDialog,
+  conflictingViewer,
   showRingViewDialog,
   type RingViewDialogParams,
   unregisterActiveRingViewDialog,
@@ -96,6 +97,9 @@ import {
   createRingViewUrl,
   currentUrl,
   decodeRingViewUrl,
+  rememberedViewer,
+  rememberViewer,
+  viewerIdentity,
   removeRingViewUrl,
   replaceCurrentUrl,
   ringViewUrlMatchesConfig,
@@ -185,6 +189,9 @@ export class RingViewDialog extends LitElement {
 
   @property({ type: Boolean, reflect: true }) public minimized = false;
   private managedPicture = false;
+  private cardId?: string;
+  private unscopedRestore = false;
+  @state() private doorRestoreBlocked = false;
 
   @state() private ringing = false;
   @state() private loadedPoster?: string;
@@ -235,7 +242,9 @@ export class RingViewDialog extends LitElement {
   private lastDoorbellEntity?: HassEntity;
   // Playback belongs to an element, not the dialog: every replacement video
   // needs its own attempt, while repeated canplay events must not replay it.
-  private activeClip?: { key: string; url: string };
+  private activeClip?: { key: string; url: string; event?: string };
+  private waitingForClipUrl = false;
+  private supersededClipUrl?: string;
   private readonly recordingPlayback = new WeakSet<HTMLVideoElement>();
   private recordingPlaybackRetriedSource?: string;
   private automaticLiveRetry = true;
@@ -294,6 +303,11 @@ export class RingViewDialog extends LitElement {
     if (this.open) this.finishClose(false, false);
     this.inline = false;
     this.config = params.config;
+    this.cardId = params.restored ? params.cardId : rememberViewer(params.config);
+    this.unscopedRestore = Boolean(params.restored && params.cardId === undefined);
+    this.doorRestoreBlocked = Boolean(params.restored && params.cardId !== undefined
+      && rememberedViewer(params.cardId) !== viewerIdentity(params.config));
+    this.checkRestoreAccess();
     this.resetAutoAspectRatio();
     this.opener = params.opener;
     this.returnUrl = params.returnUrl ?? removeRingViewUrl(currentUrl());
@@ -343,6 +357,7 @@ export class RingViewDialog extends LitElement {
     }
     if (this.open) this.finishClose(false, false);
     this.inline = true;
+    this.doorRestoreBlocked = this.unscopedRestore = false;
     this.config = params.config;
     this.resetAutoAspectRatio(params.aspectRatio);
     this.mode = params.start === "live"
@@ -378,12 +393,20 @@ export class RingViewDialog extends LitElement {
     if (this.inline) this.finishClose(false, false);
   }
 
+  public checkRestoreAccess(): void {
+    if (this.unscopedRestore && this.config && conflictingViewer(this.config)) {
+      this.doorRestoreBlocked = true;
+      this.cancelDoorHold();
+    }
+  }
+
   public isOpenFor(params: RingViewDialogParams): boolean {
     return Boolean(
       this.open
       && this.config
       && this.config.live_entity === params.config.live_entity
       && this.config.recording_entity === params.config.recording_entity
+      && (this.unscopedRestore || viewerIdentity(this.config) === viewerIdentity(params.config))
       && this.mode === params.mode,
     );
   }
@@ -433,8 +456,7 @@ export class RingViewDialog extends LitElement {
   }
 
   public minimizedFor(config: NormalizedConfig): boolean {
-    return this.minimized && this.open && this.config?.live_entity === config.live_entity
-      && this.config.recording_entity === config.recording_entity;
+    return this.minimized && this.open && !!this.config && viewerIdentity(this.config) === viewerIdentity(config);
   }
 
   public returnPicture(): void {
@@ -740,11 +762,10 @@ export class RingViewDialog extends LitElement {
       this.observePendingRecordingUpdate();
       this.detectDoorbellEvent(changed.get("hass") as HomeAssistant | undefined);
       if (this.prepareNewestRingMqttRecording()) return;
+      this.observeClipTransition();
     }
+    if (this.doorActionStatus === "holding" && this.doorActionDisabled()) this.cancelDoorHold();
     if (!changed.has("hass")) return;
-    if (this.config.door_entity && this.doorActionDisabled()) {
-      this.cancelDoorHold();
-    }
     const entity = this.activeEntity();
     if (entityIsUnavailable(entity) && this.mediaStatus !== "error") {
       if (this.mode === "live" && !this.inline && !this.suspended &&
@@ -866,8 +887,7 @@ export class RingViewDialog extends LitElement {
   // A new connection (including recovery) gets one confirmation. Ordinary
   // hass updates, microphone changes and feedback must not restart it.
   private updateLiveConfirmation(): void {
-    const ready = this.mode === "live" && this.mediaStatus === "ready" && this.inlineStarted
-      && !this.suspended && !this.liveDisconnected && !this.nativeRestarting;
+    const ready = this.liveVideoReady() && this.inlineStarted;
     const session = ready ? this.session : undefined;
     // A first Talk can finish just as HA reconnects. Consume the Live
     // confirmation so it cannot flash over the picture on release.
@@ -1266,7 +1286,7 @@ export class RingViewDialog extends LitElement {
 
   private shouldShowDoorControl(): boolean {
     return Boolean(
-      this.showControls && this.config?.door_entity && !stillOnly(this.config)
+      this.showControls && !this.doorRestoreBlocked && this.config?.door_entity && !stillOnly(this.config)
       && (
         this.config.door_control_location === "dashboard_and_viewer"
         || this.config.door_control_location === (this.inline ? "dashboard_only" : "viewer_only")
@@ -1322,6 +1342,8 @@ export class RingViewDialog extends LitElement {
     const entity = this.doorEntity();
     if (
       !this.config?.door_entity
+      || this.doorRestoreBlocked
+      || this.hass?.connection?.connected === false
       || this.doorContactState() === "open"
       || entityIsUnavailable(entity)
       || entity?.state === "jammed"
@@ -1378,11 +1400,19 @@ export class RingViewDialog extends LitElement {
     return this.config?.door_action === "open" ? "door.open" : "door.unlock";
   }
 
+  private liveVideoReady(): boolean {
+    return this.mode === "live" && this.mediaStatus === "ready"
+      && !this.suspended && !this.liveDisconnected && !this.nativeRestarting;
+  }
+
   private doorWaitingForLiveVideo(): boolean {
-    return Boolean(
-      this.config?.door_control_visibility === "live_only"
-      && (this.mode !== "live" || this.mediaStatus !== "ready" || this.suspended)
-    );
+    return this.config?.door_control_visibility === "live_only" && !this.liveVideoReady();
+  }
+
+  // Cancel synchronously even if recovery arrives before Lit renders the loss.
+  private setLiveDisconnected(lost: boolean): void {
+    this.liveDisconnected = lost;
+    if (lost && this.doorWaitingForLiveVideo()) this.cancelDoorHold();
   }
 
   private doorActionIcon(): string {
@@ -1419,7 +1449,7 @@ export class RingViewDialog extends LitElement {
       this.cancelTalkPress();
     }
     if (this.activeTalkback === "ring_view") {
-      this.liveDisconnected = Boolean(event.detail.disconnected);
+      this.setLiveDisconnected(Boolean(event.detail.disconnected));
     }
     const insecure = window.isSecureContext === false;
     this.talkbackReason = insecure ? "talkback.https_required" : event.detail.reason;
@@ -1722,13 +1752,13 @@ export class RingViewDialog extends LitElement {
     const mounted = this.renderRoot.querySelector<HTMLVideoElement>(".video-fallback");
     if (clip && this.activeClip?.key === clipKey && mounted && this.recordingPlayback.has(mounted)) {
       fallbackUrl = this.activeClip.url;
-    } else if (fallbackUrl) {
-      this.activeClip = { key: clipKey, url: fallbackUrl };
+    } else if (fallbackUrl && !this.waitingForClipUrl && !this.recordingPreparationActive && canRender) {
+      this.activeClip = { key: clipKey, url: fallbackUrl, event: clip };
     }
     const recordingSelect = this.mode === "last_recording"
       && entityId.startsWith("select.");
     const renderActiveMedia =
-      canRender && ["pending", "ready", "playback-blocked"].includes(this.mediaStatus);
+      canRender && !this.waitingForClipUrl && ["pending", "ready", "playback-blocked"].includes(this.mediaStatus);
     const useRecordingVideo = Boolean(
       renderActiveMedia
       && fallbackUrl
@@ -1843,6 +1873,7 @@ export class RingViewDialog extends LitElement {
                         .aspectRatio=${ratio}
                         .fitMode=${this.config!.fit_mode}
                         .passiveSurface=${this.mode === "live"}
+                        @native-connection-lost=${this.handleNativeConnection}
                         @native-video-restarting=${this.handleNativeRestart}
                         @native-video-changed=${this.syncPictureSource}
                         @native-media-ready=${this.handleMediaReady}
@@ -2075,6 +2106,8 @@ export class RingViewDialog extends LitElement {
   }
 
   private startMedia(): void {
+    this.waitingForClipUrl = false;
+    this.activeClip = undefined;
     if (this.config && stillOnly(this.config)) {
       this.mediaStatus = "idle";
       return;
@@ -2111,6 +2144,13 @@ export class RingViewDialog extends LitElement {
       && this.hass
       && isRingMqttEventSelect(this.hass, this.activeEntityId());
     if (ringMqttRecording && this.prepareNewestRingMqttRecording()) return;
+    if (this.mode === "last_recording" && this.supersededClipUrl) {
+      if (recordingUrl(this.activeEntity()) === this.supersededClipUrl) {
+        this.waitForClipUrl();
+        return;
+      }
+      if (recordingUrlIsReady(this.activeEntity())) this.supersededClipUrl = undefined;
+    }
     if (
       this.mode === "last_recording"
       && ringMqttRecording
@@ -2191,6 +2231,38 @@ export class RingViewDialog extends LitElement {
     this.talkbackReady = false;
     this.talkbackRequesting = false;
     this.talkbackTalking = false;
+  }
+
+  // An Event Select may publish the new ID while it still advertises the
+  // previous video. Never let canplay pin that URL under the new ID.
+  private observeClipTransition(): void {
+    const current = this.activeClip;
+    if (this.mode !== "last_recording" || this.recordingPreparationActive || this.suspended
+      || (!this.waitingForClipUrl && !current?.event) || !this.hass || !this.acceptsMediaEvent()) return;
+    const entity = this.activeEntity();
+    const id = this.activeEntityId();
+    if (entityIsUnavailable(entity) || !(isRingMqttEventSelect(this.hass, id)
+      || this.hass.entities?.[id]?.platform === "ring")) return;
+    const event = recordingEventMarker(entity);
+    if (!this.waitingForClipUrl && (!event || event === current?.event)) return;
+    if (event && recordingUrlIsReady(entity) && recordingUrl(entity) !== (this.supersededClipUrl ?? current?.url)) {
+      this.supersededClipUrl = undefined;
+      this.startMedia();
+      return;
+    }
+    if (this.waitingForClipUrl) return;
+    this.supersededClipUrl = current?.url;
+    this.waitForClipUrl();
+  }
+
+  private waitForClipUrl(): void {
+    this.waitingForClipUrl = true;
+    this.mediaStatus = "pending";
+    this.statusAnnouncement = localize(this.hass, "viewer.loading_recording");
+    this.lifecycle.scheduleTimeout(() => {
+      this.waitingForClipUrl = false;
+      this.failRecordingPreparation("viewer.recording_refresh_timeout");
+    }, RECORDING_REFRESH_TIMEOUT_MS);
   }
 
   private prepareNewestRingMqttRecording(): boolean {
@@ -2347,6 +2419,7 @@ export class RingViewDialog extends LitElement {
     const baseline = recordingSourceMarker(entity);
     const allowUnchangedReady = options.allowUnchangedReady
       ?? (this.recordingVideoFailed && recordingUrlIsReady(entity));
+    this.waitingForClipUrl = false;
     this.recordingPreparationActive = true;
     this.recordingVideoFailed = false;
     this.recordingFailureDetail = undefined;
@@ -2465,6 +2538,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private cancelRecordingPreparation(resetAttempt = false): void {
+    this.waitingForClipUrl = false;
     this.recordingRefreshToken += 1;
     this.finishPendingRecordingUpdate("cancelled");
     this.recordingPreparationActive = false;
@@ -2527,10 +2601,18 @@ export class RingViewDialog extends LitElement {
     }
   };
 
+  private handleNativeConnection = (event: CustomEvent<boolean>): void => {
+    if (this.mode === "live" && this.acceptsMediaEvent(event)
+      && event.currentTarget === this.renderRoot.querySelector("ring-view-native-camera-adapter")) {
+      this.setLiveDisconnected(event.detail);
+    }
+  };
+
   private handleNativeRestart = (event: CustomEvent<boolean>): void => {
     if (this.mode === "live" && this.mediaStatus === "ready" && this.acceptsMediaEvent(event)
       && event.currentTarget === this.renderRoot.querySelector("ring-view-native-camera-adapter")) {
       this.nativeRestarting = event.detail;
+      if (event.detail && this.doorWaitingForLiveVideo()) this.cancelDoorHold();
     }
   };
 
@@ -2779,6 +2861,7 @@ export class RingViewDialog extends LitElement {
   };
 
   private waitForLiveResume(): void {
+    this.cancelDoorHold();
     this.cancelTalkPress();
     this.clearAutomaticLiveRecovery();
     this.lifecycle.dispose();
@@ -2888,6 +2971,7 @@ export class RingViewDialog extends LitElement {
   };
 
   private failMedia(): void {
+    this.cancelDoorHold();
     this.cancelTalkPress();
     // The failed player is being removed, including its message expiry
     // timer. A native retry never sends ring-webrtc-status to clear it.
@@ -3206,6 +3290,7 @@ export class RingViewDialog extends LitElement {
     if (this.inline || this.minimized || !this.open || !this.config || !this.returnUrl) return;
     if (stillOnly(this.config)) return;
     const viewerUrl = createRingViewUrl(this.returnUrl, {
+      cardId: this.cardId,
       liveEntity: this.config.live_entity,
       recordingEntity: this.config.recording_entity,
       mode: this.mode,
@@ -3262,6 +3347,8 @@ export class RingViewDialog extends LitElement {
     }
     if (notifyManager) this.notifyDialogClosed();
     this.config = undefined;
+    this.activeClip = undefined;
+    this.supersededClipUrl = undefined;
     this.returnUrl = undefined;
     this.inlineStarted = true;
     if (restoreFocus && opener?.isConnected) opener.focus();
