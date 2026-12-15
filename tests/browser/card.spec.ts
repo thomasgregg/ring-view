@@ -88,7 +88,7 @@ test("keeps the toolbar when the picture opens fullscreen directly", async ({ pa
   await expect(page.locator("ring-view-dialog:not([inline])").getByRole("tab")).toHaveCount(2);
 });
 
-test("groups provider choices and preserves Live while switching recording sources", async ({ page }) => {
+test("keeps the detected Live stream when an advanced recording override is selected", async ({ page }) => {
   await expect(page.locator("ring-view")).toBeAttached();
   const result = await page.evaluate(async () => {
     const hass = document.querySelector("ring-view")!.hass!;
@@ -99,7 +99,7 @@ test("groups provider choices and preserves Live while switching recording sourc
     const cardClass = customElements.get("ring-view") as typeof import("../../src/ring-view").RingView;
     const editor = await cardClass.getConfigElement() as HTMLElementTagNameMap["ring-view-editor"];
     editor.hass = { ...hass, entities };
-    editor.setConfig({ recording_entity: "camera.latest_recording", live_entity: "camera.live_view" });
+    editor.setConfig({ entity: "camera.live_view" });
     const changes: RingViewConfig[] = [];
     editor.addEventListener("config-changed", event => changes.push((event as CustomEvent).detail.config));
     document.body.replaceChildren(editor);
@@ -108,26 +108,26 @@ test("groups provider choices and preserves Live while switching recording sourc
       schema: ConfigFormSchema[]; data: RingViewConfig;
     };
     const sources = () => form.schema.find(field => field.name === "sources")!;
-    const initial = sources().title;
+    const initial = form.data.recording_entity;
     form.dispatchEvent(new CustomEvent("value-changed", {
-      detail: { value: { ...form.data, _recordings: "select.front_door_event_select" } },
+      detail: { value: { ...form.data, recording_entity: "select.front_door_event_select" } },
     }));
     await editor.updateComplete;
     return {
-      initial, current: sources().title, changes,
+      initial, current: form.data.live_entity, changes,
       root: form.schema.filter(field => field.type !== "expandable").map(field => field.name),
       nested: sources().schema!.slice(0, 5).map(field => field.name),
     };
   });
-  expect(result.initial).toBe("Camera sources · Ring");
-  expect(result.current).toBe("Camera sources · Ring + Ring-MQTT");
+  expect(result.initial).toBe("camera.latest_recording");
+  expect(result.current).toBe("camera.live_view");
   expect(result.root).toEqual(["_camera"]);
-  expect(result.nested).toEqual(["_recordings", "_snapshot", "_before_overrides", "_overrides", "recording_entity"]);
+  expect(result.nested).toEqual(["live_entity", "recording_entity", "recording_selection", "snapshot_entity", "last_activity_entity"]);
   expect(result.changes).toHaveLength(1);
   expect(result.changes[0]).toMatchObject({
-    recording_entity: "select.front_door_event_select", live_entity: "camera.live_view",
+    recording_entity: "select.front_door_event_select", entity: "camera.live_view",
   });
-  expect(result.changes[0]).not.toHaveProperty("_recordings");
+  expect(result.changes[0]).not.toHaveProperty("live_entity");
 });
 
 test("progressively reveals related dashboard preview settings", async ({ page }) => {
