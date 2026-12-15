@@ -303,7 +303,8 @@ export class RingView extends LitElement {
     const previous = editor ? editorSessions.get(editor) : undefined;
     const sameCamera = previous && primary(previous.config) === primary(this.config)
       && previous.config.recording_entity === this.config.recording_entity
-      && previous.config.live_entity === this.config.live_entity;
+      && previous.config.live_entity === this.config.live_entity
+      && previous.config.snapshot_entity === this.config.snapshot_entity;
     if (editor && previous?.config !== this.config) {
       if (sameCamera) this.restoreEditorPreview(previous, this.config);
       else {
@@ -312,7 +313,12 @@ export class RingView extends LitElement {
       }
     }
     const entityId = this.previewEntityId();
-    const fallbackPoster = editor ? samplePoster : posterUrl(this.hass, this.hass.states[entityId], entityId);
+    // In the editor only request HA's still endpoint. Never use a stream
+    // URL or keep the previous camera visible while the next URL is signed.
+    const entity = this.hass.states[entityId];
+    const fallbackPoster = editor
+      ? (entityId.startsWith("camera.") && !entityIsUnavailable(entity) ? undefined : samplePoster)
+      : posterUrl(this.hass, entity, entityId);
     const entityChanged = entityId !== this.activePreviewEntityId;
     const posterChanged = fallbackPoster !== this.lastFallbackPoster;
     const tokenOnlyRefresh = !entityChanged
@@ -333,12 +339,20 @@ export class RingView extends LitElement {
   }
 
   protected updated(changed: PropertyValues<this>): void {
-    const configChanged = (changed as unknown as Map<PropertyKey, unknown>).has("config");
+    const props = changed as unknown as Map<PropertyKey, unknown>;
+    const configChanged = props.has("config");
     if ((configChanged || changed.has("preview")) && !this.isInCardPicker()) {
       this.teardownPreviewLifecycle();
       this.setupPreviewLifecycle();
     }
-    if (
+    if (this.editorDialog() && !this.isInCardPicker()) {
+      if (props.has("editorExpanded")) this.updatePreviewVisibility();
+      // Tab changes and recovery from an unavailable state do not
+      // necessarily change the card config or its measured dimensions.
+      if (this.previewVisible && (!this.lastPreviewSize || props.has("editorExpanded"))) {
+        void this.refreshPreview(false);
+      }
+    } else if (
       !this.isInCardPicker() &&
       this.config && !needsInlineViewer(this.config) &&
       (changed.has("hass") || configChanged) &&
@@ -424,7 +438,8 @@ export class RingView extends LitElement {
     }
 
     const previewInteractive = !safePreview;
-    const activityId = this.preview && (editor || interactive) && openingMode === "live"
+    const activityId = (editor && this.lastPoster === samplePoster)
+      || (this.preview && (editor || interactive) && openingMode === "live")
       ? undefined : activityEntityId(this.hass, this.config);
     const activityAt = activityId
       ? resolveActivityTimestamp(this.hass, activityId)
@@ -464,7 +479,7 @@ export class RingView extends LitElement {
             ? html`
                 <img
                   data-entity-id=${previewId}
-                  src=${pickerPreview || editor ? samplePoster : (this.lastPoster ?? "")}
+                  src=${pickerPreview ? samplePoster : (this.lastPoster ?? nothing)}
                   alt=${localize(this.hass, "card.preview_alt", { name })}
                   @load=${this.handlePreviewLoad}
                   @error=${this.handlePreviewError}
@@ -478,7 +493,8 @@ export class RingView extends LitElement {
             ? html`<ring-view-preview-controls ?inline=${!this.editorExpanded}
                 ?inert=${!editor} aria-hidden=${editor ? nothing : "true"}
                 .hass=${this.hass} .config=${this.config} .mode=${openingMode}
-                .cameraName=${name} .poster=${editor ? samplePoster : undefined}
+                .cameraName=${name} .poster=${editor ? this.lastPoster : undefined}
+                .posterError=${editor ? this.editorPosterError : undefined}
                 .expanded=${this.editorExpanded} .ringingUntil=${this.simulatedRingUntil}
                 .select=${editor ? this.selectEditorMode : undefined}
                 .toggleViewer=${editor ? this.toggleEditorViewer : undefined}
@@ -777,8 +793,16 @@ export class RingView extends LitElement {
     this.openViewer();
   };
 
-  private handlePreviewError = (): void => {
-    this.previewFailed = true;
+  private editorPosterError = (event: Event): void => {
+    const image = event.currentTarget as HTMLImageElement;
+    if (this.editorDialog() && !this.isInCardPicker() && image.getAttribute("src") === this.lastPoster) {
+      this.lastPoster = samplePoster;
+    }
+  };
+
+  private handlePreviewError = (event: Event): void => {
+    if (this.editorDialog() && !this.isInCardPicker()) this.editorPosterError(event);
+    else this.previewFailed = true;
   };
 
   private handlePreviewLoad = (event: Event): void => {
@@ -822,8 +846,8 @@ export class RingView extends LitElement {
   }
 
   private setupPreviewLifecycle(): void {
-    // The catalog and editor use bundled artwork, never a camera proxy.
-    if (this.isInCardPicker() || this.editorDialog()) return;
+    // The catalog must never fetch a household camera image.
+    if (this.isInCardPicker()) return;
     if (this.previewIntersectionObserver || this.previewResizeObserver) return;
     const preview = this.renderRoot.querySelector<HTMLElement>(
       ".preview, .inline-shell",
@@ -882,7 +906,7 @@ export class RingView extends LitElement {
 
   private updatePreviewVisibility(): void {
     if (this.isInCardPicker()) return;
-    const visible = this.previewIntersecting && document.visibilityState !== "hidden";
+    const visible = (this.previewIntersecting || this.editorExpanded) && document.visibilityState !== "hidden";
     if (visible === this.previewVisible) return;
     this.previewVisible = visible;
     if (this.config && needsInlineViewer(this.config) && !this.preview) {
@@ -910,7 +934,9 @@ export class RingView extends LitElement {
   }
 
   private async refreshPreview(force: boolean): Promise<void> {
-    if (this.isInCardPicker() || this.editorDialog() || !this.previewVisible || !this.hass || !this.config) return;
+    if (this.isInCardPicker() || !this.previewVisible || !this.hass || !this.config) return;
+    const editor = this.editorDialog();
+    if (editor && this.lastFallbackPoster === samplePoster) return;
     const preview = this.renderRoot.querySelector<HTMLElement>(".preview");
     if (!preview) return;
 
@@ -921,7 +947,7 @@ export class RingView extends LitElement {
     const configuredRatio =
       aspectRatioNumber(this.config.aspect_ratio) ?? PREVIEW_FALLBACK_RATIO;
     const cssHeight = renderedHeight > 0 ? renderedHeight : cssWidth / configuredRatio;
-    const width = Math.ceil(cssWidth * pixelRatio);
+    const width = Math.ceil((this.editorExpanded ? Math.max(cssWidth, window.innerWidth) : cssWidth) * pixelRatio);
     const height = Math.ceil(cssHeight * pixelRatio);
     if (
       !force &&
@@ -937,24 +963,26 @@ export class RingView extends LitElement {
     if (!entityId.startsWith("camera.")) return;
     const hass = this.hass;
     const requestId = ++this.previewRequestId;
+    let nextPoster: string;
     try {
-      const nextPoster = this.config.aspect_ratio === "auto"
+      nextPoster = editor || this.config.aspect_ratio === "auto"
         ? await widthSizedPosterUrl(hass, entityId, width)
         : await sizedPosterUrl(hass, entityId, width, height);
-      if (
-        requestId !== this.previewRequestId ||
-        !this.isConnected ||
-        !this.previewVisible ||
-        this.previewEntityId() !== entityId
-      ) {
-        return;
-      }
-      this.lastPoster = nextPoster;
-      this.previewFailed = false;
     } catch {
-      // Keep the entity_picture/camera-proxy fallback already on screen. Some
-      // older Home Assistant releases may not expose auth/sign_path here.
+      // The regular dashboard already has its entity_picture fallback.
+      if (!editor) return;
+      nextPoster = samplePoster;
     }
+    if (
+      requestId !== this.previewRequestId ||
+      !this.isConnected ||
+      !this.previewVisible ||
+      this.isInCardPicker() ||
+      this.editorDialog() !== editor ||
+      this.previewEntityId() !== entityId
+    ) return;
+    this.lastPoster = nextPoster;
+    this.previewFailed = false;
   }
 
   /**

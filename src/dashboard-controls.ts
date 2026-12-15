@@ -146,6 +146,7 @@ export class PreviewControls extends LitElement {
   @property({ attribute: false }) cameraName!: string;
   @property({ attribute: false }) activityId?: string;
   @property({ attribute: false }) poster?: string;
+  @property({ attribute: false }) posterError?: (event: Event) => void;
   @property({ attribute: false }) expanded = false;
   @property({ attribute: false }) ringingUntil?: number;
   @property({ attribute: false }) select?: (mode: CameraMode) => void;
@@ -189,7 +190,7 @@ export class PreviewControls extends LitElement {
         ? action("pip-action", mdiPictureInPictureBottomRight, localize(hass, "editor.show_pip_button")) : nothing,
     } as const;
     const body = html`<div class="body">
-      ${expanded ? html`<img class="poster" src=${this.poster || nothing} alt=${this.cameraName}>`
+      ${expanded ? html`<img class="poster" src=${this.poster || nothing} alt=${this.cameraName} @error=${this.posterError}>`
         : controls || config.show_name || this.activityId || this.ringingUntil ? dashboardHeader({
             ...toolbar, title: config.show_name ? this.cameraName : undefined,
             activityId: this.activityId, expand: controls ? this.toggleViewer ?? (() => {}) : undefined,

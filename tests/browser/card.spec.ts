@@ -30,20 +30,27 @@ test("uses a privacy-safe synthetic image in the card picker", async ({ page }) 
   await expect(page.locator("hui-card-picker ring-view .mode-indicator")).toHaveCount(0);
 });
 
-test("uses only the sample photo for editor tabs and fullscreen", async ({ page }) => {
+test("uses only camera stills in editor tabs and fullscreen and recovers after an outage", async ({ page }) => {
   await page.goto("/demo/?editor=1&dashboard_controls=1&name=1&aspect=auto&snapshot_button=1");
   const card = page.locator("hui-dialog-edit-card ring-view");
   const image = card.locator(".preview > img");
-  await expect(image).toHaveAttribute("src", /^(data:image\/webp|\/demo\/camera-preview\.webp)/);
-  const sample = await image.getAttribute("src");
+  const liveStill = /camera-preview\.svg\?camera=camera\.live_view&width=/;
+  await expect(image).toHaveAttribute("src", liveStill);
   await expect(card.getByRole("tab", { name: "Live" })).toHaveAttribute("aria-selected", "true");
   await expect(card.locator(".snapshot-camera")).toBeVisible();
   await card.getByRole("tab", { name: "Last recording" }).click();
   await expect(card.locator(".snapshot-camera")).toHaveCount(0);
+  await expect(image).toHaveAttribute("src", /camera=camera\.latest_recording/);
   await card.getByRole("tab", { name: "Live" }).click();
-  await expect(image).toHaveAttribute("src", sample!);
+  await expect(image).toHaveAttribute("src", liveStill);
   await card.locator(".expand").click();
-  await expect(card.locator("dialog img.poster")).toHaveAttribute("src", sample!);
+  const poster = card.locator("dialog img.poster");
+  await expect(poster).toHaveAttribute("src", liveStill);
+  await page.evaluate(() => window.demoSetEntityState("camera.live_view", "unavailable"));
+  await expect(poster).toHaveAttribute("src", /^(data:image\/webp|\/demo\/camera-preview\.webp)/);
+  await page.evaluate(() => window.demoSetEntityState("camera.live_view", "idle"));
+  await expect(poster).toHaveAttribute("src", liveStill);
+  await expect(card.locator("video, ha-camera-stream, ring-view-dialog")).toHaveCount(0);
   expect(await page.evaluate(() => window.demoActiveStreams ?? 0)).toBe(0);
 });
 

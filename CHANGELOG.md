@@ -4,7 +4,8 @@ See the [release archive](https://github.com/thomasgregg/ring-view/releases) for
 
 ## [0.17.0-beta.6] - 2026-12-15
 
-- Update the card picker, editor and fullscreen preview with a 1536 × 1024 front porch illustration looking out toward a tree-lined street. A small parcel sits on the doormat. Camera feeds and saved settings are unchanged.
+- Show a still from the selected camera in the editor and fullscreen preview. Refresh it while visible without opening a stream, starting playback or enabling device actions.
+- Use the 1536 × 1024 front porch illustration in the card picker and when a camera still is unavailable. No new settings or YAML changes are needed.
 
 Requires **Home Assistant Core 2026.12.2 or later**.
 

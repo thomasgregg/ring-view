@@ -267,7 +267,14 @@ let hass: HomeAssistant = {
   },
   hassUrl: (path = "") => path,
   fetchWithAuth: (path, init) => fetch(path, init),
-  callWS: async () => ({}) as never,
+  callWS: async (message) => {
+    if (query.get("editor") === "1" && message.type === "auth/sign_path"
+      && String(message.path).startsWith("/api/camera_proxy/")) {
+      const id = String(message.path).split("/").pop();
+      return { path: `/demo/camera-preview.svg?camera=${id}` } as never;
+    }
+    return {} as never;
+  },
   callService: async (domain, service, serviceData = {}, target) => {
     window.demoDoorCalls = [
       ...(window.demoDoorCalls ?? []),

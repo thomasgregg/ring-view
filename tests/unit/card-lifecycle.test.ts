@@ -587,7 +587,9 @@ describe("card stream lifecycle", () => {
     const card = document.createElement("ring-view");
     const callService = vi.fn();
     const changed = vi.fn();
-    const callWS = vi.fn();
+    const callWS = vi.fn(async (message: Record<string, unknown>) => ({
+      path: String(message.path) + "?authSig=test",
+    }) as never);
     const settings = {
       recording_entity: "camera.recording", live_entity: "camera.live",
       show_name: true, name: "Entrance", dashboard_controls: true,
@@ -602,7 +604,7 @@ describe("card stream lifecycle", () => {
     const tick = async (ms = 0) => vi.advanceTimersByTimeAsync(ms);
     await tick();
     const outer = card.shadowRoot!;
-    expect(outer.querySelector("img")?.getAttribute("src")).toBe(samplePoster);
+    expect(outer.querySelector("img")?.getAttribute("src")).toContain("/api/camera_proxy/camera.live?authSig=test");
     const overlay = outer.querySelector("ring-view-preview-controls")!;
     expect(overlay.hasAttribute("inert")).toBe(false);
     const root = overlay.shadowRoot!;
@@ -662,13 +664,18 @@ describe("card stream lifecycle", () => {
     await click(".live");
     expect(outer.querySelector("img")?.dataset.entityId).toBe("camera.live");
     await click(".expand");
-    expect(outer.querySelector("img")?.getAttribute("src")).toBe(samplePoster);
-    expect(root.querySelector("dialog img")?.getAttribute("src")).toBe(samplePoster);
-    expect(callWS).not.toHaveBeenCalled();
+    const poster = outer.querySelector("img")?.getAttribute("src");
+    expect(poster).toContain("/api/camera_proxy/camera.live?authSig=test");
+    expect(root.querySelector("dialog img")?.getAttribute("src")).toBe(poster);
+    for (const [request] of callWS.mock.calls) {
+      expect(request.type).toBe("auth/sign_path");
+      expect(request.path).toMatch(/^\/api\/camera_proxy\/camera\.(recording|live)$/);
+    }
     expect(root.querySelector("dialog[open] .viewer-header .snapshot-camera")).toBeTruthy();
     checkPreviewActions();
     await click(".recording");
     expect(root.querySelector("dialog .snapshot-camera")).toBeNull();
+    expect(root.querySelector("dialog img")?.getAttribute("src")).toContain("/api/camera_proxy/camera.recording?");
     await click(".close");
     expect(root.querySelector("dialog")).toBeNull();
     expect(root.querySelector(".recording")?.getAttribute("aria-selected")).toBe("true");
@@ -750,6 +757,79 @@ describe("card stream lifecycle", () => {
     card.setConfig({ ...options, opening_view: "last_recording" });
     await flush();
     expect(root.querySelector(".recording")?.getAttribute("aria-selected")).toBe("true");
+    expect(TestCameraStream.active).toBe(0);
+  });
+
+  it("refreshes editor stills, falls back on errors and recovers without playback", async () => {
+    vi.useFakeTimers();
+    const editor = document.createElement("hui-dialog-edit-card");
+    const card = document.createElement("ring-view");
+    const callWS = vi.fn(async (msg: Record<string, unknown>) =>
+      ({ path: String(msg.path) + "?authSig=" + Date.now() }) as never);
+    const callService = vi.fn();
+    const id = "camera.front_porch";
+    const source = camera(id, 0);
+    const setState = (state: string) => {
+      card.hass = { ...hass, states: { [id]: { ...source, state } }, callWS, callService };
+    };
+    setState("unavailable");
+    card.preview = true;
+    card.setConfig({ entity: id });
+    editor.append(card);
+    document.body.append(editor);
+    const tick = async (ms = 0) => vi.advanceTimersByTimeAsync(ms);
+    const picture = () => card.shadowRoot!.querySelector("img")!;
+    await tick();
+    expect(picture().getAttribute("src")).toBe(samplePoster);
+    expect(callWS).not.toHaveBeenCalled();
+    setState("idle");
+    await tick();
+    expect(picture().getAttribute("src")).toContain("/api/camera_proxy/" + id);
+    picture().dispatchEvent(new Event("error"));
+    await tick();
+    expect(picture().getAttribute("src")).toBe(samplePoster);
+    await tick(10_000);
+    expect(picture().getAttribute("src")).toContain("/api/camera_proxy/" + id);
+    setState("unknown");
+    await tick();
+    expect(picture().getAttribute("src")).toBe(samplePoster);
+    const count = callWS.mock.calls.length;
+    await tick(10_000);
+    expect(callWS).toHaveBeenCalledTimes(count);
+    setState("idle");
+    await tick();
+    expect(picture().getAttribute("src")).toContain("/api/camera_proxy/" + id);
+    editor.remove();
+    const before = callWS.mock.calls.length;
+    await tick(20_000);
+    expect(callWS).toHaveBeenCalledTimes(before);
+    expect(callService).not.toHaveBeenCalled();
+    expect(TestCameraStream.active).toBe(0);
+  });
+
+  it("discards late signed stills after camera changes even with autoplay enabled", async () => {
+    const editor = document.createElement("hui-dialog-edit-card");
+    const card = document.createElement("ring-view");
+    let resolveOld!: (result: { path: string }) => void;
+    const pending = new Promise<{ path: string }>(resolve => { resolveOld = resolve; });
+    const callWS = vi.fn(async (msg: Record<string, unknown>) => (
+      msg.path === "/api/camera_proxy/camera.live" ? pending : { path: String(msg.path) + "?authSig=next" }
+    ) as never);
+    card.hass = { ...hass, states: { ...hass.states, "camera.other": camera("camera.other", 2) }, callWS };
+    card.preview = true;
+    card.setConfig({ entity: "camera.live", dashboard_autoplay: true });
+    editor.append(card);
+    document.body.append(editor);
+    await flush();
+    expect(callWS).toHaveBeenCalledWith({ type: "auth/sign_path", path: "/api/camera_proxy/camera.live" });
+    card.setConfig({ entity: "camera.other", dashboard_autoplay: true });
+    await flush();
+    const image = card.shadowRoot!.querySelector("img")!;
+    expect(image.getAttribute("src")).toContain("camera.other?authSig=next");
+    resolveOld({ path: "/api/camera_proxy/camera.live?authSig=old" });
+    await flush();
+    expect(image.getAttribute("src")).toContain("camera.other?authSig=next");
+    expect(card.shadowRoot!.querySelector("ring-view-dialog, video, ha-camera-stream")).toBeNull();
     expect(TestCameraStream.active).toBe(0);
   });
 

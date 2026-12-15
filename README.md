@@ -196,7 +196,7 @@ shows the **Loading…** badge.
 
 Choose **Camera** first. The native picker shows a thumbnail where available. Select the stream or channel you want, including on multi-camera recorders. **Advanced camera settings** lets you replace individual sources or reset them to automatic detection. A card with one viewing mode has no mode switcher.
 
-Switch between Recording and Live, expand the still preview or choose **Simulate doorbell**. The card picker, editor and fullscreen preview use a front porch illustration with a parcel on the doormat. Preview controls cannot operate devices or start playback.
+Switch between Recording and Live, expand the still preview or choose **Simulate doorbell**. The editor and fullscreen preview show a still from the selected camera, even on the Live tab. They never start a stream or operate devices. The card picker uses a front porch illustration, which also appears if a camera still is unavailable.
 
 Tap the card to open the viewer. The history icon selects the latest recording;
 the red dot selects Live. Ring View's own controls use consistent dark,

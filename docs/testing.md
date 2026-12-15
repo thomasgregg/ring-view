@@ -106,6 +106,8 @@ The command above runs all browser projects. The [Validate workflow](../.github/
 runs the desktop suite and the phone tests for native talkback, French and
 picture-in-picture.
 
+In the card picker, check for the porch illustration and no camera requests. In the editor, switch cameras and tabs with automatic playback enabled. Confirm only still images are requested, including in fullscreen. Hide the tab, simulate an unavailable camera, then restore it. Verify the porch fallback clears when the still succeeds and no microphone, stream or device action starts.
+
 Language tests verify that every translation file is registered, has the same keys as English, and preserves placeholders such as `{name}` and `{time}`. To add a language, copy `src/translations/en.json` to the new language code, translate its values, and register it in `src/localize.ts`. Check the editor and viewer with a regional locale, for example `/demo/?lang=fr-CA&activity=1`.
 
 The unit suite covers configuration defaults and validation, manual snapshot
