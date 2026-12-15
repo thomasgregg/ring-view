@@ -497,6 +497,106 @@ describe("card stream lifecycle", () => {
     expect(card.shadowRoot!.querySelector("ring-view-preview-controls")).toBeNull();
   });
 
+  it("navigates a card editor mock viewer and simulates a retriggerable 12-second Ding locally", async () => {
+    vi.useFakeTimers();
+    const editor = document.createElement("hui-dialog-edit-card");
+    const card = document.createElement("ring-view");
+    const callService = vi.fn();
+    const changed = vi.fn();
+    const settings = {
+      recording_entity: "camera.recording", live_entity: "camera.live",
+      show_name: true, name: "Entrance", dashboard_controls: true,
+      two_way_audio: true, show_snapshot_button: true, door_entity: "lock.front",
+    };
+    card.hass = { ...hass, callService };
+    card.preview = true;
+    card.setConfig(settings);
+    card.addEventListener("config-changed", changed);
+    editor.attachShadow({ mode: "open" }).append(card);
+    document.body.append(editor);
+    const tick = async (ms = 0) => vi.advanceTimersByTimeAsync(ms);
+    await tick();
+    const outer = card.shadowRoot!;
+    const overlay = outer.querySelector("ring-view-preview-controls")!;
+    expect(overlay.hasAttribute("inert")).toBe(false);
+    const root = overlay.shadowRoot!;
+    const click = async (selector: string) => {
+      root.querySelector<HTMLElement>(selector)!.click();
+      await tick();
+    };
+    const simulate = outer.querySelector<HTMLElement>(".preview-tools ha-button")!;
+    expect(simulate.textContent).toContain("Simulate doorbell");
+    simulate.click();
+    await tick(11500);
+    expect(root.querySelector(".ring-indicator")).toBeTruthy();
+    simulate.click();
+    await tick(1000);
+    await click(".doorbell-alert-layer button");
+    expect(root.querySelector(".doorbell-alert-layer")).toBeNull();
+    expect(root.querySelector(".ring-indicator")).toBeTruthy();
+    expect(root.querySelector(".snapshot-camera")).toBeTruthy();
+    expect(root.querySelector(".talk-action")?.textContent).toContain("Talk");
+    expect(root.querySelector(".door-action")?.textContent).toContain("Unlock");
+    expect(root.querySelector(".visitor-controls")?.hasAttribute("inert")).toBe(true);
+    await tick(11000);
+    expect(root.querySelector(".ring-indicator")).toBeNull();
+    card.setConfig({ ...settings, show_action_button_labels: false });
+    await tick();
+    expect(root.querySelector(".visitor-action-dock.icon-only")?.textContent?.trim()).toBe("");
+    await click(".recording");
+    expect(root.querySelector(".snapshot-camera, .talk-action, .door-action")).toBeNull();
+    await click(".live");
+    expect(outer.querySelector("img")?.dataset.entityId).toBe("camera.live");
+    await click(".expand");
+    expect(root.querySelector("dialog[open] .viewer-header .snapshot-camera")).toBeTruthy();
+    await click(".recording");
+    expect(root.querySelector("dialog .snapshot-camera")).toBeNull();
+    await click(".close");
+    expect(root.querySelector("dialog")).toBeNull();
+    expect(root.querySelector(".recording")?.getAttribute("aria-selected")).toBe("true");
+    card.setConfig({ ...settings, dashboard_controls: false });
+    await tick();
+    expect(root.querySelector(".mode-switch")).toBeNull();
+    expect(root.querySelector("h2")?.textContent).toBe("Entrance");
+    outer.querySelector<HTMLElement>(".preview-tools ha-button:last-child")!.click();
+    await tick();
+    expect(root.querySelector("dialog .mode-switch")).toBeTruthy();
+    root.querySelector("dialog")!.dispatchEvent(new Event("cancel"));
+    await tick();
+    expect(root.querySelector("dialog")).toBeNull();
+    expect(getDialog()).toBeNull();
+    expect(outer.querySelector("ring-view-dialog")).toBeNull();
+    expect(TestCameraStream.active).toBe(0);
+    expect(callService).not.toHaveBeenCalled();
+    expect(changed).not.toHaveBeenCalled();
+  });
+
+  it("keeps the selected preview mode when HA replaces the card, scoped to one editor", async () => {
+    const editor = document.createElement("hui-dialog-edit-card");
+    const other = document.createElement("hui-dialog-edit-card");
+    document.body.append(editor, other);
+    const replace = async (container: HTMLElement, labels: boolean, snapshot: boolean) => {
+      const card = document.createElement("ring-view");
+      card.hass = hass;
+      card.preview = true;
+      card.setConfig({
+        recording_entity: "camera.recording", live_entity: "camera.live",
+        dashboard_controls: true, two_way_audio: true, show_action_button_labels: labels,
+        show_snapshot_button: snapshot,
+      });
+      container.replaceChildren(card);
+      await flush();
+      return card.shadowRoot!.querySelector("ring-view-preview-controls")!.shadowRoot!;
+    };
+    const first = await replace(editor, true, false);
+    first.querySelector<HTMLElement>(".live")!.click();
+    await flush();
+    expect((await replace(editor, true, false)).querySelector(".talk-action")?.textContent).toContain("Talk");
+    expect((await replace(editor, false, false)).querySelector(".icon-only")).toBeTruthy();
+    expect((await replace(other, false, false)).querySelector(".talk-action")).toBeNull();
+    expect((await replace(other, false, true)).querySelector(".snapshot-camera")).toBeTruthy();
+  });
+
   it("uses the synthetic scene in the card picker without requesting a camera", async () => {
     const callWS = vi.fn(async (_message: Record<string, unknown>) => ({
       path: "/api/camera_proxy/camera.recording?authSig=temporary",

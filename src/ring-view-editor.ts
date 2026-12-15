@@ -1,6 +1,6 @@
 import { recordingTimestampSensor } from "./utilities/activity-time";
 import {
-  mdiCameraControl,
+  mdiTune,
   mdiDoorbellVideo,
   mdiLockOpenVariantOutline,
   mdiPaletteOutline,
@@ -158,7 +158,7 @@ function configSchema(
   if (!hass.states[config.recording_entity]) status = "editor.choose_camera";
   const setup = [
     ...setupFields(hass, choices, kind),
-    { ...group("sources", mdiCameraControl, sources),
+    { ...group("sources", mdiTune, sources),
       title: localize(hass, "editor.sources") + (status ? " · " + localize(hass, status) : ""),
       expanded: !!pending || !config._camera || !hass.states[config.live_entity] },
   ];
@@ -179,9 +179,9 @@ function configSchema(
     // Keep an existing dashboard-only choice editable if controls are later hidden.
     if (config.dashboard_controls || config.door_control_location === "dashboard_only") {
       door.push(pick("door_control_location", {
+        dashboard_and_viewer: "editor.door_location_dashboard",
         viewer_only: "editor.door_location_viewer",
         dashboard_only: "editor.door_location_dashboard_only",
-        dashboard_and_viewer: "editor.door_location_dashboard",
       }, true));
     }
   }

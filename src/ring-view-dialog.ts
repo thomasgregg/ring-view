@@ -1,6 +1,5 @@
 import {
   mdiAlertCircleOutline,
-  mdiBellRingOutline,
   mdiCameraOutline,
   mdiCheckCircleOutline,
   mdiContentSaveOutline,
@@ -33,7 +32,6 @@ import {
 import {
   actionLabels,
   localize,
-  localizeHaOrFallback,
   type TranslationKey,
 } from "./localize";
 import "./media/native-camera-adapter";
@@ -52,7 +50,7 @@ import { hasRingTalkbackFallback, resolveTalkbackProvider, type ActiveTalkback }
 import { TapForPicture } from "./media/mjpeg-picture";
 import { PictureInPicture, supportsPictureInPicture } from "./media/picture-in-picture";
 import { posterUrl } from "./media/poster-provider";
-import { dashboardHeader, modeSwitch } from "./dashboard-controls";
+import { dashboardHeader, modeSwitch, openLivePrompt, ringIndicator, viewerHeader } from "./dashboard-controls";
 import { dialogStyles } from "./styles";
 import type {
   CameraMode,
@@ -529,32 +527,14 @@ export class RingViewDialog extends LitElement {
   }
 
   private renderViewerHeader(title: string, showPip: boolean) {
-    return html`
-      <header class="viewer-header" ?data-doorbell=${Boolean(this.config?.doorbell_entity) || this.ringing}>
-        <div class="viewer-heading">
-          <button type="button" class="icon-button chrome-action close"
-            aria-label=${localize(this.hass, "viewer.close_aria")}
-            title=${localizeHaOrFallback(this.hass, "ui.common.close", "common.close")}
-            @click=${this.close}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round"></path>
-            </svg>
-          </button>
-          <div class="camera-title">
-            <h2 id="ring-view-dialog-title" title=${title}>${title}</h2>
-          </div>
-        </div>
-        ${this.renderModeSwitch()}
-        ${this.renderRingIndicator()}
-        <div class="viewer-actions">
-          ${this.showSnapshotMenu ? html`
-            ${this.renderSnapshotTrigger()}${this.renderSnapshotMenu()}
-          ` : nothing}
-          ${showPip ? this.renderPictureAction() : nothing}
-        </div>
-      </header>
-    `;
+    return viewerHeader({
+      hass: this.hass, title, close: this.close, modes: this.renderModeSwitch(),
+      doorbell: Boolean(this.config?.doorbell_entity) || this.ringing,
+      bell: this.renderRingIndicator(),
+      snapshot: this.showSnapshotMenu
+        ? html`${this.renderSnapshotTrigger()}${this.renderSnapshotMenu()}` : nothing,
+      pip: showPip ? this.renderPictureAction() : nothing,
+    });
   }
 
   private renderSnapshotMenu() {
@@ -929,20 +909,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private renderRingIndicator(): TemplateResult | typeof nothing {
-    if (!this.ringing) return nothing;
-    const label = localize(this.hass, "ring.alert");
-    return html`
-      <span
-        class="ring-indicator"
-        role="status"
-        aria-live="polite"
-        aria-label=${label}
-        title=${label}
-      >
-        ${keyed(this.ringingUntil, this.icon(mdiBellRingOutline))}
-        <span class="sr-only">${label}</span>
-      </span>
-    `;
+    return this.ringing ? ringIndicator(this.hass, this.ringingUntil) : nothing;
   }
 
   private renderModeSwitch(): TemplateResult {
@@ -1874,29 +1841,7 @@ export class RingViewDialog extends LitElement {
     if (ringNeedsLiveAction) {
       const hasVisitorControls =
         this.shouldShowDoorControl() || this.shouldShowTalkControl();
-      return html`
-        <div
-          class=${classMap({
-            "state-layer": true,
-            "doorbell-alert-layer": true,
-            "with-visitor-controls": hasVisitorControls,
-          })}
-          role="status"
-          aria-live="polite"
-        >
-          <div class="state-card">
-            <div class="state-actions">
-              <button
-                class="action-button primary"
-                type="button"
-                @click=${() => this.selectMode("live")}
-              >
-                ${localize(this.hass, "ring.open_live")}
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
+      return openLivePrompt(this.hass, hasVisitorControls, () => this.selectMode("live"));
     }
 
     if (this.waitingForCamera) return nothing;

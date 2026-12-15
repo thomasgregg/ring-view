@@ -652,7 +652,7 @@ describe("visual editor", () => {
       (field) => field.name === "sources",
     );
     expect(form?.computeLabel?.({ name: "sources" })).toBe(
-      "Kameraquellen",
+      "Erweiterte Kameraeinstellungen",
     );
     expect(form?.computeLabel?.({ name: "two_way_audio" })).toBe(
       "Gegensprechen",

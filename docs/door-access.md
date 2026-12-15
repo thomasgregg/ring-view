@@ -5,9 +5,9 @@
 ## Overview
 
 Select a Home Assistant lock under **Door access → Door lock** to enable
-the door control. By default, you can hold **Unlock** in fullscreen Live
-for 1.6 seconds. Choose **Open door** for a lock that can release the latch.
-You can also enable the control on an interactive dashboard card.
+the door control. By default, hold **Unlock** for 1.6 seconds in Live, either
+in fullscreen or on a dashboard with camera controls enabled.
+Choose **Open door** for a lock that can release the latch.
 
 Entering [picture-in-picture](playback-and-troubleshooting.md#picture-in-picture)
 cancels a hold in progress. Select **Return to viewer** to use the door control
@@ -56,8 +56,8 @@ Door access appears only when `door_entity` is configured.
 
 - **Live view only** is the default and recommended visibility. It keeps the door
   operation next to a current camera view.
-- Under **Door controls**, choose **Fullscreen only** (default), **Dashboard only**
-  or **Dashboard and fullscreen**. This choice is independent of **Visible in**.
+- Under **Door controls**, choose **Dashboard and fullscreen** (default),
+  **Fullscreen only** or **Dashboard only**. This choice is independent of **Visible in**.
   Turning off camera controls hides a dashboard-only action everywhere until you
   re-enable controls or change the location.
 - On an interactive card, the Live-only door action stays disabled until the
@@ -164,7 +164,7 @@ be treated accordingly.
 
 ## Visual editor
 
-Open **Door access** directly from the main page. The doorbell event belongs to **Camera sources**. The two settings work independently.
+Open **Door access** directly from the main page. The doorbell event belongs to **Advanced camera settings**. The two settings work independently.
 
 1. Initially, show only **Door lock**.
 2. Once a `lock.*` entity is selected, reveal the optional **Door contact
@@ -187,7 +187,7 @@ way, and presents dependent choices only when they can affect the viewer.
 | Action | `door_action` | `unlock` | `unlock`, `open` | Calls `lock.unlock`, or `lock.open` to release the latch when supported. |
 | Visible in | `door_control_visibility` | `live_only` | `live_only`, `all_views` | Keeps the control in Live only, or explicitly also shows it over recordings. |
 | Require hold to activate | `door_hold_to_activate` | `true` | `true`, `false` | Requires the 1.6-second hold confirmation; `false` enables one-tap operation. |
-| Door controls | `door_control_location` | `viewer_only` | `viewer_only`, `dashboard_only`, `dashboard_and_viewer` | Shows the action in fullscreen, on the dashboard or in both places. |
+| Door controls | `door_control_location` | `dashboard_and_viewer` | `dashboard_and_viewer`, `viewer_only`, `dashboard_only` | Shows the action in fullscreen, on the dashboard or in both places. |
 | Talk and door button labels | `show_action_button_labels` | `true` | `true`, `false` | Shows text inside both visitor actions, or uses compact icon-only controls while retaining tooltips and accessible names. This setting is in **Appearance**. |
 
 Example:

@@ -28,7 +28,7 @@ import {
 } from "./media/poster-provider";
 import { modeLabel } from "./mode-icon";
 import { cardStyles } from "./styles";
-import type { GridOptions, HomeAssistant, NormalizedConfig, RingViewConfig } from "./types";
+import type { CameraMode, GridOptions, HomeAssistant, NormalizedConfig, RingViewConfig } from "./types";
 import { entityIsUnavailable, friendlyName } from "./utilities/entity-validation";
 import { loadMode } from "./utilities/mode-storage";
 import "./ring-view-dialog";
@@ -68,6 +68,16 @@ const PICKER_PREVIEW_URL = `data:image/svg+xml;charset=UTF-8,${encodeURIComponen
   pickerPreviewSvg,
 )}`;
 
+// HA can replace the preview card on every form change. Scope transient
+// choices to this one editor dialog and never persist them in Lovelace.
+interface EditorSession {
+  config: NormalizedConfig;
+  mode?: CameraMode;
+  ringUntil?: number;
+  ratio?: number;
+}
+const editorSessions = new WeakMap<Element, EditorSession>();
+
 @customElement(CARD_TAG)
 export class RingView extends LitElement {
   public static styles = cardStyles;
@@ -83,6 +93,10 @@ export class RingView extends LitElement {
   public intrinsicGridHeight = false;
   @state() private config?: NormalizedConfig;
   @state() private previewFailed = false;
+  @state() private editorMode?: CameraMode;
+  @state() private editorExpanded = false;
+  @state() private simulatedRingUntil?: number;
+  private simulationTimer?: number;
   @state() private lastPoster?: string;
   @state() private autoAspectRatio?: number;
   @state() private inlineAspectRatio?: number;
@@ -231,6 +245,7 @@ export class RingView extends LitElement {
     document.removeEventListener("viewer-closed", this.handleViewerClosed);
     document.removeEventListener("ring-view-picture-changed", this.refreshPicture);
     this.teardownPreviewLifecycle();
+    this.resetEditorPreview();
     this.clearRingAlertTimer();
     if (this.restoreViewerTimer !== undefined) {
       window.clearTimeout(this.restoreViewerTimer);
@@ -281,10 +296,19 @@ export class RingView extends LitElement {
   protected willUpdate(changed: PropertyValues<this>): void {
     if (!this.hass || !this.config) return;
     this.observePreviewMedia();
-    if (changed.has("hass")) {
+    if (changed.has("preview") && !this.preview) this.resetEditorPreview();
+    if (!this.preview && changed.has("hass")) {
       this.detectDoorbellEvent(changed.get("hass") as HomeAssistant | undefined);
     }
     if (this.isInCardPicker()) return;
+    const editor = this.editorDialog();
+    const previous = editor ? editorSessions.get(editor) : undefined;
+    const sameCamera = previous && previous.config.recording_entity === this.config.recording_entity
+      && previous.config.live_entity === this.config.live_entity;
+    if (editor && previous && previous.config !== this.config) {
+      if (sameCamera) this.restoreEditorPreview(previous, this.config);
+      else this.resetEditorPreview();
+    }
     const entityId = this.previewEntityId();
     const fallbackPoster = posterUrl(this.hass, this.hass.states[entityId], entityId);
     const entityChanged = entityId !== this.activePreviewEntityId;
@@ -298,8 +322,12 @@ export class RingView extends LitElement {
       this.lastPreviewSize = undefined;
       this.previewRequestId += 1;
       this.previewFailed = false;
-      if (!tokenOnlyRefresh) this.autoAspectRatio = undefined;
+      if (!tokenOnlyRefresh) this.autoAspectRatio = sameCamera ? previous.ratio : undefined;
     }
+    if (editor) editorSessions.set(editor, {
+      config: this.config, mode: this.editorMode, ringUntil: this.simulatedRingUntil,
+      ratio: this.autoAspectRatio,
+    });
   }
 
   protected updated(changed: PropertyValues<this>): void {
@@ -341,8 +369,10 @@ export class RingView extends LitElement {
         this.hass.states[this.config.recording_entity],
         localize(this.hass, "common.camera"),
       );
-    const openingMode = this.preview && this.config.dashboard_start !== "on_demand"
-      ? this.config.dashboard_start : this.ringAlertVisible ? "live" : loadMode(this.config);
+    const editor = !!this.editorDialog() && !this.isInCardPicker();
+    const openingMode = this.preview
+      ? this.editorMode ?? (this.config.dashboard_start === "on_demand" ? loadMode(this.config) : this.config.dashboard_start)
+      : this.ringAlertVisible ? "live" : loadMode(this.config);
     const pickerPreview = this.isInCardPicker();
     const safePreview = pickerPreview || this.preview;
     const interactive = needsInlineViewer(this.config);
@@ -386,7 +416,7 @@ export class RingView extends LitElement {
     }
 
     const previewInteractive = !safePreview;
-    const activityId = this.preview && interactive && openingMode === "live"
+    const activityId = this.preview && (editor || interactive) && openingMode === "live"
       ? undefined : activityEntityId(this.hass, this.config);
     const activityAt = activityId
       ? resolveActivityTimestamp(this.hass, activityId)
@@ -408,7 +438,7 @@ export class RingView extends LitElement {
         <div
           class="preview"
           style=${styleMap(style)}
-          role=${previewInteractive ? "button" : "img"}
+          role=${editor ? "group" : previewInteractive ? "button" : "img"}
           tabindex=${previewInteractive ? "0" : nothing}
           aria-label=${minimized ? returnLabel : accessiblePreviewLabel}
           title=${minimized ? returnLabel : previewInteractive
@@ -433,10 +463,14 @@ export class RingView extends LitElement {
             : html`<div class="placeholder">
                 ${localize(this.hass, "card.preview_unavailable")}
               </div>`}
-          ${this.preview && !pickerPreview && this.config.dashboard_controls
-            ? html`<ring-view-preview-controls inline inert aria-hidden="true"
+          ${editor || (this.preview && !pickerPreview && this.config.dashboard_controls)
+            ? html`<ring-view-preview-controls ?inline=${!this.editorExpanded}
+                ?inert=${!editor} aria-hidden=${editor ? nothing : "true"}
                 .hass=${this.hass} .config=${this.config} .mode=${openingMode}
-                .cameraName=${this.config.show_name ? name : undefined}
+                .cameraName=${name} .poster=${unavailable || this.previewFailed ? undefined : this.lastPoster}
+                .expanded=${this.editorExpanded} .ringingUntil=${this.simulatedRingUntil}
+                .select=${editor ? this.selectEditorMode : undefined}
+                .toggleViewer=${editor ? this.toggleEditorViewer : undefined}
                 .activityId=${activity ? activityId : undefined}
               ></ring-view-preview-controls>`
             : this.config.show_name || activity
@@ -459,7 +493,7 @@ export class RingView extends LitElement {
               `
             : nothing}
           ${minimized ? html`<span class="picture-badge">${returnIcon}</span>` : nothing}
-          ${this.ringAlertVisible
+          ${!safePreview && this.ringAlertVisible
             ? html`<div class="ring-alert" role="status">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d=${mdiBellRingOutline}></path>
@@ -469,12 +503,77 @@ export class RingView extends LitElement {
             : nothing}
         </div>
       </ha-card>
+      ${editor ? html`<div class="preview-tools">
+        <ha-button appearance="plain" @click=${this.simulateRing}>
+          <ha-icon slot="start" icon="mdi:bell-ring-outline"></ha-icon>
+          ${localize(this.hass, "editor.simulate_ring")}
+        </ha-button>
+        ${!this.config.dashboard_controls ? html`<ha-button appearance="plain" @click=${this.toggleEditorViewer}>
+          <ha-icon slot="start" icon="mdi:fullscreen"></ha-icon>
+          ${localize(this.hass, "editor.preview_fullscreen")}
+        </ha-button>` : nothing}
+      </div>` : nothing}
     `;
+  }
+
+  // Local to the HA card editor. Do not write to the real viewer's storage,
+  // navigation history, doorbell state or Home Assistant.
+  private restoreEditorPreview(session: EditorSession, next: NormalizedConfig) {
+    const previous = session.config;
+    this.editorMode = session.mode;
+    if (previous.dashboard_start !== next.dashboard_start || previous.default_mode !== next.default_mode
+      || previous.remember_last_mode !== next.remember_last_mode || previous.preview_source !== next.preview_source) {
+      this.editorMode = undefined;
+    } else if (next.dashboard_controls && (
+      (!previous.show_snapshot_button && next.show_snapshot_button)
+      || (!previous.two_way_audio && next.two_way_audio)
+      || (previous.show_action_button_labels !== next.show_action_button_labels
+        && (next.two_way_audio || (next.door_entity && next.door_control_visibility === "live_only")))
+    )) {
+      this.editorMode = "live";
+    }
+    if (session.ringUntil && session.ringUntil > Date.now()) this.showSimulatedRing(session.ringUntil);
+  }
+
+  private selectEditorMode = (mode: CameraMode) => {
+    this.editorMode = mode;
+  };
+
+  private toggleEditorViewer = () => {
+    this.editorExpanded = !this.editorExpanded;
+    if (!this.editorExpanded) {
+      void this.updateComplete.then(() => {
+        const control = this.renderRoot.querySelector("ring-view-preview-controls");
+        const trigger = control?.shadowRoot?.querySelector<HTMLElement>(".expand")
+          ?? this.renderRoot.querySelector<HTMLElement>(".preview-tools ha-button:last-child");
+        trigger?.focus({ preventScroll: true });
+      });
+    }
+  };
+
+  private simulateRing = () => this.showSimulatedRing(Date.now() + RING_ALERT_DURATION_MS);
+
+  private showSimulatedRing(until: number) {
+    window.clearTimeout(this.simulationTimer);
+    this.simulatedRingUntil = until;
+    this.simulationTimer = window.setTimeout(() => {
+      this.simulatedRingUntil = undefined;
+      this.simulationTimer = undefined;
+    }, Math.max(0, until - Date.now()));
+  }
+
+  private resetEditorPreview() {
+    window.clearTimeout(this.simulationTimer);
+    this.simulationTimer = undefined;
+    this.simulatedRingUntil = undefined;
+    this.editorExpanded = false;
+    this.editorMode = undefined;
   }
 
   private previewEntityId(): string {
     const config = this.config!;
-    const start = this.preview && config.dashboard_start !== "on_demand" ? config.dashboard_start : undefined;
+    const start = this.preview ? this.editorMode
+      ?? (config.dashboard_start !== "on_demand" ? config.dashboard_start : undefined) : undefined;
     return selectPreviewEntityId(
       this.hass!,
       start ? { ...config, preview_source: "default" } : config,
@@ -839,12 +938,20 @@ export class RingView extends LitElement {
    * the ancestor check intentionally distinguishes the picker from edit mode.
    */
   private isInCardPicker(): boolean {
+    return !!this.ancestor("hui-card-picker");
+  }
+
+  private editorDialog(): Element | undefined {
+    return this.preview && this.isConnected ? this.ancestor("hui-dialog-edit-card") : undefined;
+  }
+
+  private ancestor(tag: string): Element | undefined {
     let node: Node | null = this.parentNode ?? this.getRootNode();
     while (node) {
-      if (node instanceof Element && node.localName === "hui-card-picker") return true;
+      if (node instanceof Element && node.localName === tag) return node;
       node = node instanceof ShadowRoot ? node.host : node.parentNode;
     }
-    return false;
+    return undefined;
   }
 }
 

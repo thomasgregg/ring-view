@@ -26,9 +26,9 @@ without replacing your other sources or creating a second card.
 | Last activity | Ding or motion event, sensor or helper | Ding or motion binary-sensor attributes | Set **Last activity** to override automatic recording age. For Ring-MQTT, the freshest supported activity on the device wins. |
 | Door access | Home Assistant `lock.*` and optional contact sensor | Same | **Unlock** is the default. **Open** requires latch support. Return from PiP to operate the door. |
 
-For dedicated stills, select the Ring-MQTT Snapshot camera under **Camera sources**.
+For dedicated stills, select the Ring-MQTT Snapshot camera under **Advanced camera settings**.
 If official doorbell events go missing, try the Ring-MQTT Ding sensor under
-**Camera sources**. You can keep the official Live and recording cameras
+**Advanced camera settings**. You can keep the official Live and recording cameras
 in either case. For [phone notifications](notifications.md#setup), choose the
 trigger and preview in the blueprint and match its playback sources to the card.
 

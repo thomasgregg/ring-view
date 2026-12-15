@@ -4,6 +4,9 @@ See the [release archive](https://github.com/thomasgregg/ring-view/releases) for
 
 ## [0.16.0-beta.22] - 2026-12-15
 
+- Switch between Live and Recording in the editor, preview fullscreen and simulate a doorbell press. Keep the title and age aligned when toggling controls.
+- Rename Camera sources to Advanced camera settings and clarify automatic video playback.
+- Default door controls to Dashboard and fullscreen. Cards with no explicit location inherit this change when dashboard controls and a lock are configured. Select Fullscreen only to prevent dashboard access.
 - Preview dashboard controls without starting playback. Show camera thumbnails in the native picker and reset manual source overrides directly.
 - Offer standalone Ring-MQTT only with a matching stream or an existing manual assignment. Keep Mixed available for Ring cameras with MQTT snapshots.
 - Choose Dashboard only for door access. Existing cards keep their configured location.

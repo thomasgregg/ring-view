@@ -56,7 +56,7 @@ describe("configuration", () => {
       two_way_audio: false,
       door_action: "unlock",
       door_control_visibility: "live_only",
-      door_control_location: "viewer_only",
+      door_control_location: "dashboard_and_viewer",
       door_hold_to_activate: true,
       dashboard_controls: false,
       dashboard_tap_action: "fullscreen",

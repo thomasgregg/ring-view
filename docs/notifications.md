@@ -4,7 +4,7 @@
 
 ## Alerts inside the card
 
-In the visual editor, open **Camera sources** and select either your official
+In the visual editor, open **Advanced camera settings** and select either your official
 Ring Ding event entity, for example `event.front_door_ding`, or a Ring-MQTT Ding
 binary sensor such as `binary_sensor.front_door_ding`.
 

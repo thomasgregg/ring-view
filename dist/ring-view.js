@@ -1,6 +1,6 @@
-var dt = "M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z", Ri = "M10,21H14A2,2 0 0,1 12,23A2,2 0 0,1 10,21M21,19V20H3V19L5,17V11C5,7.9 7.03,5.17 10,4.29C10,4.19 10,4.1 10,4A2,2 0 0,1 12,2A2,2 0 0,1 14,4C14,4.1 14,4.19 14,4.29C16.97,5.17 19,7.9 19,11V17L21,19M17,11A5,5 0 0,0 12,6A5,5 0 0,0 7,11V18H17V11M19.75,3.19L18.33,4.61C20.04,6.3 21,8.6 21,11H23C23,8.07 21.84,5.25 19.75,3.19M1,11H3C3,8.6 3.96,6.3 5.67,4.61L4.25,3.19C2.16,5.25 1,8.07 1,11Z", sn = "M9,12C9,11.19 9.3,10.5 9.89,9.89C10.5,9.3 11.19,9 12,9C12.81,9 13.5,9.3 14.11,9.89C14.7,10.5 15,11.19 15,12C15,12.81 14.7,13.5 14.11,14.11C13.5,14.7 12.81,15 12,15C11.19,15 10.5,14.7 9.89,14.11C9.3,13.5 9,12.81 9,12M5.53,8.44L7.31,10.22L5.53,12L7.31,13.78L5.53,15.56L2,12L5.53,8.44M8.44,18.47L10.22,16.69L12,18.47L13.78,16.69L15.56,18.47L12,22L8.44,18.47M18.47,15.56L16.69,13.78L18.47,12L16.69,10.22L18.47,8.44L22,12L18.47,15.56M15.56,5.53L13.78,7.31L12,5.53L10.22,7.31L8.44,5.53L12,2L15.56,5.53Z", ht = "M20,4H16.83L15,2H9L7.17,4H4A2,2 0 0,0 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6A2,2 0 0,0 20,4M20,18H4V6H8.05L9.88,4H14.12L15.95,6H20V18M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15Z", Zt = "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 12 16.41 20 12 20M16.59 7.58L10 14.17L7.41 11.59L6 13L10 17L18 9L16.59 7.58Z", an = "M17 3H5C3.89 3 3 3.9 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V7L17 3M19 19H5V5H16.17L19 7.83V19M12 12C10.34 12 9 13.34 9 15S10.34 18 12 18 15 16.66 15 15 13.66 12 12 12M6 6H15V10H6V6Z", dn = "M16,11H18V13H16V11M12,3H19C20.11,3 21,3.89 21,5V19H22V21H2V19H10V5C10,3.89 10.89,3 12,3M12,5V19H19V5H12Z", ut = "M12,3C10.89,3 10,3.89 10,5H3V19H2V21H22V19H21V5C21,3.89 20.11,3 19,3H12M12,5H19V19H12V5M5,11H7V13H5V11Z", cn = "M14 15C14 16.11 13.11 17 12 17S10 16.11 10 15 10.9 13 12 13 14 13.9 14 15M18 4V20C18 21.1 17.11 22 16 22H8C6.9 22 6 21.11 6 20V4C6 2.9 6.9 2 8 2H16C17.11 2 18 2.9 18 4M10.5 7C10.5 7.83 11.17 8.5 12 8.5S13.5 7.83 13.5 7 12.83 5.5 12 5.5 10.5 6.17 10.5 7M16 10H8V20H16V10Z", ln = "M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z", hn = "M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17V19H5V14H7V17H10Z", $i = "M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3", Qt = "M12,4V2A10,10 0 0,0 2,12H4A8,8 0 0,1 12,4Z", $t = "M10 13C11.1 13 12 13.89 12 15C12 16.11 11.11 17 10 17S8 16.11 8 15 8.9 13 10 13M18 1C15.24 1 13 3.24 13 6V8H4C2.9 8 2 8.9 2 10V20C2 21.1 2.9 22 4 22H16C17.1 22 18 21.1 18 20V10C18 8.9 17.1 8 16 8H15V6C15 4.34 16.34 3 18 3S21 4.34 21 6V8H23V6C23 3.24 20.76 1 18 1M16 10V20H4V10H16Z", pt = "M12,2A3,3 0 0,1 15,5V11A3,3 0 0,1 12,14A3,3 0 0,1 9,11V5A3,3 0 0,1 12,2M19,11C19,14.53 16.39,17.44 13,17.93V21H11V17.93C7.61,17.44 5,14.53 5,11H7A5,5 0 0,0 12,16A5,5 0 0,0 17,11H19Z", Et = "M19,11C19,12.19 18.66,13.3 18.1,14.28L16.87,13.05C17.14,12.43 17.3,11.74 17.3,11H19M15,11.16L9,5.18V5A3,3 0 0,1 12,2A3,3 0 0,1 15,5V11L15,11.16M4.27,3L21,19.73L19.73,21L15.54,16.81C14.77,17.27 13.91,17.58 13,17.72V21H11V17.72C7.72,17.23 5,14.41 5,11H6.7C6.7,14 9.24,16.1 12,16.1C12.81,16.1 13.6,15.91 14.31,15.58L12.65,13.92L12,14A3,3 0 0,1 9,11V10.28L3,4.27L4.27,3Z", un = "M12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2C17.5,2 22,6 22,11A6,6 0 0,1 16,17H14.2C13.9,17 13.7,17.2 13.7,17.5C13.7,17.6 13.8,17.7 13.8,17.8C14.2,18.3 14.4,18.9 14.4,19.5C14.5,20.9 13.4,22 12,22M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C12.3,20 12.5,19.8 12.5,19.5C12.5,19.3 12.4,19.2 12.4,19.1C12,18.6 11.8,18.1 11.8,17.5C11.8,16.1 12.9,15 14.3,15H16A4,4 0 0,0 20,11C20,7.1 16.4,4 12,4M6.5,10C7.3,10 8,10.7 8,11.5C8,12.3 7.3,13 6.5,13C5.7,13 5,12.3 5,11.5C5,10.7 5.7,10 6.5,10M9.5,6C10.3,6 11,6.7 11,7.5C11,8.3 10.3,9 9.5,9C8.7,9 8,8.3 8,7.5C8,6.7 8.7,6 9.5,6M14.5,6C15.3,6 16,6.7 16,7.5C16,8.3 15.3,9 14.5,9C13.7,9 13,8.3 13,7.5C13,6.7 13.7,6 14.5,6M17.5,10C18.3,10 19,10.7 19,11.5C19,12.3 18.3,13 17.5,13C16.7,13 16,12.3 16,11.5C16,10.7 16.7,10 17.5,10Z", Ei = "M19,11H11V17H19V11M23,19V5C23,3.88 22.1,3 21,3H3A2,2 0 0,0 1,5V19A2,2 0 0,0 3,21H21A2,2 0 0,0 23,19M21,19H3V4.97H21V19Z", vt = "M19,11H11V17H19V11M17,15H13V13H17V15M21,3H3A2,2 0 0,0 1,5V19A2,2 0 0,0 3,21H21A2,2 0 0,0 23,19V5C23,3.88 22.1,3 21,3M21,19H3V4.97H21V19Z", Ci = "M8,5.14V19.14L19,12.14L8,5.14Z", pn = "M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M10,16.5L16,12L10,7.5V16.5Z", vn = "M3,13H5.79L10.1,4.79L11.28,13.75L14.5,9.66L17.83,13H21V15H17L14.67,12.67L9.92,18.73L8.94,11.31L7,15H3V13Z", gn = "M19,5V7H15V5H19M9,5V11H5V5H9M19,13V19H15V13H19M9,17V19H5V17H9M21,3H13V9H21V3M11,3H3V13H11V3M21,11H13V21H21V11M11,15H3V21H11V15Z";
-const Oe = globalThis, Ct = Oe.ShadowRoot && (Oe.ShadyCSS === void 0 || Oe.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Pt = /* @__PURE__ */ Symbol(), Yt = /* @__PURE__ */ new WeakMap();
-let Pi = class {
+var dt = "M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z", $i = "M10,21H14A2,2 0 0,1 12,23A2,2 0 0,1 10,21M21,19V20H3V19L5,17V11C5,7.9 7.03,5.17 10,4.29C10,4.19 10,4.1 10,4A2,2 0 0,1 12,2A2,2 0 0,1 14,4C14,4.1 14,4.19 14,4.29C16.97,5.17 19,7.9 19,11V17L21,19M17,11A5,5 0 0,0 12,6A5,5 0 0,0 7,11V18H17V11M19.75,3.19L18.33,4.61C20.04,6.3 21,8.6 21,11H23C23,8.07 21.84,5.25 19.75,3.19M1,11H3C3,8.6 3.96,6.3 5.67,4.61L4.25,3.19C2.16,5.25 1,8.07 1,11Z", ht = "M20,4H16.83L15,2H9L7.17,4H4A2,2 0 0,0 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V6A2,2 0 0,0 20,4M20,18H4V6H8.05L9.88,4H14.12L15.95,6H20V18M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15Z", Zt = "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 12 16.41 20 12 20M16.59 7.58L10 14.17L7.41 11.59L6 13L10 17L18 9L16.59 7.58Z", ln = "M17 3H5C3.89 3 3 3.9 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V7L17 3M19 19H5V5H16.17L19 7.83V19M12 12C10.34 12 9 13.34 9 15S10.34 18 12 18 15 16.66 15 15 13.66 12 12 12M6 6H15V10H6V6Z", hn = "M16,11H18V13H16V11M12,3H19C20.11,3 21,3.89 21,5V19H22V21H2V19H10V5C10,3.89 10.89,3 12,3M12,5V19H19V5H12Z", ut = "M12,3C10.89,3 10,3.89 10,5H3V19H2V21H22V19H21V5C21,3.89 20.11,3 19,3H12M12,5H19V19H12V5M5,11H7V13H5V11Z", un = "M14 15C14 16.11 13.11 17 12 17S10 16.11 10 15 10.9 13 12 13 14 13.9 14 15M18 4V20C18 21.1 17.11 22 16 22H8C6.9 22 6 21.11 6 20V4C6 2.9 6.9 2 8 2H16C17.11 2 18 2.9 18 4M10.5 7C10.5 7.83 11.17 8.5 12 8.5S13.5 7.83 13.5 7 12.83 5.5 12 5.5 10.5 6.17 10.5 7M16 10H8V20H16V10Z", pn = "M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z", vn = "M5,5H10V7H7V10H5V5M14,5H19V10H17V7H14V5M17,14H19V19H14V17H17V14M10,17V19H5V14H7V17H10Z", Ei = "M13.5,8H12V13L16.28,15.54L17,14.33L13.5,12.25V8M13,3A9,9 0 0,0 4,12H1L4.96,16.03L9,12H6A7,7 0 0,1 13,5A7,7 0 0,1 20,12A7,7 0 0,1 13,19C11.07,19 9.32,18.21 8.06,16.94L6.64,18.36C8.27,20 10.5,21 13,21A9,9 0 0,0 22,12A9,9 0 0,0 13,3", Qt = "M12,4V2A10,10 0 0,0 2,12H4A8,8 0 0,1 12,4Z", $t = "M10 13C11.1 13 12 13.89 12 15C12 16.11 11.11 17 10 17S8 16.11 8 15 8.9 13 10 13M18 1C15.24 1 13 3.24 13 6V8H4C2.9 8 2 8.9 2 10V20C2 21.1 2.9 22 4 22H16C17.1 22 18 21.1 18 20V10C18 8.9 17.1 8 16 8H15V6C15 4.34 16.34 3 18 3S21 4.34 21 6V8H23V6C23 3.24 20.76 1 18 1M16 10V20H4V10H16Z", pt = "M12,2A3,3 0 0,1 15,5V11A3,3 0 0,1 12,14A3,3 0 0,1 9,11V5A3,3 0 0,1 12,2M19,11C19,14.53 16.39,17.44 13,17.93V21H11V17.93C7.61,17.44 5,14.53 5,11H7A5,5 0 0,0 12,16A5,5 0 0,0 17,11H19Z", Et = "M19,11C19,12.19 18.66,13.3 18.1,14.28L16.87,13.05C17.14,12.43 17.3,11.74 17.3,11H19M15,11.16L9,5.18V5A3,3 0 0,1 12,2A3,3 0 0,1 15,5V11L15,11.16M4.27,3L21,19.73L19.73,21L15.54,16.81C14.77,17.27 13.91,17.58 13,17.72V21H11V17.72C7.72,17.23 5,14.41 5,11H6.7C6.7,14 9.24,16.1 12,16.1C12.81,16.1 13.6,15.91 14.31,15.58L12.65,13.92L12,14A3,3 0 0,1 9,11V10.28L3,4.27L4.27,3Z", gn = "M12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2C17.5,2 22,6 22,11A6,6 0 0,1 16,17H14.2C13.9,17 13.7,17.2 13.7,17.5C13.7,17.6 13.8,17.7 13.8,17.8C14.2,18.3 14.4,18.9 14.4,19.5C14.5,20.9 13.4,22 12,22M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20C12.3,20 12.5,19.8 12.5,19.5C12.5,19.3 12.4,19.2 12.4,19.1C12,18.6 11.8,18.1 11.8,17.5C11.8,16.1 12.9,15 14.3,15H16A4,4 0 0,0 20,11C20,7.1 16.4,4 12,4M6.5,10C7.3,10 8,10.7 8,11.5C8,12.3 7.3,13 6.5,13C5.7,13 5,12.3 5,11.5C5,10.7 5.7,10 6.5,10M9.5,6C10.3,6 11,6.7 11,7.5C11,8.3 10.3,9 9.5,9C8.7,9 8,8.3 8,7.5C8,6.7 8.7,6 9.5,6M14.5,6C15.3,6 16,6.7 16,7.5C16,8.3 15.3,9 14.5,9C13.7,9 13,8.3 13,7.5C13,6.7 13.7,6 14.5,6M17.5,10C18.3,10 19,10.7 19,11.5C19,12.3 18.3,13 17.5,13C16.7,13 16,12.3 16,11.5C16,10.7 16.7,10 17.5,10Z", Ci = "M19,11H11V17H19V11M23,19V5C23,3.88 22.1,3 21,3H3A2,2 0 0,0 1,5V19A2,2 0 0,0 3,21H21A2,2 0 0,0 23,19M21,19H3V4.97H21V19Z", vt = "M19,11H11V17H19V11M17,15H13V13H17V15M21,3H3A2,2 0 0,0 1,5V19A2,2 0 0,0 3,21H21A2,2 0 0,0 23,19V5C23,3.88 22.1,3 21,3M21,19H3V4.97H21V19Z", Pi = "M8,5.14V19.14L19,12.14L8,5.14Z", mn = "M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M10,16.5L16,12L10,7.5V16.5Z", fn = "M3,13H5.79L10.1,4.79L11.28,13.75L14.5,9.66L17.83,13H21V15H17L14.67,12.67L9.92,18.73L8.94,11.31L7,15H3V13Z", bn = "M3,17V19H9V17H3M3,5V7H13V5H3M13,21V19H21V17H13V15H11V21H13M7,9V11H3V13H7V15H9V9H7M21,13V11H11V13H21M15,9H17V7H21V5H17V3H15V9Z", _n = "M19,5V7H15V5H19M9,5V11H5V5H9M19,13V19H15V13H19M9,17V19H5V17H9M21,3H13V9H21V3M11,3H3V13H11V3M21,11H13V21H21V11M11,15H3V21H11V15Z";
+const Ue = globalThis, Ct = Ue.ShadowRoot && (Ue.ShadyCSS === void 0 || Ue.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Pt = /* @__PURE__ */ Symbol(), Yt = /* @__PURE__ */ new WeakMap();
+let Mi = class {
   constructor(t, i, n) {
     if (this._$cssResult$ = !0, n !== Pt) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
     this.cssText = t, this.t = i;
@@ -18,28 +18,28 @@ let Pi = class {
     return this.cssText;
   }
 };
-const mn = (e) => new Pi(typeof e == "string" ? e : e + "", void 0, Pt), U = (e, ...t) => {
+const wn = (e) => new Mi(typeof e == "string" ? e : e + "", void 0, Pt), N = (e, ...t) => {
   const i = e.length === 1 ? e[0] : t.reduce((n, r, o) => n + ((s) => {
     if (s._$cssResult$ === !0) return s.cssText;
     if (typeof s == "number") return s;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + s + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(r) + e[o + 1], e[0]);
-  return new Pi(i, e, Pt);
-}, fn = (e, t) => {
+  return new Mi(i, e, Pt);
+}, yn = (e, t) => {
   if (Ct) e.adoptedStyleSheets = t.map((i) => i instanceof CSSStyleSheet ? i : i.styleSheet);
   else for (const i of t) {
-    const n = document.createElement("style"), r = Oe.litNonce;
+    const n = document.createElement("style"), r = Ue.litNonce;
     r !== void 0 && n.setAttribute("nonce", r), n.textContent = i.cssText, e.appendChild(n);
   }
 }, Jt = Ct ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((t) => {
   let i = "";
   for (const n of t.cssRules) i += n.cssText;
-  return mn(i);
+  return wn(i);
 })(e) : e;
-const { is: bn, defineProperty: _n, getOwnPropertyDescriptor: wn, getOwnPropertyNames: yn, getOwnPropertySymbols: kn, getPrototypeOf: xn } = Object, Xe = globalThis, Xt = Xe.trustedTypes, An = Xt ? Xt.emptyScript : "", Sn = Xe.reactiveElementPolyfillSupport, we = (e, t) => e, Ge = { toAttribute(e, t) {
+const { is: kn, defineProperty: xn, getOwnPropertyDescriptor: Sn, getOwnPropertyNames: An, getOwnPropertySymbols: Tn, getPrototypeOf: Rn } = Object, Xe = globalThis, Xt = Xe.trustedTypes, $n = Xt ? Xt.emptyScript : "", En = Xe.reactiveElementPolyfillSupport, ye = (e, t) => e, Ge = { toAttribute(e, t) {
   switch (t) {
     case Boolean:
-      e = e ? An : null;
+      e = e ? $n : null;
       break;
     case Object:
     case Array:
@@ -64,9 +64,9 @@ const { is: bn, defineProperty: _n, getOwnPropertyDescriptor: wn, getOwnProperty
       }
   }
   return i;
-} }, Lt = (e, t) => !bn(e, t), ei = { attribute: !0, type: String, converter: Ge, reflect: !1, useDefault: !1, hasChanged: Lt };
+} }, Mt = (e, t) => !kn(e, t), ei = { attribute: !0, type: String, converter: Ge, reflect: !1, useDefault: !1, hasChanged: Mt };
 Symbol.metadata ??= /* @__PURE__ */ Symbol("metadata"), Xe.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-let oe = class extends HTMLElement {
+let se = class extends HTMLElement {
   static addInitializer(t) {
     this._$Ei(), (this.l ??= []).push(t);
   }
@@ -76,11 +76,11 @@ let oe = class extends HTMLElement {
   static createProperty(t, i = ei) {
     if (i.state && (i.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((i = Object.create(i)).wrapped = !0), this.elementProperties.set(t, i), !i.noAccessor) {
       const n = /* @__PURE__ */ Symbol(), r = this.getPropertyDescriptor(t, n, i);
-      r !== void 0 && _n(this.prototype, t, r);
+      r !== void 0 && xn(this.prototype, t, r);
     }
   }
   static getPropertyDescriptor(t, i, n) {
-    const { get: r, set: o } = wn(this.prototype, t) ?? { get() {
+    const { get: r, set: o } = Sn(this.prototype, t) ?? { get() {
       return this[i];
     }, set(s) {
       this[i] = s;
@@ -94,14 +94,14 @@ let oe = class extends HTMLElement {
     return this.elementProperties.get(t) ?? ei;
   }
   static _$Ei() {
-    if (this.hasOwnProperty(we("elementProperties"))) return;
-    const t = xn(this);
+    if (this.hasOwnProperty(ye("elementProperties"))) return;
+    const t = Rn(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
-    if (this.hasOwnProperty(we("finalized"))) return;
-    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(we("properties"))) {
-      const i = this.properties, n = [...yn(i), ...kn(i)];
+    if (this.hasOwnProperty(ye("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(ye("properties"))) {
+      const i = this.properties, n = [...An(i), ...Tn(i)];
       for (const r of n) this.createProperty(r, i[r]);
     }
     const t = this[Symbol.metadata];
@@ -147,7 +147,7 @@ let oe = class extends HTMLElement {
   }
   createRenderRoot() {
     const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return fn(t, this.constructor.elementStyles), t;
+    return yn(t, this.constructor.elementStyles), t;
   }
   connectedCallback() {
     this.renderRoot ??= this.createRenderRoot(), this.enableUpdating(!0), this._$EO?.forEach((t) => t.hostConnected?.());
@@ -179,7 +179,7 @@ let oe = class extends HTMLElement {
   requestUpdate(t, i, n, r = !1, o) {
     if (t !== void 0) {
       const s = this.constructor;
-      if (r === !1 && (o = this[t]), n ??= s.getPropertyOptions(t), !((n.hasChanged ?? Lt)(o, i) || n.useDefault && n.reflect && o === this._$Ej?.get(t) && !this.hasAttribute(s._$Eu(t, n)))) return;
+      if (r === !1 && (o = this[t]), n ??= s.getPropertyOptions(t), !((n.hasChanged ?? Mt)(o, i) || n.useDefault && n.reflect && o === this._$Ej?.get(t) && !this.hasAttribute(s._$Eu(t, n)))) return;
       this.C(t, i, n);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
@@ -247,70 +247,70 @@ let oe = class extends HTMLElement {
   firstUpdated(t) {
   }
 };
-oe.elementStyles = [], oe.shadowRootOptions = { mode: "open" }, oe[we("elementProperties")] = /* @__PURE__ */ new Map(), oe[we("finalized")] = /* @__PURE__ */ new Map(), Sn?.({ ReactiveElement: oe }), (Xe.reactiveElementVersions ??= []).push("2.1.2");
-const Mt = globalThis, ti = (e) => e, Ze = Mt.trustedTypes, ii = Ze ? Ze.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, Li = "$lit$", N = `lit$${Math.random().toFixed(9).slice(2)}$`, Mi = "?" + N, Tn = `<${Mi}>`, Y = document, Se = () => Y.createComment(""), Te = (e) => e === null || typeof e != "object" && typeof e != "function", It = Array.isArray, Rn = (e) => It(e) || typeof e?.[Symbol.iterator] == "function", ct = `[ 	
-\f\r]`, me = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ni = /-->/g, ri = />/g, K = RegExp(`>|${ct}(?:([^\\s"'>=/]+)(${ct}*=${ct}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), oi = /'/g, si = /"/g, Ii = /^(?:script|style|textarea|title)$/i, $n = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), p = $n(1), B = /* @__PURE__ */ Symbol.for("lit-noChange"), l = /* @__PURE__ */ Symbol.for("lit-nothing"), ai = /* @__PURE__ */ new WeakMap(), Z = Y.createTreeWalker(Y, 129);
-function Vi(e, t) {
-  if (!It(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+se.elementStyles = [], se.shadowRootOptions = { mode: "open" }, se[ye("elementProperties")] = /* @__PURE__ */ new Map(), se[ye("finalized")] = /* @__PURE__ */ new Map(), En?.({ ReactiveElement: se }), (Xe.reactiveElementVersions ??= []).push("2.1.2");
+const Lt = globalThis, ti = (e) => e, Ze = Lt.trustedTypes, ii = Ze ? Ze.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, Li = "$lit$", j = `lit$${Math.random().toFixed(9).slice(2)}$`, Vi = "?" + j, Cn = `<${Vi}>`, X = document, Re = () => X.createComment(""), $e = (e) => e === null || typeof e != "object" && typeof e != "function", Vt = Array.isArray, Pn = (e) => Vt(e) || typeof e?.[Symbol.iterator] == "function", ct = `[ 	
+\f\r]`, me = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ni = /-->/g, ri = />/g, Z = RegExp(`>|${ct}(?:([^\\s"'>=/]+)(${ct}*=${ct}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), oi = /'/g, si = /"/g, Ii = /^(?:script|style|textarea|title)$/i, Mn = (e) => (t, ...i) => ({ _$litType$: e, strings: t, values: i }), p = Mn(1), W = /* @__PURE__ */ Symbol.for("lit-noChange"), l = /* @__PURE__ */ Symbol.for("lit-nothing"), ai = /* @__PURE__ */ new WeakMap(), Y = X.createTreeWalker(X, 129);
+function Di(e, t) {
+  if (!Vt(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return ii !== void 0 ? ii.createHTML(t) : t;
 }
-const En = (e, t) => {
+const Ln = (e, t) => {
   const i = e.length - 1, n = [];
   let r, o = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", s = me;
   for (let d = 0; d < i; d++) {
     const c = e[d];
     let h, u, v = -1, m = 0;
-    for (; m < c.length && (s.lastIndex = m, u = s.exec(c), u !== null); ) m = s.lastIndex, s === me ? u[1] === "!--" ? s = ni : u[1] !== void 0 ? s = ri : u[2] !== void 0 ? (Ii.test(u[2]) && (r = RegExp("</" + u[2], "g")), s = K) : u[3] !== void 0 && (s = K) : s === K ? u[0] === ">" ? (s = r ?? me, v = -1) : u[1] === void 0 ? v = -2 : (v = s.lastIndex - u[2].length, h = u[1], s = u[3] === void 0 ? K : u[3] === '"' ? si : oi) : s === si || s === oi ? s = K : s === ni || s === ri ? s = me : (s = K, r = void 0);
-    const w = s === K && e[d + 1].startsWith("/>") ? " " : "";
-    o += s === me ? c + Tn : v >= 0 ? (n.push(h), c.slice(0, v) + Li + c.slice(v) + N + w) : c + N + (v === -2 ? d : w);
+    for (; m < c.length && (s.lastIndex = m, u = s.exec(c), u !== null); ) m = s.lastIndex, s === me ? u[1] === "!--" ? s = ni : u[1] !== void 0 ? s = ri : u[2] !== void 0 ? (Ii.test(u[2]) && (r = RegExp("</" + u[2], "g")), s = Z) : u[3] !== void 0 && (s = Z) : s === Z ? u[0] === ">" ? (s = r ?? me, v = -1) : u[1] === void 0 ? v = -2 : (v = s.lastIndex - u[2].length, h = u[1], s = u[3] === void 0 ? Z : u[3] === '"' ? si : oi) : s === si || s === oi ? s = Z : s === ni || s === ri ? s = me : (s = Z, r = void 0);
+    const w = s === Z && e[d + 1].startsWith("/>") ? " " : "";
+    o += s === me ? c + Cn : v >= 0 ? (n.push(h), c.slice(0, v) + Li + c.slice(v) + j + w) : c + j + (v === -2 ? d : w);
   }
-  return [Vi(e, o + (e[i] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), n];
+  return [Di(e, o + (e[i] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), n];
 };
-class Re {
+class Ee {
   constructor({ strings: t, _$litType$: i }, n) {
     let r;
     this.parts = [];
     let o = 0, s = 0;
-    const d = t.length - 1, c = this.parts, [h, u] = En(t, i);
-    if (this.el = Re.createElement(h, n), Z.currentNode = this.el.content, i === 2 || i === 3) {
+    const d = t.length - 1, c = this.parts, [h, u] = Ln(t, i);
+    if (this.el = Ee.createElement(h, n), Y.currentNode = this.el.content, i === 2 || i === 3) {
       const v = this.el.content.firstChild;
       v.replaceWith(...v.childNodes);
     }
-    for (; (r = Z.nextNode()) !== null && c.length < d; ) {
+    for (; (r = Y.nextNode()) !== null && c.length < d; ) {
       if (r.nodeType === 1) {
         if (r.hasAttributes()) for (const v of r.getAttributeNames()) if (v.endsWith(Li)) {
-          const m = u[s++], w = r.getAttribute(v).split(N), k = /([.?@])?(.*)/.exec(m);
-          c.push({ type: 1, index: o, name: k[2], strings: w, ctor: k[1] === "." ? Pn : k[1] === "?" ? Ln : k[1] === "@" ? Mn : et }), r.removeAttribute(v);
-        } else v.startsWith(N) && (c.push({ type: 6, index: o }), r.removeAttribute(v));
+          const m = u[s++], w = r.getAttribute(v).split(j), y = /([.?@])?(.*)/.exec(m);
+          c.push({ type: 1, index: o, name: y[2], strings: w, ctor: y[1] === "." ? In : y[1] === "?" ? Dn : y[1] === "@" ? Hn : et }), r.removeAttribute(v);
+        } else v.startsWith(j) && (c.push({ type: 6, index: o }), r.removeAttribute(v));
         if (Ii.test(r.tagName)) {
-          const v = r.textContent.split(N), m = v.length - 1;
+          const v = r.textContent.split(j), m = v.length - 1;
           if (m > 0) {
             r.textContent = Ze ? Ze.emptyScript : "";
-            for (let w = 0; w < m; w++) r.append(v[w], Se()), Z.nextNode(), c.push({ type: 2, index: ++o });
-            r.append(v[m], Se());
+            for (let w = 0; w < m; w++) r.append(v[w], Re()), Y.nextNode(), c.push({ type: 2, index: ++o });
+            r.append(v[m], Re());
           }
         }
-      } else if (r.nodeType === 8) if (r.data === Mi) c.push({ type: 2, index: o });
+      } else if (r.nodeType === 8) if (r.data === Vi) c.push({ type: 2, index: o });
       else {
         let v = -1;
-        for (; (v = r.data.indexOf(N, v + 1)) !== -1; ) c.push({ type: 7, index: o }), v += N.length - 1;
+        for (; (v = r.data.indexOf(j, v + 1)) !== -1; ) c.push({ type: 7, index: o }), v += j.length - 1;
       }
       o++;
     }
   }
   static createElement(t, i) {
-    const n = Y.createElement("template");
+    const n = X.createElement("template");
     return n.innerHTML = t, n;
   }
 }
-function le(e, t, i = e, n) {
-  if (t === B) return t;
+function he(e, t, i = e, n) {
+  if (t === W) return t;
   let r = n !== void 0 ? i._$Co?.[n] : i._$Cl;
-  const o = Te(t) ? void 0 : t._$litDirective$;
-  return r?.constructor !== o && (r?._$AO?.(!1), o === void 0 ? r = void 0 : (r = new o(e), r._$AT(e, i, n)), n !== void 0 ? (i._$Co ??= [])[n] = r : i._$Cl = r), r !== void 0 && (t = le(e, r._$AS(e, t.values), r, n)), t;
+  const o = $e(t) ? void 0 : t._$litDirective$;
+  return r?.constructor !== o && (r?._$AO?.(!1), o === void 0 ? r = void 0 : (r = new o(e), r._$AT(e, i, n)), n !== void 0 ? (i._$Co ??= [])[n] = r : i._$Cl = r), r !== void 0 && (t = he(e, r._$AS(e, t.values), r, n)), t;
 }
-class Cn {
+class Vn {
   constructor(t, i) {
     this._$AV = [], this._$AN = void 0, this._$AD = t, this._$AM = i;
   }
@@ -321,24 +321,24 @@ class Cn {
     return this._$AM._$AU;
   }
   u(t) {
-    const { el: { content: i }, parts: n } = this._$AD, r = (t?.creationScope ?? Y).importNode(i, !0);
-    Z.currentNode = r;
-    let o = Z.nextNode(), s = 0, d = 0, c = n[0];
+    const { el: { content: i }, parts: n } = this._$AD, r = (t?.creationScope ?? X).importNode(i, !0);
+    Y.currentNode = r;
+    let o = Y.nextNode(), s = 0, d = 0, c = n[0];
     for (; c !== void 0; ) {
       if (s === c.index) {
         let h;
-        c.type === 2 ? h = new Pe(o, o.nextSibling, this, t) : c.type === 1 ? h = new c.ctor(o, c.name, c.strings, this, t) : c.type === 6 && (h = new In(o, this, t)), this._$AV.push(h), c = n[++d];
+        c.type === 2 ? h = new Le(o, o.nextSibling, this, t) : c.type === 1 ? h = new c.ctor(o, c.name, c.strings, this, t) : c.type === 6 && (h = new On(o, this, t)), this._$AV.push(h), c = n[++d];
       }
-      s !== c?.index && (o = Z.nextNode(), s++);
+      s !== c?.index && (o = Y.nextNode(), s++);
     }
-    return Z.currentNode = Y, r;
+    return Y.currentNode = X, r;
   }
   p(t) {
     let i = 0;
     for (const n of this._$AV) n !== void 0 && (n.strings !== void 0 ? (n._$AI(t, n, i), i += n.strings.length - 2) : n._$AI(t[i])), i++;
   }
 }
-class Pe {
+class Le {
   get _$AU() {
     return this._$AM?._$AU ?? this._$Cv;
   }
@@ -357,7 +357,7 @@ class Pe {
     return this._$AB;
   }
   _$AI(t, i = this) {
-    t = le(this, t, i), Te(t) ? t === l || t == null || t === "" ? (this._$AH !== l && this._$AR(), this._$AH = l) : t !== this._$AH && t !== B && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Rn(t) ? this.k(t) : this._(t);
+    t = he(this, t, i), $e(t) ? t === l || t == null || t === "" ? (this._$AH !== l && this._$AR(), this._$AH = l) : t !== this._$AH && t !== W && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Pn(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -366,25 +366,25 @@ class Pe {
     this._$AH !== t && (this._$AR(), this._$AH = this.O(t));
   }
   _(t) {
-    this._$AH !== l && Te(this._$AH) ? this._$AA.nextSibling.data = t : this.T(Y.createTextNode(t)), this._$AH = t;
+    this._$AH !== l && $e(this._$AH) ? this._$AA.nextSibling.data = t : this.T(X.createTextNode(t)), this._$AH = t;
   }
   $(t) {
-    const { values: i, _$litType$: n } = t, r = typeof n == "number" ? this._$AC(t) : (n.el === void 0 && (n.el = Re.createElement(Vi(n.h, n.h[0]), this.options)), n);
+    const { values: i, _$litType$: n } = t, r = typeof n == "number" ? this._$AC(t) : (n.el === void 0 && (n.el = Ee.createElement(Di(n.h, n.h[0]), this.options)), n);
     if (this._$AH?._$AD === r) this._$AH.p(i);
     else {
-      const o = new Cn(r, this), s = o.u(this.options);
+      const o = new Vn(r, this), s = o.u(this.options);
       o.p(i), this.T(s), this._$AH = o;
     }
   }
   _$AC(t) {
     let i = ai.get(t.strings);
-    return i === void 0 && ai.set(t.strings, i = new Re(t)), i;
+    return i === void 0 && ai.set(t.strings, i = new Ee(t)), i;
   }
   k(t) {
-    It(this._$AH) || (this._$AH = [], this._$AR());
+    Vt(this._$AH) || (this._$AH = [], this._$AR());
     const i = this._$AH;
     let n, r = 0;
-    for (const o of t) r === i.length ? i.push(n = new Pe(this.O(Se()), this.O(Se()), this, this.options)) : n = i[r], n._$AI(o), r++;
+    for (const o of t) r === i.length ? i.push(n = new Le(this.O(Re()), this.O(Re()), this, this.options)) : n = i[r], n._$AI(o), r++;
     r < i.length && (this._$AR(n && n._$AB.nextSibling, r), i.length = r);
   }
   _$AR(t = this._$AA.nextSibling, i) {
@@ -410,11 +410,11 @@ class et {
   _$AI(t, i = this, n, r) {
     const o = this.strings;
     let s = !1;
-    if (o === void 0) t = le(this, t, i, 0), s = !Te(t) || t !== this._$AH && t !== B, s && (this._$AH = t);
+    if (o === void 0) t = he(this, t, i, 0), s = !$e(t) || t !== this._$AH && t !== W, s && (this._$AH = t);
     else {
       const d = t;
       let c, h;
-      for (t = o[0], c = 0; c < o.length - 1; c++) h = le(this, d[n + c], i, c), h === B && (h = this._$AH[c]), s ||= !Te(h) || h !== this._$AH[c], h === l ? t = l : t !== l && (t += (h ?? "") + o[c + 1]), this._$AH[c] = h;
+      for (t = o[0], c = 0; c < o.length - 1; c++) h = he(this, d[n + c], i, c), h === W && (h = this._$AH[c]), s ||= !$e(h) || h !== this._$AH[c], h === l ? t = l : t !== l && (t += (h ?? "") + o[c + 1]), this._$AH[c] = h;
     }
     s && !r && this.j(t);
   }
@@ -422,7 +422,7 @@ class et {
     t === l ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, t ?? "");
   }
 }
-class Pn extends et {
+class In extends et {
   constructor() {
     super(...arguments), this.type = 3;
   }
@@ -430,7 +430,7 @@ class Pn extends et {
     this.element[this.name] = t === l ? void 0 : t;
   }
 }
-class Ln extends et {
+class Dn extends et {
   constructor() {
     super(...arguments), this.type = 4;
   }
@@ -438,12 +438,12 @@ class Ln extends et {
     this.element.toggleAttribute(this.name, !!t && t !== l);
   }
 }
-class Mn extends et {
+class Hn extends et {
   constructor(t, i, n, r, o) {
     super(t, i, n, r, o), this.type = 5;
   }
   _$AI(t, i = this) {
-    if ((t = le(this, t, i, 0) ?? l) === B) return;
+    if ((t = he(this, t, i, 0) ?? l) === W) return;
     const n = this._$AH, r = t === l && n !== l || t.capture !== n.capture || t.once !== n.once || t.passive !== n.passive, o = t !== l && (n === l || r);
     r && this.element.removeEventListener(this.name, this, n), o && this.element.addEventListener(this.name, this, t), this._$AH = t;
   }
@@ -451,7 +451,7 @@ class Mn extends et {
     typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, t) : this._$AH.handleEvent(t);
   }
 }
-class In {
+class On {
   constructor(t, i, n) {
     this.element = t, this.type = 6, this._$AN = void 0, this._$AM = i, this.options = n;
   }
@@ -459,22 +459,22 @@ class In {
     return this._$AM._$AU;
   }
   _$AI(t) {
-    le(this, t);
+    he(this, t);
   }
 }
-const Vn = Mt.litHtmlPolyfillSupport;
-Vn?.(Re, Pe), (Mt.litHtmlVersions ??= []).push("3.3.3");
-const Dn = (e, t, i) => {
+const Un = Lt.litHtmlPolyfillSupport;
+Un?.(Ee, Le), (Lt.litHtmlVersions ??= []).push("3.3.3");
+const qn = (e, t, i) => {
   const n = i?.renderBefore ?? t;
   let r = n._$litPart$;
   if (r === void 0) {
     const o = i?.renderBefore ?? null;
-    n._$litPart$ = r = new Pe(t.insertBefore(Se(), o), o, void 0, i ?? {});
+    n._$litPart$ = r = new Le(t.insertBefore(Re(), o), o, void 0, i ?? {});
   }
   return r._$AI(e), r;
 };
-const Vt = globalThis;
-let M = class extends oe {
+const It = globalThis;
+let V = class extends se {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -484,7 +484,7 @@ let M = class extends oe {
   }
   update(t) {
     const i = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = Dn(i, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(t), this._$Do = qn(i, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -493,14 +493,14 @@ let M = class extends oe {
     super.disconnectedCallback(), this._$Do?.setConnected(!1);
   }
   render() {
-    return B;
+    return W;
   }
 };
-M._$litElement$ = !0, M.finalized = !0, Vt.litElementHydrateSupport?.({ LitElement: M });
-const Hn = Vt.litElementPolyfillSupport;
-Hn?.({ LitElement: M });
-(Vt.litElementVersions ??= []).push("4.2.2");
-const Di = { ATTRIBUTE: 1 }, Dt = (e) => (...t) => ({ _$litDirective$: e, values: t });
+V._$litElement$ = !0, V.finalized = !0, It.litElementHydrateSupport?.({ LitElement: V });
+const zn = It.litElementPolyfillSupport;
+zn?.({ LitElement: V });
+(It.litElementVersions ??= []).push("4.2.2");
+const Hi = { ATTRIBUTE: 1 }, Dt = (e) => (...t) => ({ _$litDirective$: e, values: t });
 let Ht = class {
   constructor(t) {
   }
@@ -517,9 +517,9 @@ let Ht = class {
     return this.render(...i);
   }
 };
-const Hi = "important", On = " !" + Hi, Qe = Dt(class extends Ht {
+const Oi = "important", Fn = " !" + Oi, Qe = Dt(class extends Ht {
   constructor(e) {
-    if (super(e), e.type !== Di.ATTRIBUTE || e.name !== "style" || e.strings?.length > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
+    if (super(e), e.type !== Hi.ATTRIBUTE || e.name !== "style" || e.strings?.length > 2) throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.");
   }
   render(e) {
     return Object.keys(e).reduce((t, i) => {
@@ -535,19 +535,19 @@ const Hi = "important", On = " !" + Hi, Qe = Dt(class extends Ht {
       const r = t[n];
       if (r != null) {
         this.ft.add(n);
-        const o = typeof r == "string" && r.endsWith(On);
-        n.includes("-") || o ? i.setProperty(n, o ? r.slice(0, -11) : r, o ? Hi : "") : i[n] = r;
+        const o = typeof r == "string" && r.endsWith(Fn);
+        n.includes("-") || o ? i.setProperty(n, o ? r.slice(0, -11) : r, o ? Oi : "") : i[n] = r;
       }
     }
-    return B;
+    return W;
   }
 });
-const te = (e) => (t, i) => {
+const ne = (e) => (t, i) => {
   i !== void 0 ? i.addInitializer(() => {
     customElements.define(e, t);
   }) : customElements.define(e, t);
 };
-const qn = { attribute: !0, type: String, converter: Ge, reflect: !1, hasChanged: Lt }, Un = (e = qn, t, i) => {
+const Nn = { attribute: !0, type: String, converter: Ge, reflect: !1, hasChanged: Mt }, Bn = (e = Nn, t, i) => {
   const { kind: n, metadata: r } = i;
   let o = globalThis.litPropertyMetadata.get(r);
   if (o === void 0 && globalThis.litPropertyMetadata.set(r, o = /* @__PURE__ */ new Map()), n === "setter" && ((e = Object.create(e)).wrapped = !0), o.set(i.name, e), n === "accessor") {
@@ -568,16 +568,16 @@ const qn = { attribute: !0, type: String, converter: Ge, reflect: !1, hasChanged
   }
   throw Error("Unsupported decorator location: " + n);
 };
-function _(e) {
-  return (t, i) => typeof i == "object" ? Un(e, t, i) : ((n, r, o) => {
+function b(e) {
+  return (t, i) => typeof i == "object" ? Bn(e, t, i) : ((n, r, o) => {
     const s = r.hasOwnProperty(o);
     return r.constructor.createProperty(o, n), s ? Object.getOwnPropertyDescriptor(r, o) : void 0;
   })(e, t, i);
 }
 function g(e) {
-  return _({ ...e, state: !0, attribute: !1 });
+  return b({ ...e, state: !0, attribute: !1 });
 }
-const zn = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Synthetic camera preview">
+const jn = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Synthetic camera preview">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#8fb6c9"/>
@@ -608,7 +608,7 @@ const zn = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
     <path d="M200 0v900M600 0v900M1000 0v900M1400 0v900"/>
   </g>
 </svg>
-`, Fn = {
+`, Wn = {
   "viewer.pip_waiting": "Bild-in-Bild verfügbar, sobald das Video bereit ist",
   "viewer.pip_return": "Zurück zur Kamera",
   "viewer.pip_enter": "Bild-in-Bild starten",
@@ -636,7 +636,7 @@ const zn = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.snapshot_directory": "Speicherordner",
   "editor.helper_snapshot_directory_public": "Dateien im Ordner www können öffentlich zugänglich sein.",
   "editor.helper_snapshot_directory_custom": "Dieser benutzerdefinierte Ordner muss möglicherweise zuerst in Home Assistant freigegeben werden.",
-  "editor.dashboard_start": "Automatisch starten",
+  "editor.dashboard_start": "Video automatisch starten",
   "editor.dashboard_start_on_demand": "Aus",
   "editor.dashboard_recording_muted": "Aufnahmen stumm",
   "editor.dashboard_live_muted": "Live stumm",
@@ -837,7 +837,7 @@ const zn = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.tap_player": "Player bedienen",
   "editor.helper_second_tap": "Erneut tippen für Vollbild.",
   "editor.features": "Funktionen",
-  "editor.sources": "Kameraquellen",
+  "editor.sources": "Erweiterte Kameraeinstellungen",
   "editor.playback": "Wiedergabe und Ton",
   "editor.mixed": "Gemischt",
   "editor.integration": "Integration",
@@ -855,8 +855,10 @@ const zn = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.single_tap": "Ein Tipp reicht für die Türaktion.",
   "editor.door_recordings": "Die Tür reagiert auch bei der Wiedergabe alter Aufnahmen.",
   "editor.autoplay_sound": "Der Browser kann Autostart mit Ton blockieren.",
-  "editor.listen_only": "Gegensprechen für diesen Stream nicht verfügbar"
-}, Nn = {
+  "editor.listen_only": "Gegensprechen für diesen Stream nicht verfügbar",
+  "editor.simulate_ring": "Klingeln simulieren",
+  "editor.preview_fullscreen": "Vollbildvorschau"
+}, Kn = {
   "viewer.pip_waiting": "Picture-in-picture available when video is ready",
   "viewer.pip_return": "Return to viewer",
   "viewer.pip_enter": "Enter picture-in-picture",
@@ -884,7 +886,7 @@ const zn = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.snapshot_directory": "Save folder",
   "editor.helper_snapshot_directory_public": "Files in www can be publicly accessible.",
   "editor.helper_snapshot_directory_custom": "This custom folder may need to be allowed in Home Assistant first.",
-  "editor.dashboard_start": "Start automatically",
+  "editor.dashboard_start": "Start video automatically",
   "editor.dashboard_start_on_demand": "Off",
   "editor.dashboard_recording_muted": "Mute recordings",
   "editor.dashboard_live_muted": "Mute Live",
@@ -1085,7 +1087,7 @@ const zn = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.tap_player": "Use player controls",
   "editor.helper_second_tap": "Tap again for fullscreen.",
   "editor.features": "Features",
-  "editor.sources": "Camera sources",
+  "editor.sources": "Advanced camera settings",
   "editor.playback": "Playback & audio",
   "editor.mixed": "Mixed",
   "editor.integration": "Integration",
@@ -1103,8 +1105,10 @@ const zn = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.single_tap": "One tap operates the door.",
   "editor.door_recordings": "The door action works even during recorded playback.",
   "editor.autoplay_sound": "Your browser may block autoplay with sound.",
-  "editor.listen_only": "Talk unavailable for this stream"
-}, Bn = {
+  "editor.listen_only": "Talk unavailable for this stream",
+  "editor.simulate_ring": "Simulate doorbell",
+  "editor.preview_fullscreen": "Preview fullscreen"
+}, Gn = {
   "viewer.pip_waiting": "Image dans l’image disponible dès que la vidéo est prête",
   "viewer.pip_return": "Revenir à la caméra",
   "viewer.pip_enter": "Activer le mode image dans l’image",
@@ -1132,7 +1136,7 @@ const zn = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.snapshot_directory": "Dossier de destination",
   "editor.helper_snapshot_directory_public": "Les fichiers du dossier www peuvent être accessibles au public.",
   "editor.helper_snapshot_directory_custom": "Vous devrez peut-être d’abord autoriser ce dossier personnalisé dans Home Assistant.",
-  "editor.dashboard_start": "Démarrage automatique",
+  "editor.dashboard_start": "Démarrer la vidéo automatiquement",
   "editor.dashboard_start_on_demand": "Désactivé",
   "editor.dashboard_recording_muted": "Couper le son des enregistrements",
   "editor.dashboard_live_muted": "Couper le son du direct",
@@ -1333,7 +1337,7 @@ const zn = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.tap_player": "Utiliser le lecteur",
   "editor.helper_second_tap": "Touchez à nouveau pour le plein écran.",
   "editor.features": "Fonctionnalités",
-  "editor.sources": "Sources de la caméra",
+  "editor.sources": "Paramètres avancés de la caméra",
   "editor.playback": "Lecture et audio",
   "editor.mixed": "Mixte",
   "editor.integration": "Intégration",
@@ -1351,33 +1355,35 @@ const zn = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role=
   "editor.single_tap": "Un appui suffit pour actionner la porte.",
   "editor.door_recordings": "La commande de porte reste active pendant la lecture.",
   "editor.autoplay_sound": "Le navigateur peut bloquer la lecture automatique avec le son.",
-  "editor.listen_only": "Conversation indisponible pour ce flux"
+  "editor.listen_only": "Conversation indisponible pour ce flux",
+  "editor.simulate_ring": "Simuler une sonnerie",
+  "editor.preview_fullscreen": "Aperçu en plein écran"
 }, gt = {
-  de: Fn,
-  en: Nn,
-  fr: Bn
+  de: Wn,
+  en: Kn,
+  fr: Gn
 };
-function jn(e) {
+function Zn(e) {
   return Object.hasOwn(gt, e);
 }
-function Wn(e) {
+function Qn(e) {
   const t = typeof document > "u" ? void 0 : document.documentElement.lang, i = typeof navigator > "u" ? void 0 : navigator.language;
   return e?.language || e?.locale?.language || t || i || "en";
 }
-function Oi(e) {
-  const [t = ""] = Wn(e).trim().toLowerCase().split(/[-_]/);
-  return jn(t) ? t : "en";
+function Ui(e) {
+  const [t = ""] = Qn(e).trim().toLowerCase().split(/[-_]/);
+  return Zn(t) ? t : "en";
 }
 function a(e, t, i = {}) {
-  return (gt[Oi(e)][t] ?? gt.en[t]).replace(
+  return (gt[Ui(e)][t] ?? gt.en[t]).replace(
     /\{([a-z_]+)\}/gi,
     (r, o) => o in i ? String(i[o]) : r
   );
 }
-function Kn(e, t, i) {
+function Yn(e, t, i) {
   return e?.localize?.(t) || a(e, i);
 }
-const Gn = {
+const Jn = {
   "talkback.connecting_short": "talkback.talk_short",
   "door.open_when_ready": "door.open_short",
   "door.unlock_when_ready": "door.unlock",
@@ -1389,20 +1395,20 @@ const Gn = {
   "door.hold_to_unlock": "door.unlock"
 };
 function mt(e, t) {
-  const i = a(e, t), n = Gn[t];
+  const i = a(e, t), n = Jn[t];
   return { full: i, visible: n ? a(e, n) : i };
 }
-function Zn(e) {
+function Xn(e) {
   return e?.platform === "ring" ? "official_ring" : e?.platform === "mqtt" ? "mqtt" : "other";
 }
-function he(e, t, i) {
+function ue(e, t, i) {
   const n = e.entities?.[i];
   return {
     role: t,
     entityId: i,
     entity: e.states[i],
     registry: n,
-    provider: Zn(n),
+    provider: Xn(n),
     deviceId: n?.device_id ?? void 0
   };
 }
@@ -1410,41 +1416,41 @@ function Ot(e, t) {
   const i = e.entities?.[t]?.device_id;
   return i ? Object.values(e.entities ?? {}).filter((n) => n.device_id === i && n.disabled_by == null && !!e.states[n.entity_id]).map((n) => n.entity_id).sort() : [];
 }
-function $e(e, t, i) {
+function Ce(e, t, i) {
   const n = Ot(e, t).filter((r) => {
     const o = e.states[r], s = e.entities?.[r];
     return !!(o && s && i(r, o, s));
   });
   return n.length === 1 ? n[0] : void 0;
 }
-const Qn = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?(Z|[+-]\d{2}:?\d{2})?$/i, Yn = /^-?\d+(?:\.\d+)?$/, Jn = 1e11, Xn = [
+const er = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?(Z|[+-]\d{2}:?\d{2})?$/i, tr = /^-?\d+(?:\.\d+)?$/, ir = 1e11, nr = [
   "lastDingTime",
   "lastMotionTime",
   "lastDing",
   "lastMotion"
 ], qi = /* @__PURE__ */ new Set(["unknown", "unavailable"]);
-function er(e) {
+function rr(e) {
   const t = Number(e[1]), i = Number(e[2]), n = Number(e[3]), r = Number(e[4]), o = Number(e[5]), s = Number(e[6] ?? 0), d = new Date(Date.UTC(t, i, 0)).getUTCDate();
   return i >= 1 && i <= 12 && n >= 1 && n <= d && r >= 0 && r <= 23 && o >= 0 && o <= 59 && s >= 0 && s <= 59;
 }
-function C(e) {
+function L(e) {
   if (typeof e != "string" && typeof e != "number") return;
   const t = String(e).trim();
   if (!t || ["unknown", "unavailable", "none", "null"].includes(t.toLowerCase()))
     return;
-  if (Yn.test(t)) {
+  if (tr.test(t)) {
     const o = Number(t);
     if (!Number.isFinite(o)) return;
-    const s = Math.abs(o) < Jn ? o * 1e3 : o;
+    const s = Math.abs(o) < ir ? o * 1e3 : o;
     return Number.isFinite(new Date(s).getTime()) ? s : void 0;
   }
-  const i = t.match(Qn);
-  if (!i || !er(i)) return;
+  const i = t.match(er);
+  if (!i || !rr(i)) return;
   const n = t.includes(" ") ? t.replace(" ", "T") : t, r = Date.parse(n);
   return Number.isFinite(r) ? r : void 0;
 }
-function Ui(e) {
-  return C(e?.state);
+function zi(e) {
+  return L(e?.state);
 }
 function qe(e) {
   const t = e.filter((i) => i !== void 0);
@@ -1453,28 +1459,28 @@ function qe(e) {
 function di(e) {
   if (!(!e || qi.has(e.state)))
     return qe(
-      Xn.map(
-        (t) => C(e.attributes[t])
+      nr.map(
+        (t) => L(e.attributes[t])
       )
     );
 }
-function Q(e, t) {
-  const i = e.states[t], n = i && !qi.has(i.state), r = n ? [Ui(i)] : [];
-  if (!t.startsWith("binary_sensor.") || (n && r.push(di(i)), he(e, "activity", t).provider !== "mqtt")) return qe(r);
+function J(e, t) {
+  const i = e.states[t], n = i && !qi.has(i.state), r = n ? [zi(i)] : [];
+  if (!t.startsWith("binary_sensor.") || (n && r.push(di(i)), ue(e, "activity", t).provider !== "mqtt")) return qe(r);
   for (const s of Ot(e, t))
-    s === t || !s.startsWith("binary_sensor.") || he(e, "activity", s).provider !== "mqtt" || r.push(di(e.states[s]));
+    s === t || !s.startsWith("binary_sensor.") || ue(e, "activity", s).provider !== "mqtt" || r.push(di(e.states[s]));
   return qe(r);
 }
-function tr(e) {
+function or(e) {
   const t = Math.abs(e);
   return t < 60 ? { unit: "second", seconds: 1 } : t < 3600 ? { unit: "minute", seconds: 60 } : t < 86400 ? { unit: "hour", seconds: 3600 } : t < 2629746 ? { unit: "day", seconds: 86400 } : t < 31556952 ? { unit: "month", seconds: 2629746 } : { unit: "year", seconds: 31556952 };
 }
-function ir(e, t) {
+function sr(e, t) {
   const i = Math.trunc(e / t);
   return Object.is(i, -0) ? 0 : i;
 }
-function zi(e, t, i = Date.now(), n = !1) {
-  const r = Oi(e), o = (t - i) / 1e3, { unit: s, seconds: d } = tr(o), c = ir(o, d), h = new Intl.RelativeTimeFormat(r, {
+function Fi(e, t, i = Date.now(), n = !1) {
+  const r = Ui(e), o = (t - i) / 1e3, { unit: s, seconds: d } = or(o), c = sr(o, d), h = new Intl.RelativeTimeFormat(r, {
     numeric: "auto",
     style: "short"
   }).format(c, s), u = r === "en" ? h.replace(/\b(sec|min|hr)\./g, "$1") : h, v = new Intl.RelativeTimeFormat(r, {
@@ -1492,26 +1498,26 @@ function zi(e, t, i = Date.now(), n = !1) {
     title: a(e, n ? "recording_time.title" : "activity.title", { time: m })
   };
 }
-function qt(e, t) {
+function Ut(e, t) {
   const i = e.entities?.[t];
   return t.startsWith("sensor.") && i?.platform === "ring" && (i.translation_key === "last_recording" || !!i.unique_id?.endsWith("-last_recording"));
 }
-function Ee(e, t, i = !1) {
+function Pe(e, t, i = !1) {
   const n = e.entities?.[t];
   if (n?.platform !== "ring" || !n.device_id) return;
-  const r = Object.values(e.entities ?? {}).filter((o) => o.device_id === n?.device_id && qt(e, o.entity_id) && (i || o.disabled_by == null && !!e.states[o.entity_id]));
+  const r = Object.values(e.entities ?? {}).filter((o) => o.device_id === n?.device_id && Ut(e, o.entity_id) && (i || o.disabled_by == null && !!e.states[o.entity_id]));
   return r.length === 1 ? r[0]?.entity_id : void 0;
 }
-function Ue(e, t) {
-  return t.last_activity_entity || Ee(e, t.recording_entity);
+function ze(e, t) {
+  return t.last_activity_entity || Pe(e, t.recording_entity);
 }
-var nr = Object.defineProperty, rr = Object.getOwnPropertyDescriptor, tt = (e, t, i, n) => {
-  for (var r = n > 1 ? void 0 : n ? rr(t, i) : t, o = e.length - 1, s; o >= 0; o--)
+var ar = Object.defineProperty, dr = Object.getOwnPropertyDescriptor, tt = (e, t, i, n) => {
+  for (var r = n > 1 ? void 0 : n ? dr(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (r = (n ? s(t, i, r) : s(r)) || r);
-  return n && r && nr(t, i, r), r;
+  return n && r && ar(t, i, r), r;
 };
-const or = 3e4;
-let ue = class extends M {
+const cr = 3e4;
+let pe = class extends V {
   constructor() {
     super(...arguments), this.dashboard = !1;
   }
@@ -1519,16 +1525,16 @@ let ue = class extends M {
     this.clearRefreshTimer(), super.disconnectedCallback();
   }
   render() {
-    const e = this.hass && this.entityId ? Q(this.hass, this.entityId) : void 0;
+    const e = this.hass && this.entityId ? J(this.hass, this.entityId) : void 0;
     if (e === void 0) return l;
-    const t = this.hass && this.entityId && qt(this.hass, this.entityId), i = zi(this.hass, e, Date.now(), !!t);
+    const t = this.hass && this.entityId && Ut(this.hass, this.entityId), i = Fi(this.hass, e, Date.now(), !!t);
     if (this.dashboard) {
       const n = t ? i.relative : a(this.hass, "activity.relative", { time: i.relative });
       return p`<span aria-label=${i.accessible} title=${i.title}>${n}</span>`;
     }
     return p`
       <svg viewBox="0 0 24 24" aria-hidden="true" class=${t ? "history" : "activity"}>
-        <path d=${t ? $i : vn}></path>
+        <path d=${t ? Ei : fn}></path>
       </svg>
       <span aria-label=${i.accessible} title=${i.title}>
         ${i.relative}
@@ -1536,20 +1542,20 @@ let ue = class extends M {
     `;
   }
   updated() {
-    this.clearRefreshTimer(), (this.hass && this.entityId ? Q(this.hass, this.entityId) : void 0) !== void 0 && (this.refreshTimer = window.setTimeout(() => {
+    this.clearRefreshTimer(), (this.hass && this.entityId ? J(this.hass, this.entityId) : void 0) !== void 0 && (this.refreshTimer = window.setTimeout(() => {
       this.refreshTimer = void 0, this.requestUpdate(), this.dispatchEvent(
         new CustomEvent("ring-view-activity-tick", {
           bubbles: !0,
           composed: !0
         })
       );
-    }, or));
+    }, cr));
   }
   clearRefreshTimer() {
     this.refreshTimer !== void 0 && (window.clearTimeout(this.refreshTimer), this.refreshTimer = void 0);
   }
 };
-ue.styles = U`
+pe.styles = N`
     :host([dashboard]) {
       display: block;
       min-width: 0;
@@ -1588,20 +1594,20 @@ ue.styles = U`
     }
   `;
 tt([
-  _({ attribute: !1 })
-], ue.prototype, "hass", 2);
+  b({ attribute: !1 })
+], pe.prototype, "hass", 2);
 tt([
-  _({ attribute: "entity-id" })
-], ue.prototype, "entityId", 2);
+  b({ attribute: "entity-id" })
+], pe.prototype, "entityId", 2);
 tt([
-  _({ type: Boolean })
-], ue.prototype, "dashboard", 2);
-ue = tt([
-  te("ring-view-activity-time")
-], ue);
-const O = Dt(class extends Ht {
+  b({ type: Boolean })
+], pe.prototype, "dashboard", 2);
+pe = tt([
+  ne("ring-view-activity-time")
+], pe);
+const F = Dt(class extends Ht {
   constructor(e) {
-    if (super(e), e.type !== Di.ATTRIBUTE || e.name !== "class" || e.strings?.length > 2) throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.");
+    if (super(e), e.type !== Hi.ATTRIBUTE || e.name !== "class" || e.strings?.length > 2) throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.");
   }
   render(e) {
     return " " + Object.keys(e).filter((t) => e[t]).join(" ") + " ";
@@ -1618,23 +1624,35 @@ const O = Dt(class extends Ht {
       const r = !!t[n];
       r === this.st.has(n) || this.nt?.has(n) || (r ? (i.add(n), this.st.add(n)) : (i.remove(n), this.st.delete(n)));
     }
-    return B;
+    return W;
   }
 });
-function sr(e) {
+const lr = {}, hr = (e, t = lr) => e._$AH = t;
+const ce = Dt(class extends Ht {
+  constructor() {
+    super(...arguments), this.key = l;
+  }
+  render(e, t) {
+    return this.key = e, t;
+  }
+  update(e, [t, i]) {
+    return t !== this.key && (hr(e), this.key = t), i;
+  }
+});
+function ur(e) {
   return e === "live" ? p`<span class="mode-icon mode-icon-live" aria-hidden="true"></span>` : p`
     <svg class="mode-icon mode-icon-recording" viewBox="0 0 24 24" aria-hidden="true">
-      <path d=${$i}></path>
+      <path d=${Ei}></path>
     </svg>
   `;
 }
-function Fi(e, t) {
+function Ni(e, t) {
   return a(
     t,
     e === "live" ? "common.live" : "common.last_recording"
   );
 }
-const Ni = U`
+const Bi = N`
   .picture-return, .picture-badge {
     position: absolute;
     display: flex;
@@ -1676,7 +1694,7 @@ const Ni = U`
     flex-shrink: 0;
     fill: currentColor;
   }
-`, Bi = U`
+`, ji = N`
   .header-copy {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1738,7 +1756,7 @@ const Ni = U`
   @media (forced-colors: active) {
     .media-badge { border: 1px solid CanvasText; }
   }
-`, ar = U`
+`, pr = N`
   :host {
     --ring-view-focus-color: rgba(255, 255, 255, 0.92);
     display: block;
@@ -1763,6 +1781,9 @@ const Ni = U`
   ha-card.interactive {
     cursor: default;
   }
+
+  ha-card.safe-preview:has(+ .preview-tools) { height: auto; }
+  .preview-tools { display: flex; flex-wrap: wrap; justify-content: center; }
 
   ha-card.safe-preview {
     cursor: default;
@@ -1790,6 +1811,7 @@ const Ni = U`
   }
 
   .preview {
+    container-type: inline-size;
     position: relative;
     display: block;
     width: 100%;
@@ -1853,11 +1875,11 @@ const Ni = U`
     font-size: 14px;
   }
 
-  ${Bi}
+  ${ji}
 
   .header-copy {
     position: absolute;
-    inset: 12px auto auto 16px;
+    inset: calc(var(--ha-space-2, 8px) + 3px) auto auto calc(var(--ha-space-2, 8px) + clamp(0px, 50cqw - 164px, 4px));
     max-width: calc(100% - 76px);
   }
 
@@ -1876,7 +1898,7 @@ const Ni = U`
     pointer-events: none;
   }
 
-  ${Ni}
+  ${Bi}
 
   .ring-alert {
     position: absolute;
@@ -1900,8 +1922,8 @@ const Ni = U`
       display: none;
     }
   }
-`, ji = U`
-  ${Ni}
+`, Wi = N`
+  ${Bi}
 
   :host([inline]) .dialog[inert] {
     opacity: 0;
@@ -1995,7 +2017,7 @@ const Ni = U`
     pointer-events: none;
   }
 
-  ${Bi}
+  ${ji}
 
   .header-copy {
     grid-column: 1;
@@ -3731,33 +3753,33 @@ const Ni = U`
     .viewer-header .mode-button:focus-visible { outline: 3px solid Highlight; }
     .viewer-header .mode-button[aria-selected="true"]::before { background: Highlight; }
   }
-`, dr = [
+`, vr = [
   "video_url",
   "recordingUrl",
   "recording_url"
-], cr = [
+], gr = [
   "last_video_id",
   "eventId",
   "event_id"
-], lr = 3e4, hr = {
+], mr = 3e4, fr = {
   ding: "Ding",
   motion: "Motion",
   person: "Person",
   on_demand: "On-demand"
 };
-function ur(e) {
+function br(e) {
   const t = e.trim().toLowerCase();
   return t === "" || t.includes("<recording not found>") || t.includes("<transcoding in progress>");
 }
-function Le(e) {
+function Ve(e) {
   if (e)
-    for (const t of dr) {
+    for (const t of vr) {
       const i = e.attributes[t];
-      if (!(typeof i != "string" || ur(i)))
+      if (!(typeof i != "string" || br(i)))
         return i.trim();
     }
 }
-function pr(e) {
+function _r(e) {
   let t;
   try {
     t = new URL(e, "http://homeassistant.local");
@@ -3765,8 +3787,8 @@ function pr(e) {
     return;
   }
   const i = /* @__PURE__ */ new Map();
-  t.searchParams.forEach((w, k) => {
-    i.set(k.toLowerCase(), w);
+  t.searchParams.forEach((w, y) => {
+    i.set(y.toLowerCase(), w);
   });
   const n = i.get("x-amz-date"), r = Number(i.get("x-amz-expires"));
   if (!n || !Number.isFinite(r) || r < 0) return;
@@ -3782,15 +3804,15 @@ function pr(e) {
   );
   return Number.isFinite(m) ? m + r * 1e3 : void 0;
 }
-function ne(e, t = Date.now()) {
-  const i = Le(e);
+function re(e, t = Date.now()) {
+  const i = Ve(e);
   if (!i) return !1;
-  const n = pr(i);
-  return n === void 0 || n - t > lr;
+  const n = _r(i);
+  return n === void 0 || n - t > mr;
 }
-function fe(e) {
+function be(e) {
   if (!e) return;
-  const t = Le(e), i = e.attributes.eventId ?? e.attributes.event_id;
+  const t = Ve(e), i = e.attributes.eventId ?? e.attributes.event_id;
   if (t) return `${String(i ?? "")}:${t}`;
   for (const n of ["last_video_id", "entity_picture"]) {
     const r = e.attributes[n];
@@ -3804,7 +3826,7 @@ function ci(e) {
 }
 function it(e) {
   if (e)
-    for (const t of cr) {
+    for (const t of gr) {
       const i = e.attributes[t];
       if (typeof i == "string" && i.trim() !== "")
         return `${t}:${i.trim()}`;
@@ -3812,7 +3834,7 @@ function it(e) {
         return `${t}:${String(i)}`;
     }
 }
-function vr(e) {
+function wr(e) {
   const t = e?.state.trim(), i = e?.attributes.options;
   if (!t || /\s\(transcoded\)$/i.test(t) || !Array.isArray(i))
     return;
@@ -3821,7 +3843,7 @@ function vr(e) {
     (o) => typeof o == "string" && o.toLowerCase() === n
   );
 }
-function gr(e) {
+function yr(e) {
   if (typeof e == "string")
     switch (e.trim().toLowerCase().replace(/[\s-]+/g, "_")) {
       case "ding":
@@ -3839,23 +3861,23 @@ function gr(e) {
         return;
     }
 }
-function mr(e) {
+function kr(e) {
   for (const t of [
     e.attributes.created_at,
     e.attributes.timestamp,
     e.attributes.event_timestamp,
     e.state
   ]) {
-    const i = C(t);
+    const i = L(t);
     if (i !== void 0) return i;
   }
 }
-function fr(e) {
+function xr(e) {
   if (!e || e.state === "unknown" || e.state === "unavailable")
     return [];
-  const t = [], i = gr(
+  const t = [], i = yr(
     e.attributes.category ?? e.attributes.event_type ?? e.attributes.eventType
-  ), n = mr(e);
+  ), n = kr(e);
   if (i && n !== void 0) {
     const s = e.attributes.recording_status;
     t.push({
@@ -3864,7 +3886,7 @@ function fr(e) {
       recordingReady: typeof s != "string" || s.trim().toLowerCase() === "ready"
     });
   }
-  const r = C(
+  const r = L(
     e.attributes.lastDingTime ?? e.attributes.lastDing
   );
   r !== void 0 && t.push({
@@ -3872,7 +3894,7 @@ function fr(e) {
     timestamp: r,
     recordingReady: !0
   });
-  const o = C(
+  const o = L(
     e.attributes.lastMotionTime ?? e.attributes.lastMotion
   );
   return o !== void 0 && t.push({
@@ -3881,22 +3903,22 @@ function fr(e) {
     recordingReady: !0
   }), t;
 }
-function br(e, t) {
+function Sr(e, t) {
   return [.../* @__PURE__ */ new Set([
     t,
     ...Ot(e, t)
   ])].flatMap(
-    (r) => fr(e.states[r])
+    (r) => xr(e.states[r])
   ).reduce(
     (r, o) => r === void 0 || o.timestamp > r.timestamp ? o : r,
     void 0
   );
 }
-function _r(e, t, i, n = !1) {
+function Ar(e, t, i, n = !1) {
   if (!t || !i) return;
-  const r = br(e, t), o = i.attributes.options;
+  const r = Sr(e, t), o = i.attributes.options;
   if (!r || !Array.isArray(o)) return;
-  const s = `${hr[r.category]} 1`, d = o.find(
+  const s = `${fr[r.category]} 1`, d = o.find(
     (u) => typeof u == "string" && u.toLowerCase() === s.toLowerCase()
   ), c = o.find(
     (u) => typeof u == "string" && u.toLowerCase() === `${s} (transcoded)`.toLowerCase()
@@ -3908,9 +3930,9 @@ function _r(e, t, i, n = !1) {
       recordingReady: r.recordingReady
     };
 }
-function ce(e, t) {
+function le(e, t) {
   if (!t.startsWith("select.")) return !1;
-  const i = he(e, "recording", t);
+  const i = ue(e, "recording", t);
   if (i.provider !== "mqtt") return !1;
   const n = i.registry?.unique_id?.toLowerCase(), r = i.registry?.original_name?.trim().toLowerCase();
   return n?.endsWith("_event_select") === !0 || r === "event select" || "recordingUrl" in (i.entity?.attributes ?? {}) || "eventId" in (i.entity?.attributes ?? {});
@@ -3920,42 +3942,42 @@ function li(e, t) {
   const i = e.states[t]?.state;
   return i !== void 0 && i !== "unavailable" && i !== "unknown";
 }
-function Wi(e, t) {
+function Ki(e, t) {
   return t.recording_entity.startsWith("camera.") ? t.recording_entity : li(e, t.snapshot_entity) ? t.snapshot_entity : (li(e, t.live_entity), t.live_entity);
 }
-const wr = 2, yr = 1;
-function y(e) {
+const Tr = 2, Rr = 1;
+function k(e) {
   return !e || e.state === "unavailable" || e.state === "unknown";
 }
-function J(e) {
-  return (Number(e?.attributes.supported_features ?? 0) & wr) !== 0;
+function ee(e) {
+  return (Number(e?.attributes.supported_features ?? 0) & Tr) !== 0;
 }
-function Ut(e, t) {
-  return he(e, "live", t).provider === "official_ring" && J(e.states[t]);
+function qt(e, t) {
+  return ue(e, "live", t).provider === "official_ring" && ee(e.states[t]);
 }
-function ze(e) {
-  return (Number(e?.attributes.supported_features ?? 0) & yr) !== 0;
+function Fe(e) {
+  return (Number(e?.attributes.supported_features ?? 0) & Rr) !== 0;
 }
-function kr(e) {
-  return !!(Le(e) || e?.attributes.entity_picture);
+function $r(e) {
+  return !!(Ve(e) || e?.attributes.entity_picture);
 }
-function xr(e, t) {
+function Er(e, t) {
   if (!e || !t) return [];
   const i = e.states[t.recording_entity], n = e.states[t.live_entity], r = [];
-  y(i) ? r.push({
+  k(i) ? r.push({
     kind: "recording",
     message: a(e, "warning.unavailable", {
-      name: D(i, t.recording_entity)
+      name: U(i, t.recording_entity)
     })
-  }) : kr(i) || r.push({
+  }) : $r(i) || r.push({
     kind: "recording",
     message: a(e, "warning.recording_media")
-  }), y(n) ? r.push({
+  }), k(n) ? r.push({
     kind: "live",
     message: a(e, "warning.unavailable", {
-      name: D(n, t.live_entity)
+      name: U(n, t.live_entity)
     })
-  }) : J(n) ? t.two_way_audio && t.talkback_provider === "ring_view" && !Ut(e, t.live_entity) && r.push({
+  }) : ee(n) ? t.two_way_audio && t.talkback_provider === "ring_view" && !qt(e, t.live_entity) && r.push({
     kind: "talkback",
     message: a(e, "warning.talkback_unsupported")
   }) : r.push({
@@ -3965,10 +3987,10 @@ function xr(e, t) {
   const o = t.dashboard_start === "on_demand" && ["snapshot", "newest"].includes(t.preview_source);
   if (o && t.snapshot_entity) {
     const s = e.states[t.snapshot_entity];
-    y(s) && r.push({
+    k(s) && r.push({
       kind: "snapshot",
       message: a(e, "warning.unavailable", {
-        name: D(s, t.snapshot_entity)
+        name: U(s, t.snapshot_entity)
       })
     });
   } else o && r.push({
@@ -3977,22 +3999,22 @@ function xr(e, t) {
   });
   if (t.last_activity_entity) {
     const s = e.states[t.last_activity_entity];
-    y(s) ? r.push({
+    k(s) ? r.push({
       kind: "last_activity",
       message: a(e, "warning.unavailable", {
-        name: D(s, t.last_activity_entity)
+        name: U(s, t.last_activity_entity)
       })
-    }) : Q(e, t.last_activity_entity) === void 0 && r.push({
+    }) : J(e, t.last_activity_entity) === void 0 && r.push({
       kind: "last_activity",
       message: a(e, "warning.activity_timestamp")
     });
   }
   if (t.doorbell_entity) {
     const s = e.states[t.doorbell_entity];
-    y(s) ? r.push({
+    k(s) ? r.push({
       kind: "doorbell",
       message: a(e, "warning.unavailable", {
-        name: D(s, t.doorbell_entity)
+        name: U(s, t.doorbell_entity)
       })
     }) : Array.isArray(s?.attributes.event_types) && !s.attributes.event_types.includes("ring") && r.push({
       kind: "doorbell",
@@ -4001,22 +4023,22 @@ function xr(e, t) {
   }
   if (t.door_entity) {
     const s = e.states[t.door_entity];
-    y(s) ? r.push({
+    k(s) ? r.push({
       kind: "door",
       message: a(e, "warning.unavailable", {
-        name: D(s, t.door_entity)
+        name: U(s, t.door_entity)
       })
-    }) : t.door_action === "open" && !ze(s) && r.push({
+    }) : t.door_action === "open" && !Fe(s) && r.push({
       kind: "door",
       message: a(e, "warning.door_open_unsupported")
     });
   }
   if (t.door_contact_entity) {
     const s = e.states[t.door_contact_entity];
-    y(s) && r.push({
+    k(s) && r.push({
       kind: "door_contact",
       message: a(e, "warning.unavailable", {
-        name: D(s, t.door_contact_entity)
+        name: U(s, t.door_contact_entity)
       })
     });
   }
@@ -4025,32 +4047,32 @@ function xr(e, t) {
     message: a(e, "warning.compatibility")
   }), r;
 }
-function D(e, t) {
+function U(e, t) {
   return e?.attributes.friendly_name || t;
 }
-var Ar = Object.defineProperty, Sr = Object.getOwnPropertyDescriptor, ve = (e, t, i, n) => {
-  for (var r = n > 1 ? void 0 : n ? Sr(t, i) : t, o = e.length - 1, s; o >= 0; o--)
+var Cr = Object.defineProperty, Pr = Object.getOwnPropertyDescriptor, I = (e, t, i, n) => {
+  for (var r = n > 1 ? void 0 : n ? Pr(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (r = (n ? s(t, i, r) : s(r)) || r);
-  return n && r && Ar(t, i, r), r;
+  return n && r && Cr(t, i, r), r;
 };
-function be(e) {
+function ke(e) {
   return p`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${e}></path></svg>`;
 }
-function Ki(e, t, i, n) {
+function Gi(e, t, i, n) {
   const r = (o, s) => {
-    const d = Fi(o, e);
+    const d = Ni(o, e);
     return p`<button id="ring-view-tab-${s}" class="mode-button ${s}"
       type="button" role="tab" aria-label=${d} title=${d}
       aria-selected=${String(t === o)} tabindex=${i && t === o ? "0" : "-1"}
       @click=${i ? () => i(o) : void 0} @keydown=${n}>
-      ${sr(o)}
+      ${ur(o)}
     </button>`;
   };
   return p`<div class="mode-switch" role="tablist" aria-label=${a(e, "viewer.camera_view")}>
     ${r("last_recording", "recording")}${r("live", "live")}
   </div>`;
 }
-function Gi({
+function Zi({
   hass: e,
   title: t,
   activityId: i,
@@ -4061,7 +4083,7 @@ function Gi({
   expand: d
 }) {
   const c = +(r !== l) + +(o !== l), h = a(e, "viewer.expand_aria");
-  return p`<header class=${O({
+  return p`<header class=${F({
     header: !0,
     "without-controls": s === l,
     "has-pip": o !== l,
@@ -4077,63 +4099,169 @@ function Gi({
       ${n}
       ${c ? p`<div class="camera-actions">${r}${o}</div>` : l}
       ${s !== l ? p`<button class="icon-button camera-control expand" type="button"
-        aria-label=${h} title=${h} @click=${d}>${be(hn)}</button>` : l}
+        aria-label=${h} title=${h} @click=${d}>${ke(vn)}</button>` : l}
     </div>
     ${s}
   </header>`;
 }
-let j = class extends M {
+function Qi({
+  hass: e,
+  title: t,
+  close: i,
+  doorbell: n,
+  modes: r,
+  bell: o,
+  snapshot: s,
+  pip: d
+}) {
+  return p`
+    <header class="viewer-header" ?data-doorbell=${n}>
+      <div class="viewer-heading">
+        <button type="button" class="icon-button chrome-action close"
+          aria-label=${a(e, "viewer.close_aria")}
+          title=${Yn(e, "ui.common.close", "common.close")}
+          @click=${i}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </button>
+        <div class="camera-title">
+          <h2 id="ring-view-dialog-title" title=${t}>${t}</h2>
+        </div>
+      </div>
+      ${r}
+      ${o}
+      <div class="viewer-actions">
+        ${s}${d}
+      </div>
+    </header>
+  `;
+}
+function Yi(e, t) {
+  const i = a(e, "ring.alert");
+  return p`<span class="ring-indicator" role="status" aria-live="polite" aria-label=${i} title=${i}>
+    ${ce(t, ke($i))}
+    <span class="sr-only">${i}</span>
+  </span>`;
+}
+function Ji(e, t, i) {
+  return p`<div class=${F({
+    "state-layer": !0,
+    "doorbell-alert-layer": !0,
+    "with-visitor-controls": t
+  })} role="status" aria-live="polite">
+    <div class="state-card"><div class="state-actions">
+      <button class="action-button primary" type="button" @click=${i}>
+        ${a(e, "ring.open_live")}
+      </button>
+    </div></div>
+  </div>`;
+}
+let M = class extends V {
+  constructor() {
+    super(...arguments), this.expanded = !1, this.keyDown = (e) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+      e.preventDefault(), e.stopPropagation();
+      const t = e.key === "ArrowRight" || e.key === "End";
+      this.select?.(t ? "live" : "last_recording"), this.renderRoot.querySelector(t ? ".mode-button.live" : ".mode-button.recording")?.focus();
+    };
+  }
+  updated() {
+    const e = this.renderRoot.querySelector("dialog");
+    e?.isConnected && !e.open && e.showModal();
+  }
   render() {
-    const { config: e, hass: t, mode: i } = this, n = i === "live", r = n && e.two_way_audio && Ut(t, e.live_entity), o = !!e.door_entity && e.door_control_location !== "viewer_only" && (n || e.door_control_visibility === "all_views"), s = e.show_action_button_labels, d = e.door_action === "open";
-    return p`<div class="body">
-      ${Gi({
+    const { config: e, hass: t, mode: i, expanded: n } = this, r = n || e.dashboard_controls, o = i === "live", s = r && o && e.two_way_audio && qt(t, e.live_entity), d = r && !!e.door_entity && e.door_control_location !== (n ? "dashboard_only" : "viewer_only") && (o || e.door_control_visibility === "all_views"), c = e.show_action_button_labels, h = e.door_action === "open", u = (w, y) => p`<span inert aria-hidden="true"
+      class="icon-button ${n ? "chrome-action" : "camera-control"} ${w}">${ke(y)}</span>`, v = {
       hass: t,
-      title: this.cameraName,
+      modes: r ? Gi(t, i, this.select, this.keyDown) : l,
+      bell: this.ringingUntil ? Yi(t, this.ringingUntil) : l,
+      snapshot: r && o && e.show_snapshot_button ? u("more snapshot-camera", ht) : l,
+      pip: r && e.show_pip_button ? u("pip-action", Ci) : l
+    }, m = p`<div class="body">
+      ${n ? p`<img class="poster" src=${this.poster || l} alt=${this.cameraName}>` : r || e.show_name || this.activityId || this.ringingUntil ? Zi({
+      ...v,
+      title: e.show_name ? this.cameraName : void 0,
       activityId: this.activityId,
-      modes: Ki(t, i),
-      snapshot: n && e.show_snapshot_button ? p`<span class="icon-button camera-control more snapshot-camera">${be(ht)}</span>` : l,
-      pip: e.show_pip_button ? p`<span class="icon-button camera-control pip-action">${be(Ei)}</span>` : l
-    })}
-      ${r || o ? p`<div class="visitor-controls"><div class=${O({
+      expand: this.toggleViewer
+    }) : l}
+      ${this.ringingUntil && !o ? Ji(t, s || d, () => this.select?.("live")) : l}
+      ${s || d ? p`<div class="visitor-controls" inert aria-hidden="true"><div class=${F({
       "visitor-action-dock": !0,
-      "door-only": !r,
-      "talk-only": !o,
-      "icon-only": !s
+      "door-only": !s,
+      "talk-only": !d,
+      "icon-only": !c
     })}>
-        ${r ? p`<span class="visitor-action camera-control talk-action">
-          ${be(Et)}${s ? p`<span>${a(t, "talkback.talk_short")}</span>` : l}
+        ${s ? p`<span class="visitor-action camera-control talk-action">
+          ${ke(Et)}${c ? p`<span>${a(t, "talkback.talk_short")}</span>` : l}
         </span>` : l}
-        ${o ? p`<span class="visitor-action camera-control door-action">
-          ${be(d ? ut : $t)}
-          ${s ? p`<span class="door-action-copy">${a(t, d ? "door.open_short" : "door.unlock")}</span>` : l}
+        ${d ? p`<span class="visitor-action camera-control door-action">
+          ${ke(h ? ut : $t)}
+          ${c ? p`<span class="door-action-copy">${a(t, h ? "door.open_short" : "door.unlock")}</span>` : l}
         </span>` : l}
       </div></div>` : l}
     </div>`;
+    return !n || !this.toggleViewer ? m : p`<dialog class="dialog" aria-label=${a(t, "editor.preview_fullscreen")}
+      @cancel=${(w) => {
+      w.preventDefault(), this.toggleViewer?.();
+    }}
+      @keydown=${(w) => w.stopPropagation()}>
+      ${Qi({
+      ...v,
+      title: this.cameraName,
+      close: this.toggleViewer,
+      doorbell: !!e.doorbell_entity || !!this.ringingUntil
+    })}
+      ${m}
+    </dialog>`;
   }
 };
-j.styles = [ji, U`
-    :host([inline]) { position: absolute; inset: 0; pointer-events: none; }
-    .body { background: transparent; }
+M.styles = [Wi, N`
+    :host, :host([inline]) { display: block; position: absolute; inset: 0; z-index: auto; }
+    :host([inline]) .body { background: transparent; }
+    dialog.dialog {
+      --ring-view-dialog-height-limited-width: calc((100dvh - 34px - var(--viewer-header-height)) * var(--ring-view-aspect-ratio, 16 / 9));
+      position: fixed; box-sizing: border-box; padding: 0; margin: 0; max-width: 100vw;
+    }
+    dialog.dialog::backdrop { background: rgba(0, 0, 0, 0.58); }
+    dialog .body { aspect-ratio: var(--ring-view-aspect-ratio, 16 / 9); }
+    [inert] { pointer-events: none; }
   `];
-ve([
-  _({ attribute: !1 })
-], j.prototype, "hass", 2);
-ve([
-  _({ attribute: !1 })
-], j.prototype, "config", 2);
-ve([
-  _({ attribute: !1 })
-], j.prototype, "mode", 2);
-ve([
-  _({ attribute: !1 })
-], j.prototype, "cameraName", 2);
-ve([
-  _({ attribute: !1 })
-], j.prototype, "activityId", 2);
-j = ve([
-  te("ring-view-preview-controls")
-], j);
-const Tr = [
+I([
+  b({ attribute: !1 })
+], M.prototype, "hass", 2);
+I([
+  b({ attribute: !1 })
+], M.prototype, "config", 2);
+I([
+  b({ attribute: !1 })
+], M.prototype, "mode", 2);
+I([
+  b({ attribute: !1 })
+], M.prototype, "cameraName", 2);
+I([
+  b({ attribute: !1 })
+], M.prototype, "activityId", 2);
+I([
+  b({ attribute: !1 })
+], M.prototype, "poster", 2);
+I([
+  b({ attribute: !1 })
+], M.prototype, "expanded", 2);
+I([
+  b({ attribute: !1 })
+], M.prototype, "ringingUntil", 2);
+I([
+  b({ attribute: !1 })
+], M.prototype, "select", 2);
+I([
+  b({ attribute: !1 })
+], M.prototype, "toggleViewer", 2);
+M = I([
+  ne("ring-view-preview-controls")
+], M);
+const Mr = [
   "timestamp",
   "capture_timestamp",
   "captured_at",
@@ -4141,7 +4269,7 @@ const Tr = [
   "last_recording_at",
   "recording_timestamp"
 ];
-function Rr(e) {
+function Lr(e) {
   if (typeof e == "number")
     return !Number.isFinite(e) || e <= 0 ? void 0 : e < 1e12 ? e * 1e3 : e;
   if (typeof e != "string" || e.trim() === "") return;
@@ -4153,62 +4281,62 @@ function Rr(e) {
 }
 function Ye(e) {
   if (e)
-    for (const t of Tr) {
-      const i = Rr(e.attributes[t]);
+    for (const t of Mr) {
+      const i = Lr(e.attributes[t]);
       if (i !== void 0) return i;
     }
 }
-function $r(e) {
-  return it(e) ?? fe(e);
+function Vr(e) {
+  return it(e) ?? be(e);
 }
-function Er(e, t, i) {
+function Ir(e, t, i) {
   if (t.preview_source !== "newest" || !t.snapshot_entity || !t.recording_entity.startsWith("camera.")) return;
   const n = e.states[t.recording_entity], r = it(n);
-  if (!r?.startsWith("last_video_id:") || y(n) || !Le(n))
+  if (!r?.startsWith("last_video_id:") || k(n) || !Ve(n))
     return;
-  const o = Ee(e, t.recording_entity), s = o ? Ui(e.states[o]) : void 0;
+  const o = Pe(e, t.recording_entity), s = o ? zi(e.states[o]) : void 0;
   if (!(s === void 0 || s <= 0 || s > Date.now() + 5e3))
     return i && (i.marker === r || i.timestamp === s) ? i : { marker: r, timestamp: s };
 }
-function q(e, t) {
-  return Wi(e, t);
+function z(e, t) {
+  return Ki(e, t);
 }
-function Cr(e, t, i, n) {
+function Dr(e, t, i, n) {
   const r = t.recording_entity, o = t.snapshot_entity;
-  if (!o) return q(e, t);
-  const s = e.states[r], d = e.states[o], c = !y(s), h = !y(d);
+  if (!o) return z(e, t);
+  const s = e.states[r], d = e.states[o], c = !k(s), h = !k(d);
   if (c && !h)
-    return q(e, t);
+    return z(e, t);
   if (h && !c) return o;
   if (c && h) {
     const u = Ye(s) ?? (n?.marker === it(s) ? n?.timestamp : void 0), v = Ye(d);
     if (u !== void 0 && v !== void 0)
-      return u !== v ? v > u ? o : q(e, t) : t.preview_fallback === "snapshot" ? o : q(e, t);
+      return u !== v ? v > u ? o : z(e, t) : t.preview_fallback === "snapshot" ? o : z(e, t);
     if (i !== void 0)
-      return i === "snapshot" ? o : q(e, t);
+      return i === "snapshot" ? o : z(e, t);
   }
-  return t.preview_fallback === "snapshot" ? o : q(e, t);
+  return t.preview_fallback === "snapshot" ? o : z(e, t);
 }
-function Pr(e, t, i, n, r) {
+function Hr(e, t, i, n, r) {
   switch (t.preview_source) {
     case "live":
       return t.live_entity;
     case "snapshot":
-      return t.snapshot_entity ?? q(e, t);
+      return t.snapshot_entity ?? z(e, t);
     case "newest":
-      return Cr(e, t, n, r);
+      return Dr(e, t, n, r);
     case "default":
-      return i === "live" ? t.live_entity : q(e, t);
+      return i === "live" ? t.live_entity : z(e, t);
     default:
-      return q(e, t);
+      return z(e, t);
   }
 }
-const Lr = "/media/ring-view";
+const Or = "/media/ring-view";
 function nt(e) {
   const t = e.trim();
   return t.length > 1 ? t.replace(/\/+$/, "") : t;
 }
-function Mr(e) {
+function Ur(e) {
   if (typeof e != "string" || e.trim() === "") return "required";
   const t = nt(e);
   if (!t.startsWith("/")) return "absolute";
@@ -4216,44 +4344,44 @@ function Mr(e) {
   if (/[\u0000-\u001f\u007f]/.test(t) || t.includes("{{") || t.includes("}}") || t.split("/").some((i) => i === "." || i === ".."))
     return "unsafe";
 }
-function Ir(e) {
+function qr(e) {
   const t = nt(e);
   if (t === "/config/www" || t.startsWith("/config/www/"))
     return "public";
   if (!(t === "/media" || t.startsWith("/media/")))
     return "custom";
 }
-function Vr(e, t) {
-  return t.snapshot_entity && !y(e.states[t.snapshot_entity]) ? t.snapshot_entity : y(e.states[t.live_entity]) ? void 0 : t.live_entity;
+function zr(e, t) {
+  return t.snapshot_entity && !k(e.states[t.snapshot_entity]) ? t.snapshot_entity : k(e.states[t.live_entity]) ? void 0 : t.live_entity;
 }
 function hi(e, t) {
   return Ye(e.states[t]);
 }
-function Dr(e, t) {
-  if (he(e, "snapshot", t).provider !== "mqtt")
+function Fr(e, t) {
+  if (ue(e, "snapshot", t).provider !== "mqtt")
     return;
-  const i = $e(
+  const i = Ce(
     e,
     t,
     (n, r, o) => n.startsWith("button.") && o.platform === "mqtt" && (o.unique_id?.endsWith("_take_snapshot") === !0 || o.original_name === "Take Snapshot")
   );
-  return i || $e(
+  return i || Ce(
     e,
     t,
     (n, r, o) => n.startsWith("button.") && o.platform === "mqtt"
   );
 }
-function Hr(e, t) {
-  return he(e, "snapshot", t).provider === "mqtt";
+function Nr(e, t) {
+  return ue(e, "snapshot", t).provider === "mqtt";
 }
-function Or(e, t) {
+function Br(e, t) {
   const i = e.states[t.live_entity];
-  return (t.name || D(i, t.live_entity.split(".", 2)[1] || "ring-camera")).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-{2,}/g, "-").replace(/^-+|-+$/g, "") || "ring-camera";
+  return (t.name || U(i, t.live_entity.split(".", 2)[1] || "ring-camera")).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-{2,}/g, "-").replace(/^-+|-+$/g, "") || "ring-camera";
 }
-function re(e, t) {
+function oe(e, t) {
   return e.find((i) => i.type === t)?.value ?? "00";
 }
-function qr(e, t) {
+function jr(e, t) {
   const i = Number.isFinite(e.getTime()) ? e : /* @__PURE__ */ new Date(0), n = {
     timeZone: t,
     year: "numeric",
@@ -4272,15 +4400,15 @@ function qr(e, t) {
   }
   const o = String(i.getMilliseconds()).padStart(3, "0");
   return [
-    `${re(r, "year")}-${re(r, "month")}-${re(r, "day")}`,
-    `${re(r, "hour")}-${re(r, "minute")}-${re(r, "second")}-${o}`
+    `${oe(r, "year")}-${oe(r, "month")}-${oe(r, "day")}`,
+    `${oe(r, "hour")}-${oe(r, "minute")}-${oe(r, "second")}-${o}`
   ].join("_");
 }
 function ui(e, t, i = /* @__PURE__ */ new Date()) {
-  const n = nt(t.snapshot_directory), r = qr(i, e.config?.time_zone);
-  return `${n}/${Or(e, t)}_${r}.jpg`;
+  const n = nt(t.snapshot_directory), r = jr(i, e.config?.time_zone);
+  return `${n}/${Br(e, t)}_${r}.jpg`;
 }
-const zt = "custom:ring-view", ft = "ring-view", Ur = "Ring View", x = {
+const zt = "custom:ring-view", ft = "ring-view", Wr = "Ring View", x = {
   default_mode: "last_recording",
   recording_selection: "newest",
   remember_last_mode: !1,
@@ -4291,7 +4419,7 @@ const zt = "custom:ring-view", ft = "ring-view", Ur = "Ring View", x = {
   talkback_provider: "auto",
   door_action: "unlock",
   door_control_visibility: "live_only",
-  door_control_location: "viewer_only",
+  door_control_location: "dashboard_and_viewer",
   door_hold_to_activate: !0,
   dashboard_start: "on_demand",
   dashboard_recording_muted: !0,
@@ -4302,20 +4430,20 @@ const zt = "custom:ring-view", ft = "ring-view", Ur = "Ring View", x = {
   preview_source: "last_recording",
   preview_fallback: "last_recording",
   show_snapshot_button: !1,
-  snapshot_directory: Lr,
+  snapshot_directory: Or,
   aspect_ratio: "auto",
   fit_mode: "contain"
-}, zr = /* @__PURE__ */ new Set(["last_recording", "live"]), Fr = /* @__PURE__ */ new Set(["newest", "selected"]), Nr = /* @__PURE__ */ new Set([
+}, Kr = /* @__PURE__ */ new Set(["last_recording", "live"]), Gr = /* @__PURE__ */ new Set(["newest", "selected"]), Zr = /* @__PURE__ */ new Set([
   "last_recording",
   "live",
   "default",
   "snapshot",
   "newest"
-]), Br = /* @__PURE__ */ new Set(["last_recording", "snapshot"]), jr = /* @__PURE__ */ new Set(["auto", "16:9", "4:3", "1:1"]), Wr = /* @__PURE__ */ new Set(["cover", "contain"]), Kr = /* @__PURE__ */ new Set(["unlock", "open"]), Gr = /* @__PURE__ */ new Set(["live_only", "all_views"]), Zr = /* @__PURE__ */ new Set([
+]), Qr = /* @__PURE__ */ new Set(["last_recording", "snapshot"]), Yr = /* @__PURE__ */ new Set(["auto", "16:9", "4:3", "1:1"]), Jr = /* @__PURE__ */ new Set(["cover", "contain"]), Xr = /* @__PURE__ */ new Set(["unlock", "open"]), eo = /* @__PURE__ */ new Set(["live_only", "all_views"]), to = /* @__PURE__ */ new Set([
   "viewer_only",
   "dashboard_only",
   "dashboard_and_viewer"
-]), Qr = /* @__PURE__ */ new Set(["open_viewer", "interactive"]), Yr = /* @__PURE__ */ new Set(["on_demand", "last_recording", "live"]), Jr = ["event.", "binary_sensor."];
+]), io = /* @__PURE__ */ new Set(["open_viewer", "interactive"]), no = /* @__PURE__ */ new Set(["on_demand", "last_recording", "live"]), ro = ["event.", "binary_sensor."];
 function pi(e, t) {
   if (typeof e != "string" || !e.startsWith("camera."))
     throw new Error(
@@ -4324,62 +4452,62 @@ function pi(e, t) {
       })
     );
 }
-function Xr(e) {
+function oo(e) {
   if (typeof e != "string" || !e.startsWith("camera.") && !e.startsWith("select."))
     throw new Error(a(void 0, "config.recording_source_required"));
 }
-function eo(e) {
+function so(e) {
   if (!e || typeof e != "object")
     throw new Error(a(void 0, "config.invalid"));
-  if (Xr(e.recording_entity), pi(e.live_entity, "config.live_entity"), e.snapshot_entity !== void 0 && e.snapshot_entity !== "" && pi(e.snapshot_entity, "config.snapshot_entity"), e.last_activity_entity !== void 0 && e.last_activity_entity !== "" && (typeof e.last_activity_entity != "string" || !/^[a-z0-9_]+\.[a-z0-9_]+$/i.test(e.last_activity_entity)))
+  if (oo(e.recording_entity), pi(e.live_entity, "config.live_entity"), e.snapshot_entity !== void 0 && e.snapshot_entity !== "" && pi(e.snapshot_entity, "config.snapshot_entity"), e.last_activity_entity !== void 0 && e.last_activity_entity !== "" && (typeof e.last_activity_entity != "string" || !/^[a-z0-9_]+\.[a-z0-9_]+$/i.test(e.last_activity_entity)))
     throw new Error(a(void 0, "config.last_activity_entity"));
   if (e.talkback_provider !== void 0 && !["auto", "home_assistant", "ring_view"].includes(e.talkback_provider))
     throw new Error(a(void 0, "config.talkback_provider"));
-  if (e.default_mode && !zr.has(e.default_mode))
+  if (e.default_mode && !Kr.has(e.default_mode))
     throw new Error(a(void 0, "config.default_mode"));
-  if (e.recording_selection && !Fr.has(e.recording_selection))
+  if (e.recording_selection && !Gr.has(e.recording_selection))
     throw new Error(a(void 0, "config.recording_selection"));
-  if (e.preview_source && !Nr.has(e.preview_source))
+  if (e.preview_source && !Zr.has(e.preview_source))
     throw new Error(a(void 0, "config.preview_source"));
-  if (e.preview_fallback && !Br.has(e.preview_fallback))
+  if (e.preview_fallback && !Qr.has(e.preview_fallback))
     throw new Error(a(void 0, "config.preview_fallback"));
   if (e.snapshot_directory !== void 0) {
-    const t = Mr(e.snapshot_directory);
+    const t = Ur(e.snapshot_directory);
     if (t)
       throw new Error(
         a(void 0, `config.snapshot_directory_${t}`)
       );
   }
-  if (e.aspect_ratio && !jr.has(e.aspect_ratio))
+  if (e.aspect_ratio && !Yr.has(e.aspect_ratio))
     throw new Error(a(void 0, "config.aspect_ratio"));
-  if (e.fit_mode && !Wr.has(e.fit_mode))
+  if (e.fit_mode && !Jr.has(e.fit_mode))
     throw new Error(a(void 0, "config.fit_mode"));
-  if (e.doorbell_entity !== void 0 && e.doorbell_entity !== "" && (typeof e.doorbell_entity != "string" || !Jr.some((t) => e.doorbell_entity.startsWith(t))))
+  if (e.doorbell_entity !== void 0 && e.doorbell_entity !== "" && (typeof e.doorbell_entity != "string" || !ro.some((t) => e.doorbell_entity.startsWith(t))))
     throw new Error(a(void 0, "config.doorbell_entity"));
   if (e.door_entity !== void 0 && e.door_entity !== "" && (typeof e.door_entity != "string" || !e.door_entity.startsWith("lock.")))
     throw new Error(a(void 0, "config.door_entity"));
   if (e.door_contact_entity !== void 0 && e.door_contact_entity !== "" && (typeof e.door_contact_entity != "string" || !e.door_contact_entity.startsWith("binary_sensor.")))
     throw new Error(a(void 0, "config.door_contact_entity"));
-  if (e.door_action && !Kr.has(e.door_action))
+  if (e.door_action && !Xr.has(e.door_action))
     throw new Error(a(void 0, "config.door_action"));
-  if (e.door_control_visibility && !Gr.has(e.door_control_visibility))
+  if (e.door_control_visibility && !eo.has(e.door_control_visibility))
     throw new Error(a(void 0, "config.door_control_visibility"));
-  if (e.door_control_location && !Zr.has(e.door_control_location))
+  if (e.door_control_location && !to.has(e.door_control_location))
     throw new Error(a(void 0, "config.door_control_location"));
-  if (e.dashboard_behavior && !Qr.has(e.dashboard_behavior))
+  if (e.dashboard_behavior && !io.has(e.dashboard_behavior))
     throw new Error(a(void 0, "config.dashboard_behavior"));
-  if (e.dashboard_start && !Yr.has(e.dashboard_start))
+  if (e.dashboard_start && !no.has(e.dashboard_start))
     throw new Error(a(void 0, "config.dashboard_start"));
   if (e.dashboard_controls !== void 0 && typeof e.dashboard_controls != "boolean")
     throw new Error(a(void 0, "config.dashboard_controls"));
   if (e.dashboard_tap_action !== void 0 && !["fullscreen", "play"].includes(e.dashboard_tap_action))
     throw new Error(a(void 0, "config.dashboard_tap_action"));
 }
-function G(e) {
+function Q(e) {
   return e.dashboard_controls || e.dashboard_tap_action === "play" || e.dashboard_start !== "on_demand";
 }
 function bt(e) {
-  eo(e);
+  so(e);
   const t = e.dashboard_behavior === "interactive", i = e.dashboard_behavior !== void 0 && e.dashboard_controls === void 0 && e.dashboard_tap_action === void 0;
   return {
     type: e.type ?? zt,
@@ -4434,13 +4562,13 @@ function _t(e) {
       return;
   }
 }
-function Zi(e, t) {
+function Xi(e, t) {
   const i = t !== void 0 && Number.isFinite(t) && t > 0 ? t : void 0;
   return e === "auto" ? i?.toString() ?? "16 / 9" : e.replace(":", " / ");
 }
-let F, V;
-function to(e) {
-  return F?.entityId === e.live_entity ? F : void 0;
+let B, O;
+function ao(e) {
+  return B?.entityId === e.live_entity ? B : void 0;
 }
 function vi() {
   if (!(!document.pictureInPictureEnabled || window.top !== window || typeof HTMLVideoElement.prototype.requestPictureInPicture != "function"))
@@ -4449,21 +4577,21 @@ function vi() {
 class Ft {
   constructor(t, i) {
     this.entityId = t, this.connection = i, this.player = document.createElement("ring-view-native-camera-adapter"), this.disposed = !1, this.close = () => {
-      this.disposed || (this.disposed = !0, this.unwatch(), window.clearTimeout(this.timer), this.player.remove(), V === this && (V = void 0), F === this && (F = void 0, this.notify()));
+      this.disposed || (this.disposed = !0, this.unwatch(), window.clearTimeout(this.timer), this.player.remove(), O === this && (O = void 0), B === this && (B = void 0, this.notify()));
     }, this.player.style.cssText = "position:fixed;inset:0 auto auto 0;width:1px;height:1px;opacity:0;pointer-events:none", this.player.inert = !0, this.player.controls = !1, this.player.allowExoPlayer = !1, this.player.connection = i;
   }
   static acquire(t, i) {
-    if (V?.entityId === t && V.connection === i && V.player.isConnected && V.video?.srcObject) {
-      const n = V;
-      return V = void 0, window.clearTimeout(n.timer), n.unwatch(), n;
+    if (O?.entityId === t && O.connection === i && O.player.isConnected && O.video?.srcObject) {
+      const n = O;
+      return O = void 0, window.clearTimeout(n.timer), n.unwatch(), n;
     }
     return new Ft(t, i);
   }
   park(t) {
-    return this.disposed || !t.isConnected || this.connection?.connected === !1 || this.player.pictureSource?.video !== t || !t.srcObject ? !1 : (this.player.stopTalking(), F?.close(), F = this, this.video = t, t.addEventListener("leavepictureinpicture", this.close), t.addEventListener("emptied", this.close), t.addEventListener("error", this.close), window.addEventListener("pagehide", this.close), this.connection?.addEventListener?.("disconnected", this.close), document.dispatchEvent(new Event("ring-view-picture-changed")), !0);
+    return this.disposed || !t.isConnected || this.connection?.connected === !1 || this.player.pictureSource?.video !== t || !t.srcObject ? !1 : (this.player.stopTalking(), B?.close(), B = this, this.video = t, t.addEventListener("leavepictureinpicture", this.close), t.addEventListener("emptied", this.close), t.addEventListener("error", this.close), window.addEventListener("pagehide", this.close), this.connection?.addEventListener?.("disconnected", this.close), document.dispatchEvent(new Event("ring-view-picture-changed")), !0);
   }
   returnPicture() {
-    return F !== this || (V?.close(), F = void 0, V = this, this.video?.removeEventListener("leavepictureinpicture", this.close), this.timer = window.setTimeout(this.close, 3500), this.video?.matches(":picture-in-picture") && document.exitPictureInPicture().catch(this.close), this.notify()), "live";
+    return B !== this || (O?.close(), B = void 0, O = this, this.video?.removeEventListener("leavepictureinpicture", this.close), this.timer = window.setTimeout(this.close, 3500), this.video?.matches(":picture-in-picture") && document.exitPictureInPicture().catch(this.close), this.notify()), "live";
   }
   notify() {
     document.dispatchEvent(new Event("ring-view-picture-changed")), document.dispatchEvent(new Event("viewer-closed"));
@@ -4472,15 +4600,15 @@ class Ft {
     this.video?.removeEventListener("leavepictureinpicture", this.close), this.video?.removeEventListener("emptied", this.close), this.video?.removeEventListener("error", this.close), window.removeEventListener("pagehide", this.close), this.connection?.removeEventListener?.("disconnected", this.close);
   }
 }
-function io(e) {
+function co(e) {
   if (!(typeof MediaStream > "u" || !(e.srcObject instanceof MediaStream) || !e.srcObject.getVideoTracks().length || window.top !== window))
     return window.documentPictureInPicture;
 }
-let se;
-function no(e) {
-  return se?.entityId === e.live_entity ? se : void 0;
+let ae;
+function lo(e) {
+  return ae?.entityId === e.live_entity ? ae : void 0;
 }
-class ro {
+class ho {
   constructor(t, i, n) {
     this.popup = t, this.onClose = n, this.path = location.pathname, this.closed = !1, this.syncSource = () => {
       this.source && (this.muted = this.source.muted, this.source.srcObject && this.screen.srcObject !== this.source.srcObject && (this.screen.srcObject = this.source.srcObject));
@@ -4490,7 +4618,7 @@ class ro {
         window.clearTimeout(this.timer), this.status.textContent = "";
       }, this.screen.srcObject = o, this.screen.onerror = this.close);
     }, this.close = () => {
-      this.closed || (this.closed = !0, this.releaseSource(), window.clearTimeout(this.timer), window.removeEventListener("pagehide", this.close), this.popup.removeEventListener("pagehide", this.close), this.connection?.removeEventListener?.("disconnected", this.close), this.screen.srcObject = null, this.adapter?.remove(), this.popup.closed || this.popup.close(), se === this && (se = void 0, document.dispatchEvent(new Event("ring-view-picture-changed")), document.dispatchEvent(new Event("viewer-closed"))), this.onClose?.());
+      this.closed || (this.closed = !0, this.releaseSource(), window.clearTimeout(this.timer), window.removeEventListener("pagehide", this.close), this.popup.removeEventListener("pagehide", this.close), this.connection?.removeEventListener?.("disconnected", this.close), this.screen.srcObject = null, this.adapter?.remove(), this.popup.closed || this.popup.close(), ae === this && (ae = void 0, document.dispatchEvent(new Event("ring-view-picture-changed")), document.dispatchEvent(new Event("viewer-closed"))), this.onClose?.());
     };
     const r = t.document;
     r.body.style.cssText = "margin:0;background:black;color:white;display:grid;place-items:center;height:100vh;font:14px system-ui", this.screen = r.createElement("video"), this.screen.style.cssText = "width:100vw;height:100vh;object-fit:contain;display:block", this.screen.autoplay = !0, this.screen.playsInline = !0, this.screen.muted = !0, this.screen.disablePictureInPicture = !0, this.screen.srcObject = i.srcObject, this.muted = i.muted, this.source = i, i.addEventListener("volumechange", this.syncSource), i.addEventListener("loadedmetadata", this.syncSource), this.status = r.createElement("span"), this.status.style.position = "absolute", r.body.append(this.screen, this.status), t.addEventListener("pagehide", this.close, { once: !0 }), window.addEventListener("pagehide", this.close, { once: !0 });
@@ -4499,7 +4627,7 @@ class ro {
     this.source?.removeEventListener("volumechange", this.syncSource), this.source?.removeEventListener("loadedmetadata", this.syncSource), this.source = void 0;
   }
   handoff(t, i, n) {
-    return this.closed || this.popup.closed || location.pathname === this.path || i?.connected === !1 || !document.body.isConnected ? !1 : (this.releaseSource(), this.onClose = void 0, se?.close(), se = this, this.entityId = t.entity_id, this.connection = i, i?.addEventListener?.("disconnected", this.close), this.status.textContent = n, this.screen.srcObject = null, document.dispatchEvent(new Event("ring-view-picture-changed")), queueMicrotask(() => {
+    return this.closed || this.popup.closed || location.pathname === this.path || i?.connected === !1 || !document.body.isConnected ? !1 : (this.releaseSource(), this.onClose = void 0, ae?.close(), ae = this, this.entityId = t.entity_id, this.connection = i, i?.addEventListener?.("disconnected", this.close), this.status.textContent = n, this.screen.srcObject = null, document.dispatchEvent(new Event("ring-view-picture-changed")), queueMicrotask(() => {
       if (this.closed || this.popup.closed) return this.close();
       const r = this.adapter = document.createElement("ring-view-native-camera-adapter");
       r.style.cssText = "position:fixed;inset:0 auto auto 0;width:1px;height:1px;opacity:0;pointer-events:none", r.inert = !0, r.stateObj = t, r.connection = i, r.controls = !1, r.allowExoPlayer = !1, r.muted = this.muted, r.addEventListener("native-media-error", this.close), r.addEventListener("native-media-ready", this.follow), r.addEventListener("native-video-changed", this.follow), r.addEventListener("ring-view-media-aspect-ratio", this.follow), this.timer = window.setTimeout(this.close, 3e4), (document.querySelector("home-assistant")?.shadowRoot ?? document.body).append(r);
@@ -4513,7 +4641,7 @@ const Nt = "ring-view-live-entity", Bt = "ring-view-recording-entity", jt = "rin
 function wt() {
   return `${window.location.pathname}${window.location.search}${window.location.hash}`;
 }
-function ye(e = window.location.search) {
+function xe(e = window.location.search) {
   const t = e instanceof URLSearchParams ? e : new URLSearchParams(e), i = t.get(Nt), n = t.get(Bt), r = t.get(jt);
   if (!i?.startsWith("camera.") || !n?.startsWith("camera.") && !n?.startsWith("select.") || r !== "live" && r !== "last_recording")
     return;
@@ -4525,18 +4653,18 @@ function ye(e = window.location.search) {
     ringingUntil: s !== void 0 && Number.isFinite(s) ? s : void 0
   };
 }
-function ke(e, t) {
+function Se(e, t) {
   return e?.liveEntity === t.live_entity && e.recordingEntity === t.recording_entity;
 }
-function oo(e, t) {
+function uo(e, t) {
   const i = new URL(e, window.location.origin);
   return i.searchParams.set(Nt, t.liveEntity), i.searchParams.set(Bt, t.recordingEntity), i.searchParams.set(jt, t.mode), t.ringingUntil !== void 0 && t.ringingUntil > Date.now() ? i.searchParams.set(Je, String(t.ringingUntil)) : i.searchParams.delete(Je), `${i.pathname}${i.search}${i.hash}`;
 }
-function Qi(e) {
+function en(e) {
   const t = new URL(e, window.location.origin);
   return t.searchParams.delete(Nt), t.searchParams.delete(Bt), t.searchParams.delete(jt), t.searchParams.delete(Je), `${t.pathname}${t.search}${t.hash}`;
 }
-function Fe(e, t) {
+function Ne(e, t) {
   try {
     const i = window.history.state && typeof window.history.state == "object" ? window.history.state : {};
     let n = i;
@@ -4552,28 +4680,28 @@ function Fe(e, t) {
   } catch {
   }
 }
-const xe = "ring-view-dialog", Ne = 12e3;
-let X;
-function so(e) {
-  X = e;
+const Ae = "ring-view-dialog", _e = 12e3;
+let te;
+function po(e) {
+  te = e;
 }
-function ao(e) {
-  X === e && (X = void 0);
+function vo(e) {
+  te === e && (te = void 0);
 }
-function Ie(e) {
-  return X?.minimizedFor(e) ? X : to(e) ?? no(e);
+function De(e) {
+  return te?.minimizedFor(e) ? te : ao(e) ?? lo(e);
 }
-function co(e) {
-  return !e.restored || !X?.isOpenFor(e) ? !1 : (X.adoptRestoredDialog(e), !0);
+function go(e) {
+  return !e.restored || !te?.isOpenFor(e) ? !1 : (te.adoptRestoredDialog(e), !0);
 }
 function Be(e, t) {
-  if (co(t)) return;
-  const i = Qi(wt());
-  Fe(i), e.dispatchEvent(
+  if (go(t)) return;
+  const i = en(wt());
+  Ne(i), e.dispatchEvent(
     new CustomEvent("show-dialog", {
       detail: {
-        dialogTag: xe,
-        dialogImport: () => Promise.resolve().then(() => Zo),
+        dialogTag: Ae,
+        dialogImport: () => Promise.resolve().then(() => Xo),
         dialogParams: { ...t, returnUrl: i },
         addHistory: !0
       },
@@ -4582,38 +4710,38 @@ function Be(e, t) {
     })
   );
 }
-const lo = 9e3, ho = "http://ring-view.invalid", gi = /* @__PURE__ */ new WeakMap();
+const mo = 9e3, fo = "http://ring-view.invalid", gi = /* @__PURE__ */ new WeakMap();
 function yt(e, t, i, n) {
   const r = t?.attributes.entity_picture, o = typeof r == "string" && r.length > 0 ? e.hassUrl(r) : e.hassUrl(`/api/camera_proxy/${encodeURIComponent(i)}`);
   if (!n) return o;
   const s = o.includes("?") ? "&" : "?";
   return `${o}${s}ring_view_media=${encodeURIComponent(n)}`;
 }
-function uo(e, t) {
+function bo(e, t) {
   if (!e || !t || e === t) return !1;
   const i = mi(e), n = mi(t);
   return i !== void 0 && i === n;
 }
 function mi(e) {
   try {
-    const t = new URL(e, ho);
+    const t = new URL(e, fo);
     return !t.pathname.includes("/api/camera_proxy/") || !t.searchParams.has("token") ? void 0 : (t.searchParams.delete("token"), t.href);
   } catch {
     return;
   }
 }
-async function po(e, t, i, n) {
-  const r = await Yi(e, t), o = r.includes("?") ? "&" : "?";
+async function _o(e, t, i, n) {
+  const r = await tn(e, t), o = r.includes("?") ? "&" : "?";
   return `${r}${o}width=${kt(i)}&height=${kt(n)}`;
 }
-async function vo(e, t, i) {
-  const n = await Yi(e, t), r = n.includes("?") ? "&" : "?";
+async function wo(e, t, i) {
+  const n = await tn(e, t), r = n.includes("?") ? "&" : "?";
   return `${n}${r}width=${kt(i)}`;
 }
 function kt(e) {
   return Math.max(1, Math.ceil(Number.isFinite(e) ? e : 1));
 }
-async function Yi(e, t) {
+async function tn(e, t) {
   let i = gi.get(e);
   i || (i = /* @__PURE__ */ new Map(), gi.set(e, i));
   const n = Date.now(), r = i.get(t);
@@ -4627,7 +4755,7 @@ async function Yi(e, t) {
     return e.hassUrl(s.path);
   });
   i.set(t, {
-    expiresAt: n + lo,
+    expiresAt: n + mo,
     promise: o
   });
   try {
@@ -4636,66 +4764,55 @@ async function Yi(e, t) {
     throw i.delete(t), s;
   }
 }
-const go = "ring-view:mode:";
-function Ji(e) {
-  return `${go}${e.recording_entity}|${e.live_entity}`;
+const yo = "ring-view:mode:";
+function nn(e) {
+  return `${yo}${e.recording_entity}|${e.live_entity}`;
 }
-function Ve(e) {
+function fe(e) {
   if (!e.remember_last_mode) return e.default_mode;
   try {
-    const t = window.localStorage.getItem(Ji(e));
+    const t = window.localStorage.getItem(nn(e));
     return t === "live" || t === "last_recording" ? t : e.default_mode;
   } catch {
     return e.default_mode;
   }
 }
-function mo(e, t) {
+function ko(e, t) {
   if (e.remember_last_mode)
     try {
-      window.localStorage.setItem(Ji(e), t);
+      window.localStorage.setItem(nn(e), t);
     } catch {
     }
 }
-const fo = {}, bo = (e, t = fo) => e._$AH = t;
-const ae = Dt(class extends Ht {
-  constructor() {
-    super(...arguments), this.key = l;
-  }
-  render(e, t) {
-    return this.key = e, t;
-  }
-  update(e, [t, i]) {
-    return t !== this.key && (bo(e), this.key = t), i;
-  }
-}), _o = "ring-view-media-aspect-ratio", wo = 1e-3;
+const xo = "ring-view-media-aspect-ratio", So = 1e-3;
 function fi(e, t) {
   if (!(!Number.isFinite(e) || !Number.isFinite(t) || e <= 0 || t <= 0))
     return e / t;
 }
-function ee(e) {
+function ie(e) {
   return e instanceof HTMLVideoElement ? fi(e.videoWidth, e.videoHeight) : fi(e.naturalWidth, e.naturalHeight);
 }
-function Ce(e, t) {
-  return e === void 0 || t === void 0 ? e === t : Math.abs(e - t) <= wo * Math.max(e, t);
+function Me(e, t) {
+  return e === void 0 || t === void 0 ? e === t : Math.abs(e - t) <= So * Math.max(e, t);
 }
 function Wt(e, t) {
-  return new CustomEvent(_o, {
+  return new CustomEvent(xo, {
     detail: { aspectRatio: e, mediaKind: t },
     bubbles: !0,
     composed: !0
   });
 }
-var yo = Object.defineProperty, ko = Object.getOwnPropertyDescriptor, T = (e, t, i, n) => {
-  for (var r = n > 1 ? void 0 : n ? ko(t, i) : t, o = e.length - 1, s; o >= 0; o--)
+var Ao = Object.defineProperty, To = Object.getOwnPropertyDescriptor, $ = (e, t, i, n) => {
+  for (var r = n > 1 ? void 0 : n ? To(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (r = (n ? s(t, i, r) : s(r)) || r);
-  return n && r && yo(t, i, r), r;
+  return n && r && Ao(t, i, r), r;
 };
-const bi = () => /\b(?:HeadlessChrome|Chrome|Chromium)\//.test(navigator.userAgent), Xi = U`
+const bi = () => /\b(?:HeadlessChrome|Chrome|Chromium)\//.test(navigator.userAgent), rn = N`
   mask-image:
     radial-gradient(circle at 50% calc(50% - 12px), transparent 37px, black 38px),
     linear-gradient(transparent calc(100% - 64px), black calc(100% - 64px));
-`, _i = ["emptied", "pause", "play", "loadeddata", "playing", "resize", "error"], de = "ha-camera-stream", xo = 8e3, wi = "ring-view-native-layout", yi = "ring-view-webrtc-reconnect";
-async function Ao(e, t) {
+`, _i = ["emptied", "pause", "play", "loadeddata", "playing", "resize", "error"], de = "ha-camera-stream", Ro = 8e3, wi = "ring-view-native-layout", yi = "ring-view-webrtc-reconnect";
+async function $o(e, t) {
   if (customElements.get(e)) return !0;
   let i;
   try {
@@ -4717,9 +4834,9 @@ async function Kt() {
     await (await window.loadCardHelpers?.())?.importMoreInfoControl?.("camera");
   } catch {
   }
-  return Ao(de, xo);
+  return $o(de, Ro);
 }
-let A = class extends M {
+let S = class extends V {
   constructor() {
     super(...arguments), this.expandedLive = !1, this.useViewer = !1, this.persistentLive = !1, this.useLocalPlayer = !1, this.controls = !0, this.muted = !0, this.allowExoPlayer = !0, this.fitMode = "cover", this.passiveSurface = !1, this.nativeTalkback = !1, this.streamGeneration = 0, this.holding = !1, this.nativeCapability = !0, this.releaseGeneration = 0, this.nativeAvailable = !!customElements.get(de), this.controlsHidden = !1, this.observedMedia = /* @__PURE__ */ new Set(), this.handledStreamEvents = /* @__PURE__ */ new WeakSet(), this.ready = !1, this.clearPlayGuard = () => {
       window.clearTimeout(this.playGuardTimer), this.playGuardTimer = void 0, this.controlsPlayer?.removeAttribute("data-rv-talk-handover");
@@ -4847,7 +4964,7 @@ let A = class extends M {
         style="display:block;width:100%;height:100%;object-fit:${this.fitMode}"
         .muted=${this.muted} ?controls=${this.controls}
         @click=${this.handleSurfaceClick}
-        @loadeddata=${this.displayReady} @playing=${this.displayReady} @resize=${this.displayReady}></video>` : this.useViewer ? ae(this.streamGeneration, p`
+        @loadeddata=${this.displayReady} @playing=${this.displayReady} @resize=${this.displayReady}></video>` : this.useViewer ? ce(this.streamGeneration, p`
         <ha-camera-player fill
           .stateObj=${this.stateObj}
           .allowExoPlayer=${this.allowExoPlayer}
@@ -4856,7 +4973,7 @@ let A = class extends M {
           @stream-type-changed=${this.handleStreamType}
           @microphone-changed=${this.handleMicrophone}
         ></ha-camera-player>
-      `) : ae(this.streamGeneration, p`
+      `) : ce(this.streamGeneration, p`
       <ha-camera-stream
         .stateObj=${this.stateObj}
         .controls=${this.controls}
@@ -5002,11 +5119,11 @@ let A = class extends M {
         this.dispatchEvent(new CustomEvent("native-badge-layout", { detail: null }));
         return;
       }
-      const u = this.getBoundingClientRect(), v = this.badgePinned || n.classList.contains("visible") || getComputedStyle(n).opacity !== "0", m = (v ? h.right + 6 : h.left) - u.left, w = r?.getBoundingClientRect(), k = !v && this.controlsHidden ? u.right : w?.left ?? u.right;
+      const u = this.getBoundingClientRect(), v = this.badgePinned || n.classList.contains("visible") || getComputedStyle(n).opacity !== "0", m = (v ? h.right + 6 : h.left) - u.left, w = r?.getBoundingClientRect(), y = !v && this.controlsHidden ? u.right : w?.left ?? u.right;
       this.dispatchEvent(new CustomEvent("native-badge-layout", {
         detail: {
           end: m,
-          room: k - u.left - m - 8,
+          room: y - u.left - m - 8,
           center: h.top - u.top + h.height / 2,
           next: Math.max(h.bottom, w?.bottom ?? 0) - u.top + 6
         }
@@ -5022,7 +5139,7 @@ let A = class extends M {
       const u = t.querySelector(".player"), v = !!(u?.classList.contains("idle") && u.querySelector(".overlay"));
       this.setControlsHidden(v);
       const m = u?.querySelector("ha-camera-stream-badge") ?? null, w = m?.nextElementSibling ?? null;
-      n !== m || r !== w ? (d(), n = m, r = w, n && (n.addEventListener("transitionend", o), n.addEventListener("transitioncancel", o), s?.observe(n)), r && s?.observe(r), s?.observe(e), o()) : h?.some((k) => k.target === n || k.target === u || k.target === e) && o();
+      n !== m || r !== w ? (d(), n = m, r = w, n && (n.addEventListener("transitionend", o), n.addEventListener("transitioncancel", o), s?.observe(n)), r && s?.observe(r), s?.observe(e), o()) : h?.some((y) => y.target === n || y.target === u || y.target === e) && o();
     };
     this.controlsObserver = new MutationObserver(c), this.controlsObserver.observe(e, { attributes: !0, attributeFilter: ["data-ring-view-visitor"] }), this.controlsObserver.observe(t, {
       attributes: !0,
@@ -5104,7 +5221,7 @@ let A = class extends M {
       }
     `, bi() && (t.textContent += `
         video#remote-stream[controls]:not(:fullscreen):is([data-rv-restarting], :has(+ .reconnecting > ha-spinner))::-webkit-media-controls {
-          ${Xi.cssText}
+          ${rn.cssText}
         }
       `), e.append(t);
   }
@@ -5158,14 +5275,14 @@ let A = class extends M {
         this.unobserveMedia(r), this.observedMedia.delete(r);
         return;
       }
-      !this.useViewer && r instanceof HTMLImageElement && r.complete && r.naturalWidth > 0 && this.handleReady(), ee(r) !== void 0 && (r instanceof HTMLVideoElement ? r.error || i.push(r) : t.push(r));
+      !this.useViewer && r instanceof HTMLImageElement && r.complete && r.naturalWidth > 0 && this.handleReady(), ie(r) !== void 0 && (r instanceof HTMLVideoElement ? r.error || i.push(r) : t.push(r));
     }), this.notifyVideoChange();
     const n = i[i.length - 1] ?? t[t.length - 1];
     n && this.reportMediaAspectRatio(n), this.useViewer && (this.pictureSource?.video.readyState ?? 0) >= 2 && this.handleReady();
   }
   reportMediaAspectRatio(e) {
-    const t = ee(e), i = e instanceof HTMLVideoElement ? "video" : "image";
-    t === void 0 || this.lastAspectRatio?.kind === i && Ce(this.lastAspectRatio.ratio, t) || (this.lastAspectRatio = { ratio: t, kind: i }, this.dispatchEvent(Wt(t, i)));
+    const t = ie(e), i = e instanceof HTMLVideoElement ? "video" : "image";
+    t === void 0 || this.lastAspectRatio?.kind === i && Me(this.lastAspectRatio.ratio, t) || (this.lastAspectRatio = { ratio: t, kind: i }, this.dispatchEvent(Wt(t, i)));
   }
   dispatchFailure(e) {
     this.dispatchEvent(
@@ -5177,7 +5294,7 @@ let A = class extends M {
     );
   }
 };
-A.styles = U`
+S.styles = N`
     :host {
       display: block;
       width: 100%;
@@ -5189,7 +5306,7 @@ A.styles = U`
     }
 
     video[data-rv-restarting][controls]:not(:fullscreen)::-webkit-media-controls {
-      ${Xi}
+      ${rn}
     }
 
     ha-camera-player,
@@ -5199,59 +5316,59 @@ A.styles = U`
       height: 100%;
     }
   `;
-T([
-  _({ attribute: !1 })
-], A.prototype, "expandedLive", 2);
-T([
-  _({ attribute: !1 })
-], A.prototype, "persistentLive", 2);
-T([
+$([
+  b({ attribute: !1 })
+], S.prototype, "expandedLive", 2);
+$([
+  b({ attribute: !1 })
+], S.prototype, "persistentLive", 2);
+$([
   g()
-], A.prototype, "useLocalPlayer", 2);
-T([
-  _({ attribute: !1 })
-], A.prototype, "stateObj", 2);
-T([
-  _({ type: Boolean })
-], A.prototype, "controls", 2);
-T([
-  _({ type: Boolean })
-], A.prototype, "muted", 2);
-T([
-  _({ type: Boolean, attribute: "allow-exoplayer" })
-], A.prototype, "allowExoPlayer", 2);
-T([
-  _({ type: Number, attribute: !1 })
-], A.prototype, "aspectRatio", 2);
-T([
-  _({ attribute: !1 })
-], A.prototype, "fitMode", 2);
-T([
-  _({ type: Boolean, attribute: "passive-surface" })
-], A.prototype, "passiveSurface", 2);
-T([
-  _({ type: Boolean })
-], A.prototype, "nativeTalkback", 2);
-T([
-  _({ attribute: !1 })
-], A.prototype, "connection", 2);
-T([
+], S.prototype, "useLocalPlayer", 2);
+$([
+  b({ attribute: !1 })
+], S.prototype, "stateObj", 2);
+$([
+  b({ type: Boolean })
+], S.prototype, "controls", 2);
+$([
+  b({ type: Boolean })
+], S.prototype, "muted", 2);
+$([
+  b({ type: Boolean, attribute: "allow-exoplayer" })
+], S.prototype, "allowExoPlayer", 2);
+$([
+  b({ type: Number, attribute: !1 })
+], S.prototype, "aspectRatio", 2);
+$([
+  b({ attribute: !1 })
+], S.prototype, "fitMode", 2);
+$([
+  b({ type: Boolean, attribute: "passive-surface" })
+], S.prototype, "passiveSurface", 2);
+$([
+  b({ type: Boolean })
+], S.prototype, "nativeTalkback", 2);
+$([
+  b({ attribute: !1 })
+], S.prototype, "connection", 2);
+$([
   g()
-], A.prototype, "streamGeneration", 2);
-T([
+], S.prototype, "streamGeneration", 2);
+$([
   g()
-], A.prototype, "nativeAvailable", 2);
-A = T([
-  te("ring-view-native-camera-adapter")
-], A);
-const So = (e) => e ?? l;
-var To = Object.defineProperty, Ro = Object.getOwnPropertyDescriptor, $ = (e, t, i, n) => {
-  for (var r = n > 1 ? void 0 : n ? Ro(t, i) : t, o = e.length - 1, s; o >= 0; o--)
+], S.prototype, "nativeAvailable", 2);
+S = $([
+  ne("ring-view-native-camera-adapter")
+], S);
+const Eo = (e) => e ?? l;
+var Co = Object.defineProperty, Po = Object.getOwnPropertyDescriptor, C = (e, t, i, n) => {
+  for (var r = n > 1 ? void 0 : n ? Po(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (r = (n ? s(t, i, r) : s(r)) || r);
-  return n && r && To(t, i, r), r;
+  return n && r && Co(t, i, r), r;
 };
-const $o = 3e3;
-function Eo(e, t) {
+const Mo = 3e3;
+function Lo(e, t) {
   if (t instanceof DOMException) {
     if (t.name === "NotAllowedError") return a(e, "talkback.permission_denied");
     if (t.name === "NotFoundError") return a(e, "talkback.no_microphone");
@@ -5259,7 +5376,7 @@ function Eo(e, t) {
   }
   return t instanceof Error ? t.message : String(t);
 }
-let S = class extends M {
+let T = class extends V {
   constructor() {
     super(...arguments), this.entityId = "", this.muted = !1, this.fitMode = "cover", this.externalControls = !1, this.microphoneState = "not-requested", this.connectionState = "starting", this.statusMessage = "", this.statusKind = "status", this.actualMuted = !1, this.playbackBlocked = !1, this.readyDispatched = !1, this.connectionToken = 0, this.startAttempted = !1, this.pendingLocalCandidates = [], this.pendingRemoteCandidates = [], this.microphoneGeneration = 0, this.playbackRequestPending = !1, this.startQueued = !1, this.keyboardPressed = !1, this.externalPressed = !1, this.pressToken = 0, this.stopTalking = () => {
       const e = this.externalPressed;
@@ -5302,7 +5419,7 @@ let S = class extends M {
             i() || this.localStream !== r || (this.cancelActivePress(), this.localStream = void 0, this.microphoneState = "failed", this.showStatusMessage(a(this.hass, "talkback.microphone_ended"), "error"));
           }), await this.audioSender.replaceTrack(o), i() ? (r.getTracks().forEach((s) => s.stop()), !1) : (this.localStream?.getTracks().forEach((s) => s.stop()), this.localStream = r, this.microphoneState = "ready", this.showStatusMessage(""), !0);
         } catch (o) {
-          return r?.getTracks().forEach((s) => s.stop()), i() || (this.microphoneState = "failed", this.showStatusMessage(Eo(this.hass, o), "error")), !1;
+          return r?.getTracks().forEach((s) => s.stop()), i() || (this.microphoneState = "failed", this.showStatusMessage(Lo(this.hass, o), "error")), !1;
         }
       })();
       this.microphoneRequest = n;
@@ -5395,7 +5512,7 @@ let S = class extends M {
         autoplay
         playsinline
         controls
-        poster=${So(this.poster)}
+        poster=${Eo(this.poster)}
         .muted=${this.actualMuted}
         @loadedmetadata=${this.handleVideoDimensions}
         @resize=${this.handleVideoDimensions}
@@ -5403,13 +5520,13 @@ let S = class extends M {
       ></video>
       ${this.playbackBlocked ? p`
         <button class="playback-resume" type="button" tabindex="0" @click=${this.resumePlayback}>
-          ${this.icon(Ci)}
+          ${this.icon(Pi)}
           <span>${a(this.hass, "viewer.resume_live")}</span>
         </button>
       ` : l}
       ${!this.externalControls && i && this.readyDispatched && !this.playbackBlocked ? p`<div class="talkback-controls">
         <button
-          class=${O({ "talk-button": !0, active: e })}
+          class=${F({ "talk-button": !0, active: e })}
           type="button"
           aria-label=${r.full}
           title=${r.full}
@@ -5592,8 +5709,8 @@ let S = class extends M {
     this.fail(a(this.hass, "viewer.live_failed"));
   }
   reportVideoAspectRatio(e) {
-    const t = ee(e);
-    t === void 0 || Ce(this.lastAspectRatio, t) || (this.lastAspectRatio = t, this.dispatchEvent(Wt(t)));
+    const t = ie(e);
+    t === void 0 || Me(this.lastAspectRatio, t) || (this.lastAspectRatio = t, this.dispatchEvent(Wt(t)));
   }
   handleConnectionState(e) {
     e !== this.connectionToken || !this.peerConnection || (this.connectionState = this.peerConnection.connectionState, this.connectionState === "connected" ? this.showStatusMessage("") : this.connectionState === "disconnected" ? (this.cancelActivePress(), this.externalControls || this.showStatusMessage(a(this.hass, "talkback.temporarily_disconnected"))) : this.connectionState === "failed" && this.fail(a(this.hass, "viewer.live_failed")));
@@ -5611,7 +5728,7 @@ let S = class extends M {
       })
     ), e && (this.statusMessageTimeout = window.setTimeout(() => {
       this.statusMessageTimeout = void 0, this.showStatusMessage("");
-    }, $o));
+    }, Mo));
   }
   dispatchTalkbackState() {
     const e = {
@@ -5659,7 +5776,7 @@ let S = class extends M {
     return p`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${e}></path></svg>`;
   }
 };
-S.styles = U`
+T.styles = N`
     :host {
       --action-icon-size: 23px;
       position: absolute;
@@ -5804,63 +5921,63 @@ S.styles = U`
     }
 
   `;
-$([
-  _({ attribute: !1 })
-], S.prototype, "hass", 2);
-$([
-  _({ attribute: !1 })
-], S.prototype, "entityId", 2);
-$([
-  _({ type: Boolean })
-], S.prototype, "muted", 2);
-$([
-  _({ attribute: !1 })
-], S.prototype, "fitMode", 2);
-$([
-  _({ attribute: !1 })
-], S.prototype, "poster", 2);
-$([
-  _({ type: Boolean })
-], S.prototype, "externalControls", 2);
-$([
+C([
+  b({ attribute: !1 })
+], T.prototype, "hass", 2);
+C([
+  b({ attribute: !1 })
+], T.prototype, "entityId", 2);
+C([
+  b({ type: Boolean })
+], T.prototype, "muted", 2);
+C([
+  b({ attribute: !1 })
+], T.prototype, "fitMode", 2);
+C([
+  b({ attribute: !1 })
+], T.prototype, "poster", 2);
+C([
+  b({ type: Boolean })
+], T.prototype, "externalControls", 2);
+C([
   g()
-], S.prototype, "microphoneState", 2);
-$([
+], T.prototype, "microphoneState", 2);
+C([
   g()
-], S.prototype, "connectionState", 2);
-$([
+], T.prototype, "connectionState", 2);
+C([
   g()
-], S.prototype, "statusMessage", 2);
-$([
+], T.prototype, "statusMessage", 2);
+C([
   g()
-], S.prototype, "statusKind", 2);
-$([
+], T.prototype, "statusKind", 2);
+C([
   g()
-], S.prototype, "actualMuted", 2);
-$([
+], T.prototype, "actualMuted", 2);
+C([
   g()
-], S.prototype, "playbackBlocked", 2);
-$([
+], T.prototype, "playbackBlocked", 2);
+C([
   g()
-], S.prototype, "readyDispatched", 2);
-S = $([
-  te("ring-view-ring-webrtc-player")
-], S);
-async function Co(e, t) {
+], T.prototype, "readyDispatched", 2);
+T = C([
+  ne("ring-view-ring-webrtc-player")
+], T);
+async function Vo(e, t) {
   if (!customElements.get("ha-camera-stream") && !await Kt() || typeof customElements.get("ha-camera-stream")?.prototype.toggleMicrophone != "function") return !1;
   const r = await e.callWS({ type: "camera/capabilities", entity_id: t });
   return r?.two_way_audio === !0 && Array.isArray(r.frontend_stream_types) && r.frontend_stream_types.includes("web_rtc");
 }
-function en(e, t, i) {
-  return i !== "home_assistant" && Ut(e, t);
+function on(e, t, i) {
+  return i !== "home_assistant" && qt(e, t);
 }
-async function Po(e, t, i) {
-  const n = en(e, t, i) ? "ring_view" : "none";
+async function Io(e, t, i) {
+  const n = on(e, t, i) ? "ring_view" : "none";
   if (i === "ring_view") return n;
   let r;
   try {
     return await Promise.race([
-      Co(e, t),
+      Vo(e, t),
       new Promise((s) => {
         r = window.setTimeout(() => s(!1), 2500);
       })
@@ -5940,11 +6057,11 @@ class ki {
     this.stop(), this.video.remove();
   }
 }
-function _e(e) {
+function we(e) {
   return e.getRootNode().pictureInPictureElement === e || document.pictureInPictureElement === e;
 }
 async function lt(e) {
-  _e(e) && await document.exitPictureInPicture();
+  we(e) && await document.exitPictureInPicture();
 }
 function xt() {
   return !!(document.pictureInPictureEnabled && typeof document.exitPictureInPicture == "function" && typeof HTMLVideoElement.prototype.requestPictureInPicture == "function");
@@ -5958,7 +6075,7 @@ const xi = [
   "emptied",
   "error"
 ];
-class Lo {
+class Do {
   constructor(t, i, n, r) {
     this.changed = t, this.onEnter = i, this.onLeave = n, this.onFailure = r, this.entered = !1, this.available = !1, this.waiting = !1, this.refresh = () => {
       const o = this.source?.video, s = !!(o?.isConnected && !o.error && !o.disablePictureInPicture && document.pictureInPictureEnabled && typeof document.exitPictureInPicture == "function" && typeof o.requestPictureInPicture == "function" && (this.source?.mjpeg || o.readyState >= 1 && o.videoWidth > 0)), d = !!(!s && o?.isConnected && !o.error && !o.disablePictureInPicture && !o.readyState && typeof o.requestPictureInPicture == "function" && xt());
@@ -5996,13 +6113,13 @@ class Lo {
       for (const s of xi)
         o?.addEventListener(s, this.refresh);
     }
-    this.source = t, this.refresh(), o && !this.entered && _e(o) && this.enter();
+    this.source = t, this.refresh(), o && !this.entered && we(o) && this.enter();
   }
   end(t) {
     this.entered && (this.entered = !1, this.onLeave(t), this.changed());
   }
   handoff(t, i, n) {
-    if (this.source && _e(this.source.video) && this.source.park?.()) {
+    if (this.source && we(this.source.video) && this.source.park?.()) {
       this.reset(!1, !0);
       return;
     }
@@ -6015,11 +6132,11 @@ class Lo {
     const n = i.video, r = this.operation = {};
     this.changed();
     try {
-      const o = t && !i.park && !i.mjpeg ? io(n) : void 0;
+      const o = t && !i.park && !i.mjpeg ? co(n) : void 0;
       if (this.dashboard)
         this.dashboard.close();
       else if (this.active)
-        await lt(n), this.operation === r && !_e(n) && this.leave();
+        await lt(n), this.operation === r && !we(n) && this.leave();
       else if (o) {
         const s = await o.requestWindow({
           width: 360,
@@ -6030,14 +6147,14 @@ class Lo {
           return;
         }
         try {
-          this.dashboard = new ro(s, n, () => {
+          this.dashboard = new ho(s, n, () => {
             this.dashboard = void 0, this.leave();
           }), this.enter();
         } catch (d) {
           throw s.close(), d;
         }
       } else
-        i.request ? await i.request() : await n.requestPictureInPicture(), this.operation !== r ? this.source?.video !== n && await lt(n) : _e(n) && this.enter();
+        i.request ? await i.request() : await n.requestPictureInPicture(), this.operation !== r ? this.source?.video !== n && await lt(n) : we(n) && this.enter();
     } catch (o) {
       this.operation === r && this.onFailure(o);
     } finally {
@@ -6055,44 +6172,44 @@ class Lo {
     }
   }
 }
-const Ai = /* @__PURE__ */ new Set(["unknown", "unavailable"]), Mo = 12e3;
-function tn(e, t, i, n = Date.now()) {
-  if (!i || Ai.has(i.state)) return !1;
-  if (!t || Ai.has(t.state))
-    return Io(e, i, n);
+const Si = /* @__PURE__ */ new Set(["unknown", "unavailable"]), Ho = 12e3;
+function sn(e, t, i, n = Date.now()) {
+  if (!i || Si.has(i.state)) return !1;
+  if (!t || Si.has(t.state))
+    return Oo(e, i, n);
   if (e.startsWith("binary_sensor.")) {
     if (t.state === "off" && i.state === "on") return !0;
     if (t.state !== "on" || i.state !== "on") return !1;
-    const s = St(t), d = St(i);
-    if (Si(t) || Si(i))
+    const s = At(t), d = At(i);
+    if (Ai(t) || Ai(i))
       return s !== void 0 && d !== void 0 && d > s;
-    const c = C(t.last_updated), h = C(i.last_updated);
+    const c = L(t.last_updated), h = L(i.last_updated);
     return c !== void 0 && h !== void 0 && h > c;
   }
   if (!e.startsWith("event.") || i.attributes.event_type !== void 0 && i.attributes.event_type !== "ring")
     return !1;
-  const r = C(t.state), o = C(i.state);
-  return o === void 0 ? !1 : r === void 0 ? At(o, n) : o > r;
+  const r = L(t.state), o = L(i.state);
+  return o === void 0 ? !1 : r === void 0 ? St(o, n) : o > r;
 }
-function Io(e, t, i) {
-  return e.startsWith("binary_sensor.") ? t.state !== "on" ? !1 : At(St(t), i) : e.startsWith("event.") && (t.attributes.event_type === void 0 || t.attributes.event_type === "ring") && At(C(t.state), i);
+function Oo(e, t, i) {
+  return e.startsWith("binary_sensor.") ? t.state !== "on" ? !1 : St(At(t), i) : e.startsWith("event.") && (t.attributes.event_type === void 0 || t.attributes.event_type === "ring") && St(L(t.state), i);
 }
-function At(e, t) {
+function St(e, t) {
   if (e === void 0) return !1;
   const i = t - e;
-  return i >= -5e3 && i <= Mo;
+  return i >= -5e3 && i <= Ho;
 }
-function St(e) {
+function At(e) {
   const t = [
-    C(e.attributes.lastDingTime),
-    C(e.attributes.lastDing)
+    L(e.attributes.lastDingTime),
+    L(e.attributes.lastDing)
   ].filter((i) => i !== void 0);
   return t.length > 0 ? Math.max(...t) : void 0;
 }
-function Si(e) {
+function Ai(e) {
   return e.attributes.lastDingTime !== void 0 || e.attributes.lastDing !== void 0;
 }
-class Vo {
+class Uo {
   constructor() {
     this.generation = 0;
   }
@@ -6116,19 +6233,19 @@ class Vo {
     this.clearTimeout(), this.generation += 1;
   }
 }
-var Do = Object.defineProperty, Ho = Object.getOwnPropertyDescriptor, b = (e, t, i, n) => {
-  for (var r = n > 1 ? void 0 : n ? Ho(t, i) : t, o = e.length - 1, s; o >= 0; o--)
+var qo = Object.defineProperty, zo = Object.getOwnPropertyDescriptor, _ = (e, t, i, n) => {
+  for (var r = n > 1 ? void 0 : n ? zo(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (r = (n ? s(t, i, r) : s(r)) || r);
-  return n && r && Do(t, i, r), r;
+  return n && r && qo(t, i, r), r;
 };
-const Oo = 20, qo = 2500, Uo = 1600, zo = 2e3, Fo = 3e3, No = 2e3, Bo = 3e3, jo = 15e3, Wo = 7e4, Ko = 1250;
-function Go(e) {
+const Fo = 20, No = 2500, Bo = 1600, jo = 2e3, Wo = 3e3, Ko = 2e3, Go = 3e3, Zo = 15e3, Qo = 7e4, Yo = 1250;
+function Jo(e) {
   const t = e instanceof Error ? e.message.toLowerCase() : String(e).toLowerCase();
   return /timeout|timed out/.test(t) ? "snapshot.timeout" : /unauthorized|forbidden|permission denied/.test(t) ? "snapshot.permission_failed" : /cannot write|can't write|no access to path|read-only|readonly/.test(t) ? "snapshot.write_failed" : /connection|websocket|service api unavailable/.test(t) ? "snapshot.connection_failed" : /no image|could not provide|not supported|snapshot unavailable/.test(t) ? "snapshot.camera_failed" : /refresh control unavailable/.test(t) ? "snapshot.refresh_unavailable" : "snapshot.failed";
 }
-let f = class extends M {
+let f = class extends V {
   constructor() {
-    super(...arguments), this.open = !1, this.inline = !1, this.minimized = !1, this.managedPicture = !1, this.ringing = !1, this.mode = "last_recording", this.nativeViewer = !1, this.nativeControlsHidden = !1, this.visitorHovered = !1, this.waitingForCamera = !1, this.nativeRestarting = !1, this.liveDisconnected = !1, this.mediaStatus = "idle", this.session = 0, this.suspended = !1, this.recordingMuted = !1, this.recordingStarted = !0, this.liveMuted = !0, this.recordingVideoFailed = !1, this.recordingPreparationActive = !1, this.retryCount = 0, this.statusAnnouncement = "", this.activeTalkback = "none", this.talkbackReady = !1, this.talkbackRequesting = !1, this.talkbackTalking = !1, this.doorActionStatus = "idle", this.snapshotActionStatus = "idle", this.feedbackBySource = {}, this.inlineStarted = !0, this.menuOpen = !1, this.lifecycle = new Vo(), this.recordingPlayback = /* @__PURE__ */ new WeakSet(), this.automaticLiveRetry = !0, this.pageUnloading = !1, this.doorKeyboardPressed = !1, this.doorActionToken = 0, this.snapshotActionToken = 0, this.recordingRefreshAttempted = !1, this.recordingTranscodeFallbackAttempted = !1, this.recordingRefreshToken = 0, this.inlineVisible = !1, this.inlineActive = !1, this.pip = new Lo(
+    super(...arguments), this.open = !1, this.inline = !1, this.minimized = !1, this.managedPicture = !1, this.ringing = !1, this.mode = "last_recording", this.nativeViewer = !1, this.nativeControlsHidden = !1, this.visitorHovered = !1, this.waitingForCamera = !1, this.nativeRestarting = !1, this.liveDisconnected = !1, this.mediaStatus = "idle", this.session = 0, this.suspended = !1, this.recordingMuted = !1, this.recordingStarted = !0, this.liveMuted = !0, this.recordingVideoFailed = !1, this.recordingPreparationActive = !1, this.retryCount = 0, this.statusAnnouncement = "", this.activeTalkback = "none", this.talkbackReady = !1, this.talkbackRequesting = !1, this.talkbackTalking = !1, this.doorActionStatus = "idle", this.snapshotActionStatus = "idle", this.feedbackBySource = {}, this.inlineStarted = !0, this.menuOpen = !1, this.lifecycle = new Uo(), this.recordingPlayback = /* @__PURE__ */ new WeakSet(), this.automaticLiveRetry = !0, this.pageUnloading = !1, this.doorKeyboardPressed = !1, this.doorActionToken = 0, this.snapshotActionToken = 0, this.recordingRefreshAttempted = !1, this.recordingTranscodeFallbackAttempted = !1, this.recordingRefreshToken = 0, this.inlineVisible = !1, this.inlineActive = !1, this.pip = new Do(
       () => this.requestUpdate(),
       () => {
         this.cancelDoorHold(), this.cancelTalkPress(), this.renderRoot.querySelector("ring-view-ring-webrtc-player")?.releaseMicrophone(), this.clearViewerFeedback("pip"), this.minimizeForPicture();
@@ -6194,8 +6311,8 @@ let f = class extends M {
       try {
         if (e.connection?.connected === !1 || !e.callService)
           throw new Error("Home Assistant service API unavailable");
-        const r = Dr(e, i);
-        if (Hr(e, i) && !r)
+        const r = Fr(e, i);
+        if (Nr(e, i) && !r)
           throw new Error("Ring-MQTT snapshot refresh control unavailable");
         if (r) {
           const o = this.waitForSnapshotUpdate(
@@ -6225,7 +6342,7 @@ let f = class extends M {
           { entity_id: i }
         ), this.finishSnapshot(n);
       } catch (r) {
-        this.finishSnapshot(n, Go(r));
+        this.finishSnapshot(n, Jo(r));
       }
     }, this.handleVisitorHover = (e) => {
       this.nativeViewer && e.pointerType === "mouse" && (this.visitorHovered = e.type === "pointerenter");
@@ -6258,7 +6375,7 @@ let f = class extends M {
     }, this.handleDoorClick = () => {
       this.config?.door_hold_to_activate || this.doorActionDisabled() || this.executeDoorAction();
     }, this.handlePosterLoad = (e) => {
-      !(e.currentTarget instanceof HTMLImageElement) || e.currentTarget !== this.renderRoot.querySelector(".media-frame > .poster") || e.currentTarget.dataset.entityId !== this.activePosterEntityId() || (this.loadedPoster = e.currentTarget.getAttribute("src") ?? void 0, this.applyAutoAspectRatio(ee(e.currentTarget), "poster"));
+      !(e.currentTarget instanceof HTMLImageElement) || e.currentTarget !== this.renderRoot.querySelector(".media-frame > .poster") || e.currentTarget.dataset.entityId !== this.activePosterEntityId() || (this.loadedPoster = e.currentTarget.getAttribute("src") ?? void 0, this.applyAutoAspectRatio(ie(e.currentTarget), "poster"));
     }, this.handlePosterError = (e) => {
       e.currentTarget === this.renderRoot.querySelector(".media-frame > .poster") && (this.loadedPoster = void 0);
     }, this.handleBadgeLayout = (e) => {
@@ -6279,13 +6396,13 @@ let f = class extends M {
       this.mode !== "live" || typeof e.detail?.hasAudio != "boolean" || this.liveMuted && e.detail.hasAudio === !1 || (this.liveHasAudio = this.liveHasAudio === !0 || e.detail.hasAudio, this.mediaStatus === "ready" && this.liveHasAudio ? this.statusAnnouncement = a(this.hass, "viewer.live_connected_audio") : this.mediaStatus === "ready" && this.liveHasAudio === !1 && (this.statusAnnouncement = a(this.hass, "viewer.live_connected_no_audio")));
     }, this.handleRecordingVideoError = (e) => {
       if (this.mode !== "last_recording" || !this.acceptsMediaEvent(e)) return;
-      const t = this.hass && ce(this.hass, this.activeEntityId()), i = e?.currentTarget, n = this.hass?.entities?.[this.activeEntityId()]?.platform === "ring" && this.activeEntityId().startsWith("camera.") && this.mediaStatus === "pending" && i instanceof HTMLVideoElement && !this.recordingPlayback.has(i) && i.error?.code !== 1 && i.error?.code !== 3, r = fe(this.activeEntity());
-      if ((t || n) && r !== void 0 && ne(this.activeEntity()) && this.recordingPlaybackRetriedSource !== r) {
+      const t = this.hass && le(this.hass, this.activeEntityId()), i = e?.currentTarget, n = this.hass?.entities?.[this.activeEntityId()]?.platform === "ring" && this.activeEntityId().startsWith("camera.") && this.mediaStatus === "pending" && i instanceof HTMLVideoElement && !this.recordingPlayback.has(i) && i.error?.code !== 1 && i.error?.code !== 3, r = be(this.activeEntity());
+      if ((t || n) && r !== void 0 && re(this.activeEntity()) && this.recordingPlaybackRetriedSource !== r) {
         this.recordingPlaybackRetriedSource = r, this.lifecycle.dispose(), this.recordingVideoFailed = !1, this.statusAnnouncement = a(this.hass, "viewer.loading_recording"), this.startMedia();
         return;
       }
       if (t) {
-        const o = vr(this.activeEntity());
+        const o = wr(this.activeEntity());
         if (o !== void 0 && !this.recordingTranscodeFallbackAttempted) {
           this.recordingTranscodeFallbackAttempted = !0, this.recordingRefreshAttempted = !0, this.recordingVideoFailed = !0, this.refreshRingMqttRecording(o);
           return;
@@ -6334,7 +6451,7 @@ let f = class extends M {
     }, this.tryAutomaticLiveResume = () => {
       if (this.automaticLiveRecovery !== "waiting" || !this.open || !this.isConnected || this.mode !== "live" || this.mediaStatus !== "awaiting-resume" || this.pageUnloading) return;
       const e = this.hass?.connection;
-      this.recoveryConnection !== e && (this.recoveryConnection?.removeEventListener?.("ready", this.handleRecoveryConnectionReady), this.recoveryConnection = e, e?.addEventListener?.("ready", this.handleRecoveryConnectionReady)), !(document.hidden || e?.connected === !1 || this.config?.two_way_audio && !e || y(this.activeEntity())) && (this.clearAutomaticLiveRecovery(), this.automaticLiveRecovery = "attempting", this.liveMuted = !0, this.statusAnnouncement = a(this.hass, "viewer.connecting_live"), this.startMedia());
+      this.recoveryConnection !== e && (this.recoveryConnection?.removeEventListener?.("ready", this.handleRecoveryConnectionReady), this.recoveryConnection = e, e?.addEventListener?.("ready", this.handleRecoveryConnectionReady)), !(document.hidden || e?.connected === !1 || this.config?.two_way_audio && !e || k(this.activeEntity())) && (this.clearAutomaticLiveRecovery(), this.automaticLiveRecovery = "attempting", this.liveMuted = !0, this.statusAnnouncement = a(this.hass, "viewer.connecting_live"), this.startMedia());
     }, this.handleRecoveryConnectionReady = () => {
       queueMicrotask(this.tryAutomaticLiveResume);
     }, this.resumeLive = () => {
@@ -6440,7 +6557,7 @@ let f = class extends M {
         this.adoptRestoredDialog(e), this.syncUrl();
         return;
       }
-      this.open && this.finishClose(!1, !1), this.inline = !1, this.config = e.config, this.resetAutoAspectRatio(), this.opener = e.opener, this.returnUrl = e.returnUrl ?? Qi(wt()), this.mode = e.mode, this.liveMuted = e.restored && this.mode === "live" ? !0 : this.config.live_muted, this.recordingStarted = this.mode === "live" || this.config.autoplay_recording, this.resetMediaAttempt(), this.automaticLiveRetry = !e.restored, this.pageUnloading = !1, this.suspended = !1, this.statusAnnouncement = "", this.resetVisitorActions(), this.resetSnapshotAction(), this.lastDoorbellEntity = this.config.doorbell_entity ? this.hass.states[this.config.doorbell_entity] : void 0, this.setRingingUntil(e.ringingUntil), this.open = !0, so(this), this.syncUrl(), this.attachGlobalListeners(), e.restored && this.mode === "live" ? this.prepareAutomaticLiveResume() : this.startMedia(), this.updateComplete.then(() => this.focusInitialControl());
+      this.open && this.finishClose(!1, !1), this.inline = !1, this.config = e.config, this.resetAutoAspectRatio(), this.opener = e.opener, this.returnUrl = e.returnUrl ?? en(wt()), this.mode = e.mode, this.liveMuted = e.restored && this.mode === "live" ? !0 : this.config.live_muted, this.recordingStarted = this.mode === "live" || this.config.autoplay_recording, this.resetMediaAttempt(), this.automaticLiveRetry = !e.restored, this.pageUnloading = !1, this.suspended = !1, this.statusAnnouncement = "", this.resetVisitorActions(), this.resetSnapshotAction(), this.lastDoorbellEntity = this.config.doorbell_entity ? this.hass.states[this.config.doorbell_entity] : void 0, this.setRingingUntil(e.ringingUntil), this.open = !0, po(this), this.syncUrl(), this.attachGlobalListeners(), e.restored && this.mode === "live" ? this.prepareAutomaticLiveResume() : this.startMedia(), this.updateComplete.then(() => this.focusInitialControl());
     }
   }
   showInline(e) {
@@ -6473,7 +6590,7 @@ let f = class extends M {
   disconnectedCallback() {
     if (this.inline && this.mode === "live" && this.pip.active && !this.pageUnloading) {
       const e = this.activeEntity();
-      e && !y(e) && this.pip.handoff(e, this.hass?.connection, a(this.hass, "viewer.connecting_live"));
+      e && !k(e) && this.pip.handoff(e, this.hass?.connection, a(this.hass, "viewer.connecting_live"));
     }
     this.finishClose(!1, !1), super.disconnectedCallback();
   }
@@ -6487,7 +6604,7 @@ let f = class extends M {
     this.minimized !== e && (e && this.dismissMenu(!1), this.minimized = e, document.dispatchEvent(new Event("ring-view-picture-changed")));
   }
   minimizeForPicture() {
-    this.inline || !this.open || this.minimized || (this.managedPicture = history.state?.dialog === xe, this.setMinimized(!0), this.returnUrl && this.config && ke(ye(), this.config) && Fe(this.returnUrl, null), this.managedPicture && this.notifyDialogClosed(), this.opener?.isConnected && this.opener.focus({ preventScroll: !0 }));
+    this.inline || !this.open || this.minimized || (this.managedPicture = history.state?.dialog === Ae, this.setMinimized(!0), this.returnUrl && this.config && Se(xe(), this.config) && Ne(this.returnUrl, null), this.managedPicture && this.notifyDialogClosed(), this.opener?.isConnected && this.opener.focus({ preventScroll: !0 }));
   }
   leavePicture(e) {
     if (this.open) {
@@ -6496,7 +6613,7 @@ let f = class extends M {
         return;
       }
       if (!(!this.minimized || !this.config)) {
-        if (e || this.pageUnloading || document.hidden || !this.isConnected || this.mediaStatus !== "ready" || wt() !== this.returnUrl || history.state?.dialog && history.state.dialog !== xe) {
+        if (e || this.pageUnloading || document.hidden || !this.isConnected || this.mediaStatus !== "ready" || wt() !== this.returnUrl || history.state?.dialog && history.state.dialog !== Ae) {
           this.finishClose(!1, !1);
           return;
         }
@@ -6525,32 +6642,16 @@ let f = class extends M {
     </button>`;
   }
   renderViewerHeader(e, t) {
-    return p`
-      <header class="viewer-header" ?data-doorbell=${!!this.config?.doorbell_entity || this.ringing}>
-        <div class="viewer-heading">
-          <button type="button" class="icon-button chrome-action close"
-            aria-label=${a(this.hass, "viewer.close_aria")}
-            title=${Kn(this.hass, "ui.common.close", "common.close")}
-            @click=${this.close}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round"></path>
-            </svg>
-          </button>
-          <div class="camera-title">
-            <h2 id="ring-view-dialog-title" title=${e}>${e}</h2>
-          </div>
-        </div>
-        ${this.renderModeSwitch()}
-        ${this.renderRingIndicator()}
-        <div class="viewer-actions">
-          ${this.showSnapshotMenu ? p`
-            ${this.renderSnapshotTrigger()}${this.renderSnapshotMenu()}
-          ` : l}
-          ${t ? this.renderPictureAction() : l}
-        </div>
-      </header>
-    `;
+    return Qi({
+      hass: this.hass,
+      title: e,
+      close: this.close,
+      modes: this.renderModeSwitch(),
+      doorbell: !!this.config?.doorbell_entity || this.ringing,
+      bell: this.renderRingIndicator(),
+      snapshot: this.showSnapshotMenu ? p`${this.renderSnapshotTrigger()}${this.renderSnapshotMenu()}` : l,
+      pip: t ? this.renderPictureAction() : l
+    });
   }
   renderSnapshotMenu() {
     const e = this.snapshotEntityId(), i = this.hass?.connection?.connected !== !1 ? e ? void 0 : "snapshot.unavailable" : "snapshot.connection_failed", n = this.hass?.callService ? void 0 : "snapshot.connection_failed", r = !this.hass?.fetchWithAuth, o = i ?? n ?? (r ? "snapshot.download_unavailable" : void 0), s = this.snapshotActionStatus === "working", d = !!i || s || !!this.download, c = this.menuOpen && e ? yt(this.hass, this.hass.states[e], e) : void 0, h = this.snapshotFeedbackMessage ?? a(
@@ -6562,7 +6663,7 @@ let f = class extends M {
       aria-describedby=${o ? "snapshot-hint" : l}
       ?hidden=${!this.menuOpen} @keydown=${this.handleMenuKeys}>
       <div class="snapshot-preview" role="presentation">
-        ${c ? ae(c, p`<img alt="" src=${c} @error=${(u) => {
+        ${c ? ce(c, p`<img alt="" src=${c} @error=${(u) => {
       u.currentTarget.hidden = !0;
     }}>`) : l}
         <span>${a(this.hass, "snapshot.live")}</span>
@@ -6570,13 +6671,13 @@ let f = class extends M {
       <button type="button" role="menuitem" class="download-action"
         ?disabled=${d || r}
         @click=${this.downloadSnapshot}>
-        ${this.icon(ln)}
+        ${this.icon(pn)}
         <span>${a(this.hass, this.download && !s ? "snapshot.downloading" : "snapshot.download")}</span>
       </button>
       <button type="button" role="menuitem" class="snapshot-action"
         aria-label=${h} aria-busy=${String(s)} ?disabled=${d || !!n}
         @click=${this.takeSnapshot}>
-        ${this.icon(s ? Qt : an)}
+        ${this.icon(s ? Qt : ln)}
         <span>${a(this.hass, s ? "snapshot.saving" : "snapshot.save_ha")}</span>
       </button>
       ${o ? p`<div class="snapshot-hint" id="snapshot-hint">${a(this.hass, o)}</div>` : l}
@@ -6607,7 +6708,7 @@ let f = class extends M {
     return p`
       <button
         type="button"
-        class=${O({
+        class=${F({
       "pip-action": !0,
       "icon-button": !0,
       "camera-control": this.inline,
@@ -6625,7 +6726,7 @@ let f = class extends M {
       this.dismissMenu(), this.syncPictureSource(), this.pip.toggle(this.inline && this.mode === "live");
     }}
       >
-        ${this.icon(this.pip.active ? vt : Ei)}
+        ${this.icon(this.pip.active ? vt : Ci)}
       </button>
     `;
   }
@@ -6633,7 +6734,7 @@ let f = class extends M {
     if (this.mediaStatus !== "ready" ? this.pip.reset() : this.syncPictureSource(), !this.open || !this.config || (this.inline && this.updateLiveConfirmation(), e.has("hass") && (this.observePendingSnapshotUpdate(), this.observePendingRecordingUpdate(), this.detectDoorbellEvent(e.get("hass")), this.prepareNewestRingMqttRecording())) || !e.has("hass")) return;
     this.config.door_entity && this.doorActionDisabled() && this.cancelDoorHold();
     const t = this.activeEntity();
-    if (y(t) && this.mediaStatus !== "error") {
+    if (k(t) && this.mediaStatus !== "error") {
       if (this.mode === "live" && !this.inline && !this.suspended && (this.automaticLiveRecovery === "waiting" || this.liveDisconnected || this.backendStarting() || this.hass?.connection?.connected === !1)) {
         this.waitForCamera(), this.tryAutomaticLiveResume();
         return;
@@ -6645,12 +6746,12 @@ let f = class extends M {
   }
   render() {
     if (!this.open || !this.hass || !this.config) return l;
-    const e = this.dialogTitle(), t = !this.inline || this.config.show_name, i = Ue(this.hass, this.config), n = this.mediaBadge(), r = this.inline && (this.ringing && (this.mode !== "live" || !this.inlineStarted) || n?.state === "reconnecting" || n?.state === "disconnected" || this.mediaStatus === "awaiting-resume" || this.mediaStatus === "playback-blocked") ? l : this.renderFeedback(), o = this.mode === "last_recording" && i && (this.inline || !n && (this.mediaStatus === "idle" || this.mediaStatus === "ready")) ? Q(this.hass, i) !== void 0 : !1, s = _t(this.config.aspect_ratio) ?? this.autoAspectRatio ?? 16 / 9, d = n ? p`<span class="media-badge" data-status=${n.state} aria-hidden="true"
+    const e = this.dialogTitle(), t = !this.inline || this.config.show_name, i = ze(this.hass, this.config), n = this.mediaBadge(), r = this.inline && (this.ringing && (this.mode !== "live" || !this.inlineStarted) || n?.state === "reconnecting" || n?.state === "disconnected" || this.mediaStatus === "awaiting-resume" || this.mediaStatus === "playback-blocked") ? l : this.renderFeedback(), o = this.mode === "last_recording" && i && (this.inline || !n && (this.mediaStatus === "idle" || this.mediaStatus === "ready")) ? J(this.hass, i) !== void 0 : !1, s = _t(this.config.aspect_ratio) ?? this.autoAspectRatio ?? 16 / 9, d = n ? p`<span class="media-badge" data-status=${n.state} aria-hidden="true"
           ><span>${a(this.hass, n.label)}</span></span>` : !this.inline && o ? p`<ring-view-activity-time class="media-badge"
             .hass=${this.hass}
             .entityId=${i}
           ></ring-view-activity-time>` : l, c = {
-      "--ring-view-aspect-ratio": Zi(
+      "--ring-view-aspect-ratio": Xi(
         this.config.aspect_ratio,
         this.autoAspectRatio
       ),
@@ -6678,7 +6779,7 @@ let f = class extends M {
         <div class="body">
           ${this.renderMedia(d, r)}
           ${this.inline && (r !== l || d !== l) ? p`<div class="dashboard-status">${r !== l ? r : d}</div>` : l}
-          ${this.inline && (this.showControls || t || o || this.ringing) ? Gi({
+          ${this.inline && (this.showControls || t || o || this.ringing) ? Zi({
       hass: this.hass,
       title: t ? e : void 0,
       activityId: o ? i : void 0,
@@ -6717,11 +6818,11 @@ let f = class extends M {
   // Keep the compact visual label independent of detailed audio, recording
   // preparation and recovery announcements in the single polite live region.
   mediaBadge() {
-    if (!(this.inline && !this.waitingForCamera && (y(this.activeEntity()) || this.mediaStatus === "error" || this.mediaStatus === "awaiting-resume"))) {
+    if (!(this.inline && !this.waitingForCamera && (k(this.activeEntity()) || this.mediaStatus === "error" || this.mediaStatus === "awaiting-resume"))) {
       if (this.waitingForCamera) return { state: "reconnecting", label: "viewer.badge_reconnecting" };
-      if (y(this.activeEntity()) && !this.suspended && (!this.inline || this.inlineStarted))
+      if (k(this.activeEntity()) && !this.suspended && (!this.inline || this.inlineStarted))
         return { state: "disconnected", label: "viewer.badge_unavailable" };
-      if (!(this.nativeViewer && this.mediaStatus === "ready") && !(this.suspended || this.inline && !this.inlineStarted || this.ringing && this.mode !== "live" || y(this.activeEntity()))) {
+      if (!(this.nativeViewer && this.mediaStatus === "ready") && !(this.suspended || this.inline && !this.inlineStarted || this.ringing && this.mode !== "live" || k(this.activeEntity()))) {
         if (this.mode === "last_recording")
           return this.mediaStatus !== "pending" ? void 0 : {
             state: "loading",
@@ -6747,33 +6848,20 @@ let f = class extends M {
     }
   }
   renderRingIndicator() {
-    if (!this.ringing) return l;
-    const e = a(this.hass, "ring.alert");
-    return p`
-      <span
-        class="ring-indicator"
-        role="status"
-        aria-live="polite"
-        aria-label=${e}
-        title=${e}
-      >
-        ${ae(this.ringingUntil, this.icon(Ri))}
-        <span class="sr-only">${e}</span>
-      </span>
-    `;
+    return this.ringing ? Yi(this.hass, this.ringingUntil) : l;
   }
   renderModeSwitch() {
-    return Ki(this.hass, this.mode, (e) => this.selectMode(e), this.handleTabKeyDown);
+    return Gi(this.hass, this.mode, (e) => this.selectMode(e), this.handleTabKeyDown);
   }
   snapshotEntityId() {
-    return this.hass && this.config ? Vr(this.hass, this.config) : void 0;
+    return this.hass && this.config ? zr(this.hass, this.config) : void 0;
   }
   finishSnapshot(e, t) {
     if (e !== this.snapshotActionToken || !this.open) return;
     const i = a(this.hass, t ?? "snapshot.saved");
     this.snapshotActionStatus = t ? "error" : "success", this.snapshotFeedbackMessage = i, this.setViewerFeedback("snapshot", i, t ? "error" : "status"), this.snapshotFeedbackTimer = window.setTimeout(() => {
       e === this.snapshotActionToken && (this.snapshotFeedbackTimer = void 0, this.clearSnapshotFeedback());
-    }, t ? Bo : No);
+    }, t ? Go : Ko);
   }
   clearSnapshotFeedback() {
     this.snapshotFeedbackTimer !== void 0 && (window.clearTimeout(this.snapshotFeedbackTimer), this.snapshotFeedbackTimer = void 0), this.snapshotFeedbackMessage = void 0, this.clearViewerFeedback("snapshot"), ["success", "error"].includes(this.snapshotActionStatus) && (this.snapshotActionStatus = "idle");
@@ -6785,7 +6873,7 @@ let f = class extends M {
     return this.finishPendingSnapshotUpdate("cancelled"), new Promise((i) => {
       const n = window.setTimeout(() => {
         this.finishPendingSnapshotUpdate("timeout");
-      }, jo);
+      }, Zo);
       this.pendingSnapshotUpdate = { entityId: e, baseline: t, timer: n, resolve: i };
     });
   }
@@ -6813,7 +6901,7 @@ let f = class extends M {
   // Preserve the stream's real state and the native badge's information
   // action. Only one secondary message can occupy the status area.
   renderFeedback() {
-    if (this.suspended || this.waitingForCamera || y(this.activeEntity()) || this.mediaStatus === "error" || this.mediaStatus === "compatibility") return l;
+    if (this.suspended || this.waitingForCamera || k(this.activeEntity()) || this.mediaStatus === "error" || this.mediaStatus === "compatibility") return l;
     const e = this.shouldShowTalkControl();
     let t = this.viewerFeedback, i = !1;
     if ((!t || t.kind !== "error") && (this.doorActionStatus === "working" ? t = { source: "door", kind: "status", message: a(this.hass, this.doorActionLabelKey()) } : e && (this.talkbackRequesting || !this.inline && this.talkbackTalking) ? t = { source: "session", kind: "status", message: a(
@@ -6835,7 +6923,7 @@ let f = class extends M {
     </div>`;
   }
   renderVisitorActions() {
-    if (y(this.activeEntity()) || this.waitingForCamera) return l;
+    if (k(this.activeEntity()) || this.waitingForCamera) return l;
     const e = this.shouldShowDoorControl(), t = this.shouldShowTalkControl();
     if (!e && !t) return l;
     const i = e ? this.doorActionDisabled() : !0, n = mt(this.hass, this.doorActionLabelKey()), r = this.doorActionIcon(), o = e ? this.doorContactState() : void 0, s = o === "open", d = o === "unknown", c = a(this.hass, "door.contact_unknown"), h = this.config?.show_action_button_labels ?? !0, u = mt(this.hass, this.talkbackReason ?? (this.talkbackRequesting ? "talkback.requesting_microphone" : this.talkbackTalking ? "talkback.release_to_stop" : this.talkbackReady ? "talkback.hold_to_talk" : "talkback.connecting_short")), v = d ? `${n.full}. ${c}` : n.full;
@@ -6846,7 +6934,7 @@ let f = class extends M {
         ?data-resume=${this.mediaStatus === "playback-blocked" || this.mediaStatus === "awaiting-resume"}
         ?data-idle=${this.visitorIdle}>
         <div
-          class=${O({
+          class=${F({
       "visitor-action-dock": !0,
       "door-only": e && !t,
       "talk-only": t && !e,
@@ -6857,7 +6945,7 @@ let f = class extends M {
         >
           ${t ? p`
                 <button
-                  class=${O({
+                  class=${F({
       "visitor-action": !0,
       "camera-control": !0,
       "talk-action": !0,
@@ -6884,7 +6972,7 @@ let f = class extends M {
               ` : l}
           ${e ? p`
                 <button
-                  class=${O({
+                  class=${F({
       "visitor-action": !0,
       "camera-control": !0,
       "door-action": !0,
@@ -6932,7 +7020,7 @@ let f = class extends M {
     )) && (this.mode === "live" || this.config.door_control_visibility === "all_views"));
   }
   shouldShowTalkControl() {
-    return !!(this.showControls && this.mode === "live" && this.config?.two_way_audio && ["pending", "ready"].includes(this.mediaStatus) && (this.activeTalkback === "ring_view" || this.activeTalkback === "home_assistant" || this.activeTalkback === "detecting" && this.hass && en(this.hass, this.config.live_entity, this.config.talkback_provider)));
+    return !!(this.showControls && this.mode === "live" && this.config?.two_way_audio && ["pending", "ready"].includes(this.mediaStatus) && (this.activeTalkback === "ring_view" || this.activeTalkback === "home_assistant" || this.activeTalkback === "detecting" && this.hass && on(this.hass, this.config.live_entity, this.config.talkback_provider)));
   }
   doorEntity() {
     const e = this.config?.door_entity;
@@ -6946,18 +7034,18 @@ let f = class extends M {
   }
   doorActionDisabled() {
     const e = this.doorEntity();
-    return !this.config?.door_entity || this.doorContactState() === "open" || y(e) || e?.state === "jammed" || this.doorActionStatus === "working" || this.doorActionStatus === "success" || this.doorWaitingForLiveVideo() ? !0 : this.config.door_action === "open" ? !ze(e) || ["open", "opening"].includes(e?.state ?? "") : ["unlocked", "unlocking", "open", "opening"].includes(e?.state ?? "");
+    return !this.config?.door_entity || this.doorContactState() === "open" || k(e) || e?.state === "jammed" || this.doorActionStatus === "working" || this.doorActionStatus === "success" || this.doorWaitingForLiveVideo() ? !0 : this.config.door_action === "open" ? !Fe(e) || ["open", "opening"].includes(e?.state ?? "") : ["unlocked", "unlocking", "open", "opening"].includes(e?.state ?? "");
   }
   doorActionLabelKey() {
     const e = this.doorEntity();
-    return this.doorContactState() === "open" ? "door.contact_open" : y(e) ? "door.unavailable" : e?.state === "jammed" ? "door.jammed" : this.config?.door_action === "open" && !ze(e) ? "door.open_unsupported" : this.doorWaitingForLiveVideo() ? this.config?.door_action === "open" ? "door.open_when_ready" : "door.unlock_when_ready" : this.doorActionStatus === "working" || this.config?.door_action === "unlock" && e?.state === "unlocking" || this.config?.door_action === "open" && e?.state === "opening" ? this.config?.door_action === "open" ? "door.opening" : "door.unlocking" : this.doorActionStatus === "success" ? this.config?.door_action === "open" ? "door.opened" : "door.unlocked" : this.config?.door_action === "open" && e?.state === "open" ? "door.opened" : this.config?.door_action === "unlock" && ["unlocked", "open"].includes(e?.state ?? "") ? "door.unlocked" : this.config?.door_hold_to_activate ? this.config.door_action === "open" ? "door.hold_to_open" : "door.hold_to_unlock" : this.config?.door_action === "open" ? "door.open" : "door.unlock";
+    return this.doorContactState() === "open" ? "door.contact_open" : k(e) ? "door.unavailable" : e?.state === "jammed" ? "door.jammed" : this.config?.door_action === "open" && !Fe(e) ? "door.open_unsupported" : this.doorWaitingForLiveVideo() ? this.config?.door_action === "open" ? "door.open_when_ready" : "door.unlock_when_ready" : this.doorActionStatus === "working" || this.config?.door_action === "unlock" && e?.state === "unlocking" || this.config?.door_action === "open" && e?.state === "opening" ? this.config?.door_action === "open" ? "door.opening" : "door.unlocking" : this.doorActionStatus === "success" ? this.config?.door_action === "open" ? "door.opened" : "door.unlocked" : this.config?.door_action === "open" && e?.state === "open" ? "door.opened" : this.config?.door_action === "unlock" && ["unlocked", "open"].includes(e?.state ?? "") ? "door.unlocked" : this.config?.door_hold_to_activate ? this.config.door_action === "open" ? "door.hold_to_open" : "door.hold_to_unlock" : this.config?.door_action === "open" ? "door.open" : "door.unlock";
   }
   doorWaitingForLiveVideo() {
     return !!(this.inline && this.config?.door_control_visibility === "live_only" && this.mode === "live" && this.mediaStatus !== "ready");
   }
   doorActionIcon() {
     const e = this.doorEntity(), t = this.doorContactState();
-    return t === "open" ? ut : t === "closed" ? dn : t === "unknown" || y(e) || e?.state === "jammed" || this.config?.door_action === "open" && !ze(e) || this.doorActionStatus === "error" ? dt : this.doorActionStatus === "working" ? Qt : this.doorActionStatus === "success" ? Zt : this.config?.door_action === "open" ? ut : $t;
+    return t === "open" ? ut : t === "closed" ? hn : t === "unknown" || k(e) || e?.state === "jammed" || this.config?.door_action === "open" && !Fe(e) || this.doorActionStatus === "error" ? dt : this.doorActionStatus === "working" ? Qt : this.doorActionStatus === "success" ? Zt : this.config?.door_action === "open" ? ut : $t;
   }
   talkbackPlayer() {
     return this.activeTalkback === "home_assistant" ? this.shadowRoot?.querySelector("ring-view-native-camera-adapter") ?? null : this.shadowRoot?.querySelector("ring-view-ring-webrtc-player") ?? null;
@@ -6968,7 +7056,7 @@ let f = class extends M {
   beginDoorHold() {
     this.doorHoldTimer !== void 0 || this.doorActionDisabled() || (this.clearDoorFeedback(), this.doorActionStatus = "holding", this.doorHoldTimer = window.setTimeout(() => {
       this.doorHoldTimer = void 0, this.doorPointerId = void 0, this.doorKeyboardPressed = !1, this.executeDoorAction();
-    }, Uo));
+    }, Bo));
   }
   cancelDoorHold() {
     this.doorHoldTimer !== void 0 && (window.clearTimeout(this.doorHoldTimer), this.doorHoldTimer = void 0), this.doorPointerId = void 0, this.doorKeyboardPressed = !1, this.doorActionStatus === "holding" && (this.doorActionStatus = "idle");
@@ -6990,7 +7078,7 @@ let f = class extends M {
       );
       this.doorActionStatus = "success", this.setViewerFeedback("door", r, "status"), this.doorFeedbackTimer = window.setTimeout(() => {
         n === this.doorActionToken && (this.doorFeedbackTimer = void 0, this.clearViewerFeedback("door"), this.doorActionStatus = "idle");
-      }, zo);
+      }, jo);
     } catch {
       if (n !== this.doorActionToken || !this.open) return;
       const r = a(
@@ -6999,7 +7087,7 @@ let f = class extends M {
       );
       this.doorActionStatus = "error", this.setViewerFeedback("door", r, "error"), this.doorFeedbackTimer = window.setTimeout(() => {
         n === this.doorActionToken && (this.doorFeedbackTimer = void 0, this.clearViewerFeedback("door"), this.doorActionStatus = "idle");
-      }, Fo);
+      }, Wo);
     }
   }
   clearDoorFeedback() {
@@ -7019,17 +7107,17 @@ let f = class extends M {
     this.feedbackBySource[e] && (this.feedbackBySource = { ...this.feedbackBySource, [e]: void 0 });
   }
   renderMedia(e, t) {
-    const i = this.activeEntity(), n = this.activeEntityId(), r = this.session, o = y(i), s = !o && !this.suspended && (this.mode === "live" || this.recordingStarted), d = _t(this.config.aspect_ratio), c = this.activePosterEntityId(), h = c === this.config.recording_entity ? ci(this.hass.states[c]) : c === this.config.snapshot_entity ? String(this.hass.states[c]?.attributes.timestamp ?? "") : this.mode === "last_recording" ? ci(i) : void 0, u = yt(
+    const i = this.activeEntity(), n = this.activeEntityId(), r = this.session, o = k(i), s = !o && !this.suspended && (this.mode === "live" || this.recordingStarted), d = _t(this.config.aspect_ratio), c = this.activePosterEntityId(), h = c === this.config.recording_entity ? ci(this.hass.states[c]) : c === this.config.snapshot_entity ? String(this.hass.states[c]?.attributes.timestamp ?? "") : this.mode === "last_recording" ? ci(i) : void 0, u = yt(
       this.hass,
       this.hass.states[c],
       c,
       h
-    ), v = this.mode === "last_recording" ? Le(i) : void 0, m = this.mode === "last_recording" && n.startsWith("select."), w = s && ["pending", "ready", "playback-blocked"].includes(this.mediaStatus), k = !!(w && v && !this.recordingVideoFailed && !this.recordingPreparationActive), L = w && !k && !m && this.activeTalkback !== "detecting", I = !!(s && this.mode === "live" && this.activeTalkback === "ring_view"), ie = this.inline && (this.config.dashboard_tap_action === "fullscreen" || !this.showControls && this.inlineStarted), H = !!(this.inline && !this.inlineStarted || this.mode === "last_recording" && !this.recordingStarted);
+    ), v = this.mode === "last_recording" ? Ve(i) : void 0, m = this.mode === "last_recording" && n.startsWith("select."), w = s && ["pending", "ready", "playback-blocked"].includes(this.mediaStatus), y = !!(w && v && !this.recordingVideoFailed && !this.recordingPreparationActive), R = w && !y && !m && this.activeTalkback !== "detecting", G = !!(s && this.mode === "live" && this.activeTalkback === "ring_view"), q = this.inline && (this.config.dashboard_tap_action === "fullscreen" || !this.showControls && this.inlineStarted), D = !!(this.inline && !this.inlineStarted || this.mode === "last_recording" && !this.recordingStarted);
     return p`
       <div
         class="media-frame"
         role=${this.showControls ? "tabpanel" : "group"}
-        @ring-view-media-aspect-ratio=${(z) => this.handlePlayerAspectRatio(z, r)}
+        @ring-view-media-aspect-ratio=${(H) => this.handlePlayerAspectRatio(H, r)}
         aria-labelledby=${this.showControls ? this.mode === "live" ? "ring-view-tab-live" : "ring-view-tab-recording" : l}
       >
         <img
@@ -7042,10 +7130,10 @@ let f = class extends M {
           @load=${this.handlePosterLoad}
           @error=${this.handlePosterError}
         />
-        ${ie ? p`<button type="button" class="initial-start-surface expand-surface"
+        ${q ? p`<button type="button" class="initial-start-surface expand-surface"
               ?data-transport=${this.showControls && w}
               aria-label=${a(this.hass, "viewer.expand_aria")}
-              @click=${this.expand}></button>` : H ? p`
+              @click=${this.expand}></button>` : D ? p`
               <button
                 class="initial-start-surface"
                 type="button"
@@ -7060,10 +7148,10 @@ let f = class extends M {
                 @click=${this.mode === "live" ? this.startInlineLive : this.startRecording}
               ></button>
             ` : l}
-        ${L ? ae(
+        ${R ? ce(
       `${n}:${this.session}`,
       p`
-                ${I ? p`
+                ${G ? p`
                       <ring-view-ring-webrtc-player
                         class=${this.mediaStatus === "pending" ? "pending" : ""}
                         .hass=${this.hass}
@@ -7109,7 +7197,7 @@ let f = class extends M {
                     `}
               `
     ) : l}
-        ${k ? ae(
+        ${y ? ce(
       `${n}:${this.session}:recording-video`,
       p`
               <video
@@ -7118,7 +7206,7 @@ let f = class extends M {
                 .defaultPlaybackRate=${1}
                 .playbackRate=${1}
                 .src=${v}
-                class=${O({
+                class=${F({
         "video-fallback": !0,
         pending: this.mediaStatus === "pending"
       })}
@@ -7129,8 +7217,8 @@ let f = class extends M {
                 .controls=${this.showControls}
                 tabindex=${this.showControls ? "0" : "-1"}
                 @canplay=${this.handleRecordingCanPlay}
-                @loadedmetadata=${(z) => this.handleRecordingDimensions(z, r)}
-                @resize=${(z) => this.handleRecordingDimensions(z, r)}
+                @loadedmetadata=${(H) => this.handleRecordingDimensions(H, r)}
+                @resize=${(H) => this.handleRecordingDimensions(H, r)}
                 @error=${this.handleRecordingVideoError}
                 @play=${this.handleRecordingPlay}
                 @ratechange=${this.handleRecordingRateChange}
@@ -7140,7 +7228,7 @@ let f = class extends M {
               ></video>
             `
     ) : l}
-        ${this.renderStateLayer(o, k)}
+        ${this.renderStateLayer(o, y)}
         ${!this.inline && (e !== l || t !== l) ? p`<div class="video-status"
               ?data-native=${this.nativeViewer && this.mediaStatus === "ready"}>
               ${e}${t}
@@ -7152,29 +7240,7 @@ let f = class extends M {
   renderStateLayer(e, t) {
     if (this.ringing && (this.mode !== "live" || this.inline && !this.inlineStarted)) {
       const n = this.shouldShowDoorControl() || this.shouldShowTalkControl();
-      return p`
-        <div
-          class=${O({
-        "state-layer": !0,
-        "doorbell-alert-layer": !0,
-        "with-visitor-controls": n
-      })}
-          role="status"
-          aria-live="polite"
-        >
-          <div class="state-card">
-            <div class="state-actions">
-              <button
-                class="action-button primary"
-                type="button"
-                @click=${() => this.selectMode("live")}
-              >
-                ${a(this.hass, "ring.open_live")}
-              </button>
-            </div>
-          </div>
-        </div>
-      `;
+      return Ji(this.hass, n, () => this.selectMode("live"));
     }
     if (this.waitingForCamera) return l;
     if (e)
@@ -7207,7 +7273,7 @@ let f = class extends M {
         <div class="state-layer play-layer resume-state">
           <button class="action-button primary play-recording resume-live" type="button"
             @click=${this.resumeLive}>
-            ${this.icon(Ci)}
+            ${this.icon(Pi)}
             <span>${a(this.hass, "viewer.resume_live")}</span>
           </button>
         </div>
@@ -7274,7 +7340,7 @@ let f = class extends M {
         this.inline && !this.inlineStarted && (this.inlineStarted = !0, this.recordingStarted = !0, this.resetMediaAttempt(), this.startMedia());
         return;
       }
-      this.resetVisitorActions(), this.resetSnapshotAction(), this.clearAutomaticLiveRecovery(), this.lifecycle.dispose(), this.releaseInlineLive(), this.automaticLiveRetry = !0, this.resetAutoAspectRatio(this.autoAspectRatio ?? (this.inline ? void 0 : 16 / 9)), this.mode = e, mo(this.config, e), this.liveMuted = this.inline ? this.config.dashboard_live_muted : this.config.live_muted, this.inlineStarted = !0, this.recordingStarted = this.inline ? !0 : e === "live" || this.config.autoplay_recording, this.resetMediaAttempt(), this.statusAnnouncement = a(
+      this.resetVisitorActions(), this.resetSnapshotAction(), this.clearAutomaticLiveRecovery(), this.lifecycle.dispose(), this.releaseInlineLive(), this.automaticLiveRetry = !0, this.resetAutoAspectRatio(this.autoAspectRatio ?? (this.inline ? void 0 : 16 / 9)), this.mode = e, ko(this.config, e), this.liveMuted = this.inline ? this.config.dashboard_live_muted : this.config.live_muted, this.inlineStarted = !0, this.recordingStarted = this.inline ? !0 : e === "live" || this.config.autoplay_recording, this.resetMediaAttempt(), this.statusAnnouncement = a(
         this.hass,
         e === "live" ? "viewer.mode_selected_live" : "viewer.mode_selected_recording"
       ), this.syncUrl(), this.startMedia();
@@ -7293,7 +7359,7 @@ let f = class extends M {
       this.mediaStatus = "idle";
       return;
     }
-    if (y(this.activeEntity())) {
+    if (k(this.activeEntity())) {
       if (!this.inline && this.mode === "live" && this.backendStarting()) {
         this.waitForCamera(), this.tryAutomaticLiveResume();
         return;
@@ -7301,9 +7367,9 @@ let f = class extends M {
       this.mediaStatus = "error", this.statusAnnouncement = a(this.hass, "viewer.entity_unavailable");
       return;
     }
-    const e = this.mode === "last_recording" && this.hass && ce(this.hass, this.activeEntityId());
+    const e = this.mode === "last_recording" && this.hass && le(this.hass, this.activeEntityId());
     if (!(e && this.prepareNewestRingMqttRecording())) {
-      if (this.mode === "last_recording" && e && (!ne(this.activeEntity()) || this.recordingVideoFailed)) {
+      if (this.mode === "last_recording" && e && (!re(this.activeEntity()) || this.recordingVideoFailed)) {
         if (this.recordingRefreshAttempted) {
           this.failRecordingPreparation("viewer.recording_playback_failed");
           return;
@@ -7311,7 +7377,7 @@ let f = class extends M {
         this.recordingRefreshAttempted = !0, this.refreshRingMqttRecording();
         return;
       }
-      if (this.mode === "last_recording" && this.activeEntityId().startsWith("select.") && !ne(this.activeEntity())) {
+      if (this.mode === "last_recording" && this.activeEntityId().startsWith("select.") && !re(this.activeEntity())) {
         this.failRecordingPreparation("viewer.recording_source_unsupported");
         return;
       }
@@ -7321,12 +7387,12 @@ let f = class extends M {
       }
       this.recordingPreparationActive = !1, this.recordingFailureDetail = void 0, this.mediaStatus = "pending", this.session = this.lifecycle.next(), this.talkbackReason = void 0, this.talkbackReady = !1, this.talkbackTalking = !1, this.talkbackRequesting = !1, this.showControls && this.mode === "live" && this.config?.two_way_audio && this.hass ? (this.activeTalkback = "detecting", this.selectTalkback(this.session, this.config, this.hass)) : this.activeTalkback = "none", this.lifecycle.scheduleTimeout(
         () => this.failMedia(),
-        Oo * 1e3
+        Fo * 1e3
       );
     }
   }
   async selectTalkback(e, t, i) {
-    const n = await Po(i, t.live_entity, t.talkback_provider);
+    const n = await Io(i, t.live_entity, t.talkback_provider);
     if (!(!this.open || this.lifecycle.current() !== e || this.config !== t || this.mode !== "live" || this.suspended) && (this.activeTalkback = n, n === "none" && t.talkback_provider !== "auto")) {
       const r = t.talkback_provider === "home_assistant" ? "talkback.native_unavailable" : "warning.talkback_unsupported";
       this.setViewerFeedback("session", a(this.hass, r), "status");
@@ -7336,9 +7402,9 @@ let f = class extends M {
     this.cancelRecordingPreparation(!0), this.newestRecordingMarker = void 0, this.cancelTalkPress(), this.retryCount = 0, this.liveDisconnected = !1, this.recordingMuted = this.mode === "last_recording" && !!this.config && (this.inline ? this.config.dashboard_recording_muted : this.config.recording_muted), this.liveHasAudio = void 0, this.recordingVideoFailed = !1, this.recordingPlaybackRetriedSource = void 0, this.talkbackReady = !1, this.talkbackRequesting = !1, this.talkbackTalking = !1;
   }
   prepareNewestRingMqttRecording() {
-    if (!this.open || this.suspended || !this.hass || !this.config || this.mode !== "last_recording" || !this.recordingStarted || this.inline && !this.inlineStarted || this.config.recording_selection !== "newest" || !ce(this.hass, this.activeEntityId()) || this.recordingPreparationActive)
+    if (!this.open || this.suspended || !this.hass || !this.config || this.mode !== "last_recording" || !this.recordingStarted || this.inline && !this.inlineStarted || this.config.recording_selection !== "newest" || !le(this.hass, this.activeEntityId()) || this.recordingPreparationActive)
       return !1;
-    const e = this.activeEntity(), t = _r(
+    const e = this.activeEntity(), t = Ar(
       this.hass,
       this.config.last_activity_entity,
       e
@@ -7349,7 +7415,7 @@ let f = class extends M {
     }), !0);
   }
   handleRecordingDimensions(e, t) {
-    !(e.currentTarget instanceof HTMLVideoElement) || t !== this.lifecycle.current() || this.mode !== "last_recording" || e.currentTarget !== this.renderRoot.querySelector(".video-fallback") || this.applyAutoAspectRatio(ee(e.currentTarget), "media");
+    !(e.currentTarget instanceof HTMLVideoElement) || t !== this.lifecycle.current() || this.mode !== "last_recording" || e.currentTarget !== this.renderRoot.querySelector(".video-fallback") || this.applyAutoAspectRatio(ie(e.currentTarget), "media");
   }
   handlePlayerAspectRatio(e, t) {
     if (e.stopPropagation(), t !== this.lifecycle.current()) return;
@@ -7362,7 +7428,7 @@ let f = class extends M {
     this.applyAutoAspectRatio(e.detail.aspectRatio, r);
   }
   applyAutoAspectRatio(e, t) {
-    this.config?.aspect_ratio !== "auto" || e === void 0 || !this.inline && this.autoAspectRatioSource === "held" || t === "poster" && this.autoAspectRatioSource !== void 0 && this.autoAspectRatioSource !== "poster" || (this.autoAspectRatioSource = t, !Ce(this.autoAspectRatio, e) && (this.autoAspectRatio = e, this.inline && this.dispatchEvent(Wt(e))));
+    this.config?.aspect_ratio !== "auto" || e === void 0 || !this.inline && this.autoAspectRatioSource === "held" || t === "poster" && this.autoAspectRatioSource !== void 0 && this.autoAspectRatioSource !== "poster" || (this.autoAspectRatioSource = t, !Me(this.autoAspectRatio, e) && (this.autoAspectRatio = e, this.inline && this.dispatchEvent(Wt(e))));
   }
   resetAutoAspectRatio(e) {
     this.autoAspectRatio = e, this.autoAspectRatioSource = e === void 0 ? void 0 : "held";
@@ -7378,7 +7444,7 @@ let f = class extends M {
       return;
     }
     this.finishPendingRecordingUpdate("cancelled");
-    const s = ++this.recordingRefreshToken, d = fe(r), c = t.allowUnchangedReady ?? (this.recordingVideoFailed && ne(r));
+    const s = ++this.recordingRefreshToken, d = be(r), c = t.allowUnchangedReady ?? (this.recordingVideoFailed && re(r));
     this.recordingPreparationActive = !0, this.recordingVideoFailed = !1, this.recordingFailureDetail = void 0, this.lifecycle.dispose(), this.session = this.lifecycle.current(), this.mediaStatus = "pending", this.statusAnnouncement = a(
       this.hass,
       t.statusKey ?? (e && e !== r?.state.trim() ? "viewer.preparing_compatible_recording" : "viewer.refreshing_recording")
@@ -7397,8 +7463,8 @@ let f = class extends M {
       const v = this.pendingRecordingUpdate;
       !v || v.entityId !== n || (v.settleTimer = window.setTimeout(() => {
         const m = this.hass?.states[n];
-        s === this.recordingRefreshToken && ne(m) && fe(m) === d && this.finishPendingRecordingUpdate("unchanged");
-      }, Ko));
+        s === this.recordingRefreshToken && re(m) && be(m) === d && this.finishPendingRecordingUpdate("unchanged");
+      }, Yo));
     }).catch(() => {
       s === this.recordingRefreshToken && this.open && this.finishPendingRecordingUpdate("failed");
     });
@@ -7419,15 +7485,15 @@ let f = class extends M {
     return this.finishPendingRecordingUpdate("cancelled"), new Promise((i) => {
       const n = window.setTimeout(() => {
         this.finishPendingRecordingUpdate("timeout");
-      }, Wo);
+      }, Qo);
       this.pendingRecordingUpdate = { entityId: e, baseline: t, timer: n, resolve: i };
     });
   }
   observePendingRecordingUpdate() {
     const e = this.pendingRecordingUpdate;
     if (!e || !this.hass) return;
-    const t = this.hass.states[e.entityId], i = fe(t);
-    i !== void 0 && i !== e.baseline && ne(t) && this.finishPendingRecordingUpdate("updated");
+    const t = this.hass.states[e.entityId], i = be(t);
+    i !== void 0 && i !== e.baseline && re(t) && this.finishPendingRecordingUpdate("updated");
   }
   finishPendingRecordingUpdate(e) {
     const t = this.pendingRecordingUpdate;
@@ -7479,11 +7545,11 @@ let f = class extends M {
   // Keep the existing single muted attempt, without starting an idle card.
   waitForCamera() {
     this.waitingForCamera || (this.cancelDoorHold(), this.pip.reset(), this.open && (this.waitForLiveResume(), this.automaticLiveRecovery = "waiting", this.waitingForCamera = !0, this.statusAnnouncement = a(this.hass, "viewer.badge_reconnecting"), this.cameraWaitTimer = window.setTimeout(() => {
-      this.waitingForCamera && (this.clearAutomaticLiveRecovery(), y(this.activeEntity()) ? (this.mediaStatus = "error", this.statusAnnouncement = a(this.hass, "viewer.entity_unavailable")) : this.waitForLiveResume());
+      this.waitingForCamera && (this.clearAutomaticLiveRecovery(), k(this.activeEntity()) ? (this.mediaStatus = "error", this.statusAnnouncement = a(this.hass, "viewer.entity_unavailable")) : this.waitForLiveResume());
     }, 3e4)));
   }
   prepareAutomaticLiveResume() {
-    this.waitForLiveResume(), this.automaticLiveRecovery = "waiting", y(this.activeEntity()) && this.waitForCamera(), this.tryAutomaticLiveResume();
+    this.waitForLiveResume(), this.automaticLiveRecovery = "waiting", k(this.activeEntity()) && this.waitForCamera(), this.tryAutomaticLiveResume();
   }
   clearAutomaticLiveRecovery() {
     window.clearTimeout(this.cameraWaitTimer), this.cameraWaitTimer = void 0, this.waitingForCamera = !1, this.automaticLiveRecovery = void 0, this.recoveryConnection?.removeEventListener?.("ready", this.handleRecoveryConnectionReady), this.recoveryConnection = void 0;
@@ -7494,7 +7560,7 @@ let f = class extends M {
       return;
     }
     if (this.automaticLiveRetry && this.mode === "live" && this.retryCount < 1) {
-      this.retryCount += 1, this.scheduleLiveReconnect(qo);
+      this.retryCount += 1, this.scheduleLiveReconnect(No);
       return;
     }
     this.lifecycle.dispose(), this.releaseInlineLive(), this.session = this.lifecycle.current(), this.mediaStatus = "error", this.statusAnnouncement = this.mode === "live" ? a(this.hass, "viewer.live_failed") : a(this.hass, "viewer.recording_unavailable");
@@ -7506,13 +7572,13 @@ let f = class extends M {
     return this.mode === "live" ? this.config.live_entity : this.config.recording_entity;
   }
   activePosterEntityId() {
-    return this.inline && !this.inlineStarted && this.dashboardPoster ? this.dashboardPoster : this.mode === "last_recording" ? Wi(this.hass, this.config) : this.activeEntityId();
+    return this.inline && !this.inlineStarted && this.dashboardPoster ? this.dashboardPoster : this.mode === "last_recording" ? Ki(this.hass, this.config) : this.activeEntityId();
   }
   activeEntity() {
     return this.hass?.states[this.activeEntityId()];
   }
   dialogTitle() {
-    return this.config?.name?.trim() ? this.config.name.trim() : D(
+    return this.config?.name?.trim() ? this.config.name.trim() : U(
       this.hass?.states[this.config.recording_entity],
       a(this.hass, "common.camera")
     );
@@ -7558,7 +7624,7 @@ let f = class extends M {
     const t = this.config?.doorbell_entity;
     if (!t || !this.hass) return;
     const i = this.hass.states[t], n = e?.states[t] ?? this.lastDoorbellEntity;
-    this.lastDoorbellEntity = i, tn(t, n, i) && this.setRingingUntil(Date.now() + Ne);
+    this.lastDoorbellEntity = i, sn(t, n, i) && this.setRingingUntil(Date.now() + _e);
   }
   setRingingUntil(e) {
     this.ringAlertTimer !== void 0 && (window.clearTimeout(this.ringAlertTimer), this.ringAlertTimer = void 0);
@@ -7573,27 +7639,27 @@ let f = class extends M {
   }
   syncUrl() {
     if (this.inline || this.minimized || !this.open || !this.config || !this.returnUrl) return;
-    const e = oo(this.returnUrl, {
+    const e = uo(this.returnUrl, {
       liveEntity: this.config.live_entity,
       recordingEntity: this.config.recording_entity,
       mode: this.mode,
       ringingUntil: this.ringingUntil
     });
-    Fe(e, e);
+    Ne(e, e);
   }
   finishClose(e = !0, t = !0) {
     if (!this.open) return;
     const i = this.inline;
     this.clearLiveConfirmation(), this.minimized && (t = !1), this.open = !1, this.setMinimized(!1), this.pip.reset(), this.clearAutomaticLiveRecovery();
     const n = this.opener, r = this.returnUrl, o = this.config;
-    this.renderRoot.querySelector("ring-view-ring-webrtc-player")?.stopTalking(), this.lifecycle.dispose(), this.releaseInlineLive(), this.session = this.lifecycle.current(), this.mediaStatus = "idle", ao(this), this.suspended = !1, this.resetMediaAttempt(), this.automaticLiveRetry = !0, this.recordingStarted = !0, this.statusAnnouncement = "", this.resetVisitorActions(), this.resetSnapshotAction(), this.setRingingUntil(), this.lastDoorbellEntity = void 0, this.detachGlobalListeners(), t && document.fullscreenElement && document.exitFullscreen().catch(() => {
-    }), t && r && o && ke(ye(), o) && Fe(r, null), i || this.dispatchEvent(
+    this.renderRoot.querySelector("ring-view-ring-webrtc-player")?.stopTalking(), this.lifecycle.dispose(), this.releaseInlineLive(), this.session = this.lifecycle.current(), this.mediaStatus = "idle", vo(this), this.suspended = !1, this.resetMediaAttempt(), this.automaticLiveRetry = !0, this.recordingStarted = !0, this.statusAnnouncement = "", this.resetVisitorActions(), this.resetSnapshotAction(), this.setRingingUntil(), this.lastDoorbellEntity = void 0, this.detachGlobalListeners(), t && document.fullscreenElement && document.exitFullscreen().catch(() => {
+    }), t && r && o && Se(xe(), o) && Ne(r, null), i || this.dispatchEvent(
       new CustomEvent("viewer-closed", { bubbles: !0, composed: !0 })
     ), t && this.notifyDialogClosed(), this.config = void 0, this.returnUrl = void 0, this.inlineStarted = !0, e && n?.isConnected && n.focus(), this.opener = void 0;
   }
   notifyDialogClosed() {
     this.dispatchEvent(new CustomEvent("dialog-closed", {
-      detail: { dialog: xe },
+      detail: { dialog: Ae },
       bubbles: !0,
       composed: !0
     }));
@@ -7604,162 +7670,162 @@ let f = class extends M {
   claimInlineLive(e = !1) {
     const t = this.config?.live_entity;
     if (!this.inline || !t) return !0;
-    const i = De.get(t);
+    const i = He.get(t);
     if (i && i !== this) {
       if (!e) return !1;
       i.pauseForInlineTakeover();
     }
-    return De.set(t, this), !0;
+    return He.set(t, this), !0;
   }
   releaseInlineLive() {
     const e = this.config?.live_entity;
-    e && De.get(e) === this && De.delete(e);
+    e && He.get(e) === this && He.delete(e);
   }
   pauseForInlineTakeover() {
     !this.inline || !this.open || this.mode !== "live" || (this.resetVisitorActions(), this.clearAutomaticLiveRecovery(), this.lifecycle.dispose(), this.releaseInlineLive(), this.session = this.lifecycle.current(), this.automaticLiveRetry = !1, this.mediaStatus = "awaiting-resume", this.statusAnnouncement = a(this.hass, "viewer.resume_live"));
   }
 };
-f.styles = ji;
-b([
-  _({ attribute: !1 })
+f.styles = Wi;
+_([
+  b({ attribute: !1 })
 ], f.prototype, "hass", 2);
-b([
-  _({ attribute: !1 })
+_([
+  b({ attribute: !1 })
 ], f.prototype, "config", 2);
-b([
-  _({ type: Boolean, reflect: !0 })
+_([
+  b({ type: Boolean, reflect: !0 })
 ], f.prototype, "open", 2);
-b([
-  _({ type: Boolean, reflect: !0 })
+_([
+  b({ type: Boolean, reflect: !0 })
 ], f.prototype, "inline", 2);
-b([
-  _({ attribute: !1 })
+_([
+  b({ attribute: !1 })
 ], f.prototype, "dashboardPoster", 2);
-b([
-  _({ type: Boolean, reflect: !0 })
+_([
+  b({ type: Boolean, reflect: !0 })
 ], f.prototype, "minimized", 2);
-b([
+_([
   g()
 ], f.prototype, "ringing", 2);
-b([
+_([
   g()
 ], f.prototype, "loadedPoster", 2);
-b([
+_([
   g()
 ], f.prototype, "mode", 2);
-b([
+_([
   g()
 ], f.prototype, "nativeViewer", 2);
-b([
+_([
   g()
 ], f.prototype, "nativeControlsHidden", 2);
-b([
+_([
   g()
 ], f.prototype, "visitorHovered", 2);
-b([
+_([
   g()
 ], f.prototype, "waitingForCamera", 2);
-b([
+_([
   g()
 ], f.prototype, "nativeRestarting", 2);
-b([
+_([
   g()
 ], f.prototype, "liveDisconnected", 2);
-b([
+_([
   g()
 ], f.prototype, "mediaStatus", 2);
-b([
+_([
   g()
 ], f.prototype, "session", 2);
-b([
+_([
   g()
 ], f.prototype, "suspended", 2);
-b([
+_([
   g()
 ], f.prototype, "recordingMuted", 2);
-b([
+_([
   g()
 ], f.prototype, "recordingStarted", 2);
-b([
+_([
   g()
 ], f.prototype, "liveMuted", 2);
-b([
+_([
   g()
 ], f.prototype, "liveHasAudio", 2);
-b([
+_([
   g()
 ], f.prototype, "recordingVideoFailed", 2);
-b([
+_([
   g()
 ], f.prototype, "recordingPreparationActive", 2);
-b([
+_([
   g()
 ], f.prototype, "recordingFailureDetail", 2);
-b([
+_([
   g()
 ], f.prototype, "retryCount", 2);
-b([
+_([
   g()
 ], f.prototype, "statusAnnouncement", 2);
-b([
+_([
   g()
 ], f.prototype, "activeTalkback", 2);
-b([
+_([
   g()
 ], f.prototype, "talkbackReason", 2);
-b([
+_([
   g()
 ], f.prototype, "talkbackReady", 2);
-b([
+_([
   g()
 ], f.prototype, "talkbackRequesting", 2);
-b([
+_([
   g()
 ], f.prototype, "talkbackTalking", 2);
-b([
+_([
   g()
 ], f.prototype, "doorActionStatus", 2);
-b([
+_([
   g()
 ], f.prototype, "snapshotActionStatus", 2);
-b([
+_([
   g()
 ], f.prototype, "snapshotFeedbackMessage", 2);
-b([
+_([
   g()
 ], f.prototype, "feedbackBySource", 2);
-b([
+_([
   g()
 ], f.prototype, "inlineStarted", 2);
-b([
+_([
   g()
 ], f.prototype, "autoAspectRatio", 2);
-b([
+_([
   g()
 ], f.prototype, "menuOpen", 2);
-b([
+_([
   g()
 ], f.prototype, "download", 2);
-f = b([
-  te(xe)
+f = _([
+  ne(Ae)
 ], f);
-const De = /* @__PURE__ */ new Map(), Zo = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+const He = /* @__PURE__ */ new Map(), Xo = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   get RingViewDialog() {
     return f;
   }
 }, Symbol.toStringTag, { value: "Module" }));
-function Ae(e, t) {
+function Te(e, t) {
   const i = { ring: [], mqtt: [], mqttCameras: [], snapshots: [], streams: [], ringStreams: [] }, n = /* @__PURE__ */ new Set(), r = [];
   for (const [o, s] of Object.entries(e.states)) {
     if (!o.startsWith("camera.") && !o.startsWith("select.")) continue;
     const d = e.entities?.[o], c = d?.device_id ? e.devices?.[d.device_id] : void 0;
-    d?.disabled_by || c?.disabled_by || (ce(e, o) && ("recordingUrl" in s.attributes || d?.unique_id?.endsWith("_event_select") || d?.original_name === "Event Select" || c?.manufacturer?.trim().toLowerCase() === "ring") && (i.mqtt.push(o), d?.device_id && n.add(d.device_id)), o.startsWith("camera.") && (d?.platform === "ring" ? J(s) ? i.ringStreams.push(o) : (s.state !== "unavailable" || d.translation_key === "last_recording") && i.ring.push(o) : J(s) ? y(s) || i.streams.push(o) : d?.platform === "mqtt" && r.push(o)));
+    d?.disabled_by || c?.disabled_by || (le(e, o) && ("recordingUrl" in s.attributes || d?.unique_id?.endsWith("_event_select") || d?.original_name === "Event Select" || c?.manufacturer?.trim().toLowerCase() === "ring") && (i.mqtt.push(o), d?.device_id && n.add(d.device_id)), o.startsWith("camera.") && (d?.platform === "ring" ? ee(s) ? i.ringStreams.push(o) : (s.state !== "unavailable" || d.translation_key === "last_recording") && i.ring.push(o) : ee(s) ? k(s) || i.streams.push(o) : d?.platform === "mqtt" && r.push(o)));
   }
   return i.snapshots = r.filter((o) => {
     const s = e.entities?.[o]?.device_id;
     return s && (n.has(s) || e.devices?.[s]?.manufacturer?.trim().toLowerCase() === "ring");
-  }), i.mqttCameras = i.mqtt.filter((o) => !y(e.states[o]) && (pe(e, o, i.streams) || o === t?.recording_entity && i.streams.includes(t.live_entity))), i;
+  }), i.mqttCameras = i.mqtt.filter((o) => !k(e.states[o]) && (ve(e, o, i.streams) || o === t?.recording_entity && i.streams.includes(t.live_entity))), i;
 }
 function Tt(e) {
   const t = [];
@@ -7776,17 +7842,17 @@ function We(e, t, i) {
   }, o = r(t);
   return o.length > 0 && r(i).some((s) => o.includes(s));
 }
-function pe(e, t, i) {
+function ve(e, t, i) {
   const n = i.filter((r) => We(e, t, r));
   return n.length === 1 ? n[0] : void 0;
 }
-function Qo(e, t) {
-  return $e(e, t, (i, n, r) => i.startsWith("camera.") && r.platform === "ring" && J(n));
+function es(e, t) {
+  return Ce(e, t, (i, n, r) => i.startsWith("camera.") && r.platform === "ring" && ee(n));
 }
 function rt(e, t, i, n) {
   const r = t.mqtt.includes(n);
   if (i === "ring" && r || i === "mqtt" && !r || !t[r ? "mqtt" : "ring"].includes(n)) return;
-  const o = i === "mixed" ? t.ringStreams : t.streams, s = r ? pe(e, n, o) : Qo(e, n), d = i !== "ring" ? pe(e, n, t.snapshots) : void 0, c = $e(e, n, (u, v, m) => r ? u.startsWith("binary_sensor.") && m.platform === "mqtt" && ("lastDingTime" in v.attributes || "lastDing" in v.attributes || m.unique_id?.endsWith("_ding") === !0) : u.startsWith("event.") && m.platform === "ring" && (v.attributes.device_class === "doorbell" || m.translation_key === "ding" || Array.isArray(v.attributes.event_types) && v.attributes.event_types.includes("ring"))), h = r ? $e(e, n, (u, v, m) => u.startsWith("binary_sensor.") && m.platform === "mqtt" && ("lastMotionTime" in v.attributes || "lastMotion" in v.attributes)) : void 0;
+  const o = i === "mixed" ? t.ringStreams : t.streams, s = r ? ve(e, n, o) : es(e, n), d = i !== "ring" ? ve(e, n, t.snapshots) : void 0, c = Ce(e, n, (u, v, m) => r ? u.startsWith("binary_sensor.") && m.platform === "mqtt" && ("lastDingTime" in v.attributes || "lastDing" in v.attributes || m.unique_id?.endsWith("_ding") === !0) : u.startsWith("event.") && m.platform === "ring" && (v.attributes.device_class === "doorbell" || m.translation_key === "ding" || Array.isArray(v.attributes.event_types) && v.attributes.event_types.includes("ring"))), h = r ? Ce(e, n, (u, v, m) => u.startsWith("binary_sensor.") && m.platform === "mqtt" && ("lastMotionTime" in v.attributes || "lastMotion" in v.attributes)) : void 0;
   return {
     recording_entity: n,
     live_entity: s ?? "",
@@ -7796,31 +7862,37 @@ function rt(e, t, i, n) {
     doorbell_entity: c
   };
 }
-var Yo = Object.defineProperty, Jo = Object.getOwnPropertyDescriptor, P = (e, t, i, n) => {
-  for (var r = n > 1 ? void 0 : n ? Jo(t, i) : t, o = e.length - 1, s; o >= 0; o--)
+var ts = Object.defineProperty, is = Object.getOwnPropertyDescriptor, E = (e, t, i, n) => {
+  for (var r = n > 1 ? void 0 : n ? is(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (r = (n ? s(t, i, r) : s(r)) || r);
-  return n && r && Yo(t, i, r), r;
+  return n && r && ts(t, i, r), r;
 };
-const Xo = 1e4, es = 640, ts = 16 / 9, Ti = 16, is = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
-  zn
-)}`;
-let R = class extends M {
+const ns = 1e4, rs = 640, os = 16 / 9, Ti = 16, ss = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
+  jn
+)}`, Ri = /* @__PURE__ */ new WeakMap();
+let A = class extends V {
   constructor() {
-    super(...arguments), this.preview = !1, this.intrinsicGridHeight = !1, this.previewFailed = !1, this.ringAlertVisible = !1, this.previewIntersecting = !1, this.previewVisible = !1, this.previewRequestId = 0, this.lastRingAlertAt = 0, this.previewMarkersInitialized = !1, this.inlinePausedForViewer = !1, this.refreshActivityLabel = () => {
+    super(...arguments), this.preview = !1, this.intrinsicGridHeight = !1, this.previewFailed = !1, this.editorExpanded = !1, this.ringAlertVisible = !1, this.previewIntersecting = !1, this.previewVisible = !1, this.previewRequestId = 0, this.lastRingAlertAt = 0, this.previewMarkersInitialized = !1, this.inlinePausedForViewer = !1, this.selectEditorMode = (e) => {
+      this.editorMode = e;
+    }, this.toggleEditorViewer = () => {
+      this.editorExpanded = !this.editorExpanded, this.editorExpanded || this.updateComplete.then(() => {
+        (this.renderRoot.querySelector("ring-view-preview-controls")?.shadowRoot?.querySelector(".expand") ?? this.renderRoot.querySelector(".preview-tools ha-button:last-child"))?.focus({ preventScroll: !0 });
+      });
+    }, this.simulateRing = () => this.showSimulatedRing(Date.now() + _e), this.refreshActivityLabel = () => {
       this.requestUpdate();
     }, this.refreshPicture = () => {
-      this.pictureViewer = this.config && Ie(this.config), this.pictureViewer && this.config && G(this.config) && (this.inlinePausedForViewer = !0, this.renderRoot?.querySelector("ring-view-dialog[inline]")?.stopInline());
+      this.pictureViewer = this.config && De(this.config), this.pictureViewer && this.config && Q(this.config) && (this.inlinePausedForViewer = !0, this.renderRoot?.querySelector("ring-view-dialog[inline]")?.stopInline());
     }, this.openViewer = () => {
       if (this.preview || this.isInCardPicker()) return;
-      const e = this.config && Ie(this.config);
+      const e = this.config && De(this.config);
       if (e && e.returnPicture() !== "live") return;
       this.updateRingAlert();
       const t = this.renderRoot.querySelector(".preview") ?? void 0;
       Be(t ?? this, {
         config: this.config,
-        mode: e || this.ringAlertVisible ? "live" : Ve(this.config),
+        mode: e || this.ringAlertVisible ? "live" : fe(this.config),
         opener: t,
-        ringingUntil: this.ringAlertVisible ? this.lastRingAlertAt + Ne : void 0
+        ringingUntil: this.ringAlertVisible ? this.lastRingAlertAt + _e : void 0
       });
     }, this.openExpandedViewer = (e) => {
       if (!this.config) return;
@@ -7839,26 +7911,26 @@ let R = class extends M {
     }, this.handlePreviewError = () => {
       this.previewFailed = !0;
     }, this.handlePreviewLoad = (e) => {
-      !(e.currentTarget instanceof HTMLImageElement) || e.currentTarget.dataset.entityId !== this.previewEntityId() || this.applyAutoAspectRatio(ee(e.currentTarget));
+      !(e.currentTarget instanceof HTMLImageElement) || e.currentTarget.dataset.entityId !== this.previewEntityId() || this.applyAutoAspectRatio(ie(e.currentTarget));
     }, this.handleInlineAspectRatio = (e) => {
       const { aspectRatio: t } = e.detail;
-      this.config?.aspect_ratio !== "auto" || e.currentTarget !== this.renderRoot.querySelector("ring-view-dialog[inline]") || t === void 0 || Ce(this.inlineAspectRatio, t) || (this.inlineAspectRatio = t);
+      this.config?.aspect_ratio !== "auto" || e.currentTarget !== this.renderRoot.querySelector("ring-view-dialog[inline]") || t === void 0 || Me(this.inlineAspectRatio, t) || (this.inlineAspectRatio = t);
     }, this.handleDocumentVisibility = () => {
       this.updatePreviewVisibility();
     };
   }
   static async getConfigElement() {
-    return await Promise.resolve().then(() => ds), document.createElement("ring-view-editor");
+    return await Promise.resolve().then(() => us), document.createElement("ring-view-editor");
   }
   static getStubConfig(e) {
     const t = { type: zt, grid_options: { rows: "auto" } };
     if (e) {
-      const i = Ae(e);
+      const i = Te(e);
       for (const s of [...i.ring, ...i.mqttCameras]) {
         const d = i.ring.includes(s) ? "ring" : "mqtt", c = rt(e, i, d, s);
         if (c?.live_entity) return { ...t, ...c };
       }
-      const n = Object.keys(e.states).filter((s) => s.startsWith("camera.") && !e.entities?.[s]?.disabled_by), r = n.filter((s) => J(e.states[s])), o = n.filter((s) => !J(e.states[s]) && !i.snapshots.includes(s));
+      const n = Object.keys(e.states).filter((s) => s.startsWith("camera.") && !e.entities?.[s]?.disabled_by), r = n.filter((s) => ee(e.states[s])), o = n.filter((s) => !ee(e.states[s]) && !i.snapshots.includes(s));
       if (!i.mqtt.length && r.length === 1 && o.length === 1) {
         const s = e.entities?.[r[0]], d = e.entities?.[o[0]];
         if (s?.platform === d?.platform && !s?.device_id && !d?.device_id)
@@ -7887,12 +7959,12 @@ let R = class extends M {
     ), i.min_rows = Math.max(3, e?.min_rows ?? 3), e?.max_rows !== void 0 && (i.max_rows = Math.max(3, e.max_rows)), i);
   }
   connectedCallback() {
-    super.connectedCallback(), document.addEventListener("viewer-closed", this.handleViewerClosed), document.addEventListener("ring-view-picture-changed", this.refreshPicture), this.refreshPicture(), this.inlinePausedForViewer && this.config && !this.pictureViewer && !ke(ye(), this.config) && (this.inlinePausedForViewer = !1), this.updateRingAlert(), this.updateComplete.then(() => {
+    super.connectedCallback(), document.addEventListener("viewer-closed", this.handleViewerClosed), document.addEventListener("ring-view-picture-changed", this.refreshPicture), this.refreshPicture(), this.inlinePausedForViewer && this.config && !this.pictureViewer && !Se(xe(), this.config) && (this.inlinePausedForViewer = !1), this.updateRingAlert(), this.updateComplete.then(() => {
       !this.isConnected || this.isInCardPicker() || (this.setupPreviewLifecycle(), this.initializeInlineViewer());
     });
   }
   disconnectedCallback() {
-    document.removeEventListener("viewer-closed", this.handleViewerClosed), document.removeEventListener("ring-view-picture-changed", this.refreshPicture), this.teardownPreviewLifecycle(), this.clearRingAlertTimer(), this.restoreViewerTimer !== void 0 && (window.clearTimeout(this.restoreViewerTimer), this.restoreViewerTimer = void 0), super.disconnectedCallback();
+    document.removeEventListener("viewer-closed", this.handleViewerClosed), document.removeEventListener("ring-view-picture-changed", this.refreshPicture), this.teardownPreviewLifecycle(), this.resetEditorPreview(), this.clearRingAlertTimer(), this.restoreViewerTimer !== void 0 && (window.clearTimeout(this.restoreViewerTimer), this.restoreViewerTimer = void 0), super.disconnectedCallback();
   }
   shouldUpdate(e) {
     for (const i of e.keys())
@@ -7901,39 +7973,46 @@ let R = class extends M {
     const t = e.get("hass");
     if (!t) return !0;
     if (this.config.preview_source === "newest" && this.config.last_activity_entity) {
-      const i = Ee(this.hass, this.config.recording_entity);
-      if (Ee(t, this.config.recording_entity) !== i || i && t.states[i] !== this.hass.states[i])
+      const i = Pe(this.hass, this.config.recording_entity);
+      if (Pe(t, this.config.recording_entity) !== i || i && t.states[i] !== this.hass.states[i])
         return !0;
     }
-    return t.language !== this.hass.language || t.locale?.language !== this.hass.locale?.language || t.states[this.config.recording_entity] !== this.hass.states[this.config.recording_entity] || t.states[this.config.live_entity] !== this.hass.states[this.config.live_entity] || this.config.snapshot_entity !== void 0 && t.states[this.config.snapshot_entity] !== this.hass.states[this.config.snapshot_entity] || t.entities !== this.hass.entities || Q(t, Ue(t, this.config) ?? "") !== Q(this.hass, Ue(this.hass, this.config) ?? "") || this.config.doorbell_entity !== void 0 && t.states[this.config.doorbell_entity] !== this.hass.states[this.config.doorbell_entity] || this.config.door_entity !== void 0 && t.states[this.config.door_entity] !== this.hass.states[this.config.door_entity] || this.config.door_contact_entity !== void 0 && t.states[this.config.door_contact_entity] !== this.hass.states[this.config.door_contact_entity];
+    return t.language !== this.hass.language || t.locale?.language !== this.hass.locale?.language || t.states[this.config.recording_entity] !== this.hass.states[this.config.recording_entity] || t.states[this.config.live_entity] !== this.hass.states[this.config.live_entity] || this.config.snapshot_entity !== void 0 && t.states[this.config.snapshot_entity] !== this.hass.states[this.config.snapshot_entity] || t.entities !== this.hass.entities || J(t, ze(t, this.config) ?? "") !== J(this.hass, ze(this.hass, this.config) ?? "") || this.config.doorbell_entity !== void 0 && t.states[this.config.doorbell_entity] !== this.hass.states[this.config.doorbell_entity] || this.config.door_entity !== void 0 && t.states[this.config.door_entity] !== this.hass.states[this.config.door_entity] || this.config.door_contact_entity !== void 0 && t.states[this.config.door_contact_entity] !== this.hass.states[this.config.door_contact_entity];
   }
   willUpdate(e) {
-    if (!this.hass || !this.config || (this.observePreviewMedia(), e.has("hass") && this.detectDoorbellEvent(e.get("hass")), this.isInCardPicker())) return;
-    const t = this.previewEntityId(), i = yt(this.hass, this.hass.states[t], t), n = t !== this.activePreviewEntityId, r = i !== this.lastFallbackPoster, o = !n && uo(this.lastFallbackPoster, i);
-    (n || r) && (this.activePreviewEntityId = t, this.lastFallbackPoster = i, this.lastPoster = i, this.lastPreviewSize = void 0, this.previewRequestId += 1, this.previewFailed = !1, o || (this.autoAspectRatio = void 0));
+    if (!this.hass || !this.config || (this.observePreviewMedia(), e.has("preview") && !this.preview && this.resetEditorPreview(), !this.preview && e.has("hass") && this.detectDoorbellEvent(e.get("hass")), this.isInCardPicker())) return;
+    const t = this.editorDialog(), i = t ? Ri.get(t) : void 0, n = i && i.config.recording_entity === this.config.recording_entity && i.config.live_entity === this.config.live_entity;
+    t && i && i.config !== this.config && (n ? this.restoreEditorPreview(i, this.config) : this.resetEditorPreview());
+    const r = this.previewEntityId(), o = yt(this.hass, this.hass.states[r], r), s = r !== this.activePreviewEntityId, d = o !== this.lastFallbackPoster, c = !s && bo(this.lastFallbackPoster, o);
+    (s || d) && (this.activePreviewEntityId = r, this.lastFallbackPoster = o, this.lastPoster = o, this.lastPreviewSize = void 0, this.previewRequestId += 1, this.previewFailed = !1, c || (this.autoAspectRatio = n ? i.ratio : void 0)), t && Ri.set(t, {
+      config: this.config,
+      mode: this.editorMode,
+      ringUntil: this.simulatedRingUntil,
+      ratio: this.autoAspectRatio
+    });
   }
   updated(e) {
     const t = e.has("config");
-    (t || e.has("preview")) && !this.isInCardPicker() && (this.teardownPreviewLifecycle(), this.setupPreviewLifecycle()), !this.isInCardPicker() && this.config && !G(this.config) && (e.has("hass") || t) && this.previewVisible && this.refreshPreview(!0), !this.isInCardPicker() && this.hass && this.config && this.scheduleViewerRestore(), t && this.config?.aspect_ratio === "auto" && this.readPreviewAspectRatio(), !this.isInCardPicker() && !this.preview && this.config && G(this.config) && this.initializeInlineViewer();
+    (t || e.has("preview")) && !this.isInCardPicker() && (this.teardownPreviewLifecycle(), this.setupPreviewLifecycle()), !this.isInCardPicker() && this.config && !Q(this.config) && (e.has("hass") || t) && this.previewVisible && this.refreshPreview(!0), !this.isInCardPicker() && this.hass && this.config && this.scheduleViewerRestore(), t && this.config?.aspect_ratio === "auto" && this.readPreviewAspectRatio(), !this.isInCardPicker() && !this.preview && this.config && Q(this.config) && this.initializeInlineViewer();
   }
   render() {
     if (!this.hass || !this.config) return l;
-    const e = this.previewEntityId(), t = this.hass.states[e], i = this.config.name || D(
+    const e = this.previewEntityId(), t = this.hass.states[e], i = this.config.name || U(
       this.hass.states[this.config.recording_entity],
       a(this.hass, "common.camera")
-    ), n = this.preview && this.config.dashboard_start !== "on_demand" ? this.config.dashboard_start : this.ringAlertVisible ? "live" : Ve(this.config), r = this.isInCardPicker(), o = r || this.preview, s = G(this.config), d = r ? !1 : y(t), c = s && !r ? this.inlineAspectRatio ?? (o ? this.autoAspectRatio : void 0) : this.autoAspectRatio, h = {
-      "--ring-view-aspect-ratio": Zi(
+    ), n = !!this.editorDialog() && !this.isInCardPicker(), r = this.preview ? this.editorMode ?? (this.config.dashboard_start === "on_demand" ? fe(this.config) : this.config.dashboard_start) : this.ringAlertVisible ? "live" : fe(this.config), o = this.isInCardPicker(), s = o || this.preview, d = Q(this.config), c = o ? !1 : k(t), h = d && !o ? this.inlineAspectRatio ?? (s ? this.autoAspectRatio : void 0) : this.autoAspectRatio, u = {
+      "--ring-view-aspect-ratio": Xi(
         this.config.aspect_ratio,
-        c
+        h
       ),
       "--ring-view-fit-mode": this.config.fit_mode
-    }, u = !o && this.pictureViewer, v = a(this.hass, "viewer.pip_return"), m = p`<svg viewBox="0 0 24 24" aria-hidden="true">
+    }, v = !s && this.pictureViewer, m = a(this.hass, "viewer.pip_return"), w = p`<svg viewBox="0 0 24 24" aria-hidden="true">
       <path d=${vt}></path>
     </svg>`;
-    if (s && !o)
+    if (d && !s)
       return p`
         <ha-card class="interactive">
-          <div class="inline-shell" style=${Qe(h)}>
+          <div class="inline-shell" style=${Qe(u)}>
             <ring-view-dialog
               inline
               .hass=${this.hass}
@@ -7941,38 +8020,38 @@ let R = class extends M {
               @ring-view-expand=${this.openExpandedViewer}
               @ring-view-media-aspect-ratio=${this.handleInlineAspectRatio}
             ></ring-view-dialog>
-            ${u ? p`
+            ${v ? p`
               <button type="button" class="picture-return" @click=${() => {
-        u.returnPicture() === "live" && this.initializeInlineViewer("live");
+        v.returnPicture() === "live" && this.initializeInlineViewer("live");
       }}>
-                ${m} <span>${v}</span>
+                ${w} <span>${m}</span>
               </button>` : l}
           </div>
         </ha-card>
       `;
-    const w = !o, k = this.preview && s && n === "live" ? void 0 : Ue(this.hass, this.config), L = k ? Q(this.hass, k) : void 0, I = L === void 0 ? void 0 : zi(this.hass, L, Date.now(), !!(k && qt(this.hass, k))), ie = w ? a(this.hass, "card.open_viewer", {
+    const y = !s, R = this.preview && (n || d) && r === "live" ? void 0 : ze(this.hass, this.config), G = R ? J(this.hass, R) : void 0, q = G === void 0 ? void 0 : Fi(this.hass, G, Date.now(), !!(R && Ut(this.hass, R))), D = y ? a(this.hass, "card.open_viewer", {
       name: i,
-      mode: Fi(n, this.hass)
-    }) : a(this.hass, "card.preview_alt", { name: i }), H = I ? `${ie}. ${I.accessible}.` : ie;
+      mode: Ni(r, this.hass)
+    }) : a(this.hass, "card.preview_alt", { name: i }), H = q ? `${D}. ${q.accessible}.` : D;
     return p`
-      <ha-card class=${o ? "safe-preview" : l}>
+      <ha-card class=${s ? "safe-preview" : l}>
         <div
           class="preview"
-          style=${Qe(h)}
-          role=${w ? "button" : "img"}
-          tabindex=${w ? "0" : l}
-          aria-label=${u ? v : H}
-          title=${u ? v : w ? a(
+          style=${Qe(u)}
+          role=${n ? "group" : y ? "button" : "img"}
+          tabindex=${y ? "0" : l}
+          aria-label=${v ? m : H}
+          title=${v ? m : y ? a(
       this.hass,
-      n === "live" ? "card.open_live" : "card.open_recording"
+      r === "live" ? "card.open_live" : "card.open_recording"
     ) : l}
-          @click=${w ? this.openViewer : void 0}
-          @keydown=${w ? this.handleKeyDown : void 0}
+          @click=${y ? this.openViewer : void 0}
+          @keydown=${y ? this.handleKeyDown : void 0}
         >
-          ${!d && !this.previewFailed ? p`
+          ${!c && !this.previewFailed ? p`
                 <img
                   data-entity-id=${e}
-                  src=${r ? is : this.lastPoster ?? ""}
+                  src=${o ? ss : this.lastPoster ?? ""}
                   alt=${a(this.hass, "card.preview_alt", { name: i })}
                   @load=${this.handlePreviewLoad}
                   @error=${this.handlePreviewError}
@@ -7980,47 +8059,75 @@ let R = class extends M {
               ` : p`<div class="placeholder">
                 ${a(this.hass, "card.preview_unavailable")}
               </div>`}
-          ${this.preview && !r && this.config.dashboard_controls ? p`<ring-view-preview-controls inline inert aria-hidden="true"
-                .hass=${this.hass} .config=${this.config} .mode=${n}
-                .cameraName=${this.config.show_name ? i : void 0}
-                .activityId=${I ? k : void 0}
-              ></ring-view-preview-controls>` : this.config.show_name || I ? p`
+          ${n || this.preview && !o && this.config.dashboard_controls ? p`<ring-view-preview-controls ?inline=${!this.editorExpanded}
+                ?inert=${!n} aria-hidden=${n ? l : "true"}
+                .hass=${this.hass} .config=${this.config} .mode=${r}
+                .cameraName=${i} .poster=${c || this.previewFailed ? void 0 : this.lastPoster}
+                .expanded=${this.editorExpanded} .ringingUntil=${this.simulatedRingUntil}
+                .select=${n ? this.selectEditorMode : void 0}
+                .toggleViewer=${n ? this.toggleEditorViewer : void 0}
+                .activityId=${q ? R : void 0}
+              ></ring-view-preview-controls>` : this.config.show_name || q ? p`
                 <div class="header-copy"><div class="camera-identity">
                   ${this.config.show_name ? p`<div class="name">${i}</div>` : l}
-                  ${I ? p`
+                  ${q ? p`
                         <ring-view-activity-time dashboard
                           aria-hidden="true"
                           .hass=${this.hass}
-                          .entityId=${k}
+                          .entityId=${R}
                           @ring-view-activity-tick=${this.refreshActivityLabel}
                         ></ring-view-activity-time>
                       ` : l}
                 </div></div>
               ` : l}
-          ${u ? p`<span class="picture-badge">${m}</span>` : l}
-          ${this.ringAlertVisible ? p`<div class="ring-alert" role="status">
+          ${v ? p`<span class="picture-badge">${w}</span>` : l}
+          ${!s && this.ringAlertVisible ? p`<div class="ring-alert" role="status">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d=${Ri}></path>
+                  <path d=${$i}></path>
                 </svg>
                 <span>${a(this.hass, "ring.alert")}</span>
               </div>` : l}
         </div>
       </ha-card>
+      ${n ? p`<div class="preview-tools">
+        <ha-button appearance="plain" @click=${this.simulateRing}>
+          <ha-icon slot="start" icon="mdi:bell-ring-outline"></ha-icon>
+          ${a(this.hass, "editor.simulate_ring")}
+        </ha-button>
+        ${this.config.dashboard_controls ? l : p`<ha-button appearance="plain" @click=${this.toggleEditorViewer}>
+          <ha-icon slot="start" icon="mdi:fullscreen"></ha-icon>
+          ${a(this.hass, "editor.preview_fullscreen")}
+        </ha-button>`}
+      </div>` : l}
     `;
   }
+  // Local to the HA card editor. Do not write to the real viewer's storage,
+  // navigation history, doorbell state or Home Assistant.
+  restoreEditorPreview(e, t) {
+    const i = e.config;
+    this.editorMode = e.mode, i.dashboard_start !== t.dashboard_start || i.default_mode !== t.default_mode || i.remember_last_mode !== t.remember_last_mode || i.preview_source !== t.preview_source ? this.editorMode = void 0 : t.dashboard_controls && (!i.show_snapshot_button && t.show_snapshot_button || !i.two_way_audio && t.two_way_audio || i.show_action_button_labels !== t.show_action_button_labels && (t.two_way_audio || t.door_entity && t.door_control_visibility === "live_only")) && (this.editorMode = "live"), e.ringUntil && e.ringUntil > Date.now() && this.showSimulatedRing(e.ringUntil);
+  }
+  showSimulatedRing(e) {
+    window.clearTimeout(this.simulationTimer), this.simulatedRingUntil = e, this.simulationTimer = window.setTimeout(() => {
+      this.simulatedRingUntil = void 0, this.simulationTimer = void 0;
+    }, Math.max(0, e - Date.now()));
+  }
+  resetEditorPreview() {
+    window.clearTimeout(this.simulationTimer), this.simulationTimer = void 0, this.simulatedRingUntil = void 0, this.editorExpanded = !1, this.editorMode = void 0;
+  }
   previewEntityId() {
-    const e = this.config, t = this.preview && e.dashboard_start !== "on_demand" ? e.dashboard_start : void 0;
-    return Pr(
+    const e = this.config, t = this.preview ? this.editorMode ?? (e.dashboard_start !== "on_demand" ? e.dashboard_start : void 0) : void 0;
+    return Hr(
       this.hass,
       t ? { ...e, preview_source: "default" } : e,
-      t ?? Ve(e),
+      t ?? fe(e),
       this.latestObservedPreviewSource,
       this.recordingTime
     );
   }
   observePreviewMedia() {
-    this.recordingTime = Er(this.hass, this.config, this.recordingTime);
-    const e = this.hass?.states[this.config.recording_entity], t = y(e) ? void 0 : $r(e), i = Ye(
+    this.recordingTime = Ir(this.hass, this.config, this.recordingTime);
+    const e = this.hass?.states[this.config.recording_entity], t = k(e) ? void 0 : Vr(e), i = Ye(
       this.config.snapshot_entity ? this.hass?.states[this.config.snapshot_entity] : void 0
     );
     if (!this.previewMarkersInitialized) {
@@ -8031,27 +8138,27 @@ let R = class extends M {
     n !== r ? this.latestObservedPreviewSource = n ? "last_recording" : "snapshot" : n && (this.latestObservedPreviewSource = void 0), t !== void 0 && (this.recordingMarker = t), i !== void 0 && (this.snapshotTimestamp = i);
   }
   initializeInlineViewer(e) {
-    if (!this.hass || !this.config || this.inlinePausedForViewer || Ie(this.config)) return;
+    if (!this.hass || !this.config || this.inlinePausedForViewer || De(this.config)) return;
     const t = this.renderRoot.querySelector(
       "ring-view-dialog[inline]"
     );
     t && (t.hass = this.hass, t.showInline({
       config: this.config,
-      mode: Ve(this.config),
+      mode: fe(this.config),
       start: e ?? this.config.dashboard_start,
       aspectRatio: this.inlineAspectRatio,
-      ringingUntil: this.ringAlertVisible ? this.lastRingAlertAt + Ne : void 0
+      ringingUntil: this.ringAlertVisible ? this.lastRingAlertAt + _e : void 0
     }), t.setInlineVisible(this.previewVisible));
   }
   scheduleViewerRestore() {
-    if (this.preview || this.restoreViewerTimer !== void 0 || !this.config || Ie(this.config)) return;
-    const e = ye();
-    ke(e, this.config) && (this.restoreViewerTimer = window.setTimeout(() => {
+    if (this.preview || this.restoreViewerTimer !== void 0 || !this.config || De(this.config)) return;
+    const e = xe();
+    Se(e, this.config) && (this.restoreViewerTimer = window.setTimeout(() => {
       if (this.restoreViewerTimer = void 0, this.preview || !this.isConnected || !this.hass || !this.config) return;
-      const t = ye();
-      if (!ke(t, this.config)) return;
+      const t = xe();
+      if (!Se(t, this.config)) return;
       const i = this.renderRoot.querySelector(".preview") ?? void 0;
-      G(this.config) && (this.renderRoot.querySelector("ring-view-dialog[inline]")?.stopInline(), this.inlinePausedForViewer = !0), Be(i ?? this, {
+      Q(this.config) && (this.renderRoot.querySelector("ring-view-dialog[inline]")?.stopInline(), this.inlinePausedForViewer = !0), Be(i ?? this, {
         config: this.config,
         mode: t.mode,
         opener: i,
@@ -8064,13 +8171,13 @@ let R = class extends M {
     const t = this.config?.doorbell_entity;
     if (!t || !this.hass) return;
     const i = e?.states[t], n = this.hass.states[t];
-    if (!tn(t, i, n)) return;
+    if (!sn(t, i, n)) return;
     const r = Date.now();
     this.lastRingAlertAt = r, this.updateRingAlert();
   }
   updateRingAlert() {
     this.clearRingAlertTimer();
-    const e = this.lastRingAlertAt + Ne - Date.now();
+    const e = this.lastRingAlertAt + _e - Date.now();
     this.ringAlertVisible = this.lastRingAlertAt > 0 && e > 0, this.ringAlertVisible && this.isConnected && (this.ringAlertTimer = window.setTimeout(() => this.updateRingAlert(), e));
   }
   clearRingAlertTimer() {
@@ -8078,10 +8185,10 @@ let R = class extends M {
   }
   readPreviewAspectRatio() {
     const e = this.renderRoot.querySelector(".preview > img");
-    e?.complete && this.applyAutoAspectRatio(ee(e));
+    e?.complete && this.applyAutoAspectRatio(ie(e));
   }
   applyAutoAspectRatio(e) {
-    this.config?.aspect_ratio !== "auto" || Ce(this.autoAspectRatio, e) || (this.autoAspectRatio = e);
+    this.config?.aspect_ratio !== "auto" || Me(this.autoAspectRatio, e) || (this.autoAspectRatio = e);
   }
   setupPreviewLifecycle() {
     if (this.isInCardPicker() || this.previewIntersectionObserver || this.previewResizeObserver) return;
@@ -8104,14 +8211,14 @@ let R = class extends M {
     if (this.isInCardPicker()) return;
     const e = this.previewIntersecting && document.visibilityState !== "hidden";
     if (e !== this.previewVisible) {
-      if (this.previewVisible = e, this.config && G(this.config) && !this.preview) {
+      if (this.previewVisible = e, this.config && Q(this.config) && !this.preview) {
         this.stopPreviewRefreshTimer(), this.renderRoot.querySelector("ring-view-dialog[inline]")?.setInlineVisible(e);
         return;
       }
       if (e) {
         this.refreshPreview(!0), this.previewRefreshTimer = window.setInterval(() => {
           this.refreshPreview(!0);
-        }, Xo);
+        }, ns);
         return;
       }
       this.stopPreviewRefreshTimer(), this.previewRequestId += 1;
@@ -8124,13 +8231,13 @@ let R = class extends M {
     if (this.isInCardPicker() || !this.previewVisible || !this.hass || !this.config) return;
     const t = this.renderRoot.querySelector(".preview");
     if (!t) return;
-    const i = Math.max(1, window.devicePixelRatio || 1), n = t.clientWidth || t.getBoundingClientRect().width, r = n > 0 ? n : es, o = t.clientHeight || t.getBoundingClientRect().height, s = _t(this.config.aspect_ratio) ?? ts, d = o > 0 ? o : r / s, c = Math.ceil(r * i), h = Math.ceil(d * i);
+    const i = Math.max(1, window.devicePixelRatio || 1), n = t.clientWidth || t.getBoundingClientRect().width, r = n > 0 ? n : rs, o = t.clientHeight || t.getBoundingClientRect().height, s = _t(this.config.aspect_ratio) ?? os, d = o > 0 ? o : r / s, c = Math.ceil(r * i), h = Math.ceil(d * i);
     if (!e && this.lastPreviewSize && Math.abs(c - this.lastPreviewSize.width) < Ti && Math.abs(h - this.lastPreviewSize.height) < Ti)
       return;
     this.lastPreviewSize = { width: c, height: h };
     const u = this.previewEntityId(), v = this.hass, m = ++this.previewRequestId;
     try {
-      const w = this.config.aspect_ratio === "auto" ? await vo(v, u, c) : await po(v, u, c, h);
+      const w = this.config.aspect_ratio === "auto" ? await wo(v, u, c) : await _o(v, u, c, h);
       if (m !== this.previewRequestId || !this.isConnected || !this.previewVisible || this.previewEntityId() !== u)
         return;
       this.lastPoster = w, this.previewFailed = !1;
@@ -8144,64 +8251,78 @@ let R = class extends M {
    * the ancestor check intentionally distinguishes the picker from edit mode.
    */
   isInCardPicker() {
-    let e = this.parentNode ?? this.getRootNode();
-    for (; e; ) {
-      if (e instanceof Element && e.localName === "hui-card-picker") return !0;
-      e = e instanceof ShadowRoot ? e.host : e.parentNode;
+    return !!this.ancestor("hui-card-picker");
+  }
+  editorDialog() {
+    return this.preview && this.isConnected ? this.ancestor("hui-dialog-edit-card") : void 0;
+  }
+  ancestor(e) {
+    let t = this.parentNode ?? this.getRootNode();
+    for (; t; ) {
+      if (t instanceof Element && t.localName === e) return t;
+      t = t instanceof ShadowRoot ? t.host : t.parentNode;
     }
-    return !1;
   }
 };
-R.styles = ar;
-P([
-  _({ attribute: !1 })
-], R.prototype, "hass", 2);
-P([
-  _({ reflect: !0 })
-], R.prototype, "layout", 2);
-P([
-  _({ type: Boolean })
-], R.prototype, "preview", 2);
-P([
-  _({
+A.styles = pr;
+E([
+  b({ attribute: !1 })
+], A.prototype, "hass", 2);
+E([
+  b({ reflect: !0 })
+], A.prototype, "layout", 2);
+E([
+  b({ type: Boolean })
+], A.prototype, "preview", 2);
+E([
+  b({
     type: Boolean,
     reflect: !0,
     attribute: "intrinsic-grid-height"
   })
-], R.prototype, "intrinsicGridHeight", 2);
-P([
+], A.prototype, "intrinsicGridHeight", 2);
+E([
   g()
-], R.prototype, "config", 2);
-P([
+], A.prototype, "config", 2);
+E([
   g()
-], R.prototype, "previewFailed", 2);
-P([
+], A.prototype, "previewFailed", 2);
+E([
   g()
-], R.prototype, "lastPoster", 2);
-P([
+], A.prototype, "editorMode", 2);
+E([
   g()
-], R.prototype, "autoAspectRatio", 2);
-P([
+], A.prototype, "editorExpanded", 2);
+E([
   g()
-], R.prototype, "inlineAspectRatio", 2);
-P([
+], A.prototype, "simulatedRingUntil", 2);
+E([
   g()
-], R.prototype, "ringAlertVisible", 2);
-P([
+], A.prototype, "lastPoster", 2);
+E([
   g()
-], R.prototype, "pictureViewer", 2);
-R = P([
-  te(ft)
-], R);
+], A.prototype, "autoAspectRatio", 2);
+E([
+  g()
+], A.prototype, "inlineAspectRatio", 2);
+E([
+  g()
+], A.prototype, "ringAlertVisible", 2);
+E([
+  g()
+], A.prototype, "pictureViewer", 2);
+A = E([
+  ne(ft)
+], A);
 window.customCards = window.customCards || [];
 window.customCards.some((e) => e.type === ft) || window.customCards.push({
   type: ft,
-  name: Ur,
+  name: Wr,
   description: a(void 0, "card.description"),
   preview: !0,
   getEntitySuggestion: (e, t) => {
     if (!t.startsWith("camera.") && !t.startsWith("select.")) return null;
-    const i = Ae(e);
+    const i = Te(e);
     for (const n of [...i.ring, ...i.mqttCameras]) {
       const r = i.ring.includes(n) ? "ring" : "mqtt", o = rt(e, i, r, n);
       if (o?.live_entity && [n, o.live_entity].includes(t))
@@ -8210,10 +8331,10 @@ window.customCards.some((e) => e.type === ft) || window.customCards.push({
     return null;
   }
 });
-var ns = Object.defineProperty, rs = Object.getOwnPropertyDescriptor, ge = (e, t, i, n) => {
-  for (var r = n > 1 ? void 0 : n ? rs(t, i) : t, o = e.length - 1, s; o >= 0; o--)
+var as = Object.defineProperty, ds = Object.getOwnPropertyDescriptor, ge = (e, t, i, n) => {
+  for (var r = n > 1 ? void 0 : n ? ds(t, i) : t, o = e.length - 1, s; o >= 0; o--)
     (s = e[o]) && (r = (n ? s(t, i, r) : s(r)) || r);
-  return n && r && ns(t, i, r), r;
+  return n && r && as(t, i, r), r;
 };
 const Ke = [
   "recording_entity",
@@ -8222,26 +8343,26 @@ const Ke = [
   "last_activity_entity",
   "doorbell_entity"
 ];
-function He(e, t) {
+function Oe(e, t) {
   if (e.mqtt.includes(t.recording_entity))
     return e.ringStreams.includes(t.live_entity) ? "mixed" : "mqtt";
   if (e.ring.includes(t.recording_entity))
     return e.snapshots.includes(t.snapshot_entity ?? "") ? "mixed" : "ring";
 }
-function nn(e, t) {
+function an(e, t) {
   return t === "mixed" ? [
     ...e.snapshots.length ? e.ring : [],
     ...e.ringStreams.length ? e.mqtt : []
   ] : t === "mqtt" ? e.mqttCameras : t === "ring" ? e.ring : [];
 }
 function Rt(e, t, i) {
-  const n = nn(t, i), r = n.map((o) => t.mqtt.includes(o) ? pe(e, o, t.snapshots) ?? pe(e, o, t.streams) ?? o : o);
+  const n = an(t, i), r = n.map((o) => t.mqtt.includes(o) ? ve(e, o, t.snapshots) ?? ve(e, o, t.streams) ?? o : o);
   return new Map(n.map((o, s) => {
     const d = r[s];
     return [r.indexOf(d) === r.lastIndexOf(d) ? d : o, o];
   }));
 }
-function os(e, t, i) {
+function cs(e, t, i) {
   const n = Tt(t);
   if (!n.length) return [];
   const r = { ring: "Ring", mqtt: "Ring-MQTT", mixed: a(e, "editor.mixed") }, o = n.length === 1 ? [{ name: "_integration", type: "constant", value: r[n[0]] }] : [{ name: "_integration", required: !0, selector: { select: {
@@ -8250,14 +8371,14 @@ function os(e, t, i) {
   } } }], s = [...Rt(e, t, i).keys()];
   return s.length && o.push({ name: "_camera", required: !0, selector: { entity: { include_entities: s } } }), o;
 }
-function ss(e, t, i, n) {
-  const r = t._integration, o = ce(e, t.recording_entity), s = !!t.snapshot_entity, d = (E) => ({ name: E, type: "constant" }), c = (E, st, at = !1) => ({
-    name: E,
+function ls(e, t, i, n) {
+  const r = t._integration, o = le(e, t.recording_entity), s = !!t.snapshot_entity, d = (P) => ({ name: P, type: "constant" }), c = (P, st, at = !1) => ({
+    name: P,
     required: at,
     selector: { select: { mode: "dropdown", options: Object.entries(st).map(
-      ([rn, on]) => ({ value: rn, label: a(e, on) })
+      ([dn, cn]) => ({ value: dn, label: a(e, cn) })
     ) } }
-  }), h = (E) => ({ name: E, selector: { boolean: {} } }), u = (E, st, at) => ({ name: E, iconPath: st, type: "expandable", flatten: !0, schema: at }), v = { last_recording: "common.last_recording", live: "common.live" }, m = t.dashboard_start === "on_demand", w = [
+  }), h = (P) => ({ name: P, selector: { boolean: {} } }), u = (P, st, at) => ({ name: P, iconPath: st, type: "expandable", flatten: !0, schema: at }), v = { last_recording: "common.last_recording", live: "common.live" }, m = t.dashboard_start === "on_demand", w = [
     h("dashboard_controls"),
     c("dashboard_start", { on_demand: "editor.dashboard_start_on_demand", ...v }, !0)
   ];
@@ -8271,17 +8392,17 @@ function ss(e, t, i, n) {
     ...s ? { snapshot: "editor.preview_snapshot" } : {},
     ...s && !o ? { newest: "editor.preview_newest" } : {}
   }, !0));
-  const k = [
+  const y = [
     {
       name: "recording_entity",
       required: !0,
       selector: { entity: { filter: [{ domain: "camera" }, { domain: "select" }] } }
     }
   ];
-  o && k.push(c("recording_selection", {
+  o && y.push(c("recording_selection", {
     newest: "editor.recording_selection_newest",
     selected: "editor.recording_selection_selected"
-  }, !0)), k.push(
+  }, !0)), y.push(
     { name: "live_entity", required: !0, selector: { entity: { domain: "camera" } } },
     ...s || !r || r !== "ring" && i.snapshots.length || ["snapshot", "newest"].includes(t.preview_source) ? [{
       name: "snapshot_entity",
@@ -8299,19 +8420,19 @@ function ss(e, t, i, n) {
       { domain: "binary_sensor" }
     ] } } }
   );
-  const L = r && rt(e, i, r, t.recording_entity), I = !L || Ke.some((E) => L[E] !== t[E]), ie = L?.live_entity && (r !== "mixed" || o || L.snapshot_entity);
-  !n && ie && I && k.push(d("_reset"));
-  let H = I ? "editor.manual" : void 0;
-  n && (H = "editor.check"), e.states[t.live_entity] || (H = "editor.no_live"), e.states[t.recording_entity] || (H = "editor.choose_camera");
-  const z = [
-    ...os(e, i, r),
+  const R = r && rt(e, i, r, t.recording_entity), G = !R || Ke.some((P) => R[P] !== t[P]), q = R?.live_entity && (r !== "mixed" || o || R.snapshot_entity);
+  !n && q && G && y.push(d("_reset"));
+  let D = G ? "editor.manual" : void 0;
+  n && (D = "editor.check"), e.states[t.live_entity] || (D = "editor.no_live"), e.states[t.recording_entity] || (D = "editor.choose_camera");
+  const H = [
+    ...cs(e, i, r),
     {
-      ...u("sources", sn, k),
-      title: a(e, "editor.sources") + (H ? " · " + a(e, H) : ""),
+      ...u("sources", bn, y),
+      title: a(e, "editor.sources") + (D ? " · " + a(e, D) : ""),
       expanded: !!n || !t._camera || !e.states[t.live_entity]
     }
   ];
-  if (n) return z;
+  if (n) return H;
   const ot = [
     { name: "door_entity", selector: { entity: { domain: "lock" } } }
   ];
@@ -8324,21 +8445,21 @@ function ss(e, t, i, n) {
     }, !0),
     h("door_hold_to_activate")
   ), (t.dashboard_controls || t.door_control_location === "dashboard_only") && ot.push(c("door_control_location", {
+    dashboard_and_viewer: "editor.door_location_dashboard",
     viewer_only: "editor.door_location_viewer",
-    dashboard_only: "editor.door_location_dashboard_only",
-    dashboard_and_viewer: "editor.door_location_dashboard"
+    dashboard_only: "editor.door_location_dashboard_only"
   }, !0)));
-  const Me = [e.entities?.[t.live_entity]?.platform === "generic" && !t.two_way_audio ? d("_listen_only") : h("two_way_audio")];
-  t.two_way_audio && Me.push({ name: "talkback_provider", selector: { select: { mode: "dropdown", options: [
+  const Ie = [e.entities?.[t.live_entity]?.platform === "generic" && !t.two_way_audio ? d("_listen_only") : h("two_way_audio")];
+  t.two_way_audio && Ie.push({ name: "talkback_provider", selector: { select: { mode: "dropdown", options: [
     { value: "auto", label: a(e, "editor.talkback_auto") },
     { value: "home_assistant", label: "Home Assistant" },
     { value: "ring_view", label: "Ring View" }
-  ] } } }), Me.push(h("show_snapshot_button")), t.show_snapshot_button && Me.push({ name: "snapshot_directory", required: !0, selector: { text: {} } });
-  const Gt = (E) => t.dashboard_controls || (m ? t.remember_last_mode || t.default_mode === E : t.dashboard_start === E);
+  ] } } }), Ie.push(h("show_snapshot_button")), t.show_snapshot_button && Ie.push({ name: "snapshot_directory", required: !0, selector: { text: {} } });
+  const Gt = (P) => t.dashboard_controls || (m ? t.remember_last_mode || t.default_mode === P : t.dashboard_start === P);
   return [
-    ...z,
-    u("dashboard", gn, w),
-    u("card_appearance", un, [
+    ...H,
+    u("dashboard", _n, w),
+    u("card_appearance", gn, [
       h("show_name"),
       { name: "name", selector: { text: {} } },
       ...t.two_way_audio || t.door_entity ? [h("show_action_button_labels")] : [],
@@ -8353,13 +8474,13 @@ function ss(e, t, i, n) {
         c("fit_mode", { contain: "editor.fit_contain", cover: "editor.fit_cover" })
       ] }
     ]),
-    u("features", cn, Me),
+    u("features", un, Ie),
     u("door_access", $t, ot),
-    u("playback", pn, [
+    u("playback", mn, [
       d("_general"),
       c("default_mode", v),
       h("remember_last_mode"),
-      ...G(t) ? [
+      ...Q(t) ? [
         { name: "_before_dashboard", type: "divider" },
         d("_audio_dashboard"),
         ...Gt("last_recording") ? [h("dashboard_recording_muted")] : [],
@@ -8373,7 +8494,7 @@ function ss(e, t, i, n) {
     ])
   ];
 }
-const as = {
+const hs = {
   recording_entity: "editor.recording_entity",
   recording_selection: "editor.recording_selection",
   live_entity: "editor.live_entity",
@@ -8420,20 +8541,20 @@ const as = {
   aspect_ratio: "editor.aspect_ratio",
   fit_mode: "editor.fit_mode"
 };
-let W = class extends M {
+let K = class extends V {
   constructor() {
     super(...arguments), this.nativeChecked = !1, this.nativeAvailable = !1, this.remembered = /* @__PURE__ */ new Map(), this.passthrough = {}, this.computeLabel = (e) => {
       if (e.name === "_reset")
         return p`<ha-button appearance="plain" @click=${this.resetSources}>
         ${a(this.hass, "editor.reset_sources")}
       </ha-button>`;
-      const t = as[e.name];
+      const t = hs[e.name];
       return t ? a(this.hass, t) : void 0;
     }, this.computeHelper = (e) => {
       if (e.name === "dashboard_tap_action" && this.config?.dashboard_start === "on_demand" && !this.config.dashboard_controls && this.config.dashboard_tap_action === "play")
         return a(this.hass, "editor.helper_second_tap");
       if (e.name === "snapshot_directory" && this.config) {
-        const t = Ir(this.config.snapshot_directory);
+        const t = qr(this.config.snapshot_directory);
         return t === "public" ? a(this.hass, "editor.helper_snapshot_directory_public") : t === "custom" ? a(this.hass, "editor.helper_snapshot_directory_custom") : void 0;
       }
       if (e.name === "door_control_location" && !this.config?.dashboard_controls && this.config?.door_control_location === "dashboard_only")
@@ -8445,16 +8566,16 @@ let W = class extends M {
       if (e.name === "dashboard_start" && this.config && this.config.dashboard_start !== "on_demand" && !(this.config.dashboard_start === "live" ? this.config.dashboard_live_muted : this.config.dashboard_recording_muted))
         return a(this.hass, "editor.autoplay_sound");
     }, this.resetSources = () => {
-      const e = Ae(this.hass, this.config), t = He(e, this.config);
+      const e = Te(this.hass, this.config), t = Oe(e, this.config);
       t && this.selectCamera(e, t, this.config.recording_entity, !0);
     }, this.valueChanged = (e) => {
       if (!this.config || !this.hass) return;
-      const t = Ae(this.hass, this.config), i = this.formData(t), n = { ...i, ...e.detail.value }, r = n._integration;
+      const t = Te(this.hass, this.config), i = this.formData(t), n = { ...i, ...e.detail.value }, r = n._integration;
       if (r && !Tt(t).includes(r)) return;
       if (r && (r !== i._integration || n._camera !== i._camera)) {
         const s = Rt(this.hass, t, r), d = [...s.values()], c = n._camera && s.get(n._camera);
         if (r === i._integration && !c) return;
-        const h = c || (d.includes(i.recording_entity) ? i.recording_entity : pe(this.hass, i.recording_entity, d) ?? (d.length === 1 ? d[0] : void 0));
+        const h = c || (d.includes(i.recording_entity) ? i.recording_entity : ve(this.hass, i.recording_entity, d) ?? (d.length === 1 ? d[0] : void 0));
         this.selectCamera(t, r, h ?? "");
         return;
       }
@@ -8462,7 +8583,7 @@ let W = class extends M {
         const d = s;
         return i[d] !== n[d];
       }).map((s) => [s, n[s]]));
-      if (this.draft && "recording_entity" in o && r && nn(t, r).includes(n.recording_entity)) {
+      if (this.draft && "recording_entity" in o && r && an(t, r).includes(n.recording_entity)) {
         this.selectCamera(t, r, n.recording_entity);
         return;
       }
@@ -8476,7 +8597,7 @@ let W = class extends M {
           doorbell_entity: n.doorbell_entity,
           recording_selection: n.recording_selection
         };
-        this.proposeSources(this.draft?.kind ?? He(t, s), s);
+        this.proposeSources(this.draft?.kind ?? Oe(t, s), s);
         return;
       }
       this.applyChanges(o);
@@ -8492,14 +8613,14 @@ let W = class extends M {
     });
   }
   formData(e) {
-    const t = { ...this.config, ...this.draft?.sources }, i = Tt(e), n = this.draft?.kind ?? He(e, t), r = n && i.includes(n) ? n : i.length === 1 ? i[0] : void 0, o = [...Rt(this.hass, e, r)].find(([, s]) => s === t.recording_entity)?.[0];
+    const t = { ...this.config, ...this.draft?.sources }, i = Tt(e), n = this.draft?.kind ?? Oe(e, t), r = n && i.includes(n) ? n : i.length === 1 ? i[0] : void 0, o = [...Rt(this.hass, e, r)].find(([, s]) => s === t.recording_entity)?.[0];
     return e.mqtt.includes(t.recording_entity) && ["last_recording", "newest"].includes(t.preview_source) && (t.preview_source = t.snapshot_entity ? "snapshot" : "live"), { ...t, _integration: r, _camera: o };
   }
   render() {
     if (!this.hass || !this.config) return l;
-    const e = Ae(this.hass, this.config), t = this.formData(e), i = this.draft ? [] : xr(this.hass, this.config).filter(
+    const e = Te(this.hass, this.config), t = this.formData(e), i = this.draft ? [] : Er(this.hass, this.config).filter(
       (o) => o.kind !== "compatibility" || this.nativeChecked && !this.nativeAvailable
-    ), n = this.config.last_activity_entity ? void 0 : Ee(this.hass, this.config.recording_entity, !0), r = n && this.hass.entities?.[n]?.disabled_by != null;
+    ), n = this.config.last_activity_entity ? void 0 : Pe(this.hass, this.config.recording_entity, !0), r = n && this.hass.entities?.[n]?.disabled_by != null;
     return p`
       ${!this.draft && r ? p`<ha-alert alert-type="info">${a(this.hass, "editor.enable_recording_timestamp")}</ha-alert>` : l}
       ${i.length ? p`
@@ -8517,7 +8638,7 @@ let W = class extends M {
       <ha-form
         .hass=${this.hass}
         .data=${t}
-        .schema=${ss(this.hass, t, e, this.draft)}
+        .schema=${ls(this.hass, t, e, this.draft)}
         .computeLabel=${this.computeLabel}
         .computeHelper=${this.computeHelper}
         @value-changed=${this.valueChanged}
@@ -8536,23 +8657,23 @@ let W = class extends M {
     `;
   }
   selectCamera(e, t, i, n = !1) {
-    const r = this.config, o = He(e, r), s = t + "/" + i;
+    const r = this.config, o = Oe(e, r), s = t + "/" + i;
     if (o && !n) {
       const {
         recording_entity: u,
         live_entity: v,
         snapshot_entity: m,
         last_activity_entity: w,
-        doorbell_entity: k,
-        recording_selection: L
+        doorbell_entity: y,
+        recording_selection: R
       } = r;
       this.remembered.set(o + "/" + u, {
         recording_entity: u,
         live_entity: v,
         snapshot_entity: m,
         last_activity_entity: w,
-        doorbell_entity: k,
-        recording_selection: L
+        doorbell_entity: y,
+        recording_selection: R
       });
     }
     const d = n ? void 0 : this.remembered.get(s), c = d && Ke.every((u) => {
@@ -8588,7 +8709,7 @@ let W = class extends M {
   commitSources(e) {
     const t = this.config, i = !We(this.hass, t.recording_entity, e.recording_entity) || !We(this.hass, t.live_entity, e.live_entity);
     this.draft = void 0;
-    const n = ce(this.hass, e.recording_entity), r = e.snapshot_entity ? "snapshot" : n ? "live" : "last_recording", o = !e.snapshot_entity && ["snapshot", "newest"].includes(t.preview_source) || n && ["last_recording", "newest"].includes(t.preview_source);
+    const n = le(this.hass, e.recording_entity), r = e.snapshot_entity ? "snapshot" : n ? "live" : "last_recording", o = !e.snapshot_entity && ["snapshot", "newest"].includes(t.preview_source) || n && ["last_recording", "newest"].includes(t.preview_source);
     this.applyChanges({
       ...e,
       ...i ? { door_entity: void 0, door_contact_entity: void 0, name: void 0 } : {},
@@ -8623,29 +8744,29 @@ let W = class extends M {
   }
 };
 ge([
-  _({ attribute: !1 })
-], W.prototype, "hass", 2);
+  b({ attribute: !1 })
+], K.prototype, "hass", 2);
 ge([
   g()
-], W.prototype, "config", 2);
+], K.prototype, "config", 2);
 ge([
   g()
-], W.prototype, "nativeChecked", 2);
+], K.prototype, "nativeChecked", 2);
 ge([
   g()
-], W.prototype, "nativeAvailable", 2);
+], K.prototype, "nativeAvailable", 2);
 ge([
   g()
-], W.prototype, "draft", 2);
-W = ge([
-  te("ring-view-editor")
-], W);
-const ds = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
+], K.prototype, "draft", 2);
+K = ge([
+  ne("ring-view-editor")
+], K);
+const us = /* @__PURE__ */ Object.freeze(/* @__PURE__ */ Object.defineProperty({
   __proto__: null,
   get RingViewEditor() {
-    return W;
+    return K;
   }
 }, Symbol.toStringTag, { value: "Module" }));
 export {
-  R as RingView
+  A as RingView
 };

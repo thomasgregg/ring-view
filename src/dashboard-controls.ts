@@ -1,11 +1,12 @@
 import {
-  mdiCameraOutline, mdiDoorOpen, mdiFullscreen, mdiLockOpenVariantOutline,
+  mdiBellRingOutline, mdiCameraOutline, mdiDoorOpen, mdiFullscreen, mdiLockOpenVariantOutline,
   mdiMicrophoneOff, mdiPictureInPictureBottomRight,
 } from "@mdi/js";
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
-import { localize } from "./localize";
+import { keyed } from "lit/directives/keyed.js";
+import { localize, localizeHaOrFallback } from "./localize";
 import { modeLabel, renderModeIcon } from "./mode-icon";
 import { dialogStyles } from "./styles";
 import type { CameraMode, HomeAssistant, NormalizedConfig } from "./types";
@@ -62,38 +63,124 @@ export function dashboardHeader({
   </header>`;
 }
 
-// The editor borrows the dashboard layout without constructing a player,
-// microphone, PiP controller or door action. No event handlers are supplied.
+export function viewerHeader({
+  hass, title, close, doorbell, modes, bell, snapshot, pip,
+}: {
+  hass?: HomeAssistant; title: string; close: () => void; doorbell: boolean;
+  modes: Slot; bell: Slot; snapshot: Slot; pip: Slot;
+}) {
+  return html`
+    <header class="viewer-header" ?data-doorbell=${doorbell}>
+      <div class="viewer-heading">
+        <button type="button" class="icon-button chrome-action close"
+          aria-label=${localize(hass, "viewer.close_aria")}
+          title=${localizeHaOrFallback(hass, "ui.common.close", "common.close")}
+          @click=${close}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </button>
+        <div class="camera-title">
+          <h2 id="ring-view-dialog-title" title=${title}>${title}</h2>
+        </div>
+      </div>
+      ${modes}
+      ${bell}
+      <div class="viewer-actions">
+        ${snapshot}${pip}
+      </div>
+    </header>
+  `;
+}
+
+export function ringIndicator(hass: HomeAssistant | undefined, until?: number) {
+  const label = localize(hass, "ring.alert");
+  return html`<span class="ring-indicator" role="status" aria-live="polite" aria-label=${label} title=${label}>
+    ${keyed(until, icon(mdiBellRingOutline))}
+    <span class="sr-only">${label}</span>
+  </span>`;
+}
+
+export function openLivePrompt(hass: HomeAssistant | undefined, visitors: boolean, select: () => void) {
+  return html`<div class=${classMap({
+    "state-layer": true, "doorbell-alert-layer": true, "with-visitor-controls": visitors,
+  })} role="status" aria-live="polite">
+    <div class="state-card"><div class="state-actions">
+      <button class="action-button primary" type="button" @click=${select}>
+        ${localize(hass, "ring.open_live")}
+      </button>
+    </div></div>
+  </div>`;
+}
+
+// Editor navigation only changes the local view over a still. No media or
+// device controls are mounted, even when the preview opens as a modal.
 @customElement("ring-view-preview-controls")
 export class PreviewControls extends LitElement {
   static styles = [dialogStyles, css`
-    :host([inline]) { position: absolute; inset: 0; pointer-events: none; }
-    .body { background: transparent; }
+    :host, :host([inline]) { display: block; position: absolute; inset: 0; z-index: auto; }
+    :host([inline]) .body { background: transparent; }
+    dialog.dialog {
+      --ring-view-dialog-height-limited-width: calc((100dvh - 34px - var(--viewer-header-height)) * var(--ring-view-aspect-ratio, 16 / 9));
+      position: fixed; box-sizing: border-box; padding: 0; margin: 0; max-width: 100vw;
+    }
+    dialog.dialog::backdrop { background: rgba(0, 0, 0, 0.58); }
+    dialog .body { aspect-ratio: var(--ring-view-aspect-ratio, 16 / 9); }
+    [inert] { pointer-events: none; }
   `];
 
   @property({ attribute: false }) hass!: HomeAssistant;
   @property({ attribute: false }) config!: NormalizedConfig;
   @property({ attribute: false }) mode!: CameraMode;
-  @property({ attribute: false }) cameraName?: string;
+  @property({ attribute: false }) cameraName!: string;
   @property({ attribute: false }) activityId?: string;
+  @property({ attribute: false }) poster?: string;
+  @property({ attribute: false }) expanded = false;
+  @property({ attribute: false }) ringingUntil?: number;
+  @property({ attribute: false }) select?: (mode: CameraMode) => void;
+  @property({ attribute: false }) toggleViewer?: () => void;
+
+  protected updated() {
+    const modal = this.renderRoot.querySelector("dialog");
+    if (modal?.isConnected && !modal.open) modal.showModal();
+  }
+
+  private keyDown = (event: KeyboardEvent) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const live = event.key === "ArrowRight" || event.key === "End";
+    this.select?.(live ? "live" : "last_recording");
+    this.renderRoot.querySelector<HTMLElement>(live ? ".mode-button.live" : ".mode-button.recording")?.focus();
+  };
 
   protected render() {
-    const { config, hass, mode } = this;
+    const { config, hass, mode, expanded } = this;
+    const controls = expanded || config.dashboard_controls;
     const live = mode === "live";
-    const talk = live && config.two_way_audio && supportsRingTalkback(hass, config.live_entity);
-    const door = !!config.door_entity && config.door_control_location !== "viewer_only"
+    const talk = controls && live && config.two_way_audio && supportsRingTalkback(hass, config.live_entity);
+    const door = controls && !!config.door_entity
+      && config.door_control_location !== (expanded ? "dashboard_only" : "viewer_only")
       && (live || config.door_control_visibility === "all_views");
     const labels = config.show_action_button_labels;
     const open = config.door_action === "open";
-    return html`<div class="body">
-      ${dashboardHeader({
-        hass, title: this.cameraName, activityId: this.activityId, modes: modeSwitch(hass, mode),
-        snapshot: live && config.show_snapshot_button
-          ? html`<span class="icon-button camera-control more snapshot-camera">${icon(mdiCameraOutline)}</span>` : nothing,
-        pip: config.show_pip_button
-          ? html`<span class="icon-button camera-control pip-action">${icon(mdiPictureInPictureBottomRight)}</span>` : nothing,
-      })}
-      ${talk || door ? html`<div class="visitor-controls"><div class=${classMap({
+    const action = (name: string, path: string) => html`<span inert aria-hidden="true"
+      class="icon-button ${expanded ? "chrome-action" : "camera-control"} ${name}">${icon(path)}</span>`;
+    const toolbar = {
+      hass, modes: controls ? modeSwitch(hass, mode, this.select, this.keyDown) : nothing,
+      bell: this.ringingUntil ? ringIndicator(hass, this.ringingUntil) : nothing,
+      snapshot: controls && live && config.show_snapshot_button ? action("more snapshot-camera", mdiCameraOutline) : nothing,
+      pip: controls && config.show_pip_button ? action("pip-action", mdiPictureInPictureBottomRight) : nothing,
+    } as const;
+    const body = html`<div class="body">
+      ${expanded ? html`<img class="poster" src=${this.poster || nothing} alt=${this.cameraName}>`
+        : controls || config.show_name || this.activityId || this.ringingUntil ? dashboardHeader({
+            ...toolbar, title: config.show_name ? this.cameraName : undefined,
+            activityId: this.activityId, expand: this.toggleViewer,
+          }) : nothing}
+      ${this.ringingUntil && !live ? openLivePrompt(hass, talk || door, () => this.select?.("live")) : nothing}
+      ${talk || door ? html`<div class="visitor-controls" inert aria-hidden="true"><div class=${classMap({
         "visitor-action-dock": true, "door-only": !talk, "talk-only": !door, "icon-only": !labels,
       })}>
         ${talk ? html`<span class="visitor-action camera-control talk-action">
@@ -105,5 +192,13 @@ export class PreviewControls extends LitElement {
         </span>` : nothing}
       </div></div>` : nothing}
     </div>`;
+    if (!expanded || !this.toggleViewer) return body;
+    return html`<dialog class="dialog" aria-label=${localize(hass, "editor.preview_fullscreen")}
+      @cancel=${(e: Event) => { e.preventDefault(); this.toggleViewer?.(); }}
+      @keydown=${(e: KeyboardEvent) => e.stopPropagation()}>
+      ${viewerHeader({ ...toolbar, title: this.cameraName, close: this.toggleViewer,
+        doorbell: !!config.doorbell_entity || !!this.ringingUntil })}
+      ${body}
+    </dialog>`;
   }
 }

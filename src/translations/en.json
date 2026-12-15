@@ -26,7 +26,7 @@
   "editor.snapshot_directory": "Save folder",
   "editor.helper_snapshot_directory_public": "Files in www can be publicly accessible.",
   "editor.helper_snapshot_directory_custom": "This custom folder may need to be allowed in Home Assistant first.",
-  "editor.dashboard_start": "Start automatically",
+  "editor.dashboard_start": "Start video automatically",
   "editor.dashboard_start_on_demand": "Off",
   "editor.dashboard_recording_muted": "Mute recordings",
   "editor.dashboard_live_muted": "Mute Live",
@@ -227,7 +227,7 @@
   "editor.tap_player": "Use player controls",
   "editor.helper_second_tap": "Tap again for fullscreen.",
   "editor.features": "Features",
-  "editor.sources": "Camera sources",
+  "editor.sources": "Advanced camera settings",
   "editor.playback": "Playback & audio",
   "editor.mixed": "Mixed",
   "editor.integration": "Integration",
@@ -245,5 +245,7 @@
   "editor.single_tap": "One tap operates the door.",
   "editor.door_recordings": "The door action works even during recorded playback.",
   "editor.autoplay_sound": "Your browser may block autoplay with sound.",
-  "editor.listen_only": "Talk unavailable for this stream"
+  "editor.listen_only": "Talk unavailable for this stream",
+  "editor.simulate_ring": "Simulate doorbell",
+  "editor.preview_fullscreen": "Preview fullscreen"
 }

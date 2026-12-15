@@ -26,7 +26,7 @@
   "editor.snapshot_directory": "Dossier de destination",
   "editor.helper_snapshot_directory_public": "Les fichiers du dossier www peuvent être accessibles au public.",
   "editor.helper_snapshot_directory_custom": "Vous devrez peut-être d’abord autoriser ce dossier personnalisé dans Home Assistant.",
-  "editor.dashboard_start": "Démarrage automatique",
+  "editor.dashboard_start": "Démarrer la vidéo automatiquement",
   "editor.dashboard_start_on_demand": "Désactivé",
   "editor.dashboard_recording_muted": "Couper le son des enregistrements",
   "editor.dashboard_live_muted": "Couper le son du direct",
@@ -227,7 +227,7 @@
   "editor.tap_player": "Utiliser le lecteur",
   "editor.helper_second_tap": "Touchez à nouveau pour le plein écran.",
   "editor.features": "Fonctionnalités",
-  "editor.sources": "Sources de la caméra",
+  "editor.sources": "Paramètres avancés de la caméra",
   "editor.playback": "Lecture et audio",
   "editor.mixed": "Mixte",
   "editor.integration": "Intégration",
@@ -245,5 +245,7 @@
   "editor.single_tap": "Un appui suffit pour actionner la porte.",
   "editor.door_recordings": "La commande de porte reste active pendant la lecture.",
   "editor.autoplay_sound": "Le navigateur peut bloquer la lecture automatique avec le son.",
-  "editor.listen_only": "Conversation indisponible pour ce flux"
+  "editor.listen_only": "Conversation indisponible pour ce flux",
+  "editor.simulate_ring": "Simuler une sonnerie",
+  "editor.preview_fullscreen": "Aperçu en plein écran"
 }

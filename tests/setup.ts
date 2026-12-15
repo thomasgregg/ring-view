@@ -2,6 +2,11 @@ import { beforeEach } from "vitest";
 import { installDemoDialogManager } from "../demo/dialog-manager";
 import type { HomeAssistant } from "../src/types";
 
+// jsdom does not implement the modal dialog top layer.
+if (!HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+}
+
 const storage = (() => {
   const values = new Map<string, string>();
   return {

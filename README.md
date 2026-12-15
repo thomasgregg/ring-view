@@ -89,7 +89,7 @@ is disabled by default and requires a supported camera with a Ring subscription.
 
 Ring View automatically finds the enabled sensor on the same device as the
 recording camera and shows **3 min ago** on the dashboard.
-If Ring View cannot identify the sensor, select it under **Camera sources →
+If Ring View cannot identify the sensor, select it under **Advanced camera settings →
 Last activity**. An explicit selection takes precedence. Ding and
 motion sources show **Activity · 3 min ago**. The expanded viewer keeps the
 history and pulse icons. Hover for the exact time. Ring-MQTT setups can keep using
@@ -112,14 +112,14 @@ this option.
 If the official integration covers your needs, you can skip Ring-MQTT.
 Add it for a specific feature and keep the sources that already work.
 
-- **Dedicated snapshots.** Under **Camera sources → Device snapshot**, select
+- **Dedicated snapshots.** Under **Advanced camera settings → Device snapshot**, select
   the Ring-MQTT **Snapshot** camera. For phone previews, choose a **Snapshot
   Mode** that includes **Ding**.
 - **Older recordings.** Choose **Event Select** as the recording source and
   **Selected event** to browse available clips by category.
 - **Missed doorbell or motion events.** Use the Ring-MQTT **Ding** sensor for
   the doorbell alert. For activity time, choose a Ding or motion sensor under
-  **Camera sources → Last activity**. This overrides recording age.
+  **Advanced camera settings → Last activity**. This overrides recording age.
 
 For example, you can add just the Snapshot camera and keep the official
 **Last recording** and **Live view** cameras. [Compare entity types and setup requirements](docs/compatibility.md#official-ring-and-ring-mqtt-sources).
@@ -159,7 +159,7 @@ Find Ring View in **Settings → Marketplace** in Home Assistant.
 
 1. Use the button above or search for **Ring View** under **Settings → Marketplace**, then select **Install**.
 2. Refresh Home Assistant.
-3. Edit your dashboard, select **Add card → Ring View**, and choose your integration and camera. Check **Camera sources** if a stream is missing.
+3. Edit your dashboard, select **Add card → Ring View**, and choose your integration and camera. Check **Advanced camera settings** if a stream is missing.
 
 The Marketplace and HACS register the JavaScript module automatically when dashboard resources are managed in the UI. For manual installation, see the [installation and configuration guide](docs/configuration.md#manual-installation).
 
@@ -197,7 +197,7 @@ recording, Ring View requests the matching **(Transcoded)** delivery path.
 Ring-MQTT can take several seconds to prepare that URL, during which Ring View
 shows the **Loading…** badge.
 
-The **Integration** field shows the available Ring and Ring-MQTT setups. If both can be combined, **Mixed** is available. Select a camera, then open **Camera sources** to review or override its assignments. Use **Reset to automatic** to restore a detected pairing. Home Assistant’s native camera picker shows thumbnails when available. The editor previews the configured dashboard controls on a still image with all actions inactive.
+The **Integration** field shows the available Ring and Ring-MQTT setups. If both can be combined, **Mixed** is available. Select a camera, then open **Advanced camera settings** to review or override its assignments. Use **Reset to automatic** to restore a detected pairing. Home Assistant’s native camera picker shows thumbnails when available. Switch between Recording and Live, expand the still preview or choose **Simulate doorbell**. The preview cannot operate devices or start playback.
 
 Tap the card to open the viewer. The history icon selects the latest recording;
 the red dot selects Live. Ring View's own controls use consistent dark,
@@ -206,7 +206,7 @@ native playback, volume, timeline, and fullscreen controls remain unchanged.
 
 ### Choose how the dashboard card works
 
-Open **Dashboard** in the editor to configure **Show camera controls**, **Start automatically** and **Tap image**. With automatic playback off, choose a **Preview image**. The default is a still that opens fullscreen. To play directly on the dashboard, choose **Play in card**. If controls are hidden, a second tap opens fullscreen.
+Open **Dashboard** in the editor to configure **Show camera controls**, **Start video automatically** and **Tap image**. With automatic playback off, choose a **Preview image**. The default is a still that opens fullscreen. To play directly on the dashboard, choose **Play in card**. If controls are hidden, a second tap opens fullscreen.
 
 **Playback & audio** has independent sound switches for the dashboard and fullscreen. In a Sections dashboard, the card requires at least **12 columns**.
 New cards use automatic height; an explicitly selected row count, including
@@ -279,9 +279,9 @@ and screen-reader names in both the dashboard card and fullscreen viewer.
 To add a door action, open **Door access** and select a lock. Choose **Unlock**
 or, for a compatible lock such as Nuki, **Open door** to release the latch. An
 optional contact sensor makes the icon show whether the physical door is open
-or closed. Door actions default to fullscreen Live with hold-to-activate.
-With camera controls enabled, **Door controls** also offers **Dashboard only**
-and **Dashboard and fullscreen**.
+or closed. Door actions default to Live with hold-to-activate in fullscreen and on
+dashboards with camera controls enabled. Choose **Fullscreen only** to keep
+the door action off the dashboard.
 
 [Door states and safety options](docs/door-access.md) · [All settings and examples](docs/configuration.md) · [Talkback help](docs/playback-and-troubleshooting.md)
 

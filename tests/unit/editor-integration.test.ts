@@ -70,7 +70,7 @@ describe("native setup and integration detection", () => {
     expect(section("_camera")?.selector).toMatchObject({
       entity: { include_entities: ["camera.clip"] },
     });
-    expect(section("sources")?.title).toBe("Kameraquellen");
+    expect(section("sources")?.title).toBe("Erweiterte Kameraeinstellungen");
     expect(section("sources")?.schema?.map(item => item.name)).not.toContain("snapshot_entity");
     expect(changes).toHaveLength(0);
   });
@@ -161,7 +161,7 @@ describe("native setup and integration detection", () => {
     expect(changes[1]).toMatchObject({ ...base, name: "Eingang", door_entity: "lock.front", show_name: true });
     expect(changes[1]).not.toHaveProperty("last_activity_entity");
     expect(form.data._integration).toBe("ring");
-    expect(section("sources")?.title).toBe("Kameraquellen");
+    expect(section("sources")?.title).toBe("Erweiterte Kameraeinstellungen");
     expect(section("sources")?.schema?.map(item => item.name)).not.toContain("_reset");
   });
 
@@ -185,7 +185,7 @@ describe("native setup and integration detection", () => {
     });
     await change({ _integration: "mixed" });
     expect(changes[0]).toMatchObject({ ...base, name: "Eingang", snapshot_entity: "camera.photo", door_entity: "lock.front" });
-    expect(section("sources")?.title).toBe("Kameraquellen");
+    expect(section("sources")?.title).toBe("Erweiterte Kameraeinstellungen");
     await change({ _camera: "camera.photo" });
     expect(form.data._camera).toBe("camera.photo");
     expect(form.data._integration).toBe("mixed");
@@ -195,7 +195,7 @@ describe("native setup and integration detection", () => {
     await change({ _integration: "ring" });
     expect(changes.at(-1)).toMatchObject({ ...base, last_activity_entity: "sensor.time" });
     expect(changes.at(-1)).not.toHaveProperty("snapshot_entity");
-    expect(section("sources")?.title).toBe("Kameraquellen · Manuell");
+    expect(section("sources")?.title).toBe("Erweiterte Kameraeinstellungen · Manuell");
   });
 
   it("keeps an ambiguous pairing local until confirmed and allows cancellation", async () => {
@@ -249,9 +249,9 @@ describe("native setup and integration detection", () => {
     });
     const picker = () => section("door_access")?.schema?.find(field => field.name === "door_control_location");
     expect(picker()?.selector).toMatchObject({ select: { options: [
+      { value: "dashboard_and_viewer", label: "Dashboard und Vollbild" },
       { value: "viewer_only", label: "Nur Vollbild" },
       { value: "dashboard_only", label: "Nur Dashboard" },
-      { value: "dashboard_and_viewer", label: "Dashboard und Vollbild" },
     ] } });
     await change({ door_control_location: "dashboard_only" });
     await change({ dashboard_controls: false });

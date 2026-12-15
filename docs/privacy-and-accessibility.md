@@ -35,11 +35,11 @@ The card supports keyboard activation, Escape to close, focus trapping and resto
   viewer closes, changes view, loses focus, or becomes hidden. A user who disables
   this confirmation accepts one-tap operation for everyone allowed to use that
   dashboard and entity.
-- Interactive dashboard controls are opt-in. **Door control location** defaults
-  to fullscreen only; choosing dashboard and fullscreen deliberately exposes it
-  inline. A Live-only action on the card waits for the inline Live picture.
-  Home Assistant edit and card-picker previews never connect or expose visitor
-  actions.
+- Dashboard controls are opt-in. **Door controls** defaults to **Dashboard and
+  fullscreen** when a lock is configured. Select **Fullscreen only** to hide
+  it from the dashboard. A Live-only action waits for the inline Live picture.
+  Editor previews show inactive visitor controls. Preview navigation and
+  simulated doorbell presses cannot trigger device actions or start playback.
 - Inline media stops before fullscreen opens, suspends when its card or tab is
   hidden, and is coordinated across duplicate cards for the same Live camera.
   Only the video in picture-in-picture can keep playing offscreen. Its picture

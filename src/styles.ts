@@ -135,6 +135,9 @@ export const cardStyles = css`
     cursor: default;
   }
 
+  ha-card.safe-preview:has(+ .preview-tools) { height: auto; }
+  .preview-tools { display: flex; flex-wrap: wrap; justify-content: center; }
+
   ha-card.safe-preview {
     cursor: default;
   }
@@ -161,6 +164,7 @@ export const cardStyles = css`
   }
 
   .preview {
+    container-type: inline-size;
     position: relative;
     display: block;
     width: 100%;
@@ -228,7 +232,7 @@ export const cardStyles = css`
 
   .header-copy {
     position: absolute;
-    inset: 12px auto auto 16px;
+    inset: calc(var(--ha-space-2, 8px) + 3px) auto auto calc(var(--ha-space-2, 8px) + clamp(0px, 50cqw - 164px, 4px));
     max-width: calc(100% - 76px);
   }
 

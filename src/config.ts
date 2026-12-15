@@ -21,7 +21,7 @@ const DEFAULTS = {
   talkback_provider: "auto",
   door_action: "unlock",
   door_control_visibility: "live_only",
-  door_control_location: "viewer_only",
+  door_control_location: "dashboard_and_viewer",
   door_hold_to_activate: true,
   dashboard_start: "on_demand",
   dashboard_recording_muted: true,
