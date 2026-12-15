@@ -84,7 +84,7 @@
   "warning.recording_media": "Die Aufnahmequelle liefert weder eine abspielbare Aufnahme-URL noch ein verwendbares Kamerabild.",
   "warning.live_stream": "Die Live-Kamera meldet keine Unterstützung für Kamera-Streaming.",
   "warning.talkback_unsupported": "Zwei-Wege-Audio erfordert die offizielle Ring-Live-Ansicht-Kamera. Video bleibt verfügbar und vorhandenes eingehendes Audio bleibt unbeeinträchtigt.",
-  "warning.doorbell_event": "Das ausgewählte Türklingelereignis unterstützt den Ereignistyp ring nicht.",
+  "warning.doorbell_event": "Dieses Ereignis meldet keinen unterstützten Klingeltyp.",
   "warning.door_open_unsupported": "Das ausgewählte Schloss unterstützt das Öffnen der Türfalle nicht. Wähle Entriegeln oder ein kompatibles Schloss.",
   "warning.snapshot_required": "Wähle eine Kamera für Geräte-Schnappschüsse aus, um diese Vorschauoption zu verwenden.",
   "warning.activity_timestamp": "Die ausgewählte Entität für die letzte Aktivität liefert derzeit kein gültiges Aktivitätsdatum mit Uhrzeit.",
@@ -261,5 +261,6 @@
   "config.boolean": "true oder false ohne Anführungszeichen verwenden.",
   "config.no_sources": "Mindestens eine Kameraquelle auswählen.",
   "editor.source_hint": "Zum Deaktivieren die Auswahl löschen.",
-  "editor.offline_source": "Diese Quelle ist nicht verfügbar. Bitte die Entität prüfen oder eine andere wählen."
+  "editor.offline_source": "Diese Quelle ist nicht verfügbar. Bitte die Entität prüfen oder eine andere wählen.",
+  "editor.source_disabled": "Deaktiviert. Entität wählen oder auf Automatik zurücksetzen."
 }

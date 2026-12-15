@@ -1,3 +1,4 @@
+import { doorbellEventType } from "./doorbell";
 import { localize } from "../localize";
 import type { HassEntity, HomeAssistant, NormalizedConfig } from "../types";
 import { resolveActivityTimestamp } from "./activity-time";
@@ -153,7 +154,7 @@ export function validateEntities(
 
   if (config.doorbell_entity) {
     const doorbell = hass.states[config.doorbell_entity];
-    if (entityIsUnavailable(doorbell)) {
+    if (entityIsUnavailable(doorbell) && !(doorbell?.state === "unknown" && config.doorbell_entity.startsWith("event."))) {
       warnings.push({
         kind: "doorbell",
         message: localize(hass, "warning.unavailable", {
@@ -162,7 +163,7 @@ export function validateEntities(
       });
     } else if (
       Array.isArray(doorbell?.attributes.event_types)
-      && !doorbell.attributes.event_types.includes("ring")
+      && !doorbell.attributes.event_types.some(type => doorbellEventType(type, doorbell.attributes.device_class))
     ) {
       warnings.push({
         kind: "doorbell",

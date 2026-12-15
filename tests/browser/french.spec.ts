@@ -23,3 +23,27 @@ test("French door and audio controls have distinct accessible labels", async ({ 
   await expect(dock.getByRole("button", { name: /Ouverture de la porte disponible/ })).toBeDisabled();
   await expect(dock.getByRole("button", { name: "Connexion…" })).toBeDisabled();
 });
+
+for (const kind of ["live", "clip", "still", "event"]) {
+  test(`French single-source ${kind} opens and closes without unavailable actions`, async ({ page }) => {
+    await page.goto(`/demo/?single=${kind}&lang=fr-FR`);
+    const card = page.locator("ring-view .preview");
+    if (kind === "event") {
+      await expect(card.locator(".placeholder")).toHaveText("Lire le dernier enregistrement");
+      await expect(card.locator("img")).toHaveCount(0);
+    }
+    if (kind !== "still") {
+      await expect(card).toHaveAttribute("title", kind === "live"
+        ? "Ouvrir la vue en direct" : "Ouvrir le dernier enregistrement");
+    }
+    await card.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("tab")).toHaveCount(0);
+    if (kind !== "live") await expect(dialog.locator(".snapshot-camera")).toHaveCount(0);
+    if (kind === "still") await expect(dialog.locator(".media-frame img.poster")).toBeVisible();
+    await dialog.getByRole("button", { name: "Fermer la vue de la caméra" }).click();
+    await expect(dialog).not.toBeVisible();
+    await expect.poll(() => page.evaluate(() => window.demoActiveStreams ?? 0)).toBe(0);
+  });
+}

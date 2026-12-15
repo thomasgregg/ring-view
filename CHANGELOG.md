@@ -2,6 +2,16 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.17.0-beta.2] - 2026-12-15
+
+- Keep a working camera selectable during an optional source outage. Discover delayed Ring and MQTT entities, retain known stream roles during disconnects and prefer an available camera in new cards.
+- Confirm channel changes on shared recorders and clear the previous door access. The editor identifies disabled sources and preserves manual overrides.
+- Use the selected Ring-MQTT device for activity detection. A recording without a poster now offers a playback prompt.
+- Support additional doorbell event types, protect the immediate alert when a camera is missing and verify recording timestamps. Reimport the optional notification blueprint to pick up these changes.
+- Extend regression coverage for single-source cameras, mixed setups, offline devices, mobile layouts and existing YAML.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
 ## [0.17.0-beta.1] - 2026-12-15
 
 Start with one Home Assistant camera. Select a stream, a recording camera or a still image. Ring View adapts the dashboard, fullscreen viewer and simulated preview to the available sources.

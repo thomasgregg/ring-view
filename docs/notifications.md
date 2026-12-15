@@ -4,15 +4,13 @@
 
 ## Alerts inside the card
 
-In the visual editor, open **Advanced camera settings** and select either your official
-Ring Ding event entity, for example `event.front_door_ding`, or a Ring-MQTT Ding
-binary sensor such as `binary_sensor.front_door_ding`.
+Open **Advanced camera settings → Doorbell** to check the detected signal or choose a doorbell event or binary sensor. Ring Ding and Ring-MQTT Ding both work. For a device with the `doorbell` event class, Ring View also accepts `press`, `single_press` and `ding`.
 
-A fresh `ring` event, an off-to-on Ding transition or a newer Ding timestamp starts a 12-second alert. Each new press restarts the timer. Reopening the viewer keeps the remaining time.
+A fresh `ring` event, a supported doorbell press, an off-to-on transition or a newer Ding timestamp starts a 12-second alert. Each new press restarts the timer. Reopening the viewer keeps the remaining time.
 
 On the interactive dashboard, an amber bell appears in a free slot by the camera controls. In the expanded viewer it stays in the header, clear of zoom. Hiding the camera name never moves the bell or the recording age. The bell swings once unless reduced motion is enabled.
 
-While watching a recording or waiting to start the interactive card, tap **Open live view**. This clears the action immediately. The bell remains until the timer expires. If Live is already running, it continues uninterrupted. A passive card shows **Someone is at the door** and opens Live when tapped during the alert.
+With Live configured, while watching a recording or waiting to start the interactive card, tap **Open live view**. This clears the action immediately. The bell remains until the timer expires. If Live is already running, it continues uninterrupted. A passive card shows **Someone is at the door** and opens Live when tapped during the alert.
 
 ## Phone notifications, even when the dashboard is closed
 
@@ -21,13 +19,13 @@ closed. The included
 [Ring View doorbell notification blueprint](../blueprints/automation/ring_view/doorbell_notification.yaml)
 runs in Home Assistant instead.
 
-[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.1/blueprints/automation/ring_view/doorbell_notification.yaml)
+[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.2/blueprints/automation/ring_view/doorbell_notification.yaml)
 
 ### Setup
 
 1. Import the blueprint and create an automation from it. If it is already
    installed, import it again and choose **Overwrite**. Check any existing
-   automations for missing required inputs, especially the two playback sources.
+   automations for missing required inputs, and check the optional playback sources against the card.
 2. Under **Ring View sources**, choose the **Doorbell signal** and
    **Notification preview camera** for the same door. You can mix providers.
    Use the official Ding event or Ring-MQTT Ding binary sensor for the signal.
@@ -59,22 +57,12 @@ runs in Home Assistant instead.
 
 ### What happens
 
-- An official Ring or Ring-MQTT Ding sends an immediate **Someone is at the
+- A supported doorbell press sends an immediate **Someone is at the
   door** notification. Repeated Ring-MQTT presses are detected even while its
   Ding sensor remains `on`.
-- Tapping the immediate alert or choosing **View Live** opens Ring View directly
-  in fullscreen Live mode.
-  The viewer retains its normal controls, including **Talk** when the
-  official Ring Live view camera and two-way audio are configured.
-- The automation waits up to **two minutes** for a new official recording ID or
-  a newer Ring-MQTT Ding snapshot timestamp.
-- When a new recording is detected, the same notification says **Recording
-  ready** and offers **View Live** and **Watch latest recording**. A fresh snapshot or
-  generic camera update instead says **New image available** and offers only
-  **View Live**: an image alone does not confirm a recording is ready.
-- Tapping the notification always opens Live, before and after its image update.
-  **Watch latest recording** opens recording mode separately when offered. The preview
-  does not start an extra Ring live session.
+- With Live configured, the alert and **View Live** open the fullscreen player. Without Live, tapping the alert opens your dashboard.
+- The automation waits up to **two minutes** for a new recording, a newer Ring-MQTT Ding snapshot or an updated camera image. A missing preview camera leaves the immediate alert in place.
+- A verified recording enables **Watch latest recording** if the recording source is configured. A snapshot only updates the image. Generic cameras may update their state without changing the image, so prefer a timestamped snapshot or a recording ID when freshness matters.
 - German notifications use **Jemand ist an der Tür**, **Live ansehen**, and
   **Letzte Aufnahme ansehen**, with **Aufnahme verfügbar** for recordings and
   **Neues Bild verfügbar** for other images. An optional doorbell name is
@@ -89,8 +77,7 @@ runs in Home Assistant instead.
   authenticated camera proxy. This fallback may retain the original iOS
   thumbnail limitation, but the text and Live/recording actions remain useful.
 - If the camera does not publish a new image within two minutes, the immediate
-  notification remains unchanged; an older image is never attached as if it
-  were current.
+  notification remains unchanged.
 - Another ring restarts that automation's wait. Both stages use a tag derived
   from the doorbell entity, so separate doorbells do not overwrite each other's
   notifications. Automations for the same doorbell still share its tag.
@@ -102,9 +89,7 @@ Companion app → Notifications → Snooze Actions** in the app and turn off the
 durations you do not want. This is a device-wide Companion app preference, not
 a setting that Ring View can disable for only this notification.
 
-The blueprint requires Home Assistant Core **2026.12.2 or later**, a supported Ding
-entity, a camera preview entity, the Ring View Live and recording sources, and a
-working Companion app notification device.
+The blueprint requires Home Assistant Core **2026.12.2 or later**, a doorbell signal, a preview camera and a working Companion app notification device. The playback sources are optional.
 
 Ring-MQTT snapshot timing depends on the camera and its **Snapshot Mode**. For
 the most useful doorbell preview, choose a mode that includes Ding snapshots.
@@ -128,8 +113,7 @@ versions with the ready recording fix can skip a recent Live View event that
 has no ready clip. Core 2026.12.2 can miss a recording in this case. The newest ready
 clip may still predate the doorbell press. The blueprint sends the initial
 alert immediately and waits up to two minutes for a different recording ID.
-If the ID stays the same, the alert keeps **View Live** without adding a
-preview. The [optional timestamp check](#optional-recording-age-check)
+A clip that arrived before the automation started can also qualify when both the camera and its timestamp already showed a fresh recording at the first check. The [optional timestamp check](#optional-recording-age-check)
 also filters out older clips. Ring-MQTT snapshot previews use their own
 freshness check.
 

@@ -18,6 +18,16 @@ function entity(
 describe("doorbell ring transitions", () => {
   const now = Date.parse("2026-09-12T14:20:12Z");
 
+  it.each(["press", "single_press", "ding"])("accepts %s only on a doorbell device class", type => {
+    const id = "event.intercom";
+    const press = entity(id, "2026-09-12T14:20:10Z", type, { device_class: "doorbell" });
+    expect(isDoorbellRingTransition(id, undefined, press, now)).toBe(true);
+    expect(isDoorbellRingTransition(id, entity(id, "2026-09-12T14:19:00Z"), press, now)).toBe(true);
+    expect(isDoorbellRingTransition(id, undefined, press, now + 15000)).toBe(false);
+    press.attributes.device_class = "button";
+    expect(isDoorbellRingTransition(id, undefined, press, now)).toBe(false);
+  });
+
   it("uses the original press time and rejects delayed normal transitions", () => {
     const id = "binary_sensor.ding";
     expect(doorbellPressedAt(entity(id, "on", undefined, { lastDing: now - 9000 }), now)).toBe(now - 9000);

@@ -84,7 +84,7 @@
   "warning.recording_media": "The recording source has neither a playable recording URL nor a usable camera image.",
   "warning.live_stream": "The live camera does not advertise camera streaming support.",
   "warning.talkback_unsupported": "Two-way audio requires the official Ring Live view camera. Video remains available, and any incoming audio is unaffected.",
-  "warning.doorbell_event": "The selected doorbell event does not advertise the ring event type.",
+  "warning.doorbell_event": "This event does not advertise a supported doorbell press.",
   "warning.door_open_unsupported": "The selected lock does not advertise support for opening the door latch. Choose Unlock or a compatible lock.",
   "warning.snapshot_required": "Select a device snapshot camera to use this preview option.",
   "warning.activity_timestamp": "The selected last activity entity does not currently provide a valid activity date and time.",
@@ -261,5 +261,6 @@
   "config.boolean": "Use true or false without quotes.",
   "config.no_sources": "Keep at least one camera source.",
   "editor.source_hint": "Clear a source to disable it.",
-  "editor.offline_source": "This source is unavailable. Check the entity or choose another."
+  "editor.offline_source": "This source is unavailable. Check the entity or choose another.",
+  "editor.source_disabled": "Disabled. Select an entity or reset to automatic."
 }

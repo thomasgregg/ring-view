@@ -30,6 +30,12 @@ import { bothModes, primary, resolveCard, saveInput, selectable, sourceKeys, sti
 type EditorData = NormalizedConfig & { _camera?: string };
 type Draft = { input: CardInput; confirm?: boolean; issue?: TranslationKey };
 
+function offline(h: HomeAssistant, id: string): boolean {
+  const state = h.states[id];
+  // A new event entity is unknown until it fires for the first time.
+  return !(id.startsWith("event.") && state?.state === "unknown") && entityIsUnavailable(state);
+}
+
 function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput, pending?: Draft): ConfigFormSchema[] {
   const hasLive = !!config.live_entity;
   const hasClip = !!config.recording_entity;
@@ -91,7 +97,7 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
     ] } } },
   );
 
-  const available = !sourceKeys.some(k => config[k] && entityIsUnavailable(hass.states[config[k]!]));
+  const available = !sourceKeys.some(k => config[k] && offline(hass, config[k]!));
   if (!pending && available && (!("entity" in input) || sourceKeys.some(k => input[k] !== undefined))) {
     sources.push(heading("_reset"));
   }
@@ -308,6 +314,10 @@ export class RingViewEditor extends LitElement {
   };
 
   private computeHelper = (schema: ConfigFormSchema): string | undefined => {
+    const input = this.draft?.input ?? this.input;
+    if (sourceKeys.some(k => schema.name === k && input?.[k] === false)) {
+      return localize(this.hass, "editor.source_disabled");
+    }
     if (schema.name === "live_entity") return localize(this.hass, "editor.source_hint");
     if (schema.name === "opening_view" && this.config?.opening_view === "last_used_or_live") {
       return localize(this.hass, "editor.last_used_live_fallback");
@@ -351,7 +361,7 @@ export class RingViewEditor extends LitElement {
   private resetSources = () => {
     if (!this.hass || !this.config || !this.input) return;
     const data = resolveCard(this.input, this.hass);
-    if (sourceKeys.some(k => data[k] && entityIsUnavailable(this.hass!.states[data[k]!]))) return;
+    if (sourceKeys.some(k => data[k] && offline(this.hass!, data[k]!))) return;
     const next: CameraConfig = { ...this.input, entity: primary(data) };
     for (const key of sourceKeys) delete next[key];
     delete next.recording_selection;
@@ -365,6 +375,12 @@ export class RingViewEditor extends LitElement {
     try {
       next = resolveCard(input, h);
     } catch {
+      const clip = input.recording_entity;
+      this.draft = { input: this.input!, issue: typeof clip === "string" && clip.startsWith("select.")
+        && !isRingMqttEventSelect(h, clip) ? "editor.invalid_recording" : "config.no_sources" };
+      return;
+    }
+    if (stillOnly(next) && !next.snapshot_entity) {
       this.draft = { input: this.input!, issue: "config.no_sources" };
       return;
     }
@@ -373,22 +389,34 @@ export class RingViewEditor extends LitElement {
       this.draft = { input, issue: "editor.invalid_recording" };
       return;
     }
-    if (sourceKeys.some(key => changed(key) && entityIsUnavailable(h.states[next[key]!]))) {
+    if ((primary(previous) !== primary(next) && offline(h, primary(next)))
+      || sourceKeys.some(key => changed(key) && input[key] && offline(h, next[key]!))) {
       this.draft = { input, issue: "editor.offline_source" };
       return;
     }
     const anchor = primary(next);
-    if (!confirmed && sourceKeys.some(key => {
+    // A recorder can group many unrelated camera channels under one device ID.
+    // Only the Ring pairing rules establish that alternate streams share the same door.
+    const changingStream = changed("live_entity") && !!previous.live_entity && anchor === primary(previous);
+    const trustedPair = [previous.live_entity, next.live_entity, anchor].some(id =>
+      h.entities?.[id]?.platform === "ring" || isRingMqttEventSelect(h, id))
+      && sameCamera(h, anchor, previous.live_entity) && sameCamera(h, anchor, next.live_entity);
+    const changedChannel = changingStream && !trustedPair;
+    if (!confirmed && (changedChannel || sourceKeys.some(key => {
       const id = next[key];
       return id && changed(key) && !sameCamera(h, anchor, id)
         && (key === "live_entity" || key === "recording_entity" || key === "snapshot_entity" || h.entities?.[id]?.device_id);
-    })) {
+    }))) {
       this.draft = { input, confirm: true };
       return;
     }
-    if ((changed("live_entity") && !sameCamera(h, primary(previous), next.live_entity))
+    if (changedChannel || (changed("live_entity") && !sameCamera(h, primary(previous), next.live_entity))
       || (changed("recording_entity") && !sameCamera(h, primary(previous), next.recording_entity))) {
       input = { ...input, door_entity: undefined, door_contact_entity: undefined, name: undefined };
+    }
+    if (changed("live_entity") && input.talkback_provider === "ring_view"
+      && h.entities?.[next.live_entity]?.platform !== "ring") {
+      input = { ...input, talkback_provider: undefined };
     }
     this.emit(input);
   }
@@ -405,6 +433,7 @@ export class RingViewEditor extends LitElement {
       delete next.recording_selection;
       delete next.preview_source;
       delete next.name;
+      if (next.talkback_provider === "ring_view") delete next.talkback_provider;
       delete next.door_entity;
       delete next.door_contact_entity;
       this.propose(next);
@@ -423,7 +452,10 @@ export class RingViewEditor extends LitElement {
       const next: CameraConfig = { ...input, ...delta, entity: primary(before) } as CameraConfig;
       if (!("entity" in input)) {
         // Keep legacy cards explicit when moving to individually disabled sources.
-        for (const key of sourceKeys) next[key] = input[key] || false;
+        for (const key of sourceKeys) {
+          if (input[key]) next[key] = input[key];
+          else if (key === "doorbell_entity") next[key] = false;
+        }
       }
       for (const key of sourceKeys) if (key in delta) next[key] = value[key] || false;
       if ("recording_entity" in delta) delete next.recording_selection;

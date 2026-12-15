@@ -1,8 +1,8 @@
 blueprint:
   name: Ring View doorbell notification
   description: >-
-    Sends an immediate Home Assistant Companion notification for an official
-    Ring or Ring-MQTT doorbell signal. View Live and Watch latest recording actions
+    Sends an immediate Home Assistant Companion notification for a
+    doorbell event or binary sensor. View Live and Watch latest recording actions
     open the matching Ring View fullscreen mode directly. When the
     selected preview camera publishes a new recording or snapshot, the same
     notification is updated with that image. The preview itself does not start
@@ -12,7 +12,7 @@ blueprint:
   domain: automation
   author: Thomas Gregg
   source_url: >-
-    https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.1/blueprints/automation/ring_view/doorbell_notification.yaml
+    https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.2/blueprints/automation/ring_view/doorbell_notification.yaml
   homeassistant:
     min_version: 2026.12.2
   input:
@@ -23,8 +23,8 @@ blueprint:
         doorbell_event:
           name: Doorbell signal
           description: >-
-            Select the same official Ring Ding event or Ring-MQTT Ding binary
-            sensor used by the Ring View card.
+            Choose a doorbell event or binary sensor, including Ring Ding and Ring-MQTT Ding.
+            Doorbell events accept ring, press, single_press and ding.
           selector:
             entity:
               filter:
@@ -34,8 +34,8 @@ blueprint:
         recording_camera:
           name: Notification preview camera
           description: >-
-            Select the official Ring Last recording camera or the Ring-MQTT
-            Snapshot camera. A preview is added only after this camera updates.
+            Choose a camera with a current image. Ring Last recording supports clip
+            notifications and Ring-MQTT Snapshot uses the image timestamp.
           selector:
             entity:
               filter:
@@ -143,8 +143,11 @@ conditions:
         {% elif after.entity_id.startswith('event.') %}
           {% set current_event = as_timestamp(after.state, none) %}
           {% set previous_event = as_timestamp(before_state, none) %}
-          {% set event_type = after.attributes.event_type | default('ring', true) %}
-          {{ event_type == 'ring' and current_event is not none
+          {% set event_type = after.attributes.event_type | default('ring') %}
+          {% set is_press = event_type == 'ring' or (
+            after.attributes.device_class | default('') == 'doorbell'
+            and event_type in ['press', 'single_press', 'ding']) %}
+          {{ is_press and current_event is not none
             and now().timestamp() - 12 <= current_event <= now().timestamp() + 5 and (
             (previous_event is not none and current_event > previous_event)
             or (recent_before
@@ -277,18 +280,26 @@ variables:
     /config/www/ring-view-{{ notification_image_file_key }}.jpg
   preview_kind: >-
     {% set preview = states[preview_camera_id] %}
-    {% if preview.attributes.last_video_id | default(none) is not none %}
+    {% if preview is none or preview.state in ['unknown', 'unavailable'] %}
+      unavailable
+    {% elif 'last_video_id' in preview.attributes or recording_timestamp_id %}
       recording
     {% elif preview.attributes.timestamp | default(none) is not none %}
       snapshot
     {% else %}
       camera
     {% endif %}
-  preview_updated_before: "{{ as_timestamp(states[preview_camera_id].last_updated, 0) }}"
+  preview_updated_before: >-
+    {% set preview = states[preview_camera_id] %}
+    {{ as_timestamp(preview.last_updated, 0) if preview is not none else 0 }}
+  recording_time_before: >-
+    {{ as_timestamp(states(recording_timestamp_id), 0) if recording_timestamp_id else 0 }}
   preview_marker_before: >-
     {% set preview = states[preview_camera_id] %}
-    {% if preview_kind == 'recording' %}
-      {{ preview.attributes.last_video_id }}
+    {% if preview is none or preview_kind == 'unavailable' %}
+      {{ none }}
+    {% elif preview_kind == 'recording' %}
+      {{ preview.attributes.last_video_id | default(none) }}
     {% elif preview_kind == 'snapshot' %}
       {% set raw = preview.attributes.timestamp %}
       {% set numeric = raw | float(none) %}
@@ -318,14 +329,17 @@ actions:
     wait_template: >-
       {% set preview = states[preview_camera_id] %}
       {% set press = doorbell_pressed_at | float %}
-      {% if preview is none or preview.state in ['unknown', 'unavailable'] %}
+      {% if preview_kind == 'unavailable' or preview is none or preview.state in ['unknown', 'unavailable'] %}
         {{ false }}
       {% elif preview_kind == 'recording' %}
         {% set current = preview.attributes.last_video_id | default(none) %}
         {% set recorded = as_timestamp(states(recording_timestamp_id), none) if recording_timestamp_id else none %}
         {{ current is not none and (current ~ '') | trim != ''
           and preview.attributes.video_url | default('', true) | trim != ''
-          and ((current ~ '') != (preview_marker_before ~ '') or (recorded is not none and recorded >= press and as_timestamp(preview.last_updated, 0) >= press and as_timestamp(preview.last_updated, 0) <= (preview_updated_before | default(0) | float(0))))
+          and ((current ~ '') != (preview_marker_before ~ '') or
+            (recorded is not none and recorded >= press
+              and recorded == (recording_time_before | default(0) | float(0))
+              and press <= as_timestamp(preview.last_updated, 0) <= (preview_updated_before | default(0) | float(0))))
           and (not recording_timestamp_id or (recorded is not none and press - 5 <= recorded <= now().timestamp() + 5)) }}
       {% elif preview_kind == 'snapshot' %}
         {% set raw = preview.attributes.timestamp | default(none) %}

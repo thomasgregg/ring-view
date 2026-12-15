@@ -56,7 +56,7 @@ import {
   recordingMediaMarker,
   selectPreviewEntityId,
 } from "./utilities/preview-selection";
-import { primary, resolveCard, selectable, stillOnly } from "./utilities/camera-resolver";
+import { primary, resolveCard, selectable, sourcesChanged, stillOnly } from "./utilities/camera-resolver";
 import { supportsStream } from "./utilities/entity-validation";
 
 const PREVIEW_REFRESH_INTERVAL_MS = 10_000;
@@ -125,7 +125,9 @@ export class RingView extends LitElement {
   }
 
   public static getStubConfig(hass?: HomeAssistant): CardInput {
-    const ids = hass ? Object.keys(hass.states).filter(id => selectable(hass, id)) : [];
+    const all = hass ? Object.keys(hass.states).filter(id => selectable(hass, id)) : [];
+    const online = all.filter(id => !entityIsUnavailable(hass!.states[id]));
+    const ids = online.length ? online : all;
     const streams = ids.filter(id => id.startsWith("camera.") && supportsStream(hass!.states[id]));
     const entity = streams.find(id => hass?.entities?.[id]?.platform === "ring")
       ?? ids.find(id => id.startsWith("select.")) ?? streams[0] ?? ids[0] ?? "camera.live_view";
@@ -247,8 +249,7 @@ export class RingView extends LitElement {
     if (!changed.has("hass") || !this.hass || !this.config) return false;
     const previous = changed.get("hass") as HomeAssistant | undefined;
     if (!previous) return true;
-    if (this.input && "entity" in this.input && (previous.devices !== this.hass.devices
-      || previous.states[this.input.entity] !== this.hass.states[this.input.entity])) return true;
+    if (this.input && "entity" in this.input && sourcesChanged(previous, this.hass, this.input)) return true;
     // A custom activity timestamp watches a different entity from the preview.
     if (this.config.preview_source === "newest" && this.config.last_activity_entity) {
       const current = recordingTimestampSensor(this.hass, this.config.recording_entity);
@@ -285,10 +286,8 @@ export class RingView extends LitElement {
     if (!this.hass || !this.config) return;
     if (this.input && "entity" in this.input && changed.has("hass")) {
       const prior = changed.get("hass") as HomeAssistant | undefined;
-      const id = this.input.entity;
-      if (!prior || prior.entities !== this.hass.entities || prior.devices !== this.hass.devices
-        || prior.states[id] !== this.hass.states[id]) {
-        const next = resolveCard(this.input, this.hass);
+      if (!prior || sourcesChanged(prior, this.hass, this.input)) {
+        const next = resolveCard(this.input, this.hass, this.config);
         if (JSON.stringify(this.config) !== JSON.stringify(next)) this.applyConfig(next);
       }
     }
@@ -300,7 +299,8 @@ export class RingView extends LitElement {
     if (this.isInCardPicker()) return;
     const editor = this.editorDialog();
     const previous = editor ? editorSessions.get(editor) : undefined;
-    const sameCamera = previous && previous.config.recording_entity === this.config.recording_entity
+    const sameCamera = previous && primary(previous.config) === primary(this.config)
+      && previous.config.recording_entity === this.config.recording_entity
       && previous.config.live_entity === this.config.live_entity;
     if (editor && previous?.config !== this.config) {
       if (sameCamera) this.restoreEditorPreview(previous, this.config);
@@ -461,7 +461,8 @@ export class RingView extends LitElement {
                 />
               `
             : html`<div class="placeholder">
-                ${localize(this.hass, "card.preview_unavailable")}
+                ${localize(this.hass, !previewId && this.config.recording_entity
+                  ? "viewer.play_recording" : "card.preview_unavailable")}
               </div>`}
           ${editor || (this.preview && !pickerPreview && this.config.dashboard_controls)
             ? html`<ring-view-preview-controls ?inline=${!this.editorExpanded}

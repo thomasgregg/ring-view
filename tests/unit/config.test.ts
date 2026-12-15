@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import english from "../../src/translations/en.json";
 import { describe, expect, it } from "vitest";
+import { sourceKeys } from "../../src/utilities/camera-resolver";
 import { normalizeConfig, validateConfig } from "../../src/config";
 
 describe("configuration", () => {
@@ -12,12 +13,19 @@ describe("configuration", () => {
     const rows = reference.split("\n").filter(line => line.startsWith("| `"))
       .map(line => line.split("|").slice(1, -1).map(cell => cell.trim()));
     expect(rows.map(row => row[0]).sort()).toEqual(
-      Object.keys(defaults).map(key => "`" + key + "`").sort(),
+      [...Object.keys(defaults), "entity"].map(key => "`" + key + "`").sort(),
     );
     for (const [option, location, value, accepted] of rows) {
+      if (option === "`entity`") {
+        expect(location).toBe(english["common.camera"]);
+        expect(value).toBe("Required for new cards");
+        continue;
+      }
       const key = option!.slice(1, -1) as Exclude<keyof typeof defaults, "entity" | "snapshotDisabled" | "activityDisabled">;
       const actual = defaults[key];
-      const expected = key in required ? "Required"
+      const source = sourceKeys.some(name => name === key);
+      if (source) expect(accepted, key).toContain("`false`");
+      const expected = source ? "Automatic"
         : actual === undefined ? "Not set" : "`" + actual + "`";
       expect(value, key).toBe(expected);
       if (key !== "type" && key !== "grid_options") {

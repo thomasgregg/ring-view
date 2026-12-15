@@ -5,11 +5,11 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **Beta 1 requires Home Assistant Core 2026.12.2 or later.** If you use an earlier Core version, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core. Manual snapshots remain available in **Live** only. [Doorbell alerts](docs/notifications.md#alerts-inside-the-card) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **Beta 2 requires Home Assistant Core 2026.12.2 or later.** If you use an earlier Core version, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core. Manual snapshots remain available in **Live** only. [Doorbell alerts](docs/notifications.md#alerts-inside-the-card) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## One card for your Home Assistant cameras
 
-Select a camera to view Live video, recordings or still images. Ring View adapts its controls to the available sources. It also recognizes the official Ring integration and Ring-MQTT, including mixed setups.
+Select any Home Assistant camera to view Live video, recordings or still images. Recording playback needs a compatible clip source. [Supported sources and limitations](docs/compatibility.md) Ring View adapts its controls to the available sources. It also recognizes the official Ring integration and Ring-MQTT, including mixed setups.
 
 ```yaml
 type: custom:ring-view
@@ -29,7 +29,7 @@ Use the entity ID from Home Assistant. For additional streams, recordings, snaps
 ## Contents
 
 - [What Ring View can do](#what-you-can-do)
-- [Choose official Ring, Ring-MQTT, or both](#choose-official-ring-ring-mqtt-or-both)
+- [Using Ring and Ring-MQTT](#using-ring-and-ring-mqtt)
   - [When to add Ring-MQTT](#when-to-add-ring-mqtt)
 - [Install and get started](#get-started)
   - [Configure visually](#configure-visually)
@@ -58,7 +58,7 @@ Use the entity ID from Home Assistant. For additional streams, recordings, snaps
 - **Make it yours without YAML.** Choose cameras, opening behavior, layout, and doorbell features in the visual editor.
 - **Use it across your home.** Responsive phone, tablet, and desktop layouts; Home Assistant themes; English, French and German; keyboard and screen-reader support.
 
-## Choose official Ring, Ring-MQTT, or both
+## Using Ring and Ring-MQTT
 
 **Start with Home Assistant’s [official Ring integration](https://www.home-assistant.io/integrations/ring/).**
 Choose **Live view** for Live and Talk. For playback, enable the **Last recording**
@@ -108,8 +108,7 @@ delivery or change which clip the camera serves.
 
 The notification blueprint also offers an optional **Last recording timestamp**
 source for official Ring. Select the sensor belonging to the preview camera.
-It checks the timestamp alongside a changed recording ID during the existing
-preview wait. The phone alert and **View Live** action remain immediate, with
+It checks the recording time during the existing preview wait. A clip already present at the first check needs both a recent camera update and a matching fresh timestamp. The phone alert and **View Live** action remain immediate, with
 no added fixed delay. Leave the field empty for the previous behaviour or a
 Ring-MQTT snapshot preview. Reimport the blueprint with **Overwrite** to get
 this option.
@@ -327,7 +326,7 @@ the compact thumbnail, the blueprint can optionally save the fresh frame in
 opt-in because files served through `/local` are publicly accessible to anyone
 who knows their URL.
 
-[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.1/blueprints/automation/ring_view/doorbell_notification.yaml)
+[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.2/blueprints/automation/ring_view/doorbell_notification.yaml)
 
 Already using an older version? Import it again and choose **Overwrite**. Your
 automation must then be updated with the Ring View Live camera and recording

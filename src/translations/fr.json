@@ -84,7 +84,7 @@
   "warning.recording_media": "La source d’enregistrement ne fournit ni URL de lecture valide ni image de caméra exploitable.",
   "warning.live_stream": "La caméra en direct ne signale pas de prise en charge de la diffusion vidéo.",
   "warning.talkback_unsupported": "L’audio bidirectionnel nécessite la caméra « Vue en direct » de l’intégration officielle Ring. La vidéo reste disponible et la réception du son n’est pas affectée.",
-  "warning.doorbell_event": "L’entité d’événement de sonnette sélectionnée ne propose pas le type d’événement ring.",
+  "warning.doorbell_event": "Cet événement ne propose aucun type de sonnerie pris en charge.",
   "warning.door_open_unsupported": "La serrure sélectionnée ne signale pas de prise en charge de l’ouverture du pêne. Choisissez « Déverrouiller » ou une serrure compatible.",
   "warning.snapshot_required": "Sélectionnez une caméra fournissant les instantanés de l’appareil pour utiliser cet aperçu.",
   "warning.activity_timestamp": "L’entité de dernière activité sélectionnée ne fournit actuellement aucun horodatage valide.",
@@ -261,5 +261,6 @@
   "config.boolean": "Utilisez true ou false sans guillemets.",
   "config.no_sources": "Conservez au moins une source.",
   "editor.source_hint": "Effacez la sélection pour désactiver la source.",
-  "editor.offline_source": "Cette source est indisponible. Vérifiez l’entité ou choisissez-en une autre."
+  "editor.offline_source": "Cette source est indisponible. Vérifiez l’entité ou choisissez-en une autre.",
+  "editor.source_disabled": "Désactivé. Choisissez une entité ou rétablissez la détection automatique."
 }

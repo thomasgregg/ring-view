@@ -53,6 +53,27 @@ class DingTests(unittest.TestCase):
                 value = template.render(trigger=trigger, now=lambda: now, as_timestamp=timestamp)
                 self.assertEqual(value.strip() == 'True', expected)
 
+    def test_plain_doorbell_event_types(self):
+        now = datetime(2026, 10, 1, tzinfo=timezone.utc)
+        template = jinja2.Environment(undefined=jinja2.StrictUndefined).from_string(BLUEPRINT['conditions'][0]['value_template'])
+        for kind in ['press', 'single_press', 'ding', 'ring', 'motion', 'release']:
+            for device in ['doorbell', 'button']:
+                after = SimpleNamespace(entity_id='event.ding', state=now.isoformat(),
+                    attributes={'device_class': device, 'event_type': kind})
+                trigger = SimpleNamespace(platform='state', from_state=None, to_state=after)
+                value = template.render(trigger=trigger, now=lambda: now, as_timestamp=timestamp)
+                expected = kind == 'ring' or (device == 'doorbell' and kind in ['press', 'single_press', 'ding'])
+                self.assertEqual(value.strip() == 'True', expected, (device, kind))
+
+    def test_missing_preview_preserves_initial_notification(self):
+        env = jinja2.Environment(undefined=jinja2.StrictUndefined)
+        context = dict(states={'camera.front': None}, preview_camera_id='camera.front',
+                       recording_timestamp_id='', doorbell_pressed_at=100, as_timestamp=timestamp)
+        for key in ['preview_kind', 'preview_updated_before', 'recording_time_before', 'preview_marker_before']:
+            context[key] = env.from_string(BLUEPRINT['variables'][key]).render(context).strip()
+        self.assertEqual(context['preview_kind'], 'unavailable')
+        self.assertEqual(env.from_string(WAIT).render(context).strip(), 'False')
+
     def test_snapshot_age_and_unavailable_camera(self):
         now = datetime(2026, 10, 1, tzinfo=timezone.utc)
         for age, state, expected in [(2700, 'idle', False), (1, 'idle', True), (1, 'unavailable', False)]:
@@ -71,6 +92,17 @@ class RecordingFreshnessTests(unittest.TestCase):
             recording_timestamp_id=sensor, doorbell_pressed_at=now.timestamp()-10,
             as_timestamp=timestamp, now=lambda: now,
         ).strip() == 'True'
+    def test_unchanged_id_requires_fresh_timestamp_already_present_before_notification(self):
+        now = datetime(2026, 10, 1, 12, 0, 10, tzinfo=timezone.utc)
+        press = now.timestamp()-10
+        for age, expected in [(0, False), (press-50, False), (press, True)]:
+            result = jinja2.Environment().from_string(WAIT).render(
+                states=States(press, 'old'), preview_camera_id='camera.recording', preview_kind='recording',
+                preview_marker_before='old', recording_time_before=age, preview_updated_before=press,
+                recording_timestamp_id='sensor.age', doorbell_pressed_at=press,
+                as_timestamp=timestamp, now=lambda: now)
+            self.assertEqual(result.strip() == 'True', expected)
+
     def test_recent_recording_passes_without_extra_wait(self):
         self.assertTrue(self.render('2026-10-01T12:00:00Z'))
         self.assertTrue(self.render('2026-10-01T11:59:55Z'))

@@ -5,6 +5,11 @@ const UNAVAILABLE_STATES = new Set(["unknown", "unavailable"]);
 const RECENT_RING_WINDOW_MS = 12_000;
 const FUTURE_CLOCK_TOLERANCE_MS = 5_000;
 
+export function doorbellEventType(type: unknown, deviceClass: unknown): boolean {
+  return type === undefined || type === "ring"
+    || (deviceClass === "doorbell" && (type === "press" || type === "single_press" || type === "ding"));
+}
+
 export function isDoorbellRingTransition(
   entityId: string,
   previous: HassEntity | undefined,
@@ -44,8 +49,7 @@ export function isDoorbellRingTransition(
 
   if (
     !entityId.startsWith("event.")
-    || (current.attributes.event_type !== undefined
-      && current.attributes.event_type !== "ring")
+    || !doorbellEventType(current.attributes.event_type, current.attributes.device_class)
   ) {
     return false;
   }
@@ -67,8 +71,7 @@ function isRecentRetainedRing(
   }
 
   return entityId.startsWith("event.")
-    && (current.attributes.event_type === undefined
-      || current.attributes.event_type === "ring")
+    && doorbellEventType(current.attributes.event_type, current.attributes.device_class)
     && isRecentTimestamp(parseTimestampValue(current.state), now);
 }
 
