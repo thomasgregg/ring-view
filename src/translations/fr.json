@@ -247,7 +247,8 @@
   "editor.opening_view": "Vue au démarrage",
   "editor.last_used": "Dernière vue utilisée",
   "editor.autoplay_last_used": "Si vous avez utilisé le direct en dernier, la caméra se reconnectera automatiquement.",
-  "config.opening_view": "opening_view doit valoir last_recording, live ou last_used.",
+  "config.opening_view": "opening_view doit valoir last_recording, live, last_used ou last_used_or_live.",
   "config.dashboard_autoplay": "dashboard_autoplay doit valoir true ou false.",
-  "config.fullscreen_autoplay_recording": "fullscreen_autoplay_recording doit valoir true ou false."
+  "config.fullscreen_autoplay_recording": "fullscreen_autoplay_recording doit valoir true ou false.",
+  "editor.last_used_live_fallback": "Ouvre le direct si ce navigateur n’a aucune vue enregistrée."
 }

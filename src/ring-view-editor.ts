@@ -9,7 +9,7 @@ import {
 } from "@mdi/js";
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { needsInlineViewer, normalizeConfig } from "./config";
+import { compactConfig, extraConfig, needsInlineViewer, normalizeConfig } from "./config";
 import {
   localize,
   type TranslationKey,
@@ -286,15 +286,9 @@ export class RingViewEditor extends LitElement {
   @state() private draft?: Draft;
   private remembered = new Map<string, RingViewConfig>();
 
-  private explicit = new Set<string>();
   private passthrough: Record<string, unknown> = {};
 
   public setConfig(config: RingViewConfig): void {
-    // Home Assistant and extensions may own additional fields (visibility, card_mod, ...).
-    this.explicit = new Set(Object.keys(config));
-    this.passthrough = Object.fromEntries(Object.entries(config).filter(([key]) =>
-      !["dashboard_behavior", "dashboard_start", "default_mode", "remember_last_mode", "autoplay_recording",
-        "preview", "appearance", "viewer", "performance", "show_mode_icon"].includes(key)));
     if (this.config?.recording_entity !== config.recording_entity
       || this.config.live_entity !== config.live_entity
       || this.config.snapshot_entity !== config.snapshot_entity) {
@@ -302,7 +296,7 @@ export class RingViewEditor extends LitElement {
       this.remembered.clear();
     }
     this.config = normalizeConfig(config);
-    for (const key of Object.keys(this.config)) delete this.passthrough[key];
+    this.passthrough = extraConfig(config, this.config);
   }
 
   public connectedCallback(): void {
@@ -321,6 +315,8 @@ export class RingViewEditor extends LitElement {
     const kind = selected && kinds.includes(selected) ? selected : kinds.length === 1 ? kinds[0] : undefined;
     const camera = [...cameraOptions(this.hass!, choices, kind)]
       .find(([, id]) => id === config.recording_entity)?.[0];
+    // Display one Last used choice. Only a deliberate change replaces the fallback.
+    if (config.opening_view === "last_used_or_live") config.opening_view = "last_used";
     // Show the effective image without rewriting an existing YAML preference.
     if (choices.mqtt.includes(config.recording_entity) && ["last_recording", "newest"].includes(config.preview_source)) {
       config.preview_source = config.snapshot_entity ? "snapshot" : "live";
@@ -388,6 +384,9 @@ export class RingViewEditor extends LitElement {
   };
 
   private computeHelper = (schema: ConfigFormSchema): string | undefined => {
+    if (schema.name === "opening_view" && this.config?.opening_view === "last_used_or_live") {
+      return localize(this.hass, "editor.last_used_live_fallback");
+    }
     if (schema.name === "dashboard_tap_action" && this.config && !this.config.dashboard_autoplay
       && !this.config.dashboard_controls && this.config.dashboard_tap_action === "play") {
       return localize(this.hass, "editor.helper_second_tap");
@@ -417,7 +416,7 @@ export class RingViewEditor extends LitElement {
       const sound = (opening_view !== "last_recording" && !dashboard_live_muted)
         || (opening_view !== "live" && !dashboard_recording_muted);
       const hints = [];
-      if (opening_view === "last_used") hints.push(localize(this.hass, "editor.autoplay_last_used"));
+      if (opening_view === "last_used" || opening_view === "last_used_or_live") hints.push(localize(this.hass, "editor.autoplay_last_used"));
       if (sound) hints.push(localize(this.hass, "editor.autoplay_sound"));
       return hints.join(" ") || undefined;
     }
@@ -532,37 +531,8 @@ export class RingViewEditor extends LitElement {
 
   private applyChanges(changes: Partial<RingViewConfig>): void {
     if (!this.config) return;
-    // Keep an old remembered Live fallback until the user chooses a new view.
-    const retainFallback = this.config.default_mode === "live" && !("opening_view" in changes);
-    const next = normalizeConfig({
-      ...this.config,
-      ...(retainFallback ? { opening_view: undefined, remember_last_mode: true } : {}),
-      ...changes,
-    });
-    const defaults = normalizeConfig({ recording_entity: next.recording_entity, live_entity: next.live_entity });
-    this.config = next;
-    const inactiveDoorOptions = new Set([
-      "door_contact_entity",
-      "door_action",
-      "door_control_visibility",
-      "door_hold_to_activate",
-      "door_control_location",
-    ]);
-    const emitted = Object.fromEntries(
-      Object.entries(next).filter(
-        ([key, value]) =>
-          value !== undefined
-          && (key === "type" || key === "recording_entity" || key === "live_entity"
-            || this.explicit.has(key) || value !== defaults[key as keyof NormalizedConfig])
-          && (key !== "recording_selection"
-            || next.recording_entity.startsWith("select."))
-          && (Boolean(next.door_entity) || !inactiveDoorOptions.has(key)),
-      ),
-    ) as unknown as RingViewConfig;
-    if (retainFallback) {
-      delete emitted.opening_view;
-      emitted.remember_last_mode = true;
-    }
+    this.config = normalizeConfig({ ...this.config, ...changes });
+    const emitted = compactConfig(this.config);
     this.dispatchEvent(
       new CustomEvent("config-changed", {
         detail: { config: { ...this.passthrough, ...emitted } },

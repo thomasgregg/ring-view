@@ -100,7 +100,7 @@ export interface RingViewConfig {
   snapshot_entity?: string;
   last_activity_entity?: string;
   name?: string;
-  opening_view?: CameraMode | "last_used";
+  opening_view?: CameraMode | "last_used" | "last_used_or_live";
   dashboard_autoplay?: boolean;
   fullscreen_autoplay_recording?: boolean;
   /** Legacy playback inputs. */
@@ -122,6 +122,7 @@ export interface RingViewConfig {
   dashboard_behavior?: DashboardBehavior;
   dashboard_controls?: boolean;
   dashboard_tap_action?: DashboardTapAction;
+  /** Legacy input. Active starts map to dashboard_autoplay and opening_view. */
   dashboard_start?: DashboardStart;
   dashboard_recording_muted?: boolean;
   dashboard_live_muted?: boolean;
@@ -154,8 +155,6 @@ export interface NormalizedConfig extends Required<
     | "last_activity_entity"
   >
 > {
-  /** Older cards could use Live before a view was remembered. */
-  default_mode?: CameraMode;
   name?: string;
   doorbell_entity?: string;
   door_entity?: string;

@@ -120,10 +120,10 @@ describe("card stream lifecycle", () => {
     },
   );
 
-  it("keeps a legacy preview idle even if it has a hidden Live startup setting", async () => {
+  it.each([undefined, "open_viewer"] as const)("keeps a hidden Live start idle for legacy behavior %s", async behavior => {
     const card = document.createElement("ring-view");
     card.setConfig({ recording_entity: "camera.recording", live_entity: "camera.live",
-      dashboard_behavior: "open_viewer", dashboard_start: "live" });
+      dashboard_behavior: behavior, dashboard_start: "live" });
     card.hass = hass;
     document.body.append(card);
     await flush();
@@ -179,8 +179,9 @@ describe("card stream lifecycle", () => {
     };
     devices.states = { ...hass.states };
     addLive("camera.front");
-    expect(cardClass.getStubConfig(devices)).toMatchObject({
-      live_entity: "camera.front", recording_entity: "camera.recording",
+    expect(cardClass.getStubConfig(devices)).toEqual({
+      type: "custom:ring-view", live_entity: "camera.front", recording_entity: "camera.recording",
+      grid_options: { rows: "auto" },
     });
     addLive("camera.other");
     expect(cardClass.getStubConfig(devices).live_entity).toBe("camera.live_view");

@@ -4,11 +4,12 @@ See the [release archive](https://github.com/thomasgregg/ring-view/releases) for
 
 ## [0.16.0-beta.22] - 2026-12-15
 
+- [Migrate older playback and dashboard settings](docs/configuration.md#migration-from-older-cards) on visual edits. Keep inactive Live starts off and omit redundant defaults from saved YAML.
 - Choose one opening view for dashboard and fullscreen. Dashboard autoplay follows that view. Fullscreen recording autoplay stays independent. Existing playback YAML remains supported.
 - Preview Talk, Snapshot and Live-only door controls on a sunny, generated garden scene when opening the editor. The saved opening view still controls dashboard playback.
 - Switch between Live and Recording in the editor, preview fullscreen and simulate a doorbell press. Keep the title and age aligned when toggling controls.
 - Rename Camera sources to Advanced camera settings and clarify automatic video playback.
-- Default door controls to Dashboard and fullscreen. Cards with no explicit location inherit this change when dashboard controls and a lock are configured. Select Fullscreen only to prevent dashboard access.
+- Default door controls to Dashboard and fullscreen. Recognizable legacy cards with a lock and no explicit location keep fullscreen-only access. Select Fullscreen only to prevent dashboard access.
 - Preview dashboard controls without starting playback. Show camera thumbnails in the native picker and reset manual source overrides directly.
 - Offer standalone Ring-MQTT only with a matching stream or an existing manual assignment. Keep Mixed available for Ring cameras with MQTT snapshots.
 - Choose Dashboard only for door access. Existing cards keep their configured location.

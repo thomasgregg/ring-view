@@ -33,7 +33,7 @@ Open **Dashboard** for controls, opening view, automatic playback, tap behavior 
 | `live_entity` | Advanced camera settings → Live stream | Required | `camera.*` entity ID | Camera entity that starts the Ring live view. |
 | `dashboard_controls` | Dashboard → Show camera controls | `false` | `true`, `false` | Show the toolbar, player controls and configured visitor actions in the card. |
 | `dashboard_tap_action` | Dashboard → Tap image | `fullscreen` | `fullscreen`, `play` | Open the viewer or start playback in the card. A running player without controls always opens fullscreen on tap. |
-| `opening_view` | Dashboard → Opening view | `last_recording` | `last_recording`, `live`, `last_used` | Choose the first view for dashboard playback and direct fullscreen opens. |
+| `opening_view` | Dashboard → Opening view | `last_recording` | `last_recording`, `live`, `last_used`, `last_used_or_live` (migration) | Choose the first view for dashboard playback and direct fullscreen opens. |
 | `dashboard_autoplay` | Dashboard → Start video automatically | `false` | `true`, `false` | Start the opening view when the card becomes visible. |
 | `dashboard_recording_muted` | Playback & audio → Dashboard → Mute recordings | `true` | `true`, `false` | Starts recordings muted on the dashboard. |
 | `dashboard_live_muted` | Playback & audio → Dashboard → Mute Live | `true` | `true`, `false` | Starts Live muted on the dashboard. |
@@ -99,22 +99,12 @@ snapshot_entity: camera.front_door_snapshot
 name: Entrance
 last_activity_entity: sensor.front_door_last_activity
 
-fullscreen_autoplay_recording: true
-recording_muted: false
-live_muted: false
-
 dashboard_controls: true
 dashboard_tap_action: play
-opening_view: last_recording
-dashboard_autoplay: false
-dashboard_recording_muted: true
-dashboard_live_muted: true
 
 show_snapshot_button: true
-snapshot_directory: /media/ring-view
 
 two_way_audio: true
-talkback_provider: auto
 doorbell_entity: event.front_door_ding
 
 door_entity: lock.front_door
@@ -125,10 +115,6 @@ door_hold_to_activate: true
 door_control_location: viewer_only
 
 show_name: true
-show_action_button_labels: true
-show_pip_button: true
-aspect_ratio: auto
-fit_mode: contain
 
 grid_options:
   columns: 12
@@ -260,7 +246,7 @@ Local file camera and would change the meaning of the existing preview setting.
 | Unobstructed recording | Off | Last recording | Off | Play in card |
 | Live monitor | Off | Live | On | Open fullscreen |
 
-**Opening view** sets the first tab. Expanding a running card keeps its current tab. **Last used view** remembers your tab selection in this browser for the recording and live entity pair. It starts with Last recording if no selection is available. If you enable **Start video automatically** after using Live, the camera can reconnect as soon as the card is visible.
+**Opening view** sets the first tab. Expanding a running card keeps its current tab. **Last used view** remembers your tab selection in this browser for the recording and live entity pair. It normally starts with Last recording if no selection is available. See [migration](#migration-from-older-cards) for the older Live fallback. If you enable **Start video automatically** after using Live, the camera can reconnect as soon as the card is visible.
 
 With automatic start off, **Preview image** selects the dashboard still. **Follow opening view** uses the selected tab’s image. The default card only loads an image. With controls visible you can select Recording or Live directly.
 
@@ -272,13 +258,23 @@ The editor, fullscreen preview and card picker use a bundled, generated garden i
 
 **Simulate doorbell** shows the amber bell for 12 seconds, even without a configured doorbell entity. In Recording, **Open live view** switches the preview to Live. The simulation sends no doorbell event. Playback, microphone, door, snapshot and PiP actions stay inactive.
 
-**Existing cards** need no manual migration. The editor saves the required entities and non-default choices, retains explicit settings and preserves Home Assistant layout and extension fields.
+### Migration from older cards
 
-- `default_mode` maps to `opening_view`. With `remember_last_mode: true`, it maps to `last_used`. An existing Live fallback is preserved until you choose a new opening view.
-- An active `dashboard_start` of `live` or `last_recording` sets the opening view and enables dashboard autoplay. `on_demand` leaves autoplay off.
-- `autoplay_recording` maps to `fullscreen_autoplay_recording`. Explicit new settings take precedence over their old equivalents.
+Existing YAML still works. To convert a card, change a setting in the visual editor and save the card in Home Assistant. Opening the editor alone leaves the dashboard untouched. Cards maintained directly in YAML can keep the old keys or use the following mapping.
 
-The old `dashboard_behavior: open_viewer` ignores previously inactive autostart values. The old `interactive` setting shows controls, plays in the card and follows the opening view for its still. Saving an edit writes the individual settings. When editing YAML manually, remove `dashboard_behavior` when switching to the new settings.
+| Retired YAML key | What the editor saves |
+| --- | --- |
+| `default_mode` | `opening_view`. Last recording is the default and can be omitted. |
+| `remember_last_mode` | `true` selects `opening_view: last_used`. With Live as the old default, the editor uses `last_used_or_live`. |
+| `autoplay_recording` | `fullscreen_autoplay_recording: false` keeps manual Play. Autoplay is the fullscreen default. |
+| `dashboard_behavior` | `interactive` becomes `dashboard_controls: true`, `dashboard_tap_action: play` and `preview_source: default`. The old interactive card followed the opening view even if a different preview was saved. `open_viewer` uses the current dashboard defaults. |
+| `dashboard_start` | On an interactive card, `live` or `last_recording` enables `dashboard_autoplay` and fixes the opening view to that tab. `on_demand` leaves autoplay off. |
+
+**Which setting wins?** Explicit current settings take precedence. An active automatic start takes priority over an old remembered view. With `open_viewer` or no dashboard settings beyond the old start value, autoplay stays off. Transitional beta configurations that already specify dashboard controls, tap behavior or an opening view without `dashboard_behavior` can still use their active `dashboard_start`. When converting by hand, replace related settings together.
+
+**Remembered views.** Both remembered options use the same browser storage as before. `last_used_or_live` opens Live if the browser has no saved choice or storage is unavailable. The editor displays **Last used view** with a note about Live. Choosing a fixed view and then **Last used view** restores the usual Last recording fallback.
+
+**What stays in YAML?** The editor keeps the card type, both required entities, non-default choices, layout, visibility and extension settings such as `card_mod`. It omits redundant defaults, even if an earlier editor wrote them explicitly. A legacy lock with no configured placement keeps `door_control_location: viewer_only`. Check placement before saving if you want door access on the dashboard.
 
 ### Control visibility
 
@@ -319,10 +315,6 @@ live_entity: camera.front_door_live_view
 
 dashboard_controls: true
 dashboard_tap_action: play
-opening_view: last_recording
-dashboard_autoplay: false
-dashboard_recording_muted: true
-dashboard_live_muted: true
 two_way_audio: true
 
 door_entity: lock.front_door
@@ -344,8 +336,6 @@ dashboard_controls: true
 dashboard_tap_action: play
 opening_view: live
 dashboard_autoplay: true
-dashboard_recording_muted: true
-dashboard_live_muted: true
 two_way_audio: true
 ```
 
@@ -365,7 +355,7 @@ door_hold_to_activate: true
 ```
 
 **Door controls** offers **Dashboard and fullscreen** (default), **Fullscreen only**
-and **Dashboard only**. Existing cards without `door_control_location` inherit the new default.
+and **Dashboard only**. The [migration rules](#migration-from-older-cards) preserve fullscreen-only placement on legacy cards.
 To keep a lock off the dashboard, set `door_control_location: viewer_only`. If you select **Dashboard only** and hide the camera
 controls, the action is hidden in both places. The location remains editable.
 On the dashboard, a Live-only action keeps its **Open** or

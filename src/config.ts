@@ -103,7 +103,7 @@ export function validateConfig(config: RingViewConfig): void {
     throw new Error(localize(undefined, "config.talkback_provider"));
   }
   if (config.opening_view !== undefined && config.opening_view !== "last_used"
-    && !CAMERA_MODES.has(config.opening_view)) {
+    && config.opening_view !== "last_used_or_live" && !CAMERA_MODES.has(config.opening_view)) {
     throw new Error(localize(undefined, "config.opening_view"));
   }
   for (const key of ["dashboard_autoplay", "fullscreen_autoplay_recording"] as const) {
@@ -207,17 +207,30 @@ export function needsInlineViewer(config: NormalizedConfig): boolean {
     || config.dashboard_autoplay;
 }
 
+const LEGACY_KEYS = [
+  "default_mode", "remember_last_mode", "autoplay_recording", "dashboard_behavior", "dashboard_start",
+] as const;
+const RETIRED_KEYS = new Set<string>([
+  ...LEGACY_KEYS, "preview", "appearance", "viewer", "performance", "show_mode_icon",
+]);
+
 export function normalizeConfig(config: RingViewConfig): NormalizedConfig {
   validateConfig(config);
   const legacyInline = config.dashboard_behavior === "interactive";
-  // The old editor serialized hidden fields too. Never activate a dormant
-  // Live start on a still card or a dormant snapshot on an inline card.
-  const legacy = config.dashboard_behavior !== undefined
-    && config.dashboard_controls === undefined && config.dashboard_tap_action === undefined;
-  const start = legacy && !legacyInline ? "on_demand" : config.dashboard_start ?? "on_demand";
-  const autoplay = config.dashboard_autoplay ?? (start !== "on_demand");
-  const opening = config.opening_view ?? (autoplay && start !== "on_demand" ? start
-    : config.remember_last_mode ? "last_used" : config.default_mode ?? DEFAULTS.opening_view);
+  const hasDashboardSettings = config.dashboard_controls !== undefined || config.dashboard_tap_action !== undefined;
+  // Before independent dashboard settings, omitted behavior meant open_viewer.
+  // Hidden start values on still cards must never turn on Live after an edit.
+  const independent = config.dashboard_behavior === undefined && (hasDashboardSettings
+    || config.opening_view !== undefined || config.dashboard_autoplay !== undefined);
+  const start = legacyInline || independent ? config.dashboard_start : undefined;
+  const forcedView = start === "on_demand" ? undefined : start;
+  const autoplay = config.dashboard_autoplay ?? (forcedView !== undefined);
+  const preferred = config.remember_last_mode
+    ? config.default_mode === "live" ? "last_used_or_live" : "last_used"
+    : config.default_mode ?? DEFAULTS.opening_view;
+  const opening = config.opening_view ?? (autoplay && forcedView ? forcedView : preferred);
+  // A pre-migration lock with no placement was fullscreen-only.
+  const legacyLock = config.door_entity && !independent && LEGACY_KEYS.some(key => config[key] !== undefined);
   return {
     type: config.type ?? CARD_TYPE,
     recording_entity: config.recording_entity,
@@ -228,8 +241,6 @@ export function normalizeConfig(config: RingViewConfig): NormalizedConfig {
     last_activity_entity: config.last_activity_entity || undefined,
     name: config.name,
     opening_view: opening,
-    ...(opening === "last_used" && config.opening_view === undefined && config.default_mode === "live"
-      ? { default_mode: "live" as const } : {}),
     dashboard_autoplay: autoplay,
     fullscreen_autoplay_recording:
       config.fullscreen_autoplay_recording ?? config.autoplay_recording ?? DEFAULTS.fullscreen_autoplay_recording,
@@ -244,7 +255,7 @@ export function normalizeConfig(config: RingViewConfig): NormalizedConfig {
     door_control_visibility:
       config.door_control_visibility ?? DEFAULTS.door_control_visibility,
     door_control_location:
-      config.door_control_location ?? DEFAULTS.door_control_location,
+      config.door_control_location ?? (legacyLock ? "viewer_only" : DEFAULTS.door_control_location),
     door_hold_to_activate:
       config.door_hold_to_activate ?? DEFAULTS.door_hold_to_activate,
     dashboard_controls: config.dashboard_controls ?? legacyInline,
@@ -257,7 +268,7 @@ export function normalizeConfig(config: RingViewConfig): NormalizedConfig {
     show_action_button_labels:
       config.show_action_button_labels ?? DEFAULTS.show_action_button_labels,
     show_pip_button: config.show_pip_button ?? DEFAULTS.show_pip_button,
-    preview_source: legacy && legacyInline ? "default" : config.preview_source ?? DEFAULTS.preview_source,
+    preview_source: legacyInline && !hasDashboardSettings ? "default" : config.preview_source ?? DEFAULTS.preview_source,
     preview_fallback: config.preview_fallback ?? DEFAULTS.preview_fallback,
     show_snapshot_button:
       config.show_snapshot_button ?? DEFAULTS.show_snapshot_button,
@@ -268,6 +279,25 @@ export function normalizeConfig(config: RingViewConfig): NormalizedConfig {
     fit_mode: config.fit_mode ?? DEFAULTS.fit_mode,
     grid_options: config.grid_options,
   };
+}
+
+/** Preserve Home Assistant and extension settings outside the card schema. */
+export function extraConfig(config: RingViewConfig, normalized: NormalizedConfig): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(config).filter(([key]) =>
+    !RETIRED_KEYS.has(key) && !Object.hasOwn(normalized, key)));
+}
+
+/** Always compare with a fresh card, never with the keys echoed by ha-form. */
+export function compactConfig(config: NormalizedConfig): RingViewConfig {
+  const { recording_entity, live_entity } = config;
+  const defaults = normalizeConfig({ recording_entity, live_entity });
+  return Object.fromEntries(Object.entries(config).filter(([key, value]) => {
+    if (key === "type" || key === "recording_entity" || key === "live_entity") return true;
+    if (value === undefined || value === defaults[key as keyof NormalizedConfig]) return false;
+    if (key === "recording_selection") return recording_entity.startsWith("select.");
+    if (key.startsWith("door_")) return Boolean(config.door_entity);
+    return true;
+  })) as unknown as RingViewConfig;
 }
 
 export function aspectRatioNumber(

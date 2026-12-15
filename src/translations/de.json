@@ -247,7 +247,8 @@
   "editor.opening_view": "Startansicht",
   "editor.last_used": "Zuletzt verwendete Ansicht",
   "editor.autoplay_last_used": "War Live zuletzt aktiv, verbindet sich die Kamera automatisch.",
-  "config.opening_view": "opening_view muss last_recording, live oder last_used sein.",
+  "config.opening_view": "opening_view muss last_recording, live, last_used oder last_used_or_live sein.",
   "config.dashboard_autoplay": "dashboard_autoplay muss true oder false sein.",
-  "config.fullscreen_autoplay_recording": "fullscreen_autoplay_recording muss true oder false sein."
+  "config.fullscreen_autoplay_recording": "fullscreen_autoplay_recording muss true oder false sein.",
+  "editor.last_used_live_fallback": "Öffnet Live, wenn in diesem Browser noch keine Ansicht gespeichert ist."
 }

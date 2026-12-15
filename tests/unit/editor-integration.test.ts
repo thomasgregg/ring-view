@@ -265,7 +265,7 @@ describe("native setup and integration detection", () => {
     expect(picker()).toBeUndefined();
   });
 
-  it("migrates active legacy settings, including false, and keeps explicit defaults across HA echoes", async () => {
+  it("migrates active legacy settings, including false, and drops defaults across HA echoes", async () => {
     const { hass, ring } = household();
     ring();
     const { changes, change } = await mount(hass, {
@@ -274,15 +274,21 @@ describe("native setup and integration detection", () => {
       grid_options: { columns: 12, rows: "auto" },
     });
     await change({ show_name: true });
-    const first = {
+    const first: RingViewConfig = {
       type: "custom:ring-view", ...base, dashboard_controls: true, dashboard_tap_action: "play",
       opening_view: "live", dashboard_autoplay: true, fullscreen_autoplay_recording: false,
-      show_name: true, preview_source: "default", preview_fallback: "last_recording",
+      show_name: true, preview_source: "default",
       grid_options: { columns: 12, rows: "auto" },
     };
     expect(changes[0]).toEqual(first);
     await change({ dashboard_autoplay: false });
-    expect(changes[1]).toEqual({ ...first, dashboard_autoplay: false });
+    expect(changes[1]).not.toHaveProperty("dashboard_autoplay");
+    expect(normalizeConfig(changes[1]!)).toEqual(normalizeConfig({ ...first, dashboard_autoplay: false }));
+    await change({ show_name: false, fullscreen_autoplay_recording: true, opening_view: "last_recording" });
+    expect(changes[2]).toEqual({
+      ...base, type: first.type, grid_options: first.grid_options,
+      dashboard_controls: true, dashboard_tap_action: "play", preview_source: "default",
+    });
   });
 
   it("keeps the legacy Live fallback across unrelated edits until the opening view changes", async () => {
@@ -293,11 +299,33 @@ describe("native setup and integration detection", () => {
     expect(helper()).toBeUndefined();
     await change({ dashboard_autoplay: true });
     expect(helper()).toContain("Live");
-    expect(changes[0]).toMatchObject({ default_mode: "live", remember_last_mode: true });
+    expect(changes[0]).toEqual({ ...base, type: "custom:ring-view", opening_view: "last_used_or_live", dashboard_autoplay: true });
+    expect(form.computeHelper({ name: "opening_view" })).toContain("Live");
+    expect(form.data).not.toHaveProperty("default_mode");
+    expect(form.data).not.toHaveProperty("remember_last_mode");
     expect(form.data.opening_view).toBe("last_used");
     await change({ opening_view: "last_recording" });
     expect(helper()).toBeUndefined();
     expect(changes[1]).toEqual({ type: "custom:ring-view", ...base, dashboard_autoplay: true });
+  });
+
+  it("writes only modern options on an edit and leaves extensions untouched", async () => {
+    const { hass, ring } = household();
+    ring();
+    const external = { grid_options: { columns: 12 }, visibility: [{ condition: "screen" }], card_mod: { style: "ha-card {}" } };
+    const legacy = { ...base, ...external, dashboard_behavior: "open_viewer", dashboard_start: "live",
+      default_mode: "last_recording", remember_last_mode: false, autoplay_recording: true,
+      dashboard_live_muted: true, show_pip_button: true, show_name: false } as const;
+    const { form, changes, change } = await mount(hass, legacy);
+    expect(changes).toHaveLength(0);
+    for (const key of ["dashboard_behavior", "dashboard_start", "default_mode", "remember_last_mode", "autoplay_recording"]) {
+      expect(form.data).not.toHaveProperty(key);
+    }
+    await change({ show_name: true });
+    await change({ show_name: false });
+    expect(changes[0]).toEqual({ ...base, ...external, type: "custom:ring-view", show_name: true });
+    expect(changes[1]).toEqual({ ...base, ...external, type: "custom:ring-view" });
+    expect(normalizeConfig(changes[1]!)).toEqual(normalizeConfig(legacy));
   });
 
   it("keeps each labeled audio switch independent", async () => {
@@ -323,8 +351,9 @@ describe("native setup and integration detection", () => {
     [{}, []],
     [{ opening_view: "last_used", dashboard_autoplay: true }, ["dashboard_recording_muted", "dashboard_live_muted"]],
     [{ opening_view: "live", dashboard_autoplay: true }, ["dashboard_live_muted"]],
-    [{ dashboard_start: "live" }, ["dashboard_live_muted"]],
-    [{ dashboard_start: "last_recording" }, ["dashboard_recording_muted"]],
+    [{ dashboard_start: "live" }, []],
+    [{ dashboard_start: "last_recording" }, []],
+    [{ opening_view: "last_recording", dashboard_autoplay: true }, ["dashboard_recording_muted"]],
     [{ dashboard_tap_action: "play", default_mode: "live" }, ["dashboard_live_muted"]],
     [{ dashboard_tap_action: "play", remember_last_mode: true }, ["dashboard_recording_muted", "dashboard_live_muted"]],
     [{ dashboard_controls: true }, ["dashboard_recording_muted", "dashboard_live_muted"]],

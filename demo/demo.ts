@@ -355,6 +355,14 @@ const aspectRatio = requestedAspectRatio === "auto"
   || requestedAspectRatio === "1:1"
   ? requestedAspectRatio
   : "16:9";
+// Keep existing demo links working while passing current settings to the card.
+const independent = query.has("dashboard_controls") || query.has("dashboard_tap_action");
+const interactive = !independent && query.get("dashboard") === "interactive";
+const start = interactive || independent ? query.get("dashboard_start") : null;
+const preferLive = query.get("mode") === "live";
+const initial = query.get("remember") === "1"
+  ? preferLive ? "last_used_or_live" : "last_used"
+  : preferLive ? "live" : "last_recording";
 card.setConfig({
   type: "custom:ring-view",
   recording_entity: query.get("recording_source") === "mqtt"
@@ -371,12 +379,12 @@ card.setConfig({
         : activity.entity_id
       : undefined,
   name: query.get("camera_name") || "Entrance",
-  default_mode: query.get("mode") === "live" ? "live" : "last_recording",
-  remember_last_mode: query.get("remember") === "1",
-  autoplay_recording: query.get("autoplay") !== "0",
+  opening_view: start === "recording" ? "last_recording" : start === "live" ? "live" : initial,
+  dashboard_autoplay: start === "recording" || start === "live",
+  fullscreen_autoplay_recording: query.get("autoplay") !== "0",
   recording_muted: query.get("recording_muted") === "1",
   show_name: query.get("name") === "1",
-  preview_source: previewSource,
+  preview_source: interactive ? "default" : previewSource,
   preview_fallback: query.get("fallback") === "snapshot" ? "snapshot" : "last_recording",
   two_way_audio: query.get("two_way_audio") === "1",
   doorbell_entity: query.get("doorbell") === "1" ? doorbell.entity_id : undefined,
@@ -387,18 +395,8 @@ card.setConfig({
   door_control_visibility:
     query.get("door_visibility") === "all" ? "all_views" : "live_only",
   door_hold_to_activate: query.get("door_hold") !== "0",
-  ...(query.has("dashboard_controls") || query.has("dashboard_tap_action")
-    ? {
-        dashboard_controls: query.get("dashboard_controls") === "1",
-        dashboard_tap_action: query.get("dashboard_tap_action") === "play" ? "play" : "fullscreen",
-      }
-    : { dashboard_behavior: query.get("dashboard") === "interactive" ? "interactive" : "open_viewer" }),
-  dashboard_start:
-    query.get("dashboard_start") === "recording"
-      ? "last_recording"
-      : query.get("dashboard_start") === "live"
-        ? "live"
-        : "on_demand",
+  dashboard_controls: interactive || query.get("dashboard_controls") === "1",
+  dashboard_tap_action: interactive || query.get("dashboard_tap_action") === "play" ? "play" : "fullscreen",
   dashboard_recording_muted: query.get("dashboard_recording_muted") !== "0",
   dashboard_live_muted: query.get("dashboard_muted") !== "0",
   show_action_button_labels: query.get("action_labels") !== "0",

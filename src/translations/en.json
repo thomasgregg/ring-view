@@ -247,7 +247,8 @@
   "editor.opening_view": "Opening view",
   "editor.last_used": "Last used view",
   "editor.autoplay_last_used": "If you last used Live, the camera will reconnect automatically.",
-  "config.opening_view": "opening_view must be last_recording, live, or last_used.",
+  "config.opening_view": "opening_view must be last_recording, live, last_used, or last_used_or_live.",
   "config.dashboard_autoplay": "dashboard_autoplay must be true or false.",
-  "config.fullscreen_autoplay_recording": "fullscreen_autoplay_recording must be true or false."
+  "config.fullscreen_autoplay_recording": "fullscreen_autoplay_recording must be true or false.",
+  "editor.last_used_live_fallback": "Opens Live if this browser has no saved view."
 }

@@ -7,8 +7,8 @@ export function storageKey(config: NormalizedConfig): string {
 }
 
 export function loadMode(config: NormalizedConfig): CameraMode {
-  if (config.opening_view !== "last_used") return config.opening_view;
-  const fallback = config.default_mode ?? "last_recording";
+  if (config.opening_view === "live" || config.opening_view === "last_recording") return config.opening_view;
+  const fallback = config.opening_view === "last_used_or_live" ? "live" : "last_recording";
 
   try {
     const saved = window.localStorage.getItem(storageKey(config));
@@ -21,7 +21,7 @@ export function loadMode(config: NormalizedConfig): CameraMode {
 }
 
 export function saveMode(config: NormalizedConfig, mode: CameraMode): void {
-  if (config.opening_view !== "last_used") return;
+  if (config.opening_view !== "last_used" && config.opening_view !== "last_used_or_live") return;
 
   try {
     window.localStorage.setItem(storageKey(config), mode);

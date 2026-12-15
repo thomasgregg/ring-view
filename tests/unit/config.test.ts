@@ -15,7 +15,7 @@ describe("configuration", () => {
       Object.keys(defaults).map(key => "`" + key + "`").sort(),
     );
     for (const [option, location, value, accepted] of rows) {
-      const key = option!.slice(1, -1) as Exclude<keyof typeof defaults, "default_mode">;
+      const key = option!.slice(1, -1) as keyof typeof defaults;
       const actual = defaults[key];
       const expected = key in required ? "Required"
         : actual === undefined ? "Not set" : "`" + actual + "`";
@@ -42,8 +42,11 @@ describe("configuration", () => {
   it.each([
     [{ default_mode: "live" }, "live", false, true],
     [{ remember_last_mode: true, autoplay_recording: false }, "last_used", false, false],
-    [{ remember_last_mode: true, dashboard_start: "live" }, "live", true, true],
-    [{ default_mode: "live", dashboard_start: "last_recording" }, "last_recording", true, true],
+    [{ remember_last_mode: true, dashboard_start: "live" }, "last_used", false, true],
+    [{ dashboard_behavior: "interactive", remember_last_mode: true, dashboard_start: "live" }, "live", true, true],
+    [{ dashboard_behavior: "interactive", default_mode: "live", dashboard_start: "last_recording" }, "last_recording", true, true],
+    [{ default_mode: "live", remember_last_mode: true }, "last_used_or_live", false, true],
+    [{ default_mode: "live", dashboard_start: "last_recording" }, "live", false, true],
     [{ dashboard_behavior: "open_viewer", dashboard_start: "live" }, "last_recording", false, true],
     [{ opening_view: "last_used", dashboard_start: "live", autoplay_recording: true,
       fullscreen_autoplay_recording: false }, "last_used", true, false],

@@ -4,7 +4,6 @@ recording_entity: camera.front_door
 live_entity: camera.front_door_live_view
 name: Entrance
 
-opening_view: last_recording
 live_muted: true
 two_way_audio: true
 doorbell_entity: event.front_door_ding
@@ -19,21 +18,12 @@ door_hold_to_activate: true
 # Optional: put the camera controls directly on the dashboard.
 dashboard_controls: true
 dashboard_tap_action: play
-dashboard_autoplay: false
 preview_source: default
-dashboard_recording_muted: true
-dashboard_live_muted: true
 door_control_location: viewer_only
 
 # Optional: save a still image while Live is active.
 # Uses snapshot_entity when configured and available, then live_entity.
 show_snapshot_button: true
-snapshot_directory: /media/ring-view
-
-show_name: false
-show_action_button_labels: true
-aspect_ratio: auto
-fit_mode: contain
 
 grid_options:
   columns: 12

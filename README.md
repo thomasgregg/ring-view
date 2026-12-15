@@ -335,6 +335,7 @@ additional automations—not actions the included blueprint runs automatically.
 ## Guides and support
 
 - [Configuration, visual editor, manual snapshots, layouts, and previews](docs/configuration.md)
+- [Migration from older cards](docs/configuration.md#migration-from-older-cards)
 - [Door-access design, states, and configuration](docs/door-access.md)
 - [Playback, talkback, iPhone rotation, and troubleshooting](docs/playback-and-troubleshooting.md)
 - [Existing backend patch and removal](docs/backend-patch.md)

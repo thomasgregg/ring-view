@@ -11,6 +11,7 @@ import {
   CARD_NAME,
   CARD_TAG,
   CARD_TYPE,
+  compactConfig,
   needsInlineViewer,
   normalizeConfig,
 } from "./config";
@@ -132,7 +133,7 @@ export class RingView extends LitElement {
       for (const recording of [...choices.ring, ...choices.mqttCameras]) {
         const kind = choices.ring.includes(recording) ? "ring" : "mqtt";
         const pair = cameraSetup(hass, choices, kind, recording);
-        if (pair?.live_entity) return { ...base, ...pair };
+        if (pair?.live_entity) return compactConfig(normalizeConfig({ ...base, ...pair }));
       }
 
       // Older registries sometimes omit the device ID. Only suggest an unambiguous pair.
@@ -988,7 +989,7 @@ if (!window.customCards.some((card) => card.type === CARD_TAG)) {
         const kind = choices.ring.includes(recording) ? "ring" : "mqtt";
         const pair = cameraSetup(hass, choices, kind, recording);
         if (pair?.live_entity && [recording, pair.live_entity].includes(entityId)) {
-          return { config: { type: CARD_TYPE, ...pair } };
+          return { config: compactConfig(normalizeConfig(pair)) };
         }
       }
       return null;
