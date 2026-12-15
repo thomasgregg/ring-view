@@ -4,7 +4,7 @@
 
 ## Alerts inside the card
 
-In the visual editor, open **Camera sources** and select either your official
+In the visual editor, open **Advanced camera settings** and select either your official
 Ring Ding event entity, for example `event.front_door_ding`, or a Ring-MQTT Ding
 binary sensor such as `binary_sensor.front_door_ding`.
 
@@ -21,7 +21,7 @@ closed. The included
 [Ring View doorbell notification blueprint](../blueprints/automation/ring_view/doorbell_notification.yaml)
 runs in Home Assistant instead.
 
-[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.16.0-beta.28/blueprints/automation/ring_view/doorbell_notification.yaml)
+[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.1/blueprints/automation/ring_view/doorbell_notification.yaml)
 
 ### Setup
 
@@ -45,10 +45,7 @@ runs in Home Assistant instead.
 5. Set **Ring View dashboard path** to the actual view containing your Ring View card,
    such as `/lovelace/entrance`. Replace the example/test path; the blueprint
    does not create or configure a dashboard for you.
-6. Select the same **Ring View Live camera**
-   and **Ring View recording source** used by the card. The recording source is
-   the official Last recording camera or the Ring-MQTT Event Select—not the
-   Ring-MQTT Snapshot camera selected for the notification preview.
+6. Match the Live and recording entities in **Advanced camera settings**. Leave any missing source empty. A live-only card gets **View Live**. A recording-only card can get **Watch latest recording** after a verified clip. If Live is absent, the notification body opens the configured dashboard. Choose a camera with a current preview for the image.
 7. If iOS shows an attachment-error thumbnail, set **External image address**
    to the full HTTPS address used to reach Home Assistant remotely, for example
    `https://example.ui.nabu.casa`. Ring View then saves the fresh frame under

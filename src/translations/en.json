@@ -76,7 +76,7 @@
   "card.open_recording": "Open last recording",
   "card.preview_alt": "{name} preview",
   "card.preview_unavailable": "Camera preview unavailable",
-  "card.description": "View the latest recording and start a separate live camera stream.",
+  "card.description": "View cameras, live video and recordings in Home Assistant.",
   "activity.relative": "Activity · {time}",
   "activity.accessible": "Last activity, {time}",
   "activity.title": "Last activity: {time}",
@@ -224,7 +224,7 @@
   "editor.tap_player": "Use player controls",
   "editor.helper_second_tap": "Tap again for fullscreen.",
   "editor.features": "Features",
-  "editor.sources": "Camera sources",
+  "editor.sources": "Advanced camera settings",
   "editor.playback": "Playback & audio",
   "editor.choose_camera": "Choose a camera",
   "editor.cancel": "Cancel",
@@ -257,5 +257,9 @@
   "editor.snapshot_fallback": "Manual snapshots temporarily use the live camera.",
   "door.open_sent": "Open command sent",
   "door.unlock_sent": "Unlock command sent",
-  "door.unconfirmed": "No response. Check the door before trying again."
+  "door.unconfirmed": "No response. Check the door before trying again.",
+  "config.boolean": "Use true or false without quotes.",
+  "config.no_sources": "Keep at least one camera source.",
+  "editor.source_hint": "Clear a source to disable it.",
+  "editor.offline_source": "This source is unavailable. Check the entity or choose another."
 }

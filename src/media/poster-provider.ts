@@ -23,6 +23,7 @@ export function posterUrl(
   entityId: string,
   revision?: string,
 ): string {
+  if (!entityId) return "";
   const picture = entity?.attributes.entity_picture;
   const url = typeof picture === "string" && picture.length > 0
     ? hass.hassUrl(picture)

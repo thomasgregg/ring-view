@@ -84,7 +84,7 @@ class RecordingFreshnessTests(unittest.TestCase):
     def test_immediate_notification_precedes_wait_and_no_delay_is_added(self):
         actions = BLUEPRINT['actions']
         self.assertEqual(actions[0]['alias'], 'Notify immediately')
-        self.assertEqual(actions[0]['data']['actions'][0]['title'], '{{ live_action_title }}')
+        self.assertIn('live_action_title', actions[0]['data']['actions'])
         self.assertIn('wait_template', actions[1])
         self.assertFalse(any('delay' in action for action in actions))
 
@@ -94,6 +94,7 @@ class NotificationDeliveryTests(unittest.TestCase):
         context = dict(notification_language_value=language,
                        doorbell_name_value=name, doorbell_entity_id=doorbell,
                        preview_kind=kind, preview_camera_id='camera.front',
+                       viewer_live_camera_id='camera.live', viewer_recording_source_id='camera.clip',
                        live_view_url='/entrance?mode=live',
                        recording_view_url='/entrance?mode=last_recording',
                        now=lambda: datetime(2026, 10, 3, tzinfo=timezone.utc))
@@ -140,6 +141,22 @@ class NotificationDeliveryTests(unittest.TestCase):
                     if kind == 'recording':
                         self.assertEqual(actions[1]['uri'], context['recording_view_url'])
                         self.assertEqual(actions[1]['title'], context['recording_action_title'])
+
+    def test_optional_sources_and_fragment(self):
+        for live, clip in [('', ''), ('camera.live', ''), ('', 'camera.clip'), ('camera.live', 'camera.clip')]:
+            env, context = self.context()
+            context.update(viewer_live_camera_id=live, viewer_recording_source_id=clip,
+                           dashboard_path_value='/entrance?tab=1#door')
+            for key in ['view_path', 'view_fragment', 'viewer_url_separator', 'viewer_query', 'live_view_url', 'recording_view_url']:
+                context[key] = env.from_string(BLUEPRINT['variables'][key]).render(context).strip()
+            context['recording_ready'] = bool(clip)
+            for i, count in [(0, int(bool(live))), (-1, int(bool(live))+int(bool(clip)))]:
+                actions = env.from_string(BLUEPRINT['actions'][i]['data']['actions']).render(context)
+                self.assertEqual(len(actions), count)
+                for action in actions:
+                    self.assertTrue(action['uri'].endswith('#door'))
+                    self.assertIn('?tab=1&ring-view-', action['uri'])
+                    self.assertNotIn('=&', action['uri'])
 
     def test_notification_tap_stays_live_and_tags_match_between_stages(self):
         for action in [BLUEPRINT['actions'][0], BLUEPRINT['actions'][-1]]:

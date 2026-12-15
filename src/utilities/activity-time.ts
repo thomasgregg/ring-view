@@ -205,7 +205,8 @@ export function recordingTimestampSensor(
 }
 
 export function activityEntityId(
-  hass: HomeAssistant, config: { last_activity_entity?: string; recording_entity: string },
+  hass: HomeAssistant, config: { last_activity_entity?: string; recording_entity: string; activityDisabled?: boolean },
 ): string | undefined {
+  if (config.activityDisabled || (!config.last_activity_entity && !config.recording_entity)) return undefined;
   return config.last_activity_entity || recordingTimestampSensor(hass, config.recording_entity);
 }

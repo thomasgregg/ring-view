@@ -7,12 +7,12 @@ blueprint:
     selected preview camera publishes a new recording or snapshot, the same
     notification is updated with that image. The preview itself does not start
     an additional Ring live-view session. Notification text supports English,
-    French and German. Tapping always opens Live; Watch latest recording is offered only
+    French and German. Tapping opens Live when configured, otherwise the dashboard. Watch latest recording is offered only
     after a new recording is detected. Each doorbell has its own notification.
   domain: automation
   author: Thomas Gregg
   source_url: >-
-    https://github.com/thomasgregg/ring-view/blob/v0.16.0-beta.28/blueprints/automation/ring_view/doorbell_notification.yaml
+    https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.1/blueprints/automation/ring_view/doorbell_notification.yaml
   homeassistant:
     min_version: 2026.12.2
   input:
@@ -31,7 +31,6 @@ blueprint:
                 - domain: event
                   device_class: doorbell
                 - domain: binary_sensor
-                  integration: mqtt
         recording_camera:
           name: Notification preview camera
           description: >-
@@ -73,22 +72,17 @@ blueprint:
           selector:
             text: {}
         viewer_live_camera:
-          name: Ring View Live camera
-          description: >-
-            Select the same Live camera used by the Ring View card. Together
-            with the recording source below, this adds the View Live action and
-            opens the fullscreen viewer directly.
+          name: Ring View Live camera (optional)
+          description: Choose the card's Live entity to include View Live.
+          default: ""
           selector:
             entity:
               filter:
                 - domain: camera
         viewer_recording_source:
-          name: Ring View recording source
-          description: >-
-            Select the same Last recording camera or Ring-MQTT Event Select
-            used by the Ring View card. Together with the Live camera above,
-            this adds Watch latest recording after a fresh recording is detected. A new
-            snapshot alone does not confirm recording availability.
+          name: Ring View recording source (optional)
+          description: Choose the card's recording entity for Watch latest recording.
+          default: ""
           selector:
             entity:
               filter:
@@ -260,16 +254,23 @@ variables:
   view_fragment: "{{ '#' ~ dashboard_path_value.split('#', 1)[1] if '#' in dashboard_path_value else '' }}"
   viewer_url_separator: >-
     {{ '&' if '?' in view_path else '?' }}
+  viewer_query: >-
+    {% set ids = [] %}
+    {% if viewer_live_camera_id %}
+      {% set ids = ids + ['ring-view-live-entity=' ~ viewer_live_camera_id] %}
+    {% endif %}
+    {% if viewer_recording_source_id %}
+      {% set ids = ids + ['ring-view-recording-entity=' ~ viewer_recording_source_id] %}
+    {% endif %}
+    {{ view_path ~ viewer_url_separator ~ (ids | join('&')) ~ '&ring-view-mode=' }}
   live_view_url: >-
-    {{ view_path }}{{ viewer_url_separator
-    }}ring-view-live-entity={{ viewer_live_camera_id
-    }}&ring-view-recording-entity={{ viewer_recording_source_id
-    }}&ring-view-mode=live{{ view_fragment }}
+    {{ viewer_query ~ 'live' ~ view_fragment if viewer_live_camera_id else dashboard_path_value }}
   recording_view_url: >-
-    {{ view_path }}{{ viewer_url_separator
-    }}ring-view-live-entity={{ viewer_live_camera_id
-    }}&ring-view-recording-entity={{ viewer_recording_source_id
-    }}&ring-view-mode=last_recording{{ view_fragment }}
+    {{ viewer_query ~ 'last_recording' ~ view_fragment if viewer_recording_source_id else dashboard_path_value }}
+  initial_message: >-
+    {{ live_message if viewer_live_camera_id else
+       'Zum Dashboard' if notification_language_value == 'de' else
+       'Ouvrir le tableau de bord' if notification_language_value == 'fr' else 'Open dashboard' }}
   notification_image_file_key: >-
     {{ preview_camera_id | replace('.', '-') | replace('_', '-') }}
   notification_image_filename: >-
@@ -302,17 +303,15 @@ actions:
     domain: mobile_app
     type: notify
     title: "{{ notification_title }}"
-    message: "{{ live_message }}"
+    message: "{{ initial_message }}"
     data:
       tag: "{{ notification_tag }}"
       group: ring-view
       url: "{{ live_view_url }}"
       clickAction: "{{ live_view_url }}"
-      actions:
-        - action: URI
-          title: "{{ live_action_title }}"
-          uri: "{{ live_view_url }}"
-          icon: sfsymbols:video
+      actions: >-
+        {{ [dict(action='URI', title=live_action_title, uri=live_view_url, icon='sfsymbols:video')]
+           if viewer_live_camera_id else [] }}
   - alias: Wait for a genuinely new preview
     # A template wait closes the small race where the camera can update while
     # the immediate mobile notification is being sent.
@@ -345,7 +344,7 @@ actions:
     continue_on_timeout: false
   - alias: Prepare fresh preview notification
     variables:
-      recording_ready: "{{ preview_kind == 'recording' }}"
+      recording_ready: "{{ preview_kind == 'recording' and viewer_recording_source_id != '' }}"
       preview_message: >-
         {% if preview_kind == 'recording' %}
           {{ 'Aufnahme verfügbar' if notification_language_value == 'de' else 'Enregistrement disponible' if notification_language_value == 'fr' else 'Recording ready' }}
@@ -391,7 +390,7 @@ actions:
           uri=live_view_url, icon='sfsymbols:video') %}
         {% set recording = dict(action='URI', title=recording_action_title,
           uri=recording_view_url, icon='sfsymbols:play.rectangle') %}
-        {{ [live, recording] if recording_ready else [live] }}
+        {{ ([live] if viewer_live_camera_id else []) + ([recording] if recording_ready else []) }}
 
 mode: restart
 max_exceeded: silent

@@ -76,7 +76,7 @@
   "card.open_recording": "Ouvrir le dernier enregistrement",
   "card.preview_alt": "Aperçu de la caméra « {name} »",
   "card.preview_unavailable": "Aperçu de la caméra indisponible",
-  "card.description": "Consultez le dernier enregistrement et lancez un flux vidéo en direct distinct.",
+  "card.description": "Affichez les caméras, le direct et les enregistrements dans Home Assistant.",
   "activity.relative": "Activité · {time}",
   "activity.accessible": "Dernière activité, {time}",
   "activity.title": "Dernière activité : {time}",
@@ -224,7 +224,7 @@
   "editor.tap_player": "Utiliser le lecteur",
   "editor.helper_second_tap": "Touchez à nouveau pour le plein écran.",
   "editor.features": "Fonctionnalités",
-  "editor.sources": "Sources de la caméra",
+  "editor.sources": "Paramètres avancés de la caméra",
   "editor.playback": "Lecture et audio",
   "editor.choose_camera": "Choisir une caméra",
   "editor.cancel": "Annuler",
@@ -257,5 +257,9 @@
   "editor.snapshot_fallback": "Les instantanés manuels utilisent temporairement la caméra en direct.",
   "door.open_sent": "Commande d’ouverture envoyée",
   "door.unlock_sent": "Commande de déverrouillage envoyée",
-  "door.unconfirmed": "Aucune réponse. Vérifiez la porte avant de réessayer."
+  "door.unconfirmed": "Aucune réponse. Vérifiez la porte avant de réessayer.",
+  "config.boolean": "Utilisez true ou false sans guillemets.",
+  "config.no_sources": "Conservez au moins une source.",
+  "editor.source_hint": "Effacez la sélection pour désactiver la source.",
+  "editor.offline_source": "Cette source est indisponible. Vérifiez l’entité ou choisissez-en une autre."
 }

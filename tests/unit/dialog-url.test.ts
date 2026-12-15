@@ -76,6 +76,18 @@ describe("dialog URL state", () => {
     });
   });
 
+  it.each([
+    { mode: "live", liveEntity: "camera.front", recordingEntity: "" },
+    { mode: "last_recording", liveEntity: "", recordingEntity: "select.events" },
+  ] as const)("round-trips an independent $mode link", state => {
+    const url = createRingViewUrl(location.href, state);
+    expect(url).not.toContain("entity=&");
+    const params = new URL(url, location.origin).searchParams;
+    expect(decodeRingViewUrl(params)).toMatchObject(state);
+    params.set("ring-view-mode", state.mode === "live" ? "last_recording" : "live");
+    expect(decodeRingViewUrl(params)).toBeUndefined();
+  });
+
   it("keeps Home Assistant history fields while adding its recoverable URL", () => {
     replaceCurrentUrl("/dashboard/security?ring-view-mode=live", "/restore-ring-view");
     expect(history.state).toEqual({ root: true, refreshUrl: "/restore-ring-view" });

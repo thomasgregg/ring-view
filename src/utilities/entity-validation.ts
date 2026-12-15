@@ -23,6 +23,7 @@ export function isRecordingSource(hass: HomeAssistant, id: string): boolean {
   if (!id.startsWith("camera.")) return false;
   const entry = hass.entities?.[id];
   const entity = hass.states[id];
+  if (entry?.platform === "ring" && supportsStream(entity)) return false;
   if (recordingUrl(entity)) return true;
   if (supportsStream(entity) || entry?.translation_key === "live_view") return false;
   return entry?.platform === "ring" || entry?.platform === undefined
@@ -73,36 +74,36 @@ export function validateEntities(
   const live = hass.states[config.live_entity];
   const warnings: EntityWarning[] = [];
 
-  if (entityIsUnavailable(recording)) {
+  if (config.recording_entity && entityIsUnavailable(recording)) {
     warnings.push({
       kind: "recording",
       message: localize(hass, "warning.unavailable", {
         name: friendlyName(recording, config.recording_entity),
       }),
     });
-  } else if (!isRecordingSource(hass, config.recording_entity)) {
+  } else if (config.recording_entity && !isRecordingSource(hass, config.recording_entity)) {
     warnings.push({ kind: "recording", message: localize(hass, "editor.invalid_recording") });
-  } else if (!recordingHasMedia(recording)) {
+  } else if (config.recording_entity && !recordingHasMedia(recording)) {
     warnings.push({
       kind: "recording",
       message: localize(hass, "warning.recording_media"),
     });
   }
 
-  if (entityIsUnavailable(live)) {
+  if (config.live_entity && entityIsUnavailable(live)) {
     warnings.push({
       kind: "live",
       message: localize(hass, "warning.unavailable", {
         name: friendlyName(live, config.live_entity),
       }),
     });
-  } else if (!supportsStream(live)) {
+  } else if (config.live_entity && !supportsStream(live) && !config.entity) {
     warnings.push({
       kind: "live",
       message: localize(hass, "warning.live_stream"),
     });
   } else if (
-    config.two_way_audio
+    config.live_entity && config.two_way_audio
     && config.talkback_provider === "ring_view"
     && !supportsRingTalkback(hass, config.live_entity)
   ) {

@@ -76,7 +76,7 @@
   "card.open_recording": "Letzte Aufnahme öffnen",
   "card.preview_alt": "Vorschau für {name}",
   "card.preview_unavailable": "Kameravorschau nicht verfügbar",
-  "card.description": "Letzte Aufnahme ansehen und einen separaten Live-Kamerastream starten.",
+  "card.description": "Kameras, Livebilder und Aufnahmen in Home Assistant anzeigen.",
   "activity.relative": "Aktivität · {time}",
   "activity.accessible": "Letzte Aktivität, {time}",
   "activity.title": "Letzte Aktivität: {time}",
@@ -224,7 +224,7 @@
   "editor.tap_player": "Player bedienen",
   "editor.helper_second_tap": "Erneut tippen für Vollbild.",
   "editor.features": "Funktionen",
-  "editor.sources": "Kameraquellen",
+  "editor.sources": "Erweiterte Kameraeinstellungen",
   "editor.playback": "Wiedergabe und Ton",
   "editor.choose_camera": "Kamera auswählen",
   "editor.cancel": "Abbrechen",
@@ -257,5 +257,9 @@
   "editor.snapshot_fallback": "Manuelle Snapshots verwenden vorübergehend die Live-Kamera.",
   "door.open_sent": "Öffnungsbefehl gesendet",
   "door.unlock_sent": "Entriegelungsbefehl gesendet",
-  "door.unconfirmed": "Keine Antwort. Vor erneutem Versuch Tür prüfen."
+  "door.unconfirmed": "Keine Antwort. Vor erneutem Versuch Tür prüfen.",
+  "config.boolean": "true oder false ohne Anführungszeichen verwenden.",
+  "config.no_sources": "Mindestens eine Kameraquelle auswählen.",
+  "editor.source_hint": "Zum Deaktivieren die Auswahl löschen.",
+  "editor.offline_source": "Diese Quelle ist nicht verfügbar. Bitte die Entität prüfen oder eine andere wählen."
 }

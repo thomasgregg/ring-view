@@ -2464,3 +2464,22 @@ test("keeps the timestamp fixed without a dashboard name and the same amber bell
   await expect(dialog.locator(".viewer-header .ring-indicator")).toHaveCSS("color", "rgb(255, 189, 84)");
   await expect(dialog.locator(".media-frame .ring-indicator")).toHaveCount(0);
 });
+
+for (const kind of ["live", "clip", "still"]) {
+  test(`single-source ${kind} opens fullscreen with no extra stream or switcher`, async ({ page }) => {
+    await page.goto("/demo/?single=" + kind + "&theme=dark");
+    await page.locator("ring-view .preview").click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator(".mode-switch")).toHaveCount(0);
+    if (kind === "still") {
+      await expect(dialog.locator(".media-frame img.poster")).toBeVisible();
+      await expect(dialog.locator("ring-view-native-camera-adapter, .snapshot-camera, .pip-action")).toHaveCount(0);
+    } else {
+      await expect(dialog.locator("ring-view-native-camera-adapter")).toHaveCount(1);
+      await expect(dialog.locator(".snapshot-camera")).toHaveCount(kind === "live" ? 1 : 0);
+    }
+    await dialog.locator(".viewer-heading .close").click();
+    await expect.poll(() => page.evaluate(() => window.demoActiveStreams ?? 0)).toBe(0);
+  });
+}

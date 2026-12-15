@@ -29,19 +29,19 @@ describe("doorbell notification blueprint", () => {
   it("adds two-stage Ring View notification actions", () => {
     expect(blueprint).toContain("viewer_live_camera:");
     expect(blueprint).toContain("viewer_recording_source:");
-    expect(blueprint).toContain("ring-view-mode=live");
-    expect(blueprint).toContain("ring-view-mode=last_recording");
+    expect(blueprint).toContain("ring-view-mode=");
+    expect(blueprint).toContain("viewer_query ~ 'last_recording'");
     expect(blueprint).toContain("notification_language:");
     expect(blueprint).toContain("Recording ready");
     expect(blueprint).toContain("Watch latest recording");
   });
 
-  it("requires viewer sources and has no dashboard-only fallback", () => {
+  it("supports separate optional viewer sources", () => {
     const viewerInputs = blueprint.slice(
       blueprint.indexOf("viewer_live_camera:"),
       blueprint.indexOf("notification_language:"),
     );
-    expect(viewerInputs).not.toContain("default:");
+    expect(viewerInputs.match(/default:/g)).toHaveLength(2);
     expect(blueprint).not.toContain("viewer_actions_enabled");
     expect(blueprint).not.toContain("Tap to open Ring View");
     expect(blueprint).not.toContain("dashboard fallback");

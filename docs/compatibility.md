@@ -4,6 +4,12 @@
 
 Ring View and the bundled notification blueprint require **Home Assistant Core 2026.12.2 or later**. Enable the Two-way audio Labs preview for native Ring talkback.
 
+## Other Home Assistant cameras
+
+Start with `entity: camera.example`. The selected stream uses Home Assistant’s camera player. An image-only camera opens a still. Cameras that provide a browser-playable `video_url`, `recording_url` or `recordingUrl` can supply Last recording. A media browser or an NVR subscription alone does not provide that URL. For a camera offering both, assign the additional source manually.
+
+Native Talk depends on the active WebRTC player and camera capabilities. The Ring View fallback requires official Ring. PiP depends on browser and player support. No compatibility guarantee is implied for a particular model, codec or recorder.
+
 ## Official Ring and Ring-MQTT sources
 
 Start with the official Ring integration. Select **Live view** for Live and
@@ -26,9 +32,9 @@ without replacing your other sources or creating a second card.
 | Last activity | Ding or motion event, sensor or helper | Ding or motion binary-sensor attributes | Set **Last activity** to override automatic recording age. For Ring-MQTT, the freshest supported activity on the device wins. |
 | Door access | Home Assistant `lock.*` and optional contact sensor | Same | **Unlock** is the default. **Open** requires latch support. Return from PiP to operate the door. |
 
-For dedicated stills, select the Ring-MQTT Snapshot camera under **Camera sources**.
+For dedicated stills, select the Ring-MQTT Snapshot camera under **Advanced camera settings**.
 If official doorbell events go missing, try the Ring-MQTT Ding sensor under
-**Camera sources**. You can keep the official Live and recording cameras
+**Advanced camera settings**. You can keep the official Live and recording cameras
 in either case. For [phone notifications](notifications.md#setup), choose the
 trigger and preview in the blueprint and match its playback sources to the card.
 
@@ -67,9 +73,7 @@ Live video but lacks a microphone return path. See [Talkback provider](configura
 Ring-MQTT also requires its [documented one-time Home Assistant camera setup](https://github.com/tsightler/ring-mqtt/wiki/Video-Streaming#home-assistant-generic-camera-configuration)
 for the RTSP path; that setup is outside the card. The included notification
 blueprint uses the selected official Last recording camera or Ring-MQTT
-Snapshot camera without starting a stream. Other camera pairings
-remain compatible in principle when a recording camera exposes `video_url` or
-`entity_picture` and the Live camera advertises stream support.
+Snapshot camera without starting a stream. An entity picture alone is a still image.
 
 The viewer uses Home Assistant's application-level `show-dialog` contract for
 dialog placement, browser Back behavior, and independence from responsive card

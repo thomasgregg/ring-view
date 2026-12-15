@@ -17,7 +17,7 @@ export type SnapshotDirectoryProblem =
 export type SnapshotDirectoryWarning = "public" | "custom";
 
 export function normalizeSnapshotDirectory(value: string): string {
-  const trimmed = value.trim();
+  const trimmed = value.trim().replace(/\/{2,}/g, "/");
   return trimmed.length > 1 ? trimmed.replace(/\/+$/, "") : trimmed;
 }
 
@@ -59,6 +59,7 @@ export function selectSnapshotEntityId(
   hass: HomeAssistant,
   config: NormalizedConfig,
 ): string | undefined {
+  if (config.snapshotDisabled) return undefined;
   if (
     config.snapshot_entity
     && !entityIsUnavailable(hass.states[config.snapshot_entity])

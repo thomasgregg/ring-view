@@ -1,3 +1,4 @@
+import { resolveCard } from "../../src/utilities/camera-resolver";
 import samplePoster from "../../demo/camera-preview.webp?inline";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../../src/index";
@@ -57,6 +58,32 @@ describe("card stream lifecycle", () => {
     vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
+  });
+
+  it.each(["live", "recording", "still"])("opens a standalone %s camera without phantom modes", async role => {
+    const id = "camera.front";
+    const card = document.createElement("ring-view");
+    card.setConfig({ entity: id, show_name: true, show_snapshot_button: true });
+    const state = camera(id, role === "live" ? 2 : 0);
+    if (role === "recording") state.attributes.video_url = "https://example.test/clip.mp4";
+    card.hass = { ...hass, states: { [id]: state }, entities: { [id]: { entity_id: id, platform: "custom" } } };
+    document.body.append(card);
+    await card.updateComplete;
+    expect(TestCameraStream.active).toBe(0);
+    const preview = card.shadowRoot!.querySelector<HTMLElement>(".preview")!;
+    expect(preview.textContent).toContain(id);
+    preview.click();
+    await flush();
+    const dialog = getDialog()!;
+    const root = dialog.shadowRoot!;
+    expect(root.querySelector("[role=tablist], [role=tabpanel]")).toBeNull();
+    expect(!!root.querySelector(".video-fallback")).toBe(role === "recording");
+    expect(!!root.querySelector(".snapshot-camera")).toBe(role === "live");
+    expect(TestCameraStream.active).toBe(role === "live" ? 1 : 0);
+    if (role === "still") expect(root.querySelector("img.poster")?.getAttribute("src")).toContain("image.jpg");
+    dialog.close();
+    await flush();
+    expect(TestCameraStream.active).toBe(0);
   });
 
   it("never mounts a camera stream for the dashboard preview", async () => {
@@ -172,19 +199,17 @@ describe("card stream lifecycle", () => {
         "camera.recording": { entity_id: "camera.recording", platform: "ring", device_id: "front" },
       },
     };
-    expect(cardClass.getStubConfig(devices).live_entity).not.toBe("camera.live");
+    expect(resolveCard(cardClass.getStubConfig(devices), devices).recording_entity).toBe("");
     const addLive = (id: string) => {
       devices.entities![id] = { entity_id: id, platform: "ring", device_id: "front" };
       devices.states[id] = camera(id, 2);
     };
     devices.states = { ...hass.states };
     addLive("camera.front");
-    expect(cardClass.getStubConfig(devices)).toEqual({
-      type: "custom:ring-view", live_entity: "camera.front", recording_entity: "camera.recording",
-      grid_options: { rows: "auto" },
-    });
+    const front = { entity: "camera.recording" };
+    expect(resolveCard(front, devices).live_entity).toBe("camera.front");
     addLive("camera.other");
-    expect(cardClass.getStubConfig(devices).live_entity).toBe("camera.live_view");
+    expect(resolveCard(front, devices).live_entity).toBe("");
   });
 
   it("uses the same defaults in the card picker and respects an explicit source suggestion", () => {
@@ -208,12 +233,12 @@ describe("card stream lifecycle", () => {
     const cardClass = customElements.get("ring-view") as typeof RingView;
     const expected = { recording_entity: "camera.recording", live_entity: "camera.live",
       snapshot_entity: "camera.photo" };
-    expect(cardClass.getStubConfig(devices)).toMatchObject(expected);
+    expect(resolveCard(cardClass.getStubConfig(devices), devices)).toMatchObject(expected);
     const suggest = window.customCards!.find(card => card.type === "ring-view")!.getEntitySuggestion as
       (hass: HomeAssistant, entityId: string) => { config: RingViewConfig } | null;
-    expect(suggest(devices, "camera.photo")?.config).toMatchObject(expected);
-    expect(suggest(devices, "select.events")?.config).toMatchObject({ ...expected, recording_entity: "select.events" });
-    expect(suggest(devices, "camera.rtsp")?.config).toMatchObject({ ...expected, live_entity: "camera.rtsp" });
+    expect(resolveCard(suggest(devices, "camera.photo")!.config, devices)).toMatchObject(expected);
+    expect(resolveCard(suggest(devices, "select.events")!.config, devices)).toMatchObject({ ...expected, recording_entity: "select.events" });
+    expect(resolveCard(suggest(devices, "camera.rtsp")!.config, devices)).toMatchObject({ ...expected, live_entity: "camera.rtsp" });
     expect(suggest(devices, "camera.other")).toBeNull();
   });
 
@@ -256,17 +281,16 @@ describe("card stream lifecycle", () => {
     const cardClass = customElements.get("ring-view") as typeof RingView;
 
     // A single generic stream can belong to a completely unrelated camera.
-    expect(cardClass.getStubConfig(mqttHass).live_entity).not.toBe("camera.front_door_stream");
+    expect(resolveCard(cardClass.getStubConfig(mqttHass), mqttHass).live_entity).not.toBe("camera.front_door_stream");
     mqttHass.entities!["camera.front_door_stream"]!.device_id = "front-door";
-    expect(cardClass.getStubConfig(mqttHass)).toMatchObject({
+    expect(resolveCard(cardClass.getStubConfig(mqttHass), mqttHass)).toMatchObject({
       recording_entity: "select.renamed_events",
       live_entity: "camera.front_door_stream",
       snapshot_entity: "camera.renamed_snapshot",
       grid_options: { rows: "auto" },
     });
     expect(cardClass.getStubConfig(hass)).toMatchObject({
-      recording_entity: "camera.recording",
-      live_entity: "camera.live",
+      entity: "camera.live",
       grid_options: { rows: "auto" },
     });
   });

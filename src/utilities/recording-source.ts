@@ -298,7 +298,8 @@ export function isRingMqttEventSelect(
   return uniqueId?.endsWith("_event_select") === true
     || originalName === "event select"
     || "recordingUrl" in (source.entity?.attributes ?? {})
-    || "eventId" in (source.entity?.attributes ?? {});
+    || (!!source.deviceId && hass.devices?.[source.deviceId]?.manufacturer?.toLowerCase() === "ring"
+      && "eventId" in (source.entity?.attributes ?? {}));
 }
 
 function available(hass: HomeAssistant, entityId?: string): entityId is string {
@@ -316,5 +317,5 @@ export function recordingPosterEntityId(
   }
   if (available(hass, config.snapshot_entity)) return config.snapshot_entity;
   if (available(hass, config.live_entity)) return config.live_entity;
-  return config.live_entity;
+  return config.live_entity || config.snapshot_entity || "";
 }

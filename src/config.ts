@@ -62,7 +62,7 @@ function assertCameraEntity(
   value: unknown,
   labelKey: TranslationKey,
 ): asserts value is string {
-  if (typeof value !== "string" || !value.startsWith("camera.")) {
+  if (typeof value !== "string" || !/^camera\.[a-z0-9_]+$/.test(value)) {
     throw new Error(
       localize(undefined, "config.entity_required", {
         label: localize(undefined, labelKey),
@@ -74,18 +74,26 @@ function assertCameraEntity(
 function assertRecordingSource(value: unknown): asserts value is string {
   if (
     typeof value !== "string"
-    || (!value.startsWith("camera.") && !value.startsWith("select."))
+    || !/^(camera|select)\.[a-z0-9_]+$/.test(value)
   ) {
     throw new Error(localize(undefined, "config.recording_source_required"));
   }
 }
 
-export function validateConfig(config: RingViewConfig): void {
+export function validateConfig(config: RingViewConfig, partial = false): void {
   if (!config || typeof config !== "object") {
     throw new Error(localize(undefined, "config.invalid"));
   }
-  assertRecordingSource(config.recording_entity);
-  assertCameraEntity(config.live_entity, "config.live_entity");
+  if (!partial || config.recording_entity !== "") assertRecordingSource(config.recording_entity);
+  if (!partial || config.live_entity !== "") assertCameraEntity(config.live_entity, "config.live_entity");
+  if (config.name !== undefined && typeof config.name !== "string") throw new Error(localize(undefined, "config.invalid"));
+  for (const key of ["two_way_audio", "show_name", "show_snapshot_button", "show_pip_button",
+    "show_action_button_labels", "door_hold_to_activate", "live_muted", "recording_muted",
+    "dashboard_live_muted", "dashboard_recording_muted", "remember_last_mode", "autoplay_recording"] as const) {
+    if (config[key] !== undefined && typeof config[key] !== "boolean") {
+      throw new Error(`${key} — ${localize(undefined, "config.boolean")}`);
+    }
+  }
   if (config.snapshot_entity !== undefined && config.snapshot_entity !== "") {
     assertCameraEntity(config.snapshot_entity, "config.snapshot_entity");
   }
@@ -111,20 +119,20 @@ export function validateConfig(config: RingViewConfig): void {
       throw new Error(localize(undefined, `config.${key}`));
     }
   }
-  if (config.default_mode && !CAMERA_MODES.has(config.default_mode)) {
+  if (config.default_mode !== undefined && !CAMERA_MODES.has(config.default_mode)) {
     throw new Error(localize(undefined, "config.default_mode"));
   }
   if (
-    config.recording_selection
+    config.recording_selection !== undefined
     && !RECORDING_SELECTIONS.has(config.recording_selection)
   ) {
     throw new Error(localize(undefined, "config.recording_selection"));
   }
-  if (config.preview_source && !PREVIEW_SOURCES.has(config.preview_source)) {
+  if (config.preview_source !== undefined && !PREVIEW_SOURCES.has(config.preview_source)) {
     throw new Error(localize(undefined, "config.preview_source"));
   }
   if (
-    config.preview_fallback
+    config.preview_fallback !== undefined
     && !PREVIEW_FALLBACKS.has(config.preview_fallback)
   ) {
     throw new Error(localize(undefined, "config.preview_fallback"));
@@ -137,16 +145,17 @@ export function validateConfig(config: RingViewConfig): void {
       );
     }
   }
-  if (config.aspect_ratio && !ASPECT_RATIOS.has(config.aspect_ratio)) {
+  if (config.aspect_ratio !== undefined && !ASPECT_RATIOS.has(config.aspect_ratio)) {
     throw new Error(localize(undefined, "config.aspect_ratio"));
   }
-  if (config.fit_mode && !FIT_MODES.has(config.fit_mode)) {
+  if (config.fit_mode !== undefined && !FIT_MODES.has(config.fit_mode)) {
     throw new Error(localize(undefined, "config.fit_mode"));
   }
   if (
     config.doorbell_entity !== undefined
     && config.doorbell_entity !== ""
     && (typeof config.doorbell_entity !== "string"
+      || !/^[a-z_]+\.[a-z0-9_]+$/.test(config.doorbell_entity)
       || !DOORBELL_ENTITY_DOMAINS.some((domain) =>
         config.doorbell_entity!.startsWith(domain)))
   ) {
@@ -156,7 +165,7 @@ export function validateConfig(config: RingViewConfig): void {
     config.door_entity !== undefined
     && config.door_entity !== ""
     && (typeof config.door_entity !== "string"
-      || !config.door_entity.startsWith("lock."))
+      || !/^lock\.[a-z0-9_]+$/.test(config.door_entity))
   ) {
     throw new Error(localize(undefined, "config.door_entity"));
   }
@@ -164,32 +173,32 @@ export function validateConfig(config: RingViewConfig): void {
     config.door_contact_entity !== undefined
     && config.door_contact_entity !== ""
     && (typeof config.door_contact_entity !== "string"
-      || !config.door_contact_entity.startsWith("binary_sensor."))
+      || !/^binary_sensor\.[a-z0-9_]+$/.test(config.door_contact_entity))
   ) {
     throw new Error(localize(undefined, "config.door_contact_entity"));
   }
-  if (config.door_action && !DOOR_ACTIONS.has(config.door_action)) {
+  if (config.door_action !== undefined && !DOOR_ACTIONS.has(config.door_action)) {
     throw new Error(localize(undefined, "config.door_action"));
   }
   if (
-    config.door_control_visibility
+    config.door_control_visibility !== undefined
     && !DOOR_CONTROL_VISIBILITIES.has(config.door_control_visibility)
   ) {
     throw new Error(localize(undefined, "config.door_control_visibility"));
   }
   if (
-    config.door_control_location
+    config.door_control_location !== undefined
     && !DOOR_CONTROL_LOCATIONS.has(config.door_control_location)
   ) {
     throw new Error(localize(undefined, "config.door_control_location"));
   }
   if (
-    config.dashboard_behavior
+    config.dashboard_behavior !== undefined
     && !DASHBOARD_BEHAVIORS.has(config.dashboard_behavior)
   ) {
     throw new Error(localize(undefined, "config.dashboard_behavior"));
   }
-  if (config.dashboard_start && !DASHBOARD_STARTS.has(config.dashboard_start)) {
+  if (config.dashboard_start !== undefined && !DASHBOARD_STARTS.has(config.dashboard_start)) {
     throw new Error(localize(undefined, "config.dashboard_start"));
   }
   if (config.dashboard_controls !== undefined && typeof config.dashboard_controls !== "boolean") {
@@ -214,8 +223,8 @@ const RETIRED_KEYS = new Set<string>([
   ...LEGACY_KEYS, "preview", "appearance", "viewer", "performance", "show_mode_icon",
 ]);
 
-export function normalizeConfig(config: RingViewConfig): NormalizedConfig {
-  validateConfig(config);
+export function normalizeConfig(config: RingViewConfig, partial = false): NormalizedConfig {
+  validateConfig(config, partial);
   const legacyInline = config.dashboard_behavior === "interactive";
   const hasDashboardSettings = config.dashboard_controls !== undefined || config.dashboard_tap_action !== undefined;
   // Before independent dashboard settings, omitted behavior meant open_viewer.
@@ -290,7 +299,7 @@ export function extraConfig(config: RingViewConfig, normalized: NormalizedConfig
 /** Always compare with a fresh card, never with the keys echoed by ha-form. */
 export function compactConfig(config: NormalizedConfig): RingViewConfig {
   const { recording_entity, live_entity } = config;
-  const defaults = normalizeConfig({ recording_entity, live_entity });
+  const defaults = normalizeConfig({ recording_entity, live_entity }, true);
   return Object.fromEntries(Object.entries(config).filter(([key, value]) => {
     if (key === "type" || key === "recording_entity" || key === "live_entity") return true;
     if (value === undefined || value === defaults[key as keyof NormalizedConfig]) return false;

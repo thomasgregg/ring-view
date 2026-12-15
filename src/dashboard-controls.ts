@@ -1,3 +1,4 @@
+import { bothModes, stillOnly } from "./utilities/camera-resolver";
 import {
   mdiBellRingOutline, mdiCameraOutline, mdiDoorOpen, mdiFullscreen, mdiLockOpenVariantOutline,
   mdiMicrophoneOff, mdiPictureInPictureBottomRight,
@@ -45,7 +46,7 @@ export function dashboardHeader({
   const count = Number(snapshot !== nothing) + Number(pip !== nothing);
   const label = localize(hass, "viewer.expand_aria");
   return html`<header class=${classMap({
-    header: true, "without-controls": modes === nothing, "has-pip": pip !== nothing,
+    header: true, "without-controls": !expand, "has-pip": pip !== nothing,
     "camera-actions-one": count === 1, "camera-actions-two": count === 2,
   })}>
     ${title || activityId ? html`<div class="header-copy"><div class="camera-identity">
@@ -56,7 +57,7 @@ export function dashboardHeader({
     <div class="header-actions">
       ${bell}
       ${count ? html`<div class="camera-actions">${snapshot}${pip}</div>` : nothing}
-      ${modes !== nothing ? html`<button class="icon-button camera-control expand" type="button"
+      ${expand ? html`<button class="icon-button camera-control expand" type="button"
         aria-label=${label} title=${label} @click=${expand}>${icon(mdiFullscreen)}</button>` : nothing}
     </div>
     ${modes}
@@ -116,11 +117,11 @@ export function openLivePrompt(hass: HomeAssistant | undefined, visitors: boolea
 
 // Keep the initial preview tab in sync with the actions the mock viewer can show.
 export function previewActions(hass: HomeAssistant, config: NormalizedConfig, expanded: boolean) {
-  const controls = expanded || config.dashboard_controls;
-  const talk = controls && config.two_way_audio && supportsRingTalkback(hass, config.live_entity);
+  const controls = !stillOnly(config) && (expanded || config.dashboard_controls);
+  const talk = controls && !!config.live_entity && config.two_way_audio && supportsRingTalkback(hass, config.live_entity);
   const door = controls && !!config.door_entity
     && config.door_control_location !== (expanded ? "dashboard_only" : "viewer_only");
-  const snapshot = controls && config.show_snapshot_button;
+  const snapshot = controls && !!config.live_entity && !config.snapshotDisabled && config.show_snapshot_button;
   return { talk, snapshot, door, liveDoor: door && config.door_control_visibility === "live_only" };
 }
 
@@ -166,7 +167,7 @@ export class PreviewControls extends LitElement {
 
   protected render() {
     const { config, hass, mode, expanded } = this;
-    const controls = expanded || config.dashboard_controls;
+    const controls = !stillOnly(config) && (expanded || config.dashboard_controls);
     const live = mode === "live";
     const actions = previewActions(hass, config, expanded);
     const talk = live && actions.talk;
@@ -180,7 +181,7 @@ export class PreviewControls extends LitElement {
     const talkLabel = localize(hass, "talkback.talk_short");
     const doorLabel = localize(hass, open ? "door.open_short" : "door.unlock");
     const toolbar = {
-      hass, modes: controls ? modeSwitch(hass, mode, this.select, this.keyDown) : nothing,
+      hass, modes: controls && bothModes(config) ? modeSwitch(hass, mode, this.select, this.keyDown) : nothing,
       bell: this.ringingUntil ? ringIndicator(hass, this.ringingUntil) : nothing,
       snapshot: live && actions.snapshot
         ? action("more snapshot-camera", mdiCameraOutline, localize(hass, "snapshot.options")) : nothing,
@@ -191,9 +192,9 @@ export class PreviewControls extends LitElement {
       ${expanded ? html`<img class="poster" src=${this.poster || nothing} alt=${this.cameraName}>`
         : controls || config.show_name || this.activityId || this.ringingUntil ? dashboardHeader({
             ...toolbar, title: config.show_name ? this.cameraName : undefined,
-            activityId: this.activityId, expand: this.toggleViewer,
+            activityId: this.activityId, expand: controls ? this.toggleViewer ?? (() => {}) : undefined,
           }) : nothing}
-      ${this.ringingUntil && !live ? openLivePrompt(hass, talk || door, () => this.select?.("live")) : nothing}
+      ${this.ringingUntil && config.live_entity && !live ? openLivePrompt(hass, talk || door, () => this.select?.("live")) : nothing}
       ${talk || door ? html`<div class="visitor-controls" aria-hidden="true"><div class=${classMap({
         "visitor-action-dock": true, "door-only": !talk, "talk-only": !door, "icon-only": !labels,
       })}>

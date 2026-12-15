@@ -195,6 +195,10 @@ describe("manual snapshots", () => {
     expect(findRingMqttSnapshotButton(hass, snapshotId)).toBeUndefined();
   });
 
+  it("identifies public snapshot directories with repeated slashes", () => {
+    expect(snapshotDirectoryWarning("/config//www///door")).toBe("public");
+  });
+
   it("builds a safe timestamped filename in the Home Assistant timezone", () => {
     const { config, hass } = setup();
     const date = new Date("2026-09-12T12:30:22.381Z");

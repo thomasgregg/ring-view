@@ -408,6 +408,13 @@ card.setConfig({
   aspect_ratio: aspectRatio,
   fit_mode: query.get("fit") === "contain" ? "contain" : "cover",
 });
+const single = query.get("single");
+if (single) {
+  const entity = single === "live" ? live : single === "clip" ? recording : snapshot;
+  hass = { ...hass, states: { [entity.entity_id]: entity },
+    entities: { [entity.entity_id]: { entity_id: entity.entity_id, platform: single === "clip" ? "ring" : "reolink" } } };
+  card.setConfig({ entity: entity.entity_id, show_snapshot_button: true, show_name: true });
+}
 card.hass = hass;
 const root = document.querySelector("#card-root")!;
 if (query.get("editor") === "1") {

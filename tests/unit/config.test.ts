@@ -15,7 +15,7 @@ describe("configuration", () => {
       Object.keys(defaults).map(key => "`" + key + "`").sort(),
     );
     for (const [option, location, value, accepted] of rows) {
-      const key = option!.slice(1, -1) as keyof typeof defaults;
+      const key = option!.slice(1, -1) as Exclude<keyof typeof defaults, "entity" | "snapshotDisabled" | "activityDisabled">;
       const actual = defaults[key];
       const expected = key in required ? "Required"
         : actual === undefined ? "Not set" : "`" + actual + "`";
@@ -100,6 +100,17 @@ describe("configuration", () => {
       aspect_ratio: "auto",
       fit_mode: "contain",
     });
+  });
+
+  it.each(["two_way_audio", "show_name", "show_snapshot_button", "show_pip_button", "door_hold_to_activate",
+    "live_muted", "recording_muted", "dashboard_live_muted", "dashboard_recording_muted", "show_action_button_labels"])(
+    "rejects a quoted false for %s", key => {
+      expect(() => validateConfig({ recording_entity: "camera.a", live_entity: "camera.b", [key]: "false" })).toThrow(key);
+    });
+
+  it.each(["camera.", "camera.bad name", "camera.a.b", "camera.a/"])("rejects malformed camera ID %s", id => {
+    expect(() => validateConfig({ recording_entity: id, live_entity: "camera.b" })).toThrow();
+    expect(() => validateConfig({ recording_entity: "camera.b", live_entity: id })).toThrow();
   });
 
   it("can opt into compact icon-only visitor actions", () => {

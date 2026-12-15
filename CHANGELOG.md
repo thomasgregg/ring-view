@@ -2,6 +2,17 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.17.0-beta.1] - 2026-12-15
+
+Start with one Home Assistant camera. Select a stream, a recording camera or a still image. Ring View adapts the dashboard, fullscreen viewer and simulated preview to the available sources.
+
+- Advanced camera settings replaces provider buttons with native entity pickers. Assign a specific camera, clear an optional source, or reset to automatic detection.
+- The new YAML form uses `entity`. Existing two-source configurations keep their saved assignments. Locks and contacts always need manual selection.
+- Live and recording notification actions can be configured independently. Reimport the blueprint to update its behavior.
+- Camera integrations vary in their support for WebRTC, Talk, playable recording URLs and still images.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
 ## [0.16.0-beta.28] - 2026-12-15
 
 - Doorbell alerts keep their original expiry and reject stale presses. The notification blueprint supports French, normalizes timestamps, checks preview freshness and opens the latest recording. Reimport the blueprint to use the changes.

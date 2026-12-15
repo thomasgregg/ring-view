@@ -138,6 +138,15 @@ export interface RingViewConfig {
   grid_options?: GridOptions;
 }
 
+export type SourceKey = "recording_entity" | "live_entity" | "snapshot_entity"
+  | "doorbell_entity" | "last_activity_entity";
+
+/** One primary entity. Omitted sources are automatic, false disables detection. */
+export type CameraConfig = Omit<RingViewConfig, SourceKey> & {
+  entity: string;
+} & Partial<Record<SourceKey, string | false>>;
+export type CardInput = CameraConfig | RingViewConfig;
+
 export interface NormalizedConfig extends Required<
   Omit<
     RingViewConfig,
@@ -155,6 +164,9 @@ export interface NormalizedConfig extends Required<
     | "last_activity_entity"
   >
 > {
+  entity?: string;
+  snapshotDisabled?: boolean;
+  activityDisabled?: boolean;
   name?: string;
   doorbell_entity?: string;
   door_entity?: string;

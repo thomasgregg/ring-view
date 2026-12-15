@@ -11,9 +11,7 @@ import {
   CARD_NAME,
   CARD_TAG,
   CARD_TYPE,
-  compactConfig,
   needsInlineViewer,
-  normalizeConfig,
 } from "./config";
 import {
   RING_ALERT_DURATION_MS,
@@ -29,7 +27,7 @@ import {
 } from "./media/poster-provider";
 import { modeLabel } from "./mode-icon";
 import { cardStyles } from "./styles";
-import type { CameraMode, GridOptions, HomeAssistant, NormalizedConfig, RingViewConfig } from "./types";
+import type { CameraMode, GridOptions, HomeAssistant, NormalizedConfig, CardInput } from "./types";
 import { entityIsUnavailable, friendlyName } from "./utilities/entity-validation";
 import { loadMode } from "./utilities/mode-storage";
 import "./ring-view-dialog";
@@ -58,7 +56,7 @@ import {
   recordingMediaMarker,
   selectPreviewEntityId,
 } from "./utilities/preview-selection";
-import { cameraChoices, cameraSetup, physicalCameras } from "./utilities/camera-setup";
+import { primary, resolveCard, selectable, stillOnly } from "./utilities/camera-resolver";
 import { supportsStream } from "./utilities/entity-validation";
 
 const PREVIEW_REFRESH_INTERVAL_MS = 10_000;
@@ -126,33 +124,23 @@ export class RingView extends LitElement {
     return document.createElement("ring-view-editor");
   }
 
-  public static getStubConfig(hass?: HomeAssistant): RingViewConfig {
-    const base = { type: CARD_TYPE, grid_options: { rows: "auto" as const } };
-    if (hass) {
-      const choices = cameraChoices(hass);
-      for (const camera of physicalCameras(hass, choices)) {
-        const pair = cameraSetup(hass, choices, camera);
-        if (pair.live_entity) return compactConfig(normalizeConfig({ ...base, ...pair }));
-      }
-
-      // Older registries sometimes omit the device ID. Only suggest an unambiguous pair.
-      const cameras = Object.keys(hass.states).filter(id =>
-        id.startsWith("camera.") && !hass.entities?.[id]?.disabled_by);
-      const streams = cameras.filter(id => supportsStream(hass.states[id]));
-      const stills = cameras.filter(id => !supportsStream(hass.states[id]) && !choices.snapshots.includes(id));
-      if (!choices.mqtt.length && streams.length === 1 && stills.length === 1) {
-        const live = hass.entities?.[streams[0]!];
-        const still = hass.entities?.[stills[0]!];
-        if (live?.platform === still?.platform && !live?.device_id && !still?.device_id) {
-          return { ...base, recording_entity: stills[0]!, live_entity: streams[0]! };
-        }
-      }
-    }
-    return { ...base, recording_entity: "camera.latest_recording", live_entity: "camera.live_view" };
+  public static getStubConfig(hass?: HomeAssistant): CardInput {
+    const ids = hass ? Object.keys(hass.states).filter(id => selectable(hass, id)) : [];
+    const streams = ids.filter(id => id.startsWith("camera.") && supportsStream(hass!.states[id]));
+    const entity = streams.find(id => hass?.entities?.[id]?.platform === "ring")
+      ?? ids.find(id => id.startsWith("select.")) ?? streams[0] ?? ids[0] ?? "camera.live_view";
+    return { type: CARD_TYPE, entity, grid_options: { rows: "auto" } };
   }
 
-  public setConfig(config: RingViewConfig): void {
-    const next = normalizeConfig(config);
+  private input?: CardInput;
+
+  public setConfig(config: CardInput): void {
+    const next = resolveCard(config, this.hass);
+    this.input = config;
+    this.applyConfig(next);
+  }
+
+  private applyConfig(next: NormalizedConfig): void {
     this.intrinsicGridHeight = next.grid_options?.rows === "auto"
       || (next.grid_options?.rows === undefined && next.aspect_ratio === "auto");
     if (next.aspect_ratio !== this.config?.aspect_ratio) {
@@ -259,6 +247,8 @@ export class RingView extends LitElement {
     if (!changed.has("hass") || !this.hass || !this.config) return false;
     const previous = changed.get("hass") as HomeAssistant | undefined;
     if (!previous) return true;
+    if (this.input && "entity" in this.input && (previous.devices !== this.hass.devices
+      || previous.states[this.input.entity] !== this.hass.states[this.input.entity])) return true;
     // A custom activity timestamp watches a different entity from the preview.
     if (this.config.preview_source === "newest" && this.config.last_activity_entity) {
       const current = recordingTimestampSensor(this.hass, this.config.recording_entity);
@@ -293,6 +283,15 @@ export class RingView extends LitElement {
 
   protected willUpdate(changed: PropertyValues<this>): void {
     if (!this.hass || !this.config) return;
+    if (this.input && "entity" in this.input && changed.has("hass")) {
+      const prior = changed.get("hass") as HomeAssistant | undefined;
+      const id = this.input.entity;
+      if (!prior || prior.entities !== this.hass.entities || prior.devices !== this.hass.devices
+        || prior.states[id] !== this.hass.states[id]) {
+        const next = resolveCard(this.input, this.hass);
+        if (JSON.stringify(this.config) !== JSON.stringify(next)) this.applyConfig(next);
+      }
+    }
     this.observePreviewMedia();
     if (changed.has("preview") && !this.preview) this.resetEditorPreview();
     if (!this.preview && changed.has("hass")) {
@@ -367,17 +366,17 @@ export class RingView extends LitElement {
     const name =
       this.config.name ||
       friendlyName(
-        this.hass.states[this.config.recording_entity],
+        this.hass.states[primary(this.config)],
         localize(this.hass, "common.camera"),
       );
     const editor = !!this.editorDialog() && !this.isInCardPicker();
     const openingMode = this.preview
       ? this.editorMode ?? loadMode(this.config)
-      : this.ringAlertVisible ? "live" : loadMode(this.config);
+      : this.ringAlertVisible && this.config.live_entity ? "live" : loadMode(this.config);
     const pickerPreview = this.isInCardPicker();
     const safePreview = pickerPreview || this.preview;
     const interactive = needsInlineViewer(this.config);
-    const unavailable = !pickerPreview && !editor && entityIsUnavailable(previewEntity);
+    const unavailable = !pickerPreview && !editor && !!previewId && entityIsUnavailable(previewEntity);
     const aspectRatio = interactive && !pickerPreview
       ? this.inlineAspectRatio ?? (safePreview ? this.autoAspectRatio : undefined)
       : this.autoAspectRatio;
@@ -425,7 +424,7 @@ export class RingView extends LitElement {
     const activity = activityAt === undefined
       ? undefined
       : formatActivityTime(this.hass, activityAt, Date.now(), Boolean(activityId && isRecordingTimestamp(this.hass, activityId)));
-    const previewLabel = previewInteractive
+    const previewLabel = previewInteractive && !stillOnly(this.config)
       ? localize(this.hass, "card.open_viewer", {
           name,
           mode: modeLabel(openingMode, this.hass),
@@ -445,13 +444,13 @@ export class RingView extends LitElement {
           title=${minimized ? returnLabel : previewInteractive
             ? localize(
                 this.hass,
-                openingMode === "live" ? "card.open_live" : "card.open_recording",
+                stillOnly(this.config) ? "editor.preview_fullscreen" : openingMode === "live" ? "card.open_live" : "card.open_recording",
               )
             : nothing}
           @click=${previewInteractive ? this.openViewer : undefined}
           @keydown=${previewInteractive ? this.handleKeyDown : undefined}
         >
-          ${!unavailable && !this.previewFailed
+          ${(!!previewId || safePreview) && !unavailable && !this.previewFailed
             ? html`
                 <img
                   data-entity-id=${previewId}
@@ -651,7 +650,7 @@ export class RingView extends LitElement {
     const trigger = this.renderRoot.querySelector<HTMLElement>(".preview") ?? undefined;
     showRingViewDialog(trigger ?? this, {
       config: this.config!,
-      mode: minimized || this.ringAlertVisible ? "live" : loadMode(this.config!),
+      mode: (minimized || this.ringAlertVisible) && this.config?.live_entity ? "live" : loadMode(this.config!),
       opener: trigger,
       ringingUntil: this.ringAlertVisible
         ? this.lastRingAlertAt + RING_ALERT_DURATION_MS
@@ -924,6 +923,7 @@ export class RingView extends LitElement {
     this.lastPreviewSize = { width, height };
 
     const entityId = this.previewEntityId();
+    if (!entityId.startsWith("camera.")) return;
     const hass = this.hass;
     const requestId = ++this.previewRequestId;
     try {
@@ -980,18 +980,8 @@ if (!window.customCards.some((card) => card.type === CARD_TAG)) {
     getEntitySuggestion: (
       hass: HomeAssistant,
       entityId: string,
-    ): { config: RingViewConfig } | null => {
-      if (!entityId.startsWith("camera.") && !entityId.startsWith("select.")) return null;
-      const choices = cameraChoices(hass);
-      for (const camera of physicalCameras(hass, choices)) {
-        const pair = cameraSetup(hass, choices, camera);
-        if (pair.live_entity && [camera.ring, camera.mqtt, camera.ringLive, camera.stream, camera.snapshot].includes(entityId)) {
-          const suggested = entityId === camera.mqtt ? cameraSetup(hass, choices, camera, entityId) : pair;
-          if (entityId === camera.stream) suggested.live_entity = entityId;
-          return { config: compactConfig(normalizeConfig(suggested)) };
-        }
-      }
-      return null;
+    ): { config: CardInput } | null => {
+      return selectable(hass, entityId) ? { config: { type: CARD_TYPE, entity: entityId } } : null;
     },
   });
 }

@@ -158,7 +158,7 @@ describe("visual editor", () => {
     expect(root.querySelector("ha-settings-row, img")).toBeNull();
     expect(form.computeLabel(form.schema[0]!)).toBe("Camera");
     expect(form.schema[0]?.selector).toEqual({ entity: {
-      include_entities: ["camera.recording", "camera.snapshot"],
+      include_entities: ["camera.recording", "camera.live", "camera.snapshot", "select.front_door_events", "camera.mqtt_live"],
     } });
     const choose = async (value: Record<string, string>) => {
       form.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { ...form.data, ...value } } }));
@@ -179,7 +179,8 @@ describe("visual editor", () => {
     expect(apply()).toBeNull();
     expect(form.data.live_entity).toBe("camera.mqtt_live");
     expect(emitted).toHaveLength(2);
-    expect(emitted[1]).toMatchObject({ recording_entity: "select.front_door_events",
+    expect(emitted[1]).toMatchObject({ entity: "camera.snapshot" });
+    expect(form.data).toMatchObject({ recording_entity: "select.front_door_events",
       live_entity: "camera.mqtt_live", snapshot_entity: "camera.snapshot", recording_selection: "selected" });
     for (const key of ["name", "door_entity", "door_contact_entity", "doorbell_entity"]) {
       expect(emitted[1]).not.toHaveProperty(key);
@@ -361,7 +362,7 @@ describe("visual editor", () => {
       expect(section.flatten && Boolean(section.iconPath)).toBe(true);
       expect(section.schema?.some(field => field.type === "expandable")).toBe(false);
     }
-    expect(sections[0]?.schema?.[0]?.selector).toEqual({
+    expect(sections[0]?.schema?.find(field => field.name === "recording_entity")?.selector).toEqual({
       entity: { filter: [{ domain: "camera" }, { domain: "select" }] },
     });
   });
@@ -623,7 +624,7 @@ describe("visual editor", () => {
       "Türkontakt",
     );
     expect(form?.computeHelper?.({ name: "live_muted" })).toBeUndefined();
-    expect(form?.computeLabel?.({ name: "_recordings" })).toBe("Aufnahmen");
+    expect(form?.computeLabel?.({ name: "sources" })).toBe("Erweiterte Kameraeinstellungen");
     const viewerBehavior = form?.schema?.find(
       (field) => field.name === "playback",
     );
@@ -640,13 +641,13 @@ describe("visual editor", () => {
       (field) => field.name === "sources",
     );
     expect(form?.computeLabel?.({ name: "sources" })).toBe(
-      "Kameraquellen",
+      "Erweiterte Kameraeinstellungen",
     );
     expect(form?.computeLabel?.({ name: "two_way_audio" })).toBe(
       "Gegensprechen",
     );
     expect(doorbellFeatures?.schema?.map((field) => field.name)).toEqual([
-      "recording_entity", "live_entity", "snapshot_entity", "last_activity_entity", "doorbell_entity",
+      "live_entity", "recording_entity", "snapshot_entity", "last_activity_entity", "doorbell_entity", "_reset",
     ]);
     expect(doorbellFeatures?.schema?.find(field => field.name === "doorbell_entity")?.selector).toEqual({
       entity: {

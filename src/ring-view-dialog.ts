@@ -1,3 +1,4 @@
+import { bothModes, primary, stillOnly } from "./utilities/camera-resolver";
 import {
   mdiAlertCircleOutline,
   mdiCameraOutline,
@@ -296,7 +297,7 @@ export class RingViewDialog extends LitElement {
     this.resetAutoAspectRatio();
     this.opener = params.opener;
     this.returnUrl = params.returnUrl ?? removeRingViewUrl(currentUrl());
-    this.mode = params.mode;
+    this.mode = bothModes(this.config) ? params.mode : this.config.recording_entity ? "last_recording" : "live";
     // The Companion app's replacement Web View has no fresh user gesture, and
     // its default WebKit policy requires one for audible autoplay. Match the
     // native camera recovery path by restoring the picture muted; a normal
@@ -532,7 +533,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private get showSnapshotMenu(): boolean {
-    return this.showControls && this.mode === "live" && Boolean(this.config?.show_snapshot_button);
+    return this.showControls && this.mode === "live" && !!this.config?.live_entity && !this.config.snapshotDisabled && this.config.show_snapshot_button;
   }
 
   private renderSnapshotTrigger() {
@@ -770,7 +771,7 @@ export class RingViewDialog extends LitElement {
     const title = this.dialogTitle();
     const showTitle = !this.inline || this.config.show_name;
     const activityId = activityEntityId(this.hass, this.config);
-    const badge = this.mediaBadge();
+    const badge = stillOnly(this.config) ? undefined : this.mediaBadge();
     // Keep recovery and the doorbell action clear of lower-priority feedback.
     const feedback = this.inline && (this.ringing && (this.mode !== "live" || !this.inlineStarted)
       || badge?.state === "reconnecting" || badge?.state === "disconnected"
@@ -842,7 +843,7 @@ export class RingViewDialog extends LitElement {
                 snapshot: this.showSnapshotMenu ? this.renderSnapshotTrigger() : nothing,
                 pip: showPip ? this.renderPictureAction() : nothing,
                 modes: this.showControls ? this.renderModeSwitch() : nothing,
-                expand: this.expand,
+                expand: this.showControls ? this.expand : undefined,
               }) : nothing}
           ${this.inline ? this.renderVisitorActions() : nothing}
           ${this.inline && this.showSnapshotMenu ? this.renderSnapshotMenu() : nothing}
@@ -935,7 +936,8 @@ export class RingViewDialog extends LitElement {
     return this.ringing ? ringIndicator(this.hass, this.ringingUntil) : nothing;
   }
 
-  private renderModeSwitch(): TemplateResult {
+  private renderModeSwitch(): TemplateResult | typeof nothing {
+    if (!bothModes(this.config!)) return nothing;
     return modeSwitch(this.hass, this.mode, mode => this.selectMode(mode), this.handleTabKeyDown);
   }
 
@@ -1264,7 +1266,7 @@ export class RingViewDialog extends LitElement {
 
   private shouldShowDoorControl(): boolean {
     return Boolean(
-      this.showControls && this.config?.door_entity
+      this.showControls && this.config?.door_entity && !stillOnly(this.config)
       && (
         this.config.door_control_location === "dashboard_and_viewer"
         || this.config.door_control_location === (this.inline ? "dashboard_only" : "viewer_only")
@@ -1687,6 +1689,13 @@ export class RingViewDialog extends LitElement {
   ): TemplateResult {
     const entity = this.activeEntity();
     const entityId = this.activeEntityId();
+    if (stillOnly(this.config!)) {
+      return html`<div class="media-frame" role="group">
+        ${entityIsUnavailable(entity)
+          ? html`<div class="state-layer" role="status">${localize(this.hass, "viewer.entity_unavailable")}</div>`
+          : html`<img class="poster" src=${posterUrl(this.hass!, entity, entityId)} alt=${this.dialogTitle()}>`}
+      </div>`;
+    }
     const session = this.session;
     const unavailable = entityIsUnavailable(entity);
     const canRender =
@@ -1746,10 +1755,10 @@ export class RingViewDialog extends LitElement {
     return html`
       <div
         class="media-frame"
-        role=${this.showControls ? "tabpanel" : "group"}
+        role=${this.showControls && bothModes(this.config!) ? "tabpanel" : "group"}
         @ring-view-media-aspect-ratio=${(event: CustomEvent<MediaAspectRatioDetail>) =>
           this.handlePlayerAspectRatio(event, session)}
-        aria-labelledby=${!this.showControls ? nothing :
+        aria-labelledby=${!this.showControls || !bothModes(this.config!) ? nothing :
           this.mode === "live" ? "ring-view-tab-live" : "ring-view-tab-recording"
         }
       >
@@ -1757,7 +1766,7 @@ export class RingViewDialog extends LitElement {
           class="poster"
           style=${styleMap({ visibility: !this.minimized && this.loadedPoster === poster ? "visible" : "hidden" })}
           data-entity-id=${posterEntityId}
-          src=${poster}
+          src=${poster || nothing}
           alt=""
           aria-hidden="true"
           @load=${this.handlePosterLoad}
@@ -1893,7 +1902,7 @@ export class RingViewDialog extends LitElement {
     unavailable: boolean,
     hasRecordingFallback: boolean,
   ): TemplateResult | typeof nothing {
-    const ringNeedsLiveAction = this.ringing
+    const ringNeedsLiveAction = this.config?.live_entity && this.ringing
       && (this.mode !== "live" || (this.inline && !this.inlineStarted));
     if (ringNeedsLiveAction) {
       const hasVisitorControls =
@@ -2010,7 +2019,8 @@ export class RingViewDialog extends LitElement {
     return nothing;
   }
 
-  private renderAlternateModeButton(): TemplateResult {
+  private renderAlternateModeButton(): TemplateResult | typeof nothing {
+    if (!bothModes(this.config!)) return nothing;
     const alternate = this.mode === "live" ? "last_recording" : "live";
     return html`
       <button class="action-button" type="button" @click=${() => this.selectMode(alternate)}>
@@ -2023,7 +2033,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private selectMode(mode: CameraMode): void {
-    if (!this.config) return;
+    if (!this.config || !(mode === "live" ? this.config.live_entity : this.config.recording_entity)) return;
     this.dismissMenu(false);
     if (mode === this.mode) {
       if (this.inline && !this.inlineStarted) {
@@ -2064,6 +2074,10 @@ export class RingViewDialog extends LitElement {
   }
 
   private startMedia(): void {
+    if (this.config && stillOnly(this.config)) {
+      this.mediaStatus = "idle";
+      return;
+    }
     this.nativeViewer = false;
     this.visitorHovered = false;
     this.clearBadgeLayout();
@@ -2942,7 +2956,7 @@ export class RingViewDialog extends LitElement {
 
   private activeEntityId(): string {
     return this.mode === "live"
-      ? this.config!.live_entity
+      ? this.config!.live_entity || this.config!.snapshot_entity || ""
       : this.config!.recording_entity;
   }
 
@@ -2960,7 +2974,7 @@ export class RingViewDialog extends LitElement {
   private dialogTitle(): string {
     if (this.config?.name?.trim()) return this.config.name.trim();
     return friendlyName(
-      this.hass?.states[this.config!.recording_entity],
+      this.hass?.states[primary(this.config!)],
       localize(this.hass, "common.camera"),
     );
   }
@@ -3189,6 +3203,7 @@ export class RingViewDialog extends LitElement {
 
   private syncUrl(): void {
     if (this.inline || this.minimized || !this.open || !this.config || !this.returnUrl) return;
+    if (stillOnly(this.config)) return;
     const viewerUrl = createRingViewUrl(this.returnUrl, {
       liveEntity: this.config.live_entity,
       recordingEntity: this.config.recording_entity,
