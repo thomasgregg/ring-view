@@ -26,8 +26,8 @@ without replacing your other sources or creating a second card.
 | Picture-in-picture | Live and recordings | Live and recordings | Requires a [compatible browser and video player](#picture-in-picture). Dashboard navigation depends on the player. |
 | Dashboard still | Last recording or Live camera image | Ring-MQTT snapshot `camera.*` | Same passive card. A snapshot camera is also the poster for Event Select recordings. |
 | Live snapshot | Configured snapshot camera, otherwise Live camera | Snapshot camera plus its same-device Take Snapshot button | A Live still may differ from the video. Ring View waits for a new Ring-MQTT timestamp before saving. |
-| Doorbell alert | Ding `event.*` | Ding `binary_sensor.*` | Same bell indicator and Open live view action. |
-| Phone notification blueprint | Ding event, Last recording preview/source, and Live view camera | Ding binary sensor, Snapshot preview, Event Select recording source, and Ring View Live camera | Both start with **View Live**. A fresh recording adds **Watch latest recording**. A new snapshot adds only an image. The preview camera determines the update, regardless of the Ding source. |
+| Doorbell alert | Ding `event.*` | Ding `binary_sensor.*` | A 12-second bell alert. **Open live view** requires a Live source. |
+| Phone notification blueprint | Ding event, Last recording preview/source, and Live view camera | Ding binary sensor, Snapshot preview, Event Select recording source, and Ring View Live camera | A Live source adds **View Live**. A verified recording and a configured recording source add **Watch latest recording**. A new snapshot adds only an image. The preview camera determines the update, regardless of the Ding source. |
 | Recording age | Enabled **Last recording** timestamp sensor on the recording camera’s device | Ding and motion timestamps describe activity | Ring View shows a compact age such as **3 min ago** when it finds the official sensor and no explicit activity source is selected. |
 | Last activity | Ding or motion event, sensor or helper | Ding or motion binary-sensor attributes | Set **Last activity** to override automatic recording age. For Ring-MQTT, the freshest supported activity on the device wins. |
 | Door access | Home Assistant `lock.*` and optional contact sensor | Same | **Unlock** is the default. **Open** requires latch support. Return from PiP to operate the door. |
@@ -101,9 +101,21 @@ The implementation currently expects `ha-camera-stream` to expose these properti
 
 These assumptions live only in `src/media/native-camera-adapter.ts`. The adapter checks for the custom element, asks `loadCardHelpers().importMoreInfoControl("camera")` to load it when needed, waits for definition, and reports a compatibility failure instead of leaving a spinner indefinitely. Native talkback additionally uses the frontend’s microphone toggle, microphone state, camera capability and active-stream events. Ring View’s own player prepares its microphone sender at initial negotiation.
 
+### Where controls are available
+
+| View | Picture-in-picture on supported video | Digital zoom | Manual snapshots |
+| --- | --- | --- | --- |
+| In-card Live | Beside or below Expand with camera controls on | No | With controls and Snapshot on |
+| Expanded Live with Home Assistant’s camera player | In the player at lower right | [Zoom and pan](playback-and-troubleshooting.md#zoom-and-pan) | With Snapshot on |
+| Expanded Live with fallback or Ring View’s Talk player | Header | No | With Snapshot on |
+| Last recording | By Expand in the card with controls on, or in the expanded header | No | No |
+| Still-only camera or editor preview | No | No | No |
+
+PiP needs a compatible video, player and browser. Manual snapshots need a usable still source and take the camera image independently of the zoomed viewport. The browser’s own video fullscreen can hide Ring View actions. Exit video fullscreen to see them again.
+
 ### Expanded Live viewer
 
-Ring View can embed the same `ha-camera-player` that HA uses in its camera dialog. This internal element can vary by frontend version. The beta targets the player from frontend 20261125.5. It owns the picture, native status and zoom gestures. Tap or move over the picture to reveal controls. The overview and reset appear at the upper right when zoomed. Audio appears at the lower left when available. PiP and fullscreen appear at the lower right where supported. HA’s video fullscreen contains just its player. Exit fullscreen to use Ring View’s Talk, door and snapshot actions.
+Ring View can embed the same `ha-camera-player` that HA uses in its camera dialog. This internal element can vary by frontend version. This beta targets the player from frontend 20261125.5. It owns the picture, native status and zoom gestures. Tap or move over the picture to reveal controls. The overview and reset appear at the upper right when zoomed. Audio appears at the lower left when available. PiP and fullscreen appear at the lower right where supported. HA’s video fullscreen contains just its player. Exit fullscreen to use Ring View’s Talk, door and snapshot actions.
 
 Ring View reads the HA player’s idle state to match its controls. HA supplies the timeout and touch gestures. If Ring View cannot identify the player overlay, the visitor actions stay visible. A held or keyboard-focused control stays reachable. The native status badge still opens HA stream information. Ring View aligns the native badge to the top of the zoom row inside the embedded HA player. Hovering over a visitor control, requesting microphone access, talking or operating the door keeps the native badge visible. Talking sits beside it. The other native controls still fade on HA’s schedule. A connection warning keeps its space even when controls hide. If there is too little space, feedback wraps below. Browsers can play some cross-origin recordings without allowing frame downloads.
 

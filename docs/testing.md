@@ -21,6 +21,18 @@ trace snapshots) can grant simulated user activation. The attached proof records
 no activation at startup, playback, or after the moving frames; other recovery
 tests retain normal failure traces.
 
+## Checks for 0.17.0-beta.9
+
+Use the [release notes](../CHANGELOG.md) and [player support table](compatibility.md#where-controls-are-available) as the expected behavior. The following are manual checks.
+
+- Compare a single stream, a recording-only card, a still and an [older pair](entities.md#existing-cards-with-an-explicit-pair). Check detected, pinned and disabled sources after an editor save. Verify that changing the primary channel clears the old lock and contact.
+- Check the illustrated picker and the editor still in light and dark themes in English, German and French. Simulate a ring and open the fullscreen preview. Confirm no stream, microphone request, door operation or manual snapshot occurs.
+- Exercise PiP in Live and Last recording, then return to the same player. Check pinch, modified scroll, drag and reset on native expanded Live. Repeat with Fill, fullscreen Live muted and the PiP button hidden, one change at a time. Expect fallback controls without zoom.
+- Confirm a Ding attribute update without a new press stays silent. Try a newer Ding timestamp while the sensor remains on. Match [both notification playback IDs](notifications.md#entity-inputs) and check the link on a phone.
+- Remove the card during preview refresh, change unrelated sensor states and verify that detached images stop refreshing. Check the active camera still updates.
+
+The numbered viewer checks below trace the earlier 0.16 design work. Use the current support table for shipped features.
+
 ## Viewer beta 7
 
 - Compare dashboard and expanded buttons against the [camera player](https://github.com/home-assistant/frontend/blob/20261125.5/src/components/camera/ha-camera-player.ts), [icon button](https://github.com/home-assistant/frontend/blob/20261125.5/src/components/ha-icon-button.ts) and [neutral button](https://github.com/home-assistant/frontend/blob/20261125.5/src/components/ha-button.ts) from HA Core 2026.12.2. Check the 42 px surface, 22 px glyph and rim. Compare the rendered filters too. In Chrome on HA 2026.12.2, the installed buttons have no backdrop blur. At 333 × 333 px, check that the browser mute control clears Open with the pointer over the picture. At default spacing, measure 8 px between painted edges.
@@ -64,7 +76,7 @@ The tests measure painted icon centers, spacing and loading positions.
 Chromium uses a canvas video and the browser’s PiP API for both layouts
 when available.
 
-In **Card appearance**, disable **Show picture-in-picture button**. Check
+In **Appearance**, disable **Picture-in-picture button**. Check
 that the button disappears while loading and during playback in both views.
 Turn it back on and confirm that the other buttons stay aligned.
 
@@ -179,7 +191,7 @@ timeouts, not a synthetic native media-error event that production never emits.
 
 ## Real Home Assistant acceptance pass
 
-Add the custom card alongside—not in place of—the existing native `picture-entity` card and live tile:
+Keep the native `picture-entity` card and Live tile for comparison. Add this [existing pair](entities.md#existing-cards-with-an-explicit-pair) alongside them.
 
 ```yaml
 type: custom:ring-view
@@ -189,7 +201,7 @@ show_name: true
 name: Entrance test
 ```
 
-Verify each item on current stable Home Assistant and, where practical, the previous two monthly releases:
+Use a supported Home Assistant release (Core 2026.12.2 or later) for these checks.
 
 1. The dashboard preview remains a still and no Ring live session starts.
 2. The viewer opens on **Last recording**. Verify that video advances using the recording URL when available. Test the Home Assistant camera fallback separately with a camera that supplies no playable URL.
@@ -208,7 +220,7 @@ Verify each item on current stable Home Assistant and, where practical, the prev
 12. Releasing, cancelling the press, switching apps, or hiding the page immediately mutes the microphone.
 13. A configured doorbell event shows the in-card alert without opening a new live session.
 14. A configured Ring-MQTT snapshot uses its `timestamp`, falls back when unavailable, and never adds a third viewer tab.
-    In **Newest snapshot or recording**, take a new snapshot and let the older clip’s signed link renew. The snapshot should remain until a newer recording arrives. With the official recording sensor enabled on a supported Core version, check the selection again after reloading the dashboard.
+    In **Newest image**, take a new snapshot and let the older clip’s signed link renew. The snapshot should remain until a newer recording arrives. With the official recording sensor enabled on a supported Core version, check the selection again after reloading the dashboard.
     For 24/7 hardware validation on Core with [#195890](https://github.com/home-assistant/core/pull/195890), record a motion event and open Live before the next refresh. Check that the ready motion clip remains playable while the newer event has no recording. Then confirm the camera ID, timestamp and preview advance when the next clip is ready. Check that an unrelated older clip is excluded by the blueprint’s optional age check. Avoid sharing signed URLs.
 15. Rotating without a frontend reload preserves the current player and moving video.
 16. If the Companion app reloads during rotation (the HA logo appears), the restored viewer attempts automatic muted playback once. Confirm visible motion without a tap, then enable incoming audio and try a new talk press. If the automatic connection fails, a centered **Resume live view** button offers one manual attempt without a retry loop.
@@ -226,7 +238,7 @@ Verify each item on current stable Home Assistant and, where practical, the prev
     mode or close/fullscreen controls at the narrowest supported card width.
     Repeat with a Ring-MQTT Ding sensor and verify a newer motion timestamp from
     the same device is reflected without using the Info sensor or HA metadata.
-23. Enable snapshots with `/media/ring-view`. Check the Live preview and both destinations in both views. Switch to Last recording with the menu open. Confirm it closes, the camera button disappears and returning to Live restores the button with the menu closed. Check that the amber bell stays clear of PiP, zoom, the name and recording time, including when the name is hidden. Ring again during the 12-second alert and check the new expiry. Opening Live should remove the pill immediately.
+23. Enable snapshots with `/media/ring-view`. Check the Live preview and both destinations in both views. Switch to Last recording with the menu open. Confirm it closes, the camera button disappears and returning to Live restores the button with the menu closed. Check that the amber bell stays clear of PiP, zoom, the name and recording time, including when the name is hidden. Ring again during the 12-second alert and check the new expiry. Opening Live should clear the action immediately and leave the bell until expiry.
 24. If a Ring-MQTT snapshot camera is configured, confirm it is targeted first.
     Press the snapshot action and confirm its same-device Take Snapshot button
     is called before `camera.snapshot`, and that saving waits for the camera's
@@ -236,7 +248,7 @@ Verify each item on current stable Home Assistant and, where practical, the prev
     Also verify the button does not collide with the mode or fullscreen controls
     at the narrowest supported card width.
 25. Force a door-service failure and a microphone-permission failure. Confirm
-    both reuse the same upper-left status area as snapshot failures,
+    both use the same feedback area as snapshot failures in each view,
     remain clear of the bottom visitor actions, and disappear without leaving a
     second pill or toast behind.
 26. Set `recording_entity` to a renamed Ring-MQTT Event Select and choose a
@@ -259,8 +271,7 @@ Verify each item on current stable Home Assistant and, where practical, the prev
     loading and playback. Reopen to measure again. Then set an explicit image shape and a
     fixed row count such as three rows; both choices must remain fixed, with
     Image fit controlling cropping or letterboxing inside the saved slot.
-28. Enable Talk and door access together and test **Show Talk and door button
-    text** both on and off in the interactive card and fullscreen viewer. The
+28. Enable Talk and door access together and test **Talk and door button labels** both on and off in the interactive card and fullscreen viewer. The
     actions must remain separate, fully rounded, equally high, centered, and
     eight pixels apart. Icon-only mode must retain 48-pixel targets, tooltips,
     accessible names, status icons, and the same clipped left-to-right door hold

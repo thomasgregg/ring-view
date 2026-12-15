@@ -41,8 +41,7 @@ The card supports keyboard activation, Escape to close, focus trapping and resto
 - Dashboard controls are opt-in. **Door controls** defaults to **Card and
   fullscreen** when a lock is configured. Select **Fullscreen only** to hide
   it from the dashboard. A Live-only action waits for the inline Live picture.
-  Editor previews show inactive visitor controls. Preview navigation and
-  simulated doorbell presses cannot trigger device actions or start playback.
+- **The editor can show a real camera image.** While visible, the editor refreshes a still from the selected camera, even in the Live preview. Check what is visible before sharing a screenshot. The picker uses an illustration, which also serves as a fallback. Preview navigation and simulated presses cannot start video, request the microphone, save a snapshot or operate a lock.
 - Inline media stops before fullscreen opens, suspends when its card or tab is
   hidden, and is coordinated across duplicate cards for the same Live camera.
   Only the video in picture-in-picture can keep playing offscreen. Its picture

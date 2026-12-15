@@ -29,7 +29,7 @@ Tooltips and screen readers give the full instructions for each action.
 | French | Parler | Ouvrir | Déverrouiller |
 
 - In the dashboard and expanded view, icon-only actions use the native player’s 42 px circular surface, thin border, 22 px icon and translucent black background. Each target remains 48 px high. The default gap between the visible buttons is 8 px in both views. Text labels widen the same shape.
-- In dashboard Live, a pair of labeled controls reserves the bottom 48 px for the browser’s playback buttons on cards 320–459 px wide and at least 220 px tall. The row stays in place during connection. Single actions, icon-only layouts and shorter cards keep the compact placement.
+- In dashboard Live, a pair of labeled controls sits 48–58 px above the bottom on cards at least 320 px but under 540 px wide and at least 220 px tall, leaving space for the browser’s playback buttons. The row stays in place during connection. Single actions, icon-only layouts and shorter cards keep the compact placement.
 - In native expanded Live, moving over the video or tapping it reveals the controls. When the player goes idle, the actions fade with it. Hover, keyboard focus, holding, permission requests, transmission and door operations keep actions visible. The same interactions keep HA’s stream status visible during a hold, including while the microphone request is pending. The idle controls cannot receive pointer presses. In a narrow viewer the actions move above the audio and fullscreen row.
 - Dashboard, recording and fallback playback keep their controls visible. Location and mode settings still determine which actions are available.
 - With a mouse, hovering adds Home Assistant’s 10% highlight inside the rim. Holding removes the highlight and keeps the button at full size. The door shows hold progress and Talk uses the theme’s action color while transmitting. Touch-only screens skip hover.
@@ -52,9 +52,11 @@ visible labels automatically before the controls can overflow.
 
 ### Availability and layout
 
-Door access appears only when `door_entity` is configured.
+Choose `door_entity` manually. No lock is inferred from a camera, link or doorbell signal. Still-only cards have no door action. A recording-only card needs `door_control_visibility: all_views` to show the action. Recorded video cannot confirm who is outside now.
 
-- **Live view only** is the default and recommended visibility. It keeps the door
+Some [older cards](configuration.md#what-stays-compatible-and-why) keep the action in fullscreen only. Check **Door controls** before changing placement.
+
+- **Live only** is the default and recommended visibility. It keeps the door
   operation next to a current camera view.
 - Under **Door controls**, choose **Card and fullscreen** (default),
   **Fullscreen only** or **Card only**. This choice is independent of **Visible in**.
@@ -63,7 +65,7 @@ Door access appears only when `door_entity` is configured.
 - On an interactive card, the Live-only door action stays disabled until the
   current Live picture is ready and hides if Live fails. Talk and door
   controls keep their action labels while connecting. Each icon and label
-  stays dimmed until that control is available. The upper-left status area, tooltips
+  stays dimmed until that control is available. The status badge, tooltips
   and screen reader instructions indicate connection status.
 - On an exceptionally short interactive card, a Ding or blocking error temporarily takes visual priority instead of overlapping the
   bottom actions. The actions return when the message clears or more height is
@@ -130,7 +132,7 @@ temporarily suggesting that the door has physically moved.
 | Ready or holding | Configured unlock/open action icon | Current closed/open/warning physical-state icon |
 | Working | Loading icon | Current physical-state icon until the sensor changes |
 | Success | Check icon | Current physical-state icon until the sensor changes |
-| Error | Warning icon | Current physical-state icon; the error text appears in the upper-left status area |
+| Error | Warning icon | Current physical-state icon; the error text appears in the card or viewer status area |
 
 ### Action states and feedback
 
@@ -140,12 +142,12 @@ temporarily suggesting that the door has physically moved.
 | Holding | A fill in your theme’s primary color advances from left to right. Releasing cancels. | In progress; no service call until complete. |
 | Working | **Unlocking…** or **Opening…** and repeat calls are blocked. | No. |
 | Success | A command acknowledgement says **Open command sent** or **Unlock command sent**. Only device feedback confirms the physical state. | No while success is shown or the lock already reports the requested state. |
-| Error | Returns to the configured action and shows a concise error in the upper-left status area. | Yes; retry is available. |
+| Error | Returns to the configured action and shows a concise error in the card or viewer status area. | Yes; retry is available. |
 | Lock unavailable | Disabled with **Door unavailable**. | No. |
 | Lock jammed | Disabled with **Lock jammed**. | No. |
 | Unsupported open action | Disabled with **Open unsupported** and a configuration warning. | No. |
 
-The control shows its current action state. The upper-left status area confirms
+The control shows its current action state. The status badge confirms
 a successful command or explains a failure. Command success confirms that HA
 accepted the request. A configured contact sensor reports physical door state.
 
@@ -175,8 +177,7 @@ be treated accordingly.
 Open **Door access** directly from the main page. The doorbell event belongs to **Advanced camera settings**. The two settings work independently.
 
 1. Initially, show only **Door lock**.
-2. Once a `lock.*` entity is selected, reveal the optional **Door contact
-   sensor**, followed by **Action**, **Visible in**, and
+2. Once a `lock.*` entity is selected, reveal the optional **Door contact**, followed by **Action**, **Visible in**, and
    **Require hold to activate**.
 3. **Door controls** appears when **Show camera controls** is on or **Card only**
    is already selected. This lets you change the location even with controls hidden.
@@ -202,8 +203,8 @@ Example:
 
 ```yaml
 type: custom:ring-view
+entity: camera.front_door_live_view
 recording_entity: camera.front_door_last_recording
-live_entity: camera.front_door_live_view
 two_way_audio: true
 
 door_entity: lock.front_door

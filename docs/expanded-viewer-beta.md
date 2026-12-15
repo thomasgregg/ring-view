@@ -1,6 +1,6 @@
 # Ring View 0.16 viewer design and acceptance plan
 
-This document describes the target experience across the beta series. The pull request tracks implementation and verification separately. A checked unit test does not imply a verified camera, browser or device.
+> **Historical 0.16 design proposal.** For 0.17.0-beta.9, see the [current feature table](compatibility.md#where-controls-are-available) and [supported gestures](playback-and-troubleshooting.md#zoom-and-pan). Recording zoom, zoom on fallback players and custom keyboard zoom controls below were proposals. They did not ship in this beta.
 
 ## What should change
 

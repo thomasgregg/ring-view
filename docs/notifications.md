@@ -23,8 +23,9 @@ runs in Home Assistant instead.
 
 ### Setup
 
-1. Import the blueprint and create an automation from it. If it is already
-   installed, import it again and choose **Overwrite**. Check any existing
+If you already imported the 0.17.0-beta.8 blueprint, you can keep it for beta 9. Reimport older versions to pick up the fix for repeated alerts on battery and other attribute changes.
+
+1. Import the blueprint and create an automation from it. When updating an existing blueprint, choose **Overwrite**. Check any existing
    automations for missing required inputs, and check the optional playback sources against the card.
 2. Under **Ring View sources**, choose the **Doorbell signal** and
    **Notification preview camera** for the same door. You can mix providers.
@@ -33,8 +34,8 @@ runs in Home Assistant instead.
 
    | Preview camera | What the notification adds when a new preview arrives |
    | --- | --- |
-   | Official **Last recording** | A recording preview and **Watch latest recording**. You can also enable the [optional timestamp check](#optional-recording-age-check). |
-   | Ring-MQTT **Snapshot** | A new image. **View Live** remains the only Ring View action. |
+   | Official **Last recording** | A recording preview and, with a matching recording source, **Watch latest recording**. You can also enable the [optional timestamp check](#optional-recording-age-check). |
+   | Ring-MQTT **Snapshot** | A new image. Only **View Live** is offered, and only if configured. |
 
 3. For a Ring-MQTT preview, set the camera's **Snapshot Mode** to an option that includes
    **Ding**. Choose **Interval + Ding** if you also want periodic dashboard
@@ -55,6 +56,22 @@ runs in Home Assistant instead.
 9. Save, then test with a real doorbell press. Confirm phone notification
    permission is enabled.
 
+### Entity inputs
+
+These five inputs belong to the automation. They are separate from the [eight card fields](entities.md#all-eight-entity-fields). The **Phone or tablet** input is a Companion app device, chosen separately.
+
+| Blueprint input | Required | What to choose |
+| --- | --- | --- |
+| `doorbell_event` · Doorbell signal | Yes | A doorbell `event.*` or a `binary_sensor.*` for presses. Despite its original name, the input also accepts the Ring-MQTT Ding binary sensor. |
+| `recording_camera` · Notification preview camera | Yes | A `camera.*` that supplies the thumbnail. The existing key also accepts a Ring-MQTT Snapshot or another camera with a current picture. Event Select cannot supply an image here. |
+| `recording_timestamp` · Last recording timestamp | No | The corresponding official Ring `sensor.*` with timestamp device class. Adds a freshness check to the recording ID check. Leave blank for snapshot previews. |
+| `viewer_live_camera` · Ring View Live camera | For Live links | The exact `camera.*` shown under **Live stream** on the saved card. |
+| `viewer_recording_source` · Ring View recording source | For recording links | The exact recording `camera.*` or Ring-MQTT `select.*` shown under **Recording entity** on the saved card. A verified recording preview is also required for the Watch action. |
+
+**Match both playback IDs.** Ring View compares the complete pair, including missing sources. If your card has both, fill in both even when you only plan to open Live. Leave an ID blank when that role is absent from the card. A still-only card can receive a dashboard link. The notification cannot choose a lock or operate it.
+
+For example, a mixed card might show `camera.front_door_live_view` and `select.front_door_event_select` in **Advanced camera settings**. Copy those two IDs to the viewer inputs. Choose `camera.front_door_snapshot` for the preview and `binary_sensor.front_door_ding` for the signal. This gives you a Live link and a refreshed image. The snapshot does not verify a recording, so this combination has no Watch action.
+
 ### What happens
 
 - A supported doorbell press sends an immediate **Someone is at the
@@ -63,7 +80,7 @@ runs in Home Assistant instead.
   without a Ding timestamp must return to `off` between presses. Battery and
   other attribute changes alone cannot repeat the alert.
 - With Live configured, the alert and **View Live** open the fullscreen player. Without Live, tapping the alert opens your dashboard.
-- The automation waits up to **two minutes** for a new recording, a newer Ring-MQTT Ding snapshot or an updated camera image. A missing preview camera leaves the immediate alert in place.
+- The automation waits up to **two minutes** for a new recording, a newer Ring-MQTT Ding snapshot or an updated camera image. An unavailable preview camera leaves the immediate alert in place.
 - A verified recording enables **Watch latest recording** if the recording source is configured. A snapshot only updates the image. Generic cameras may update their state without changing the image, so prefer a timestamped snapshot or a recording ID when freshness matters.
 - German notifications use **Jemand ist an der Tür**, **Live ansehen**, and
   **Letzte Aufnahme ansehen**, with **Aufnahme verfügbar** for recordings and
@@ -119,19 +136,6 @@ A clip that arrived before the automation started can also qualify when both the
 also filters out older clips. Ring-MQTT snapshot previews use their own
 freshness check.
 
-## Build on the same doorbell signal
-
-You can use the doorbell signal in additional Home Assistant automations to:
-
-- Turn on an entrance light after dark.
-- Announce a visitor on a speaker.
-- Choose different notification behavior depending on who is home.
-
-These are extension ideas; the shipped blueprint does not control lights,
-speakers, or presence logic. Keep those actions explicit in your own
-automations. Neither the blueprint nor a notification grants microphone
-permission or starts transmitting audio.
-
 ### Optional recording-age check
 
 For an official Ring recording preview, enable and select the same device's
@@ -146,8 +150,21 @@ recording-ID check alone; Ring-MQTT snapshot previews retain their existing
 checks. The timestamp does not prove that the camera serves the corresponding
 clip, so the recording-ID check remains in place.
 
-[Card configuration](configuration.md) · [Talkback help](playback-and-troubleshooting.md)
-
 ### Changing sources
 
 After changing a camera source in the card, check the corresponding entity IDs in your automation. **Watch latest recording** opens the latest clip available when you tap. A newer event can replace the original clip. A preview image alone never verifies a playable recording.
+
+## Build on the same doorbell signal
+
+You can use the doorbell signal in additional Home Assistant automations to:
+
+- Turn on an entrance light after dark.
+- Announce a visitor on a speaker.
+- Choose different notification behavior depending on who is home.
+
+These are extension ideas; the shipped blueprint does not control lights,
+speakers, or presence logic. Keep those actions explicit in your own
+automations. Neither the blueprint nor a notification grants microphone
+permission or starts transmitting audio.
+
+[Card configuration](configuration.md) · [Talkback help](playback-and-troubleshooting.md)

@@ -11,8 +11,7 @@ changes. It starts no Live session.
 
 Choose **Card behavior → Opening view** to select Last recording, Live or Last used view. Choose **Tap action → Play in card** to play on demand or **Start video automatically** to start a recording or Live when visible. [Compare dashboard settings](configuration.md#dashboard-card-behavior)
 
-In fullscreen, recordings start automatically unless **Play recording
-automatically** is off. Tap the image to start a waiting recording. This also
+In fullscreen, recordings start automatically unless **Playback & audio → Fullscreen → Autoplay recordings** is off. Tap the image to start a waiting recording. This also
 works on an on-demand interactive card. Live starts when you open the viewer
 in Live or select Live. The highlighted mode shows which view you selected,
 even if the recording has paused or ended.
@@ -37,7 +36,7 @@ Live uses Home Assistant's camera renderer and its WebRTC/HLS/MJPEG selection.
 If a new Ring or Ring-MQTT event ID arrives with the previous clip’s URL,
 the viewer waits up to 70 seconds for the replacement. Retry keeps the old
 clip hidden. Renewing a URL for the same event preserves playback position.
-The Talkback provider setting selects native audio or Ring View’s WebRTC player.
+On supported Ring cameras, **Features → Audio connection** selects native audio or Ring View’s WebRTC player.
 
 Home Assistant's application-level dialog manager owns the viewer and its
 history entry, independently of responsive dashboard card rearrangements.
@@ -47,16 +46,16 @@ Active talkback stops when the tab is hidden.
 
 ## Reading the status badge
 
-On the dashboard, the name appears above a separate status or age badge. Hide the name to show only the status or age. In the expanded viewer the badge is on the video below the
-themed top bar. The mode switch stays centered. [Native expanded Live](compatibility.md#expanded-live-viewer) uses HA’s own status badge and media controls. For other players PiP stays in the header. Escape closes the menu first.
+The card shows the camera name and available age at the top left. Hiding the name leaves the age available. Look in the center for startup, retry and error messages. The green **Live** confirmation is brief. While talking, check the Talk button on the card. The expanded viewer also shows **Talking**.
+
+The expanded viewer has a themed header and a centered mode switch when both sources are available. [Native expanded Live](compatibility.md#expanded-live-viewer) uses Home Assistant’s status badge and media controls. Other video players put PiP in the header when supported. Escape closes an open menu first.
 
 If Talk says **Talk requires HTTPS**, open the dashboard through the secure Home Assistant Cloud URL or a trusted HTTPS address. A local HTTP page can show video while the browser blocks microphone capture. Allow microphone access for the secure origin when prompted.
 
 If a restored Live camera is unavailable during startup, the viewer shows **Reconnecting…** for up to 30 seconds. When the camera and connection return, the visible viewer tries once with audio muted. Persistent failures retain Retry and the recording option. A genuine outage during normal operation can still show an immediate error.
 
 A history icon shows recording age. A pulse icon shows the age
-of the selected activity. **Loading…** temporarily replaces the age while a
-recording starts. **Connecting…** means Live is starting.
+of the selected activity. **Loading…** appears while a recording starts. **Connecting…** means Live is starting.
 **Reconnecting…** indicates an automatic retry or a detected interruption
 of the active native video. The green **Live** badge appears when the player
 reports readiness. The badge does not measure camera latency. A red
@@ -69,6 +68,26 @@ keeps the available last frame and shows **Reconnecting…** while the video is
 interrupted. The badge returns to Live when video is ready. Permission alone
 does not change the badge. A center spinner can still come from browser
 fullscreen, a different player or an unsupported frontend layout.
+
+## Zoom and pan
+
+Open **Live** in the expanded Ring View viewer. Move the pointer or tap the video to reveal the controls. Try zooming in on a detail such as a parcel. Zoom enlarges the picture locally and sends no movement command to the camera.
+
+| Action | How |
+| --- | --- |
+| Zoom around a detail | Pinch with two fingers or hold Ctrl or ⌘ while scrolling over the video. Scrolling alone leaves zoom unchanged. |
+| Inspect a point quickly | Double-click at normal size for 2×. Double-click while zoomed to reset. |
+| Pan | Drag the magnified picture. The overview in the upper right shows the visible area. |
+| Return to the full frame | Use the reset control in the upper right. It appears once you zoom in. |
+
+These gestures and the [5× limit](https://github.com/home-assistant/frontend/blob/20261125.5/src/components/camera/zoom-pan.ts) come from [Home Assistant’s player](https://github.com/home-assistant/frontend/blob/20261125.5/src/components/camera/ha-camera-player.ts#L918-L1066) in frontend 20261125.5. Other frontend versions and external app players can differ.
+
+**If zoom is missing**, check the following in order.
+
+1. Open a saved card and expand Live. The editor, still images, playback inside the card and Last recording have no digital zoom.
+2. Check the [three player settings](configuration.md#zoom-and-pan). **Fill**, hiding the PiP button or starting expanded Live muted selects a different player. Browser support for entering PiP is a separate check.
+3. After recovery or rotation, close the viewer and reopen Live normally. A restored session can start muted. Unmuting a running stream does not replace its player.
+4. Check which player is active. The native camera player must be available in the frontend. The fallback stream and Ring View’s own Talk player lack this overlay. Talk is optional. There is no separate zoom setting.
 
 ## Picture-in-picture
 
@@ -99,7 +118,7 @@ Assistant removes the card, the floating window reconnects to the camera.
 It closes if playback does not resume within 30 seconds.
 
 - **Dimmed icon** — On an interactive dashboard, tap the preview to start playback and wait for video. An image-only player keeps the dashboard button dimmed. In fullscreen, the button can disappear if the player has no compatible video.
-- **No icon** — Check **Card appearance → Show picture-in-picture button**, then check [player support](compatibility.md#picture-in-picture).
+- **No icon** — Check **Appearance → Picture-in-picture button**, then check [player support](compatibility.md#picture-in-picture).
   If your Companion app uses a separate player, try the same dashboard in a browser.
 - **Last recording on iPhone or iPad** — Start the recording and tap PiP. If the
   card asks for another tap, tap PiP again. Without a timeline, Home Assistant
@@ -116,7 +135,7 @@ It closes if playback does not resume within 30 seconds.
 
 ## Listen and Hold to talk
 
-To check native audio on an official Ring camera, turn on **Settings → System → Labs → Two-way audio** in Home Assistant. Open the **Live view** camera’s built-in more-info dialog and look for **Start talking**. Close that dialog, select **Home Assistant** under the Ring View card’s **Talkback provider**, and open Live over HTTPS. A successful hold now confirms the native path. With **Automatic**, the same button can also use Ring View’s own player. [Open Labs](https://my.home-assistant.io/redirect/labs/) · [Card setup and provider choices](configuration.md#talkback-provider)
+To check native audio on an official Ring camera, turn on **Settings → System → Labs → Two-way audio** in Home Assistant. Open the **Live view** camera’s built-in more-info dialog and look for **Start talking**. Close that dialog, select **Home Assistant** under the Ring View card’s **Features → Audio connection**, and open Live over HTTPS. A successful hold now confirms the native path. With **Automatic**, the same button can also use Ring View’s own player. [Open Labs](https://my.home-assistant.io/redirect/labs/) · [Card setup and provider choices](configuration.md#talkback-provider)
 
 Live starts without requesting the microphone. Hold **Talk** and start speaking when
 the button lights up and the slash disappears from the microphone. On the dashboard,
@@ -163,7 +182,7 @@ but browser autoplay policy can still require interaction in other conditions.
 
 ## Connection failures
 
-The upper-left status area shows the stream state and one message about a current action. A working video can stay Live while Talk requires HTTPS. In native Live, that reminder fades with the controls. A service failure takes priority over routine confirmation. Temporary messages clear on their own.
+Look for feedback in the center of the card or near the top of the expanded video. A working video can stay Live while Talk requires HTTPS. In native Live, that reminder fades with the controls. A service failure takes priority over routine confirmation. Temporary messages clear on their own.
 
 If WebRTC cannot establish a media connection, the card can retry Live once. During the retry it shows **Reconnecting** and clears the previous attempt’s error. When playback resumes, **Live** describes the new stream. If failures recur, note which camera was open, the time and whether it happened on opening Live or starting Talk.
 
@@ -171,17 +190,17 @@ Persistent camera failures keep Retry and alternative playback actions in the ce
 
 | What you see | What to check |
 | --- | --- |
-| Play/Resume over an otherwise connected stream | Browser autoplay policy; on iPhone, check Low Power Mode. Tap once to start playback. For recordings, enable the matching **Start … muted** setting if automatic start matters more than initial sound. |
+| Play/Resume over an otherwise connected stream | Check the browser’s autoplay policy. On iPhone, check Low Power Mode. Tap once to start playback. For recordings, enable the matching **Mute recordings** setting if automatic start matters more than initial sound. |
 | Reconnecting, followed by Retry/error | Check Home Assistant connectivity and Ring Live availability. If you previously installed the [WebRTC backend patch](backend-patch.md), check whether your Core version already includes the upstream fix. |
-| Live plays but the Talk button is missing | Check **Enable two-way audio** and the **Live camera** entity. With Automatic, an unsupported one-way feed has no Talk button. For official Ring, select its **Live view** camera. |
+| Live plays but the Talk button is missing | Check **Features → Talk** and **Advanced camera settings → Live stream**. With Automatic, an unsupported one-way feed has no Talk button. For official Ring, select its **Live view** camera. |
 | Talk is visible but disabled | Wait for Live to connect and check the button’s status. Native audio needs active WebRTC, HTTPS in this card, and microphone permission. Reopen Live after changing settings. |
-| Snapshot button is missing | Enable **Features → Snapshots** and select Live. Last recording hides this button. Passive cards open the viewer. |
+| Snapshot button is missing | Enable **Features → Snapshot** and select Live. Last recording hides this button. Passive cards open the viewer. |
 | Snapshot button is disabled | Confirm that the configured device snapshot camera or Live camera is available and that Home Assistant is connected. |
 | Snapshot cannot be saved | Start with `/media/ring-view`. For Home Assistant Container, mount `/media`. Custom folders may need `allowlist_external_dirs`. The editor can validate the path format, but only Home Assistant can test server write access. |
 | Snapshot works with Ring-MQTT but not the official Live camera | Keep the Ring-MQTT camera configured as `snapshot_entity`. Ring View prefers it automatically. The official fallback can save only the still image exposed by that entity, not pixels from the active WebRTC player, so it may be unavailable or show the latest recording. |
 | Missing or indistinguishable camera entries | Show disabled entities on the Ring device. Before enabling it, the camera disabled by default is Last recording; the camera enabled by default is Live view. Copy the exact IDs and do not rely on their suffixes. See [Choosing camera entities](configuration.md#choosing-camera-entities). |
 | Last recording remains on an old clip | Open the official **Last recording** camera in Home Assistant. For [24/7 recording](../README.md#247-recording-and-event-playback), check whether your Core version includes the ready-event fix. If the ID changes but playback fails, Ring may have omitted the playback link. Check the event in the Ring app. |
-| A snapshot appears older than the recording | Choose **Newest snapshot or recording** and check the [capture times and fallback](configuration.md#freshest-snapshot-preview). Renewing a playback link does not change the age of a clip with the same ID. |
+| A snapshot appears older than the recording | Choose **Newest image** and check the [capture times and fallback](configuration.md#freshest-snapshot-preview). Renewing a playback link does not change the age of a clip with the same ID. |
 | Ring-MQTT recording says it is unavailable | In automatic mode, confirm that Last activity reports a supported category and wait while Ring prepares that category's slot 1. In manual mode, open Event Select and choose the intended event. **Recording Not Found** means Ring-MQTT has no clip for that slot. **Transcoding in Progress** can take 10–15 seconds; keep the viewer open while Ring View waits. Ring View tries the direct recording first and automatically requests the matching **(Transcoded)** option if direct playback fails. |
 | Old card behavior after updating | Confirm the installed Marketplace or HACS version and refresh the frontend. In the iOS Companion app, **Clear Web View Cache** may be necessary. |
 | No new phone preview | Check the blueprint’s **Notification preview camera**. Within two minutes it needs a new recording ID (and a valid timestamp if configured) or a newer Ding snapshot. [Check preview settings](notifications.md#setup). |

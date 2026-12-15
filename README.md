@@ -5,11 +5,11 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **Beta 2 requires Home Assistant Core 2026.12.2 or later.** If you use an earlier Core version, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core. Manual snapshots remain available in **Live** only. [Doorbell alerts](docs/notifications.md#alerts-inside-the-card) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **[Ring View 0.17.0-beta.9](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.9)** requires Home Assistant Core **2026.12.2 or later**. The screenshots show the stable release. [Beta installation](#get-started) · [Upgrading an existing card](docs/configuration.md#migration-from-older-cards) · [Release history](CHANGELOG.md)
 
 ## One card for your Home Assistant cameras
 
-Select any Home Assistant camera to view Live video, recordings or still images. Recording playback needs a compatible clip source. [Supported sources and limitations](docs/compatibility.md) Ring View adapts its controls to the available sources. It also recognizes the official Ring integration and Ring-MQTT, including mixed setups.
+Choose one Home Assistant camera. Ring View shows the Live stream, last recording or still image it can provide. If both video sources are available, switch between them in the same viewer. You can combine official Ring, Ring-MQTT and other Home Assistant cameras. [Check camera support](docs/compatibility.md#other-home-assistant-cameras)
 
 ```yaml
 type: custom:ring-view
@@ -26,15 +26,32 @@ Use the entity ID from Home Assistant. For additional streams, recordings, snaps
   <sub>The current buttons read Talk and Open (or Unlock). Press and hold to talk or to operate the door with the default settings.</sub>
 </p>
 
+## What’s new in this beta series
+
+| Feature | How to use it |
+| --- | --- |
+| [Automatic camera setup](docs/entities.md) | Choose **Camera** once. Check inferred roles in **Advanced camera settings**. Keep an existing Live and recording pair or override individual sources. |
+| [Picture-in-picture](#picture-in-picture) | Float Live or Last recording over other dashboards on supported players. **Return to viewer** brings it back. |
+| [Zoom and pan](#zoom-and-pan) | Enlarge a detail in native expanded Live, drag to move around and use the overview to reset. |
+| [Playback controls and status](docs/playback-and-troubleshooting.md#reading-the-status-badge) | Check connection status, use native audio and fullscreen controls, and see recording age when available. Native Live hides idle controls and keeps active holds reachable. |
+| [Still preview in the editor](#configure-visually) | Check the selected camera, simulate a ring or preview fullscreen without starting playback. |
+| [Live snapshots](#save-a-snapshot) | Download an image to this device or save it in Home Assistant. |
+| [Visitor actions](#add-talk-or-door-access) | Use native two-way audio when supported. Live-only door actions require a ready picture and cancel an unfinished hold when video drops. |
+| [Doorbell notifications](#make-your-doorbell-do-more) | Open the matching viewer from a phone, including Live-only and recording-only setups. Choose English, German or French in the blueprint. |
+
+**Beta 9** reduces work when unrelated sensors change, stops timers and observers after card removal, and shrinks the bundled porch image at the same resolution. Existing cards need no new YAML. If you already imported the beta 8 notification blueprint, you can keep it.
+
 ## Contents
 
-- [What Ring View can do](#what-you-can-do)
+- [Everyday uses](#what-you-can-do)
 - [Using Ring and Ring-MQTT](#using-ring-and-ring-mqtt)
   - [When to add Ring-MQTT](#when-to-add-ring-mqtt)
 - [Install and get started](#get-started)
+  - [Every entity field and how detection works](docs/entities.md)
   - [Configure visually](#configure-visually)
   - [Choose the dashboard card behavior](#choose-how-the-dashboard-card-works)
   - [Use picture-in-picture](#picture-in-picture)
+  - [Zoom and pan](#zoom-and-pan)
   - [All settings and defaults](docs/configuration.md#configuration-reference)
   - [Save a snapshot](#save-a-snapshot)
   - [Enable native Home Assistant two-way audio](#enable-native-home-assistant-two-way-audio)
@@ -45,18 +62,10 @@ Use the entity ID from Home Assistant. For additional streams, recordings, snaps
 
 ## What you can do
 
-- **Go from recording to Live in one tap.** Switch between Recording and Live without resizing the fullscreen viewer.
-- **Keep watching while you browse.** Use [picture-in-picture (PiP)](#picture-in-picture) to float Live video or a recording over other dashboards. Select **Return to viewer** on the card to bring the video back.
-- **Listen and talk to visitors.** Press and hold **Talk** with Home Assistant’s native two-way audio. **Automatic** prefers it on compatible cameras and can use Ring View’s existing player on official Ring Live cameras. [Enable native two-way audio](#enable-native-home-assistant-two-way-audio)
-- **Operate the door while you watch.** Door access adds a configurable Home Assistant lock action, with a safe hold gesture, optional physical-door status, and separate Talk and door controls.
-- **Choose a calm or hands-on dashboard.** Keep the lightweight still-image card, or opt into direct Recording, Live, Talk, and door controls for a wall tablet.
-- **Show the freshest view.** Optionally combine the latest recording with a Ring-MQTT snapshot camera for the dashboard preview.
-- **Save a snapshot in Live.** Download a camera still or save it to Home Assistant.
-- **See how old the recording is.** Automatically show recording age with the enabled official Ring Last recording sensor. You can instead select an activity timestamp, event, date-and-time helper, or Ring-MQTT Ding/motion source.
-- **Know when someone rings.** A new Ding shows an amber bell for 12 seconds. Select **Open live view** to answer while watching a recording.
-- **Take the doorbell beyond the dashboard.** The included notification blueprint works with official Ring and Ring-MQTT, sends a phone alert, then adds a fresh camera preview when it is ready.
-- **Make it yours without YAML.** Choose cameras, opening behavior, layout, and doorbell features in the visual editor.
-- **Use it across your home.** Responsive phone, tablet, and desktop layouts; Home Assistant themes; English, French and German; keyboard and screen-reader support.
+- **At the front door**, an amber bell appears for 12 seconds. With Live available, choose **Open live view** to answer from a recording. Hold **Talk** to speak. A separately configured lock can show the physical door state through a contact sensor.
+- **On a wall tablet**, keep a lightweight still or start video when the card becomes visible. Use separate sound settings for in-card playback and the expanded viewer. [Compare setups](docs/configuration.md#dashboard-card-behavior)
+- **When checking a delivery**, compare the [recording age](#recording-age) with the latest device snapshot. Choose [Newest image](docs/configuration.md#freshest-snapshot-preview) when both sources supply capture times.
+- **On a shared dashboard**, the card follows each user’s Home Assistant language and theme. English, French and German are included, with English as the fallback. See [keyboard, screen reader and privacy details](docs/privacy-and-accessibility.md).
 
 ## Using Ring and Ring-MQTT
 
@@ -72,20 +81,21 @@ or [mix sources](#when-to-add-ring-mqtt) on the same card.
 | --- | --- | --- |
 | **Live video** | Live view camera | [Set up a camera](docs/compatibility.md#live-video-and-talkback) for the Live RTSP stream. |
 | **Two-way audio** | [Automatic](#enable-native-home-assistant-two-way-audio) prefers native Talk with Labs enabled on supported cameras. Ring View’s player provides the fallback. | Incoming audio only over RTSP. Use the official Live view camera for Talk. |
-| **Recordings** | Last recording camera, disabled by default | [Event Select](#if-you-use-ring-mqtt-event-select-for-recordings) offers up to five clips per category. Select manually or configure Last activity timestamp for automatic selection. |
+| **Recordings** | Last recording camera, disabled by default | [Event Select](#if-you-use-ring-mqtt-event-select-for-recordings) offers up to five clips per category. Select manually or use a category-aware **Last activity** source. |
 | **Recording age** | Separate [Last recording timestamp sensor](#recording-age), disabled by default | Ding and motion timestamps show when activity occurred. |
 | **Picture-in-picture** | Live and recordings on [supported players](docs/compatibility.md#picture-in-picture) | Live and recordings on supported players |
+| **[Zoom and pan](#zoom-and-pan)** | Native expanded Live when available | Same requirement for the Home Assistant camera streaming the MQTT feed |
 | **Doorbell and motion** | Ding and motion events | Ding and motion binary sensors |
 | **Dashboard preview** | Still from Last recording or Live view | [Snapshot camera](docs/configuration.md#freshest-snapshot-preview) |
 | **Manual snapshots** | Saves a [camera still](#save-a-snapshot), which can differ from the current Live frame. | Requests a fresh image with Take Snapshot and waits for it before saving. |
-| **Phone notifications** | A fresh recording adds a preview and **Watch latest recording**. | A fresh Ding snapshot adds a preview. **View Live** remains the only Ring View action. |
+| **Phone notifications** | A fresh recording adds a preview and, with a matching recording source, **Watch latest recording**. | A fresh Ding snapshot adds a preview. **View Live** is available if a Live camera is configured. |
 | **Door access** | Home Assistant lock with optional contact sensor | Home Assistant lock with optional contact sensor |
 
 Use **Ding** for the doorbell alert. The [notification blueprint](docs/notifications.md#setup)
-offers **View Live** immediately. You can mix the trigger and preview sources.
-The preview camera determines whether **Watch latest recording** appears.
+offers **View Live** immediately when you specify a Live camera. You can mix the trigger and preview sources.
+A snapshot alone cannot enable **Watch latest recording**.
 
-[Door access](docs/door-access.md) defaults to **Unlock**. Choose **Open**
+[Door access](docs/door-access.md) defaults to **Unlock**. Choose **Open door**
 only if your lock supports releasing the latch.
 
 ### Recording age
@@ -153,8 +163,6 @@ For Ring cameras, use the [Ring integration](https://www.home-assistant.io/integ
 
 [![Open Ring View in the Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=thomasgregg&repository=ring-view&category=plugin)
 
-Find Ring View in **Settings → Marketplace** in Home Assistant.
-
 1. Select **Ring View** under **Settings → Marketplace**. Choose **0.17.0-beta.9** in the version list, or use the [manual installation guide](docs/configuration.md#manual-installation).
 2. Refresh Home Assistant.
 3. Edit your dashboard, select **Add card → Ring View**, and choose your camera. Check **Advanced camera settings** if a stream is missing.
@@ -170,10 +178,12 @@ entity: camera.front_door_live_view
 
 ### Configure visually
 
-YAML is optional. The visual editor lets you select the media sources and configure
-dashboard behavior, manual snapshots, Talk, doorbell features, door access and
-appearance. The [configuration table](docs/configuration.md#configuration-reference)
-matches each YAML option to its editor label, default and available values.
+1. Choose **Camera** and verify the channel. Under **Advanced camera settings**, check Live, recording, snapshot, activity and doorbell sources. A single-mode camera has no mode switch.
+2. Open **Card behavior** to set how the card starts. Use **Playback & audio** for separate **Card** and **Fullscreen** sound preferences. Options appear as the selected sources support them.
+3. Choose **Simulate doorbell** or **Preview fullscreen** to check the layout. The editor refreshes a still from the selected camera while visible, even on the Live tab. It never streams, activates the microphone, saves a snapshot or operates a lock. The card picker uses the porch illustration, which also serves as the editor fallback.
+4. Save the card and open it to test playback. The history icon selects Last recording and the red dot selects Live when both are available.
+
+[Entity reference and examples](docs/entities.md) · [Editor labels and YAML defaults](docs/configuration.md#configuration-reference)
 
 #### If you use Ring-MQTT Event Select for recordings
 
@@ -194,18 +204,9 @@ recording, Ring View requests the matching **(Transcoded)** delivery path.
 Ring-MQTT can take several seconds to prepare that URL, during which Ring View
 shows the **Loading…** badge.
 
-Choose **Camera** first. The native picker shows a thumbnail where available. Select the stream or channel you want, including on multi-camera recorders. **Advanced camera settings** lets you replace individual sources or reset them to automatic detection. A card with one viewing mode has no mode switcher.
-
-Switch between Recording and Live, expand the still preview or choose **Simulate doorbell**. The editor and fullscreen preview show a still from the selected camera, even on the Live tab. They never start a stream or operate devices. The card picker uses a front porch illustration, which also appears if a camera still is unavailable.
-
-Tap the card to open the viewer. The history icon selects the latest recording;
-the red dot selects Live. Ring View's own controls use consistent dark,
-borderless rails over the camera image. The browser or Home Assistant player's
-native playback, volume, timeline, and fullscreen controls remain unchanged.
-
 ### Choose how the dashboard card works
 
-Under **Card behavior**, choose **Opening view** (Last recording, Live or Last used view). **Start video automatically** plays that view when the card becomes visible. **Playback & audio → Fullscreen → Autoplay recordings** is independent. With automatic playback off, choose a **Preview image**. The default is a still that opens fullscreen. To play directly in the card, choose **Tap action → Play in card**. If controls are hidden, a second tap opens fullscreen.
+Under **Card behavior**, choose **Opening view** (Last recording, Live or Last used view). **Start video automatically** plays that view when the card becomes visible. **Playback & audio → Fullscreen → Autoplay recordings** is independent. With automatic playback off, choose a **Preview image**. With both sources, the default is a Last recording still that opens fullscreen. To play directly in the card, choose **Tap action → Play in card**. If controls are hidden, a second tap opens fullscreen.
 
 **Playback & audio** has separate sound settings for **Card** and **Fullscreen**. In a Sections dashboard, the card requires at least **12 columns**.
 New cards use automatic height; an explicitly selected row count, including
@@ -216,13 +217,13 @@ Common starting points:
 - **Everyday dashboard:** open the fullscreen viewer when the card is tapped.
 - **Wall tablet:** show controls in the card and wait for a tap before starting media.
 - **Entrance monitor:** show controls in the card, start media automatically,
-  and leave its matching dashboard sound switch enabled.
+  and keep **Playback & audio → Card → Mute Live** on for a silent Live monitor.
 
 [Compare every dashboard option and see complete examples](docs/configuration.md#dashboard-card-behavior)
 
 ### Picture-in-picture
 
-1. Start **Live** or **Last recording** on the interactive card or in fullscreen. On a supported dashboard, the PiP button is visible from the first still image and stays dimmed until a compatible video is ready.
+1. Start **Live** or **Last recording** on the interactive card or in fullscreen. With **Show camera controls** on in a supported browser, the PiP button is visible from the first still image and stays dimmed until a compatible video is ready.
 2. On the dashboard, look beside or below **Expand**. In expanded native Live, look at the lower right of the video. Expanded recordings and fallback Live use the header. In fullscreen the button can disappear if the player cannot provide a compatible video.
 3. Select **Return to viewer** on the camera card to bring the video back. The expanded viewer minimizes while the video floats. Entering picture-in-picture releases the microphone and cancels an unfinished door hold.
 
@@ -232,16 +233,24 @@ when using Home Assistant’s native two-way audio. Other inline WebRTC players
 may reconnect when Home Assistant removes the original card. Reloading the
 page ends playback.
 
-The button is **on by default**. To hide it for this camera, open **Appearance → Picture-in-picture button** or set `show_pip_button: false`.
-This applies to both the interactive card and fullscreen viewer.
+The button is **on by default**. To hide it for this camera, turn off **Appearance → Picture-in-picture button** or set `show_pip_button: false`.
+This hides the button on both surfaces and also disables native expanded [zoom](#zoom-and-pan).
 
 [Compatibility and troubleshooting](docs/playback-and-troubleshooting.md#picture-in-picture)
+
+### Zoom and pan
+
+Open **Live** in the expanded Ring View viewer. On a compatible Home Assistant player, pinch on a touchscreen or hold **Ctrl** or **⌘** while scrolling over the picture. Double-click to zoom to 2× and double-click again to reset. Drag the enlarged image to pan. The upper-right overview shows which part of the frame you are viewing and offers a reset.
+
+Zoom is local to the picture. The camera stays in place. The card itself, Last recording and fallback Live players do not have this zoom control.
+
+**Missing zoom?** Keep **Appearance → Image fit** set to **Fit** and leave **Picture-in-picture button** on, with **Playback & audio → Fullscreen → Mute Live** off. These are the defaults. Reopen Live after changing settings. [Player requirements and exceptions](docs/compatibility.md#expanded-live-viewer)
 
 ### Save a snapshot
 
 Enable **Features → Snapshot** and select **Live** on the interactive dashboard or in the expanded viewer. The camera icon opens a preview of the configured snapshot camera, falling back to the Live camera. The latest still can be older than the stream.
 
-**Download snapshot** saves the image on your device. **Save to Home Assistant** uses the configured folder, normally **Media → My media → ring-view**, and refreshes the Ring-MQTT snapshot when configured.
+**Download snapshot** saves the image on your device. **Save to Home Assistant** uses the configured folder, normally **Media → My media → ring-view**, using the configured snapshot directory. With a recognized Ring-MQTT snapshot source, both actions request a fresh image before saving.
 
 **Last recording** hides the camera icon because browsers can play recordings while blocking access to individual frames.
 
@@ -252,7 +261,7 @@ Enable **Features → Snapshot** and select **Live** on the interactive dashboar
 Ring View can use Home Assistant’s own two-way audio on a compatible Live camera. For the official Ring integration, you need a device that supports talking in the Ring app.
 
 1. While two-way audio is a Labs preview, open **Settings → System → Labs** in Home Assistant and turn on **Two-way audio**. [Open Labs](https://my.home-assistant.io/redirect/labs/)
-2. Edit the Ring View card. Under **Live stream**, select the official Ring **Live view** entity. Expand **Features**, turn on **Talk**, leave **Audio connection** on **Automatic**, and save.
+2. Edit the Ring View card. In **Advanced camera settings → Live stream**, check the official Ring **Live view** entity. Expand **Features**, turn on **Talk**, leave **Audio connection** on **Automatic**, and save.
 3. Open or reopen **Live** over HTTPS. Press and hold **Talk** and allow microphone access if prompted. Start speaking when the button lights up and the slash disappears from the microphone. Release to stop. If granting permission interrupted the hold, press again.
 
 **What Automatic does.** Each time Live starts, the card checks the selected camera and the Home Assistant player. If they support native two-way audio over WebRTC, Home Assistant handles the microphone. If that check fails on an official Ring Live camera, including with Labs off, the card uses Ring View’s own player. A one-way Ring-MQTT RTSP feed continues with video and incoming audio where available.
@@ -309,16 +318,16 @@ who knows their URL.
 
 [![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.9/blueprints/automation/ring_view/doorbell_notification.yaml)
 
-To update the blueprint, reimport it and choose **Overwrite**. Match the available playback sources to those in **Advanced camera settings** and leave missing sources empty. Choose English, French or German and optionally name the entrance. Each doorbell gets its own alert tag.
+To update a blueprint from before beta 8, reimport it and choose **Overwrite**. Match [both playback inputs](docs/notifications.md#entity-inputs) to **Advanced camera settings** and leave missing sources empty. Choose English, French or German and optionally name the entrance. Each doorbell gets its own alert tag.
 
 Use the same doorbell signal in your own Home Assistant automations for porch
-lights, announcements, or presence-aware alerts. Those are ideas for
-additional automations—not actions the included blueprint runs automatically.
+lights, announcements, or presence-aware alerts. These require separate automations.
 
 [Set up notifications and explore automation ideas](docs/notifications.md)
 
 ## Guides and support
 
+- [All eight entity fields, related Ring sensors and explicit camera pairs](docs/entities.md)
 - [Configuration, visual editor, manual snapshots, layouts, and previews](docs/configuration.md)
 - [Migration from older cards](docs/configuration.md#migration-from-older-cards)
 - [Door-access design, states, and configuration](docs/door-access.md)

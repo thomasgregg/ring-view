@@ -6,7 +6,12 @@ entity: camera.front_door_live_view
 # recording_entity: camera.front_door_last_recording
 name: Entrance
 
-live_muted: true
+# Keep the defaults below for the native expanded Live player with zoom.
+# They do not change the separate in-card mute settings.
+fit_mode: contain
+live_muted: false
+show_pip_button: true
+# Optional for cameras that support Talk.
 two_way_audio: true
 # doorbell_entity: event.front_door_ding
 
@@ -17,7 +22,7 @@ two_way_audio: true
 # door_control_visibility: live_only
 # door_hold_to_activate: true
 
-# Optional: put the camera controls directly on the dashboard.
+# Show camera controls and start playback on the first tap.
 dashboard_controls: true
 dashboard_tap_action: play
 preview_source: default
