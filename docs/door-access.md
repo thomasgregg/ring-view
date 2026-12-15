@@ -44,7 +44,7 @@ Tooltips and screen readers give the full instructions for each action.
 - The controls respect phone safe areas and stay reachable in portrait and
   landscape layouts.
 
-**Card appearance → Show Talk and door button text** is enabled by default.
+**Appearance → Talk and door button labels** is enabled by default.
 Turning it off changes both actions to independent 48-pixel icon buttons in the
 dashboard card and fullscreen viewer. Tooltips, accessible names, status icons,
 and door hold progress remain available. Exceptionally narrow layouts also hide
@@ -56,7 +56,7 @@ Door access appears only when `door_entity` is configured.
 
 - **Live view only** is the default and recommended visibility. It keeps the door
   operation next to a current camera view.
-- **Door control location** explicitly chooses **Fullscreen viewer only** or
+- **Door controls** explicitly chooses **Fullscreen only** or
   **Dashboard and fullscreen**. Selecting a lock defaults to fullscreen only.
 - On an interactive card, the Live-only door action stays disabled until the
   current Live picture is ready and hides if Live fails. Talk and door
@@ -166,7 +166,7 @@ Open **Door access** directly from the main page. The doorbell event belongs to 
 
 1. Initially, show only **Door lock**.
 2. Once a `lock.*` entity is selected, reveal the optional **Door contact
-   sensor**, followed by **Action when pressed**, **Show control in**, and
+   sensor**, followed by **Action**, **Visible in**, and
    **Require hold to activate**.
 3. When **Show camera controls** is on, also reveal **Door control
    location** after the safer viewer-only settings.
@@ -181,12 +181,12 @@ way, and presents dependent choices only when they can affect the viewer.
 | Visual editor setting | YAML option | Default | Accepted values | Meaning |
 | --- | --- | --- | --- | --- |
 | Door lock | `door_entity` | Not set | `lock.*` entity ID | Enables door access for the selected lock. Removing it hides the control and its dependent editor settings. |
-| Door contact sensor | `door_contact_entity` | Not set | `binary_sensor.*` entity ID | Makes the icon show the physical state and replaces the action with disabled **Door open** while open. |
-| Action when pressed | `door_action` | `unlock` | `unlock`, `open` | Calls `lock.unlock`, or `lock.open` to release the latch when supported. |
-| Show control in | `door_control_visibility` | `live_only` | `live_only`, `all_views` | Keeps the control in Live only, or explicitly also shows it over recordings. |
+| Door contact | `door_contact_entity` | Not set | `binary_sensor.*` entity ID | Makes the icon show the physical state and replaces the action with disabled **Door open** while open. |
+| Action | `door_action` | `unlock` | `unlock`, `open` | Calls `lock.unlock`, or `lock.open` to release the latch when supported. |
+| Visible in | `door_control_visibility` | `live_only` | `live_only`, `all_views` | Keeps the control in Live only, or explicitly also shows it over recordings. |
 | Require hold to activate | `door_hold_to_activate` | `true` | `true`, `false` | Requires the 1.6-second hold confirmation; `false` enables one-tap operation. |
-| Door control location | `door_control_location` | `viewer_only` | `viewer_only`, `dashboard_and_viewer` | Keeps the action in fullscreen only, or places it on both the interactive dashboard card and fullscreen viewer. |
-| Show Talk and door button text | `show_action_button_labels` | `true` | `true`, `false` | Shows text inside both visitor actions, or uses compact icon-only controls while retaining tooltips and accessible names. This setting is in **Card appearance**. |
+| Door controls | `door_control_location` | `viewer_only` | `viewer_only`, `dashboard_and_viewer` | Keeps the action in fullscreen only, or places it on both the interactive dashboard card and fullscreen viewer. |
+| Talk and door button labels | `show_action_button_labels` | `true` | `true`, `false` | Shows text inside both visitor actions, or uses compact icon-only controls while retaining tooltips and accessible names. This setting is in **Appearance**. |
 
 Example:
 

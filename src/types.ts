@@ -45,6 +45,14 @@ export interface HassEntityRegistryEntry {
 export interface HomeAssistant {
   states: Record<string, HassEntity>;
   entities?: Record<string, HassEntityRegistryEntry>;
+  devices?: Record<string, {
+    name?: string | null;
+    name_by_user?: string | null;
+    manufacturer?: string | null;
+    disabled_by?: string | null;
+    connections?: [string, string][];
+    identifiers?: [string, string][];
+  }>;
   config?: {
     state?: string;
     time_zone?: string;
@@ -149,7 +157,9 @@ export interface NormalizedConfig extends Required<
 
 export interface ConfigFormSchema {
   name: string;
-  type?: "grid" | "expandable";
+  type?: "grid" | "expandable" | "constant";
+  value?: string;
+  expanded?: boolean;
   title?: string;
   flatten?: boolean;
   required?: boolean;

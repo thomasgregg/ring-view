@@ -23,7 +23,7 @@ without replacing your other sources or creating a second card.
 | Doorbell alert | Ding `event.*` | Ding `binary_sensor.*` | Same bell indicator and Open live view action. |
 | Phone notification blueprint | Ding event, Last recording preview/source, and Live view camera | Ding binary sensor, Snapshot preview, Event Select recording source, and Ring View Live camera | Both start with **View Live**. A fresh recording adds **Watch Recording**. A new snapshot adds only an image. The preview camera determines the update, regardless of the Ding source. |
 | Recording age | Enabled **Last recording** timestamp sensor on the recording camera’s device | Ding and motion timestamps describe activity | Ring View shows a compact age such as **3 min ago** when it finds the official sensor and no explicit activity source is selected. |
-| Last activity | Ding or motion event, sensor or helper | Ding or motion binary-sensor attributes | Set **Last activity timestamp** to override automatic recording age. For Ring-MQTT, the freshest supported activity on the device wins. |
+| Last activity | Ding or motion event, sensor or helper | Ding or motion binary-sensor attributes | Set **Last activity** to override automatic recording age. For Ring-MQTT, the freshest supported activity on the device wins. |
 | Door access | Home Assistant `lock.*` and optional contact sensor | Same | **Unlock** is the default. **Open** requires latch support. Return from PiP to operate the door. |
 
 For dedicated stills, select the Ring-MQTT Snapshot camera under **Camera sources**.
@@ -39,7 +39,7 @@ Use the official **Last recording** camera for the latest clip, including with
 Ring-MQTT **Event Select** to browse earlier events by category.
 
 Event Select remembers your choice and offers up to five clips per category.
-In automatic mode, configure **Last activity timestamp** with a source that
+In automatic mode, configure **Last activity** with a source that
 identifies the event category. Ring View selects slot 1 for the latest
 reported category (Ding, Motion, Person or on-demand). In manual mode,
 Ring View keeps the selected slot.

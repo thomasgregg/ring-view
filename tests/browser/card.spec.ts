@@ -93,6 +93,7 @@ test("progressively reveals related dashboard preview settings", async ({ page }
     const editor = await cardClass.getConfigElement();
     editor.hass = demoCard.hass;
     editor.setConfig({
+      snapshot_entity: "camera.snapshot",
       recording_entity: "camera.latest_recording",
       live_entity: "camera.live_view",
     });
@@ -104,7 +105,7 @@ test("progressively reveals related dashboard preview settings", async ({ page }
     };
     const visiblePreviewFields = () =>
       form.schema
-        .filter(field => !field.schema).map((field) => ({
+        .filter(field => !field.schema && !field.name.startsWith("_")).map((field) => ({
           name: field.name,
           required: field.required ?? false,
         }));
@@ -166,7 +167,6 @@ test("progressively reveals related dashboard preview settings", async ({ page }
         { name: "dashboard_start", required: true },
         { name: "dashboard_tap_action", required: true },
         { name: "preview_source", required: true },
-        { name: "preview_fallback", required: true },
       ],
       snapshotRequired: true,
     },
@@ -201,7 +201,7 @@ test("places recording sound choices beside the playback behavior they control",
       schema: FormSchema[];
       computeLabel: (schema: FormSchema) => string;
     };
-    const dashboard = form.schema.filter(field => !field.schema);
+    const dashboard = form.schema.filter(field => !field.schema && !field.name.startsWith("_"));
     const viewer = form.schema.find((field) => field.name === "playback")!;
     const recording = viewer.schema?.find((field) => field.name === "recording_muted")!;
     const live = viewer.schema?.find((field) => field.name === "live_muted")!;
@@ -226,18 +226,17 @@ test("places recording sound choices beside the playback behavior they control",
       "dashboard_controls", "dashboard_start", "dashboard_tap_action", "preview_source",
     ],
     viewer: [
-      "dashboard_recording_muted",
-      "dashboard_live_muted",
-      "default_mode",
-      "remember_last_mode",
+      "_general", "default_mode", "remember_last_mode",
+      "_audio_dashboard", "dashboard_recording_muted", "dashboard_live_muted",
+      "_fullscreen",
       "autoplay_recording",
       "recording_muted",
       "live_muted",
     ],
-    recordingLabel: "Fullscreen · Mute recordings",
-    liveLabel: "Fullscreen · Mute Live",
-    dashboardRecordingLabel: "Dashboard · Mute recordings",
-    dashboardLiveLabel: "Dashboard · Mute Live",
+    recordingLabel: "Mute recordings",
+    liveLabel: "Mute Live",
+    dashboardRecordingLabel: "Mute recordings",
+    dashboardLiveLabel: "Mute Live",
   });
 });
 
@@ -310,14 +309,12 @@ test("allows editing the expanded name independently of dashboard visibility", a
     hiddenNameFields: [
       "show_name",
       "name",
-      "show_action_button_labels",
       "show_pip_button",
       "",
     ],
     visibleNameFields: [
       "show_name",
       "name",
-      "show_action_button_labels",
       "show_pip_button",
       "",
     ],
@@ -331,9 +328,8 @@ test("allows editing the expanded name independently of dashboard visibility", a
         ],
       },
     },
-    label: "Last activity timestamp (optional)",
-    helper:
-      "Leave empty to use the Ring recording sensor. Other sources show the time of the last activity.",
+    label: "Last activity",
+    helper: undefined,
   });
 });
 

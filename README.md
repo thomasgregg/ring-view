@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **The next beta requires Home Assistant Core 2026.12.3 or later.** If you use an earlier Core version, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core. Manual snapshots remain available in **Live** only. [Doorbell alerts](docs/notifications.md#alerts-inside-the-card) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **Beta 22 requires Home Assistant Core 2026.12.3 or later.** If you use an earlier Core version, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core. Manual snapshots remain available in **Live** only. [Doorbell alerts](docs/notifications.md#alerts-inside-the-card) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 
@@ -90,7 +90,7 @@ is disabled by default and requires a supported camera with a Ring subscription.
 Ring View automatically finds the enabled sensor on the same device as the
 recording camera and shows **3 min ago** on the dashboard.
 If Ring View cannot identify the sensor, select it under **Camera sources →
-Last activity timestamp**. An explicit selection takes precedence. Ding and
+Last activity**. An explicit selection takes precedence. Ding and
 motion sources show **Activity · 3 min ago**. The expanded viewer keeps the
 history and pulse icons. Hover for the exact time. Ring-MQTT setups can keep using
 their existing sources.
@@ -112,14 +112,14 @@ this option.
 If the official integration covers your needs, you can skip Ring-MQTT.
 Add it for a specific feature and keep the sources that already work.
 
-- **Dedicated snapshots.** Under **Camera sources → Device snapshot camera**, select
+- **Dedicated snapshots.** Under **Camera sources → Device snapshot**, select
   the Ring-MQTT **Snapshot** camera. For phone previews, choose a **Snapshot
   Mode** that includes **Ding**.
 - **Older recordings.** Choose **Event Select** as the recording source and
-  **Selected event (manual)** to browse available clips by category.
+  **Selected event** to browse available clips by category.
 - **Missed doorbell or motion events.** Use the Ring-MQTT **Ding** sensor for
   the doorbell alert. For activity time, choose a Ding or motion sensor under
-  **Camera sources → Last activity timestamp**. This overrides recording age.
+  **Camera sources → Last activity**. This overrides recording age.
 
 For example, you can add just the Snapshot camera and keep the official
 **Last recording** and **Live view** cameras. [Compare entity types and setup requirements](docs/compatibility.md#official-ring-and-ring-mqtt-sources).
@@ -144,10 +144,10 @@ without a separate Ring login. [Ring-MQTT is optional](#when-to-add-ring-mqtt).
 
 The card requires both fields, even if you only plan to watch Live.
 
-- **Recording source** — Enable the **Last recording** camera on your Ring
+- **Recordings** — Enable the **Last recording** camera on your Ring
   device. Home Assistant disables it by default. Playing saved Ring videos
   requires a Ring plan that includes recording.
-- **Live camera** — Choose **Live view**. You can watch live video without
+- **Live stream** — Choose **Live view**. You can watch live video without
   a Ring subscription.
 
 [Find your camera entities](docs/configuration.md#choosing-camera-entities) ·
@@ -159,7 +159,7 @@ Find Ring View in **Settings → Marketplace** in Home Assistant.
 
 1. Use the button above or search for **Ring View** under **Settings → Marketplace**, then select **Install**.
 2. Refresh Home Assistant.
-3. Edit your dashboard, select **Add card → Ring View**, and choose a recording source and Live camera.
+3. Edit your dashboard, select **Add card → Ring View**, and choose your integration and camera. Check **Camera sources** if a stream is missing.
 
 The Marketplace and HACS register the JavaScript module automatically when dashboard resources are managed in the UI. For manual installation, see the [installation and configuration guide](docs/configuration.md#manual-installation).
 
@@ -183,11 +183,10 @@ matches each YAML option to its editor label, default and available values.
 Event Select is a Home Assistant menu that divides recordings into Ding,
 Motion, Person, and on-demand categories. Ring View offers two behaviors:
 
-- **Newest event (automatic)** is the default. Configure **Last activity
-  timestamp** with a Ring source that reports an event category. Ring View maps
+- **Newest event** is the default. Configure **Last activity** with a Ring source that reports an event category. Ring View maps
   that latest category to its slot 1, waits for Ring-MQTT to publish the matching
   event ID and URL, and then starts playback.
-- **Selected event (manual)** keeps the Event Select choice. Use it to browse
+- **Selected event** keeps the Event Select choice. Use it to browse
   older entries such as Ding 3 or Motion 2.
 
 Automatic mode also reselects slot 1 when a second event arrives in the same
@@ -198,7 +197,7 @@ recording, Ring View requests the matching **(Transcoded)** delivery path.
 Ring-MQTT can take several seconds to prepare that URL, during which Ring View
 shows the **Loading…** badge.
 
-The editor suggests matching Ring cameras and offers Ring-MQTT and mixed sources when available. Choose **Camera sources** to override individual entities.
+The **Integration** field shows the available Ring and Ring-MQTT setups. If both can be combined, **Mixed** is available. Select a camera, then open **Camera sources** to review or override its assignments. The editor uses Home Assistant’s native form and card preview.
 
 Tap the card to open the viewer. The history icon selects the latest recording;
 the red dot selects Live. Ring View's own controls use consistent dark,
@@ -234,15 +233,14 @@ when using Home Assistant’s native two-way audio. Other inline WebRTC players
 may reconnect when Home Assistant removes the original card. Reloading the
 page ends playback.
 
-The button is **on by default**. To hide it for this camera, open **Card
-appearance → Show picture-in-picture button** or set `show_pip_button: false`.
+The button is **on by default**. To hide it for this camera, open **Appearance → Picture-in-picture button** or set `show_pip_button: false`.
 This applies to both the interactive card and fullscreen viewer.
 
 [Compatibility and troubleshooting](docs/playback-and-troubleshooting.md#picture-in-picture)
 
 ### Save a snapshot
 
-Enable **Features → Snapshots** and select **Live** on the interactive dashboard or in the expanded viewer. The camera icon opens a preview of the configured snapshot camera, falling back to the Live camera. The latest still can be older than the stream.
+Enable **Features → Snapshot** and select **Live** on the interactive dashboard or in the expanded viewer. The camera icon opens a preview of the configured snapshot camera, falling back to the Live camera. The latest still can be older than the stream.
 
 **Download snapshot** saves the image on your device. **Save to Home Assistant** uses the configured folder, normally **Media → My media → ring-view**, and refreshes the Ring-MQTT snapshot when configured.
 
@@ -255,7 +253,7 @@ Enable **Features → Snapshots** and select **Live** on the interactive dashboa
 Ring View can use Home Assistant’s own two-way audio on a compatible Live camera. For the official Ring integration, you need a device that supports talking in the Ring app.
 
 1. While two-way audio is a Labs preview, open **Settings → System → Labs** in Home Assistant and turn on **Two-way audio**. [Open Labs](https://my.home-assistant.io/redirect/labs/)
-2. Edit the Ring View card. Under **Live camera**, select the official Ring **Live view** entity. Expand **Features**, turn on **Enable two-way audio**, leave **Talkback provider** on **Automatic**, and save.
+2. Edit the Ring View card. Under **Live stream**, select the official Ring **Live view** entity. Expand **Features**, turn on **Talk**, leave **Audio connection** on **Automatic**, and save.
 3. Open or reopen **Live** over HTTPS. Press and hold **Talk** and allow microphone access if prompted. Start speaking when the button lights up and the slash disappears from the microphone. Release to stop. If granting permission interrupted the hold, press again.
 
 **What Automatic does.** Each time Live starts, the card checks the selected camera and the Home Assistant player. If they support native two-way audio over WebRTC, Home Assistant handles the microphone. If that check fails on an official Ring Live camera, including with Labs off, the card uses Ring View’s own player. A one-way Ring-MQTT RTSP feed continues with video and incoming audio where available.
@@ -274,7 +272,7 @@ The active microphone and door confirmation use your Home Assistant theme’s
 primary color. Hold **Open** or **Unlock** until the fill reaches the right
 edge (1.6 seconds by default).
 
-For more compact buttons, turn off **Card appearance → Show Talk and door button text**.
+For more compact buttons, turn off **Appearance → Talk and door button labels**.
 Talk and door actions then remain 48-pixel controls with icons, hover labels,
 and screen-reader names in both the dashboard card and fullscreen viewer.
 

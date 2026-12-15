@@ -2,13 +2,14 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
-## Unreleased
+## [0.16.0-beta.22] - 2026-12-15
 
 - Set dashboard controls, automatic playback and image taps independently. Existing dashboard modes still work.
 - Choose detected Ring, Ring-MQTT or mixed sources and reach every editor setting within one section.
-
+- Use Home Assistant’s native editor controls, the Ring View logo and a labeled integration picker. Review uncertain device matches before applying them.
+- Group playback and sound by view. The optional `preview_fallback` setting remains available in YAML.
 - Ring View and its doorbell notification blueprint now require Home Assistant Core 2026.12.3 or later. Update Core before updating either component.
-- The Newest snapshot or recording preview uses the official Ring recording timestamp when available, including on newer Core beta releases.
+- The Newest image preview uses the official Ring recording timestamp when available, including on newer Core beta releases.
 
 ## [0.16.0-beta.21] - 2026-12-14
 

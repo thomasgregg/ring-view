@@ -223,6 +223,9 @@ describe("card stream lifecycle", () => {
     };
     const cardClass = customElements.get("ring-view") as typeof RingView;
 
+    // A single generic stream can belong to a completely unrelated camera.
+    expect(cardClass.getStubConfig(mqttHass).live_entity).not.toBe("camera.front_door_stream");
+    mqttHass.entities!["camera.front_door_stream"]!.device_id = "front-door";
     expect(cardClass.getStubConfig(mqttHass)).toMatchObject({
       recording_entity: "select.renamed_events",
       live_entity: "camera.front_door_stream",

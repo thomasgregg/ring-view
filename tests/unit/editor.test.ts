@@ -109,7 +109,7 @@ describe("visual editor", () => {
     await update({ dashboard_start: "live" });
     expect(emitted[0]).toMatchObject({ ...external, dashboard_start: "live", dashboard_controls: false });
     expect(emitted[0]).not.toHaveProperty("dashboard_behavior");
-    expect(form.schema.filter(field => !field.schema).map(field => field.name))
+    expect(form.schema.filter(field => !field.schema && !field.name.startsWith("_")).map(field => field.name))
       .toEqual(["dashboard_controls", "dashboard_start"]);
     await update({ dashboard_start: "on_demand", dashboard_controls: true });
     const checkDepth = (schema: ConfigFormSchema[], depth = 0): string[] => schema.flatMap(field => {
@@ -120,7 +120,8 @@ describe("visual editor", () => {
     const fields = checkDepth(form.schema);
     expect(new Set(fields).size).toBe(fields.length);
     expect(fields).toEqual(expect.arrayContaining(["talkback_provider", "door_control_location",
-      "snapshot_directory", "preview_fallback", "snapshot_entity", "dashboard_tap_action"]));
+      "snapshot_directory", "snapshot_entity", "dashboard_tap_action"]));
+    expect(fields).not.toContain("preview_fallback");
     expect(form.data.preview_source).toBe("newest");
     editor.remove();
   });
@@ -149,32 +150,38 @@ describe("visual editor", () => {
     document.body.append(editor);
     await editor.updateComplete;
     const root = editor.shadowRoot!;
-    const providers = Array.from(root.querySelectorAll<HTMLButtonElement>(".providers button"));
-    expect(providers.map(button => button.textContent?.trim())).toEqual(["Ring", "Ring-MQTT", "Mixed"]);
-    const choose = async (index: number, value: string) => {
-      const select = root.querySelectorAll("select")[index]!;
-      select.value = value;
-      select.dispatchEvent(new Event("change"));
+    const form = root.querySelector("ha-form") as HTMLElement & {
+      schema: ConfigFormSchema[]; data: RingViewConfig; computeLabel: (s: ConfigFormSchema) => string;
+    };
+    expect(root.querySelector("button, select, style")).toBeNull();
+    expect(root.querySelector("ha-settings-row img")?.getAttribute("src")).toBeTruthy();
+    expect(form.computeLabel(form.schema[0]!)).toBe("Integration");
+    expect(form.schema[0]?.selector).toEqual({ select: { mode: "box", options: [
+      { value: "ring", label: "Ring" }, { value: "mqtt", label: "Ring-MQTT" },
+      { value: "mixed", label: "Mixed" },
+    ] } });
+    const choose = async (value: Record<string, string>) => {
+      form.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { ...form.data, ...value } } }));
       await editor.updateComplete;
     };
-    const apply = () => root.querySelector<HTMLButtonElement>(".setup-actions button:last-child")!;
-    providers[2]!.click();
-    await editor.updateComplete;
-    expect(apply().disabled).toBe(true);
-    await choose(1, "camera.snapshot");
+    const apply = () => root.querySelector<HTMLElement>("ha-button:not([appearance])");
+    await choose({ _integration: "mixed" });
+    expect(apply()).toBeNull();
+    await choose({ snapshot_entity: "camera.snapshot" });
     expect(emitted).toHaveLength(0);
-    apply().click();
+    apply()!.click();
     await editor.updateComplete;
+    expect(emitted[0]).not.toHaveProperty("_integration");
+    expect(emitted[0]).not.toHaveProperty("_camera");
     expect(emitted[0]).toMatchObject({ recording_entity: "camera.recording", live_entity: "camera.live",
       snapshot_entity: "camera.snapshot", doorbell_entity: "event.ding",
       name: "Entrance", door_entity: "lock.front_door" });
-    providers[1]!.click();
-    await editor.updateComplete;
-    await choose(0, "select.front_door_events");
-    expect(apply().disabled).toBe(true);
-    await choose(1, "camera.mqtt_live");
+    await choose({ _integration: "mqtt" });
+    expect(apply()).toBeNull();
+    expect(form.data.live_entity).toBe("");
+    await choose({ live_entity: "camera.mqtt_live" });
     expect(emitted).toHaveLength(1);
-    apply().click();
+    apply()!.click();
     await editor.updateComplete;
     expect(emitted[1]).toMatchObject({ recording_entity: "select.front_door_events",
       live_entity: "camera.mqtt_live", snapshot_entity: "camera.snapshot", recording_selection: "selected" });
@@ -223,13 +230,14 @@ describe("visual editor", () => {
     expect(recordingSelection?.selector).toMatchObject({
       select: {
         options: [
-          { value: "newest", label: "Newest event (automatic)" },
-          { value: "selected", label: "Selected event (manual)" },
+          { value: "newest", label: "Newest event" },
+          { value: "selected", label: "Selected event" },
         ],
       },
     });
-    expect(schemas[1]?.filter((field) => field.name !== "recording_selection"))
-      .toEqual(schemas[0]);
+    expect(schemas[1]?.filter((field) => field.name !== "recording_selection")
+      ?.map(field => field.name)).toEqual(schemas[0]?.map(field => field.name));
+    expect(schemas[1]?.find(field => field.name === "snapshot_entity")?.required).toBe(true);
   });
 
   it("emits the compact flat configuration and removes obsolete options", async () => {
@@ -358,18 +366,18 @@ describe("visual editor", () => {
     expect(editor.shadowRoot?.querySelector(".settings-group")).toBeNull();
 
     const schema = (forms?.[0] as HTMLElement & { schema?: ConfigFormSchema[] }).schema ?? [];
-    expect(schema.filter(field => !field.schema).map(field => field.name)).toEqual([
+    expect(schema.filter(field => !field.schema && !field.name.startsWith("_")).map(field => field.name)).toEqual([
       "dashboard_controls", "dashboard_start", "dashboard_tap_action", "preview_source",
     ]);
     const sections = schema.filter(field => field.type === "expandable");
     expect(sections.map(field => field.name)).toEqual([
-      "card_appearance", "features", "door_access", "playback", "sources",
+      "sources", "card_appearance", "features", "door_access", "playback",
     ]);
     for (const section of sections) {
       expect(section.flatten && Boolean(section.iconPath)).toBe(true);
       expect(section.schema?.some(field => field.type === "expandable")).toBe(false);
     }
-    expect(sections.at(-1)?.schema?.[0]?.selector).toEqual({
+    expect(sections[0]?.schema?.[0]?.selector).toEqual({
       entity: { filter: [{ domain: "camera" }, { domain: "select" }] },
     });
   });
@@ -406,8 +414,8 @@ describe("visual editor", () => {
       { value: "1:1", label: "Square (1:1)" },
     ]);
     expect(optionsFor("fit_mode")).toEqual([
-      { value: "contain", label: "Fit entire image" },
-      { value: "cover", label: "Crop to fill" },
+      { value: "contain", label: "Fit" },
+      { value: "cover", label: "Fill" },
     ]);
   });
 
@@ -472,6 +480,7 @@ describe("visual editor", () => {
     editor.setConfig({
       recording_entity: "camera.recording",
       live_entity: "camera.live",
+      snapshot_entity: "camera.snapshot",
     });
     document.body.append(editor);
     await editor.updateComplete;
@@ -481,7 +490,7 @@ describe("visual editor", () => {
       | null;
     const previewFields = () =>
       form?.schema
-        ?.filter(field => !field.schema).map((field) => ({
+        ?.filter(field => !field.schema && !field.name.startsWith("_")).map((field) => ({
           name: field.name,
           required: field.required ?? false,
         }));
@@ -538,7 +547,6 @@ describe("visual editor", () => {
       { name: "dashboard_start", required: true },
       { name: "dashboard_tap_action", required: true },
       { name: "preview_source", required: true },
-      { name: "preview_fallback", required: true },
     ]);
     expect(snapshotField()?.required).toBe(true);
   });
@@ -557,12 +565,12 @@ describe("visual editor", () => {
       computeLabel: (schema: ConfigFormSchema) => string;
       computeHelper: (schema: ConfigFormSchema) => string;
     };
-    expect(form.computeLabel({ name: "recording_entity" })).toBe("Recording source");
+    expect(form.computeLabel({ name: "recording_entity" })).toBe("Recordings");
     editor.hass = { ...hass, language: "fr-CH" };
     await editor.updateComplete;
-    expect(form.computeLabel({ name: "recording_entity" })).toBe("Source des enregistrements");
-    expect(form.computeLabel({ name: "name" })).toBe("Nom de la caméra (facultatif)");
-    expect(form.computeHelper({ name: "door_hold_to_activate" })).toContain("1,6 seconde");
+    expect(form.computeLabel({ name: "recording_entity" })).toBe("Enregistrements");
+    expect(form.computeLabel({ name: "name" })).toBe("Nom de la caméra");
+    expect(form.computeHelper({ name: "door_hold_to_activate" })).toBeUndefined();
     const mode = form.schema.find((field) => field.name === "playback")
       ?.schema?.find((field) => field.name === "default_mode");
     expect(mode?.selector).toMatchObject({
@@ -598,47 +606,36 @@ describe("visual editor", () => {
         })
       | null;
     expect(form?.computeLabel?.({ name: "recording_entity" })).toBe(
-      "Aufnahmequelle",
+      "Aufnahmen",
     );
     expect(form?.computeLabel?.({ name: "playback" })).toBe(
       "Wiedergabe und Ton",
     );
     expect(form?.computeLabel?.({ name: "snapshot_entity" })).toBe(
-      "Kamera für Geräte-Schnappschuss (optional)",
+      "Geräte-Snapshot",
     );
-    expect(form?.computeLabel?.({ name: "show_snapshot_button" })).toBe("Schnappschüsse");
-    expect(form?.computeLabel?.({ name: "name" })).toBe("Kameraname (optional)");
+    expect(form?.computeLabel?.({ name: "show_snapshot_button" })).toBe("Snapshot");
+    expect(form?.computeLabel?.({ name: "name" })).toBe("Kameraname");
     expect(form?.computeLabel?.({ name: "show_name" })).toBe(
       "Kameranamen anzeigen",
     );
     expect(form?.computeLabel?.({ name: "last_activity_entity" })).toBe(
-      "Zeitstempel der letzten Aktivität (optional)",
+      "Letzte Aktivität",
     );
     expect(form?.computeLabel?.({ name: "show_action_button_labels" })).toBe(
-      "Text auf Sprech- und Türtasten anzeigen",
+      "Text auf Sprech- und Türtasten",
     );
-    expect(form?.computeLabel?.({ name: "show_pip_button" })).toBe("Bild-in-Bild-Schaltfläche anzeigen");
-    expect(form?.computeHelper?.({ name: "show_pip_button" })).toContain("schwebenden Fenster");
+    expect(form?.computeLabel?.({ name: "show_pip_button" })).toBe("Bild-in-Bild-Schaltfläche");
+    expect(form?.computeHelper?.({ name: "show_pip_button" })).toBeUndefined();
     expect(form?.computeLabel?.({ name: "dashboard_controls" })).toBe(
       "Kamerasteuerung anzeigen",
     );
     expect(form?.computeLabel?.({ name: "door_access" })).toBe("Türzugang");
     expect(form?.computeLabel?.({ name: "door_contact_entity" })).toBe(
-      "Türkontaktsensor (optional)",
+      "Türkontakt",
     );
-    expect(form?.computeHelper?.({ name: "live_muted" })).toContain(
-      "mit Ton zu starten",
-    );
-    expect(form?.computeHelper?.({ name: "recording_muted" })).toContain(
-      "um mit Ton zu starten",
-    );
-    expect(form?.computeHelper?.({ name: "last_activity_entity" })).toContain(
-      "Andere Quellen zeigen das Alter der letzten Aktivität",
-    );
-    expect(
-      form?.computeHelper?.({ name: "show_action_button_labels" }),
-    ).toContain("in der Karte und im Vollbild");
-
+    expect(form?.computeHelper?.({ name: "live_muted" })).toBeUndefined();
+    expect(form?.computeLabel?.({ name: "_integration" })).toBe("Integration");
     const viewerBehavior = form?.schema?.find(
       (field) => field.name === "playback",
     );
@@ -646,8 +643,7 @@ describe("visual editor", () => {
       (field) => field.name === "default_mode",
     );
     expect(viewerBehavior?.schema?.map((field) => field.name)).toEqual([
-      "default_mode",
-      "remember_last_mode",
+      "_general", "default_mode", "remember_last_mode", "_fullscreen",
       "autoplay_recording",
       "recording_muted",
       "live_muted",
@@ -659,10 +655,10 @@ describe("visual editor", () => {
       "Kameraquellen",
     );
     expect(form?.computeLabel?.({ name: "two_way_audio" })).toBe(
-      "Zwei-Wege-Audio aktivieren",
+      "Gegensprechen",
     );
     expect(doorbellFeatures?.schema?.map((field) => field.name)).toEqual([
-      "recording_entity", "live_entity", "snapshot_entity", "last_activity_entity", "doorbell_entity",
+      "recording_entity", "live_entity", "last_activity_entity", "doorbell_entity", "_reset",
     ]);
     expect(doorbellFeatures?.schema?.find(field => field.name === "doorbell_entity")?.selector).toEqual({
       entity: {
@@ -693,7 +689,6 @@ describe("visual editor", () => {
     expect(cardAppearance?.schema?.map((field) => field.name)).toEqual([
       "show_name",
       "name",
-      "show_action_button_labels",
       "show_pip_button",
       "",
     ]);
@@ -711,7 +706,7 @@ describe("visual editor", () => {
         ],
       },
     });
-    const dashboardPreview = form?.schema?.filter(field => !field.schema);
+    const dashboardPreview = form?.schema?.filter(field => !field.schema && !field.name.startsWith("_"));
     expect(dashboardPreview?.map(field => field.name)).toEqual([
       "dashboard_controls", "dashboard_start", "dashboard_tap_action", "preview_source",
     ]);
@@ -721,14 +716,9 @@ describe("visual editor", () => {
     expect(previewSource?.selector).toMatchObject({
       select: {
         options: [
-          { value: "last_recording", label: "Standbild der letzten Aufnahme" },
-          { value: "live", label: "Standbild der Live-Kamera" },
+          { value: "last_recording", label: "Letzte Aufnahme" },
+          { value: "live", label: "Standbild aus Live" },
           { value: "default", label: "Der Startansicht folgen" },
-          { value: "snapshot", label: "Geräte-Schnappschuss" },
-          {
-            value: "newest",
-            label: "Neuester Schnappschuss oder Aufnahme",
-          },
         ],
       },
     });
@@ -751,11 +741,11 @@ describe("visual editor", () => {
       | null;
     expect(
       form?.schema
-        ?.filter(field => !field.schema).map((field) => field.name),
+        ?.filter(field => !field.schema && !field.name.startsWith("_")).map((field) => field.name),
     ).toEqual([
       "dashboard_controls", "dashboard_start", "dashboard_tap_action", "preview_source",
     ]);
-    expect(form?.schema?.find(field => field.name === "playback")?.schema?.slice(0, 2)
+    expect(form?.schema?.find(field => field.name === "playback")?.schema?.filter(field => field.name.startsWith("dashboard_"))
       .map(field => field.name)).toEqual([
       "dashboard_recording_muted",
       "dashboard_live_muted",
@@ -798,7 +788,6 @@ describe("visual editor", () => {
     expect(appearanceFields()).toEqual([
       "show_name",
       "name",
-      "show_action_button_labels",
       "show_pip_button",
       "",
     ]);
@@ -821,7 +810,6 @@ describe("visual editor", () => {
     expect(appearanceFields()).toEqual([
       "show_name",
       "name",
-      "show_action_button_labels",
       "show_pip_button",
       "",
     ]);
@@ -848,7 +836,6 @@ describe("visual editor", () => {
     expect(appearanceFields()).toEqual([
       "show_name",
       "name",
-      "show_action_button_labels",
       "show_pip_button",
       "",
     ]);

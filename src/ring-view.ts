@@ -116,12 +116,11 @@ export class RingView extends LitElement {
     const base = { type: CARD_TYPE, grid_options: { rows: "auto" as const } };
     if (hass) {
       const choices = cameraChoices(hass);
-      const recording = choices.ring[0];
-      const pair = recording ? cameraSetup(hass, choices, "ring", recording)
-        : choices.mqtt.length === 1 && choices.streams.length === 1
-          ? cameraSetup(hass, choices, "mqtt", choices.mqtt[0]!, choices.streams[0])
-          : undefined;
-      if (pair) return { ...base, ...pair };
+      for (const recording of [...choices.ring, ...choices.mqtt]) {
+        const kind = choices.ring.includes(recording) ? "ring" : "mqtt";
+        const pair = cameraSetup(hass, choices, kind, recording);
+        if (pair?.live_entity) return { ...base, ...pair };
+      }
 
       // Older registries sometimes omit the device ID. Only suggest an unambiguous pair.
       const cameras = Object.keys(hass.states).filter(id =>
@@ -849,18 +848,16 @@ if (!window.customCards.some((card) => card.type === CARD_TAG)) {
       hass: HomeAssistant,
       entityId: string,
     ): { config: RingViewConfig } | null => {
-      if (!entityId.startsWith("camera.")) return null;
-      const live = Object.keys(hass.states).find(
-        (id) => id !== entityId && id.startsWith("camera.") && /live(_view)?$/i.test(id),
-      );
-      if (!live) return null;
-      return {
-        config: {
-          type: CARD_TYPE,
-          recording_entity: entityId,
-          live_entity: live,
-        },
-      };
+      if (!entityId.startsWith("camera.") && !entityId.startsWith("select.")) return null;
+      const choices = cameraChoices(hass);
+      for (const recording of [...choices.ring, ...choices.mqtt]) {
+        const kind = choices.ring.includes(recording) ? "ring" : "mqtt";
+        const pair = cameraSetup(hass, choices, kind, recording);
+        if (pair?.live_entity && [recording, pair.live_entity].includes(entityId)) {
+          return { config: { type: CARD_TYPE, ...pair } };
+        }
+      }
+      return null;
     },
   });
 }

@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+import ringViewIcon from "../docs/images/ring-view-icon.svg?inline";
 import { recordingTimestampSensor } from "./utilities/activity-time";
 import {
   mdiCameraControl,
@@ -11,11 +13,9 @@ import { customElement, property, state } from "lit/decorators.js";
 import { needsInlineViewer, normalizeConfig } from "./config";
 import {
   localize,
-  localizeHaOrFallback,
   type TranslationKey,
 } from "./localize";
 import { ensureNativeCameraAvailable } from "./media/native-camera-adapter";
-import { editorStyles } from "./styles";
 import type {
   ConfigFormSchema,
   HomeAssistant,
@@ -25,12 +25,69 @@ import type {
 import { validateEntities } from "./utilities/entity-validation";
 import { isRingMqttEventSelect } from "./utilities/recording-source";
 import { snapshotDirectoryWarning } from "./utilities/snapshot";
-import { cameraChoices, cameraSetup, type SetupKind } from "./utilities/camera-setup";
+import {
+  availableIntegrations, cameraChoices, cameraSetup, pairedSource, sameCamera,
+  type CameraChoices, type SetupKind,
+} from "./utilities/camera-setup";
+
+type EditorData = NormalizedConfig & { _integration?: SetupKind; _camera?: string };
+type Draft = { kind?: SetupKind; sources: RingViewConfig; confirm?: boolean };
+const sourceKeys = ["recording_entity", "live_entity", "snapshot_entity",
+  "last_activity_entity", "doorbell_entity"] as const;
+
+function profile(choices: CameraChoices, config: RingViewConfig): SetupKind | undefined {
+  if (choices.mqtt.includes(config.recording_entity)) {
+    return choices.ringStreams.includes(config.live_entity) ? "mixed" : "mqtt";
+  }
+  if (choices.ring.includes(config.recording_entity)) {
+    return choices.snapshots.includes(config.snapshot_entity ?? "") ? "mixed" : "ring";
+  }
+  return undefined;
+}
+
+function cameras(choices: CameraChoices, kind?: SetupKind) {
+  if (kind === "mixed") return [
+    ...(choices.snapshots.length ? choices.ring : []),
+    ...(choices.ringStreams.length ? choices.mqtt : []),
+  ];
+  return kind ? choices[kind] : [];
+}
+
+function setupFields(hass: HomeAssistant, choices: CameraChoices, kind?: SetupKind): ConfigFormSchema[] {
+  const kinds = availableIntegrations(choices);
+  if (!kinds.length) return [];
+  const labels = { ring: "Ring", mqtt: "Ring-MQTT", mixed: localize(hass, "editor.mixed") };
+  const fields: ConfigFormSchema[] = kinds.length === 1
+    ? [{ name: "_integration", type: "constant", value: labels[kinds[0]!] }]
+    : [{ name: "_integration", required: true, selector: { select: {
+      mode: "box", options: kinds.map(value => ({ value, label: labels[value] })),
+    } } }];
+  const ids = cameras(choices, kind);
+  if (ids.length) {
+    const names = ids.map(id => {
+      const device = hass.devices?.[hass.entities?.[id]?.device_id ?? ""];
+      return device?.name_by_user || device?.name || hass.states[id]?.attributes.friendly_name || id;
+    });
+    fields.push({ name: "_camera", required: true, selector: { select: {
+      mode: "dropdown", options: ids.map((value, i) => ({
+        value, label: names.indexOf(names[i]!) === names.lastIndexOf(names[i]!)
+          ? names[i] : names[i] + " · " + value,
+      })),
+    } } });
+  }
+  return fields;
+}
 
 function configSchema(
   hass: HomeAssistant,
-  config: NormalizedConfig,
+  config: EditorData,
+  choices: CameraChoices,
+  pending?: Draft,
 ): ConfigFormSchema[] {
+  const kind = config._integration;
+  const event = isRingMqttEventSelect(hass, config.recording_entity);
+  const still = Boolean(config.snapshot_entity);
+  const heading = (name: string): ConfigFormSchema => ({ name, type: "constant" });
   const pick = (name: keyof NormalizedConfig, values: Record<string, TranslationKey>,
     required = false): ConfigFormSchema => ({
     name, required,
@@ -54,34 +111,32 @@ function configSchema(
       play: idle ? "editor.tap_play" : "editor.tap_player",
     }, true));
   }
-  if (idle) {
+  if (idle && (!event || still)) {
     dashboard.push(pick("preview_source", {
-      last_recording: "editor.preview_recording",
+      ...(!event ? { last_recording: "editor.preview_recording" as const } : {}),
       live: "editor.preview_live",
       default: "editor.preview_default",
-      snapshot: "editor.preview_snapshot",
-      newest: "editor.preview_newest",
+      ...(still ? { snapshot: "editor.preview_snapshot" as const } : {}),
+      ...(still && !event ? { newest: "editor.preview_newest" as const } : {}),
     }, true));
-    if (config.preview_source === "newest") {
-      dashboard.push(pick("preview_fallback", {
-        last_recording: "editor.fallback_recording", snapshot: "editor.fallback_snapshot",
-      }, true));
-    }
   }
 
   const sources: ConfigFormSchema[] = [
     { name: "recording_entity", required: true,
       selector: { entity: { filter: [{ domain: "camera" }, { domain: "select" }] } } },
   ];
-  if (isRingMqttEventSelect(hass, config.recording_entity)) {
+  if (event) {
     sources.push(pick("recording_selection", {
       newest: "editor.recording_selection_newest", selected: "editor.recording_selection_selected",
     }, true));
   }
   sources.push(
     { name: "live_entity", required: true, selector: { entity: { domain: "camera" } } },
-    { name: "snapshot_entity", required: idle && ["snapshot", "newest"].includes(config.preview_source),
-      selector: { entity: { domain: "camera" } } },
+    ...(still || !kind || (kind !== "ring" && choices.snapshots.length)
+      || ["snapshot", "newest"].includes(config.preview_source)
+      ? [{ name: "snapshot_entity", required: (!!pending && kind === "mixed" && !event)
+        || (idle && ["snapshot", "newest"].includes(config.preview_source)),
+        selector: { entity: { domain: "camera" } } }] : []),
     { name: "last_activity_entity", selector: { entity: { filter: [
       { domain: "sensor" }, { domain: "event" }, { domain: "input_datetime" }, { domain: "binary_sensor" },
     ] } } },
@@ -89,6 +144,21 @@ function configSchema(
       { domain: "event", device_class: "doorbell" }, { domain: "binary_sensor" },
     ] } } },
   );
+
+  const automatic = kind && cameraSetup(hass, choices, kind, config.recording_entity);
+  const manual = !automatic || sourceKeys.some(key => automatic[key] !== config[key]);
+  if (!pending && automatic && manual) sources.push(heading("_reset"));
+  let status: TranslationKey = manual ? "editor.manual" : "editor.talkback_auto";
+  if (pending) status = "editor.check";
+  if (!hass.states[config.live_entity]) status = "editor.no_live";
+  if (!hass.states[config.recording_entity]) status = "editor.choose_camera";
+  const setup = [
+    ...setupFields(hass, choices, kind),
+    { ...group("sources", mdiCameraControl, sources),
+      title: localize(hass, "editor.sources") + " · " + localize(hass, status),
+      expanded: !!pending || !config._camera || !hass.states[config.live_entity] },
+  ];
+  if (pending) return setup;
 
   const door: ConfigFormSchema[] = [
     { name: "door_entity", selector: { entity: { domain: "lock" } } },
@@ -108,7 +178,8 @@ function configSchema(
       }, true));
     }
   }
-  const features = [toggle("two_way_audio")];
+  const listenOnly = hass.entities?.[config.live_entity]?.platform === "generic";
+  const features = [listenOnly && !config.two_way_audio ? heading("_listen_only") : toggle("two_way_audio")];
   if (config.two_way_audio) {
     features.push({ name: "talkback_provider", selector: { select: { mode: "dropdown", options: [
       { value: "auto", label: localize(hass, "editor.talkback_auto") },
@@ -121,12 +192,15 @@ function configSchema(
     features.push({ name: "snapshot_directory", required: true, selector: { text: {} } });
   }
 
+  const reachable = (mode: "live" | "last_recording") => config.dashboard_controls ||
+    (idle ? config.remember_last_mode || config.default_mode === mode : config.dashboard_start === mode);
   // All sections are siblings. Conditional fields never open another panel.
   return [
-    ...dashboard,
+    ...setup, heading("_dashboard"), ...dashboard,
     group("card_appearance", mdiPaletteOutline, [
       toggle("show_name"), { name: "name", selector: { text: {} } },
-      toggle("show_action_button_labels"), toggle("show_pip_button"),
+      ...(config.two_way_audio || config.door_entity ? [toggle("show_action_button_labels")] : []),
+      toggle("show_pip_button"),
       { name: "", type: "grid", schema: [
         pick("aspect_ratio", { auto: "editor.aspect_auto", "16:9": "editor.aspect_widescreen",
           "4:3": "editor.aspect_standard", "1:1": "editor.aspect_square" }),
@@ -136,11 +210,14 @@ function configSchema(
     group("features", mdiDoorbellVideo, features),
     group("door_access", mdiLockOpenVariantOutline, door),
     group("playback", mdiPlayCircleOutline, [
-      ...(needsInlineViewer(config) ? [toggle("dashboard_recording_muted"), toggle("dashboard_live_muted")] : []),
-      pick("default_mode", modes), toggle("remember_last_mode"), toggle("autoplay_recording"),
-      toggle("recording_muted"), toggle("live_muted"),
+      heading("_general"), pick("default_mode", modes), toggle("remember_last_mode"),
+      ...(needsInlineViewer(config) ? [
+        heading("_audio_dashboard"),
+        ...(reachable("last_recording") ? [toggle("dashboard_recording_muted")] : []),
+        ...(reachable("live") ? [toggle("dashboard_live_muted")] : []),
+      ] : []),
+      heading("_fullscreen"), toggle("autoplay_recording"), toggle("recording_muted"), toggle("live_muted"),
     ]),
-    group("sources", mdiCameraControl, sources),
   ];
 }
 
@@ -181,50 +258,25 @@ const LABELS: Record<string, TranslationKey> = {
   show_action_button_labels: "editor.show_action_button_labels",
   show_pip_button: "editor.show_pip_button",
   preview_source: "editor.preview_source",
-  preview_fallback: "editor.preview_fallback",
+  _integration: "editor.integration",
+  _camera: "common.camera",
+  _general: "editor.general",
+  _dashboard: "editor.dashboard",
+  _audio_dashboard: "editor.dashboard",
+  _fullscreen: "editor.fullscreen",
+  _listen_only: "editor.listen_only",
   aspect_ratio: "editor.aspect_ratio",
   fit_mode: "editor.fit_mode",
 };
 
-const HELPERS: Record<string, TranslationKey> = {
-  recording_entity: "editor.helper_recording_entity",
-  recording_selection: "editor.helper_recording_selection",
-  live_entity: "editor.helper_live_entity",
-  show_snapshot_button: "editor.helper_show_snapshot_button",
-  dashboard_start: "editor.helper_dashboard_start",
-  dashboard_recording_muted: "editor.helper_dashboard_recording_muted",
-  dashboard_live_muted: "editor.helper_dashboard_live_muted",
-  default_mode: "editor.helper_default_mode",
-  remember_last_mode: "editor.helper_remember_last_mode",
-  autoplay_recording: "editor.helper_autoplay_recording",
-  recording_muted: "editor.helper_recording_muted",
-  live_muted: "editor.helper_live_muted",
-  two_way_audio: "editor.helper_two_way_audio",
-  doorbell_entity: "editor.helper_doorbell_entity",
-  door_entity: "editor.helper_door_entity",
-  door_contact_entity: "editor.helper_door_contact_entity",
-  door_action: "editor.helper_door_action",
-  door_control_visibility: "editor.helper_door_control_visibility",
-  door_hold_to_activate: "editor.helper_door_hold_to_activate",
-  door_control_location: "editor.helper_door_control_location",
-  show_name: "editor.helper_show_name",
-  last_activity_entity: "editor.helper_last_activity_entity",
-  show_action_button_labels: "editor.helper_show_action_button_labels",
-  show_pip_button: "editor.helper_show_pip_button",
-  preview_source: "editor.helper_preview_source",
-  snapshot_entity: "editor.helper_snapshot_entity",
-  preview_fallback: "editor.helper_preview_fallback",
-};
-
 @customElement("ring-view-editor")
 export class RingViewEditor extends LitElement {
-  public static styles = editorStyles;
-
   @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private config?: NormalizedConfig;
   @state() private nativeChecked = false;
   @state() private nativeAvailable = false;
-  @state() private setup?: { kind: SetupKind; recording: string; extra: string };
+  @state() private draft?: Draft;
+  private remembered = new Map<string, RingViewConfig>();
 
   private passthrough: Record<string, unknown> = {};
 
@@ -233,7 +285,11 @@ export class RingViewEditor extends LitElement {
     this.passthrough = Object.fromEntries(Object.entries(config).filter(([key]) =>
       !["dashboard_behavior", "preview", "appearance", "viewer", "performance", "show_mode_icon"].includes(key)));
     if (this.config?.recording_entity !== config.recording_entity
-      || this.config.live_entity !== config.live_entity) this.setup = undefined;
+      || this.config.live_entity !== config.live_entity
+      || this.config.snapshot_entity !== config.snapshot_entity) {
+      this.draft = undefined;
+      this.remembered.clear();
+    }
     this.config = normalizeConfig(config);
     for (const key of Object.keys(this.config)) delete this.passthrough[key];
   }
@@ -247,67 +303,24 @@ export class RingViewEditor extends LitElement {
     });
   }
 
-  private renderSetup(hass: HomeAssistant, config: NormalizedConfig) {
-    const choices = cameraChoices(hass);
-    const kinds: SetupKind[] = [];
-    if (choices.ring.length) kinds.push("ring");
-    if (choices.mqtt.length && choices.streams.length) kinds.push("mqtt");
-    if (choices.ring.length && choices.snapshots.length) kinds.push("mixed");
-    if (!kinds.length) return nothing;
-    const labels = { ring: "Ring", mqtt: "Ring-MQTT", mixed: localize(hass, "editor.mixed") };
-    const current = choices.mqtt.includes(config.recording_entity) ? "mqtt"
-      : config.snapshot_entity && choices.snapshots.includes(config.snapshot_entity) ? "mixed" : "ring";
-    const preferred = this.setup?.kind ?? current;
-    const kind = kinds.includes(preferred) ? preferred : kinds[0]!;
-    const cameras = kind === "mqtt" ? choices.mqtt : choices.ring;
-    const extras = kind === "mixed" ? choices.snapshots : kind === "mqtt" ? choices.streams : [];
-    const recording = this.setup?.recording ?? config.recording_entity;
-    const extra = this.setup?.extra ?? (kind === "mixed" ? config.snapshot_entity : config.live_entity) ?? "";
-    const pair = cameraSetup(hass, choices, kind, recording, extra);
-    const picker = (key: "recording" | "extra", label: TranslationKey, ids: string[], selected: string) =>
-      html`<label>${localize(hass, label)}
-        <select @change=${(event: Event) => {
-          const value = (event.target as HTMLSelectElement).value;
-          this.setup = { kind, recording, extra: key === "recording" ? "" : extra, [key]: value };
-        }}>
-          <option value="" .selected=${!ids.includes(selected)}>${localize(hass, "editor.choose_camera")}</option>
-          ${ids.map(id => html`<option value=${id} .selected=${id === selected}>
-            ${hass.states[id]?.attributes.friendly_name ?? id} · ${id}
-          </option>`)}
-        </select>
-      </label>`;
-    return html`<div class="setup">
-      ${kinds.length > 1 ? html`<div class="providers" role="group" aria-label=${localize(hass, "editor.integration")}>
-        ${kinds.map(option => html`<button type="button" aria-pressed=${String(option === kind)}
-          @click=${() => {
-            if (option === kind) return;
-            const ids = option === "mqtt" ? choices.mqtt : choices.ring;
-            this.setup = { kind: option, recording: ids.includes(recording) ? recording : "", extra: "" };
-          }}>${labels[option]}</button>`)}
-      </div>` : nothing}
-      ${picker("recording", "common.camera", cameras, recording)}
-      ${extras.length ? picker("extra", kind === "mixed" ? "editor.snapshot_entity" : "editor.live_entity", extras, extra) : nothing}
-      ${this.setup ? html`<small>${localize(hass, "editor.match_hint")}</small>
-        <div class="setup-actions">
-          <button type="button" @click=${() => { this.setup = undefined; }}>${localize(hass, "editor.cancel")}</button>
-          <button type="button" ?disabled=${!pair} @click=${() => {
-            if (!pair) return;
-            this.setup = undefined;
-            const changed = config.recording_entity !== pair.recording_entity || config.live_entity !== pair.live_entity;
-            this.applyChanges({
-              ...pair,
-              ...(changed ? { door_entity: undefined, door_contact_entity: undefined, name: undefined } : {}),
-              ...(!pair.snapshot_entity && ["snapshot", "newest"].includes(config.preview_source)
-                ? { preview_source: "last_recording" as const } : {}),
-            });
-          }}>${localize(hass, "editor.apply_sources")}</button>
-        </div>` : nothing}
-    </div>`;
+  private formData(choices: CameraChoices): EditorData {
+    const config = { ...this.config!, ...this.draft?.sources };
+    const kinds = availableIntegrations(choices);
+    const selected = this.draft?.kind ?? profile(choices, config);
+    const kind = selected && kinds.includes(selected) ? selected : kinds.length === 1 ? kinds[0] : undefined;
+    const camera = cameras(choices, kind).includes(config.recording_entity) ? config.recording_entity : undefined;
+    // Show the effective image without rewriting an existing YAML preference.
+    if (choices.mqtt.includes(config.recording_entity) && ["last_recording", "newest"].includes(config.preview_source)) {
+      config.preview_source = config.snapshot_entity ? "snapshot" : "live";
+    }
+    return { ...config, _integration: kind, _camera: camera };
   }
 
   protected render() {
     if (!this.hass || !this.config) return nothing;
-    const warnings = validateEntities(this.hass, this.config).filter(
+    const choices = cameraChoices(this.hass);
+    const data = this.formData(choices);
+    const warnings = this.draft ? [] : validateEntities(this.hass, this.config).filter(
       (warning) =>
         warning.kind !== "compatibility" ||
         (this.nativeChecked && !this.nativeAvailable),
@@ -317,12 +330,14 @@ export class RingViewEditor extends LitElement {
       ? recordingTimestampSensor(this.hass, this.config.recording_entity, true) : undefined;
     const disabledRecordingSensor = recordingSensor && this.hass.entities?.[recordingSensor]?.disabled_by != null;
     return html`
-      ${this.renderSetup(this.hass, this.config)}
-      ${disabledRecordingSensor ? html`<ha-alert alert-type="info">${localize(this.hass, "editor.enable_recording_timestamp")}</ha-alert>` : nothing}
+      <ha-settings-row>
+        <img slot="prefix" src=${ringViewIcon} width="40" height="40" alt="" />
+        <span slot="heading">Ring View</span>
+      </ha-settings-row>
+      ${!this.draft && disabledRecordingSensor ? html`<ha-alert alert-type="info">${localize(this.hass, "editor.enable_recording_timestamp")}</ha-alert>` : nothing}
       ${warnings.length
         ? html`
             <div
-              class="warnings"
               role="status"
               aria-label=${localize(this.hass, "editor.warnings")}
             >
@@ -336,36 +351,32 @@ export class RingViewEditor extends LitElement {
         : nothing}
       <ha-form
         .hass=${this.hass}
-        .data=${this.config}
-        .schema=${configSchema(this.hass, this.config)}
+        .data=${data}
+        .schema=${configSchema(this.hass, data, choices, this.draft)}
         .computeLabel=${this.computeLabel}
         .computeHelper=${this.computeHelper}
         @value-changed=${this.valueChanged}
       ></ha-form>
+      ${this.draft ? html`
+        ${this.draft.confirm ? html`
+          <ha-alert alert-type="warning">${localize(this.hass, "editor.match_hint")}</ha-alert>
+          <ha-button @click=${() => this.commitSources(this.draft!.sources)}>
+            ${localize(this.hass, "editor.apply_sources")}
+          </ha-button>` : nothing}
+        <ha-button appearance="plain" @click=${() => { this.draft = undefined; }}>
+          ${localize(this.hass, "editor.cancel")}
+        </ha-button>` : nothing}
     `;
   }
 
-  private computeLabel = (schema: ConfigFormSchema): string | undefined => {
+  private computeLabel = (schema: ConfigFormSchema) => {
+    if (schema.name === "_reset") {
+      return html`<ha-button appearance="plain" @click=${this.resetSources}>
+        ${localize(this.hass, "editor.reset_sources")}
+      </ha-button>`;
+    }
     const key = LABELS[schema.name];
-    if (!key) return undefined;
-    const label = localize(this.hass, key);
-    if (
-      schema.required
-      || ![
-        "name",
-        "snapshot_entity",
-        "door_contact_entity",
-        "last_activity_entity",
-      ].includes(
-        schema.name,
-      )
-    ) return label;
-    const optional = localizeHaOrFallback(
-      this.hass,
-      "ui.panel.lovelace.editor.card.config.optional",
-      "common.optional",
-    );
-    return `${label} (${optional})`;
+    return key ? localize(this.hass, key) : undefined;
   };
 
   private computeHelper = (schema: ConfigFormSchema): string | undefined => {
@@ -383,13 +394,121 @@ export class RingViewEditor extends LitElement {
       }
       return undefined;
     }
-    const key = HELPERS[schema.name];
-    return key ? localize(this.hass, key) : undefined;
+    if (schema.name === "door_hold_to_activate" && !this.config?.door_hold_to_activate) {
+      return localize(this.hass, "editor.single_tap");
+    }
+    if (schema.name === "door_control_visibility" && this.config?.door_control_visibility === "all_views") {
+      return localize(this.hass, "editor.door_recordings");
+    }
+    if (schema.name === "dashboard_start" && this.config && this.config.dashboard_start !== "on_demand") {
+      const muted = this.config.dashboard_start === "live"
+        ? this.config.dashboard_live_muted : this.config.dashboard_recording_muted;
+      if (!muted) return localize(this.hass, "editor.autoplay_sound");
+    }
+    return undefined;
   };
 
-  private valueChanged = (event: CustomEvent<{ value: RingViewConfig }>): void => {
-    this.setup = undefined;
-    this.applyChanges(event.detail.value);
+  private resetSources = () => {
+    const choices = cameraChoices(this.hass!);
+    const kind = profile(choices, this.config!);
+    if (kind) this.selectCamera(choices, kind, this.config!.recording_entity, true);
+  };
+
+  private selectCamera(choices: CameraChoices, kind: SetupKind, recording: string, reset = false) {
+    const previous = this.config!;
+    const current = profile(choices, previous);
+    const key = kind + "/" + recording;
+    if (current && !reset) {
+      const { recording_entity, live_entity, snapshot_entity, last_activity_entity,
+        doorbell_entity, recording_selection } = previous;
+      this.remembered.set(current + "/" + recording_entity, {
+        recording_entity, live_entity, snapshot_entity, last_activity_entity, doorbell_entity, recording_selection,
+      });
+    }
+    const previousSources = reset ? undefined : this.remembered.get(key);
+    const saved = previousSources && sourceKeys.every(field => {
+      const id = previousSources[field];
+      return !id || (this.hass!.states[id] && !this.hass!.entities?.[id]?.disabled_by);
+    }) ? previousSources : undefined;
+    const sources = saved ?? cameraSetup(this.hass!, choices, kind, recording) ?? {
+      recording_entity: "", live_entity: "", snapshot_entity: undefined,
+      doorbell_entity: undefined, last_activity_entity: undefined,
+    };
+    this.proposeSources(kind, sources, !!saved);
+  }
+
+  private proposeSources(kind: SetupKind | undefined, sources: RingViewConfig, trusted = false) {
+    const hass = this.hass!;
+    // Entity selectors can emit undefined when a required selection is cleared.
+    sources = { ...sources, recording_entity: sources.recording_entity || "", live_entity: sources.live_entity || "" };
+    const { recording_entity: recording, live_entity: live, snapshot_entity: snapshot } = sources;
+    if (!recording || !live || (kind === "mixed" && !snapshot && !recording.startsWith("select."))) {
+      this.draft = { kind, sources };
+      return;
+    }
+    const mismatch = sourceKeys.some(key => {
+      const id = sources[key];
+      return id && (id !== this.config![key] || recording !== this.config!.recording_entity)
+        && !sameCamera(hass, recording, id)
+        && (key === "live_entity" || key === "snapshot_entity" || !!hass.entities?.[id]?.device_id);
+    });
+    if (!trusted && mismatch) {
+      this.draft = { kind, sources, confirm: true };
+      return;
+    }
+    this.commitSources(sources);
+  }
+
+  private commitSources(sources: RingViewConfig) {
+    const previous = this.config!;
+    const changed = !sameCamera(this.hass!, previous.recording_entity, sources.recording_entity)
+      || !sameCamera(this.hass!, previous.live_entity, sources.live_entity);
+    this.draft = undefined;
+    const event = isRingMqttEventSelect(this.hass!, sources.recording_entity);
+    const fallback = sources.snapshot_entity ? "snapshot" : event ? "live" : "last_recording";
+    const adjust = (!sources.snapshot_entity && ["snapshot", "newest"].includes(previous.preview_source))
+      || (event && ["last_recording", "newest"].includes(previous.preview_source));
+    this.applyChanges({
+      ...sources,
+      ...(changed ? { door_entity: undefined, door_contact_entity: undefined, name: undefined } : {}),
+      ...(adjust ? { preview_source: fallback } : {}),
+    });
+  }
+
+  private valueChanged = (event: CustomEvent<{ value: Partial<EditorData> }>): void => {
+    if (!this.config || !this.hass) return;
+    const choices = cameraChoices(this.hass);
+    const before = this.formData(choices);
+    const value = { ...before, ...event.detail.value };
+    const kind = value._integration;
+    if (kind && !availableIntegrations(choices).includes(kind)) return;
+    if (kind && (kind !== before._integration || value._camera !== before._camera)) {
+      const ids = cameras(choices, kind);
+      const id = value._camera && ids.includes(value._camera) ? value._camera
+        : pairedSource(this.hass, before.recording_entity, ids) ?? (ids.length === 1 ? ids[0] : undefined);
+      this.selectCamera(choices, kind, id ?? "");
+      return;
+    }
+    // HA emits the entire form. Only persist changed configuration fields.
+    const delta = Object.fromEntries(Object.keys(this.config).filter(key => {
+      const k = key as keyof NormalizedConfig;
+      return before[k] !== value[k];
+    }).map(key => [key, value[key as keyof NormalizedConfig]]));
+    if (this.draft && "recording_entity" in delta && kind && cameras(choices, kind).includes(value.recording_entity)) {
+      this.selectCamera(choices, kind, value.recording_entity);
+      return;
+    }
+    if (this.draft || sourceKeys.some(key => key in delta)) {
+      const sources = {
+        ...delta,
+        recording_entity: value.recording_entity, live_entity: value.live_entity,
+        snapshot_entity: value.snapshot_entity, last_activity_entity: value.last_activity_entity,
+        doorbell_entity: value.doorbell_entity, recording_selection: value.recording_selection,
+      };
+      this.proposeSources(this.draft?.kind ?? profile(choices, sources), sources);
+      return;
+    }
+    this.applyChanges(delta);
   };
 
   private applyChanges(changes: Partial<RingViewConfig>): void {
