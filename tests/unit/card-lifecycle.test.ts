@@ -527,6 +527,9 @@ describe("card stream lifecycle", () => {
       root.querySelector<HTMLElement>(selector)!.click();
       await tick();
     };
+    expect(root.querySelector(".live")?.getAttribute("aria-selected")).toBe("true");
+    expect(root.querySelectorAll(".talk-action, .door-action, .snapshot-camera")).toHaveLength(3);
+    expect(window.localStorage.getItem("ring-view:mode:camera.recording|camera.live")).toBeNull();
     const buttons = outer.querySelectorAll<HTMLElement>(".preview-tools ha-button");
     expect([...buttons].map(button => button.textContent?.trim())).toEqual(["Simulate doorbell", "Preview fullscreen"]);
     const simulate = buttons[0]!;
@@ -538,6 +541,8 @@ describe("card stream lifecycle", () => {
     await click(".close");
     expect(focus).toHaveBeenCalledOnce();
     expect(root.querySelector(".expand")).toBeTruthy();
+    await click(".recording");
+    expect(root.querySelector(".talk-action, .door-action, .snapshot-camera")).toBeNull();
     simulate.click();
     await tick(11500);
     expect(root.querySelector(".ring-indicator")).toBeTruthy();
@@ -622,12 +627,47 @@ describe("card stream lifecycle", () => {
       return card.shadowRoot!.querySelector("ring-view-preview-controls")!.shadowRoot!;
     };
     const first = await replace(editor, true, false);
-    first.querySelector<HTMLElement>(".live")!.click();
+    expect(first.querySelector(".talk-action")?.textContent).toContain("Talk");
+    first.querySelector<HTMLElement>(".recording")!.click();
     await flush();
-    expect((await replace(editor, true, false)).querySelector(".talk-action")?.textContent).toContain("Talk");
+    expect((await replace(editor, true, false)).querySelector(".talk-action")).toBeNull();
     expect((await replace(editor, false, false)).querySelector(".icon-only")).toBeTruthy();
-    expect((await replace(other, false, false)).querySelector(".talk-action")).toBeNull();
+    const second = await replace(other, false, false);
+    expect(second.querySelector(".talk-action")).toBeTruthy();
+    second.querySelector<HTMLElement>(".recording")!.click();
+    await flush();
     expect((await replace(other, false, true)).querySelector(".snapshot-camera")).toBeTruthy();
+  });
+
+  it.each([
+    [{}, false],
+    [{ show_snapshot_button: true }, true],
+    [{ two_way_audio: true }, true],
+    [{ door_entity: "lock.front" }, true],
+    [{ door_entity: "lock.front", door_control_location: "viewer_only" }, false],
+    [{ door_entity: "lock.front", door_control_visibility: "all_views" }, false],
+  ] as const)("only highlights eligible Live features in the editor for %j", async (features, live) => {
+    const editor = document.createElement("hui-dialog-edit-card");
+    const card = document.createElement("ring-view");
+    const options = {
+      recording_entity: "camera.recording", live_entity: "camera.live",
+      dashboard_controls: true, ...features,
+    };
+    card.hass = hass;
+    card.preview = true;
+    card.setConfig(options);
+    editor.append(card);
+    document.body.append(editor);
+    await flush();
+    const root = card.shadowRoot!.querySelector("ring-view-preview-controls")!.shadowRoot!;
+    expect(root.querySelector(".live")?.getAttribute("aria-selected")).toBe(String(live));
+    card.setConfig({ ...options, opening_view: "live" });
+    await flush();
+    expect(root.querySelector(".live")?.getAttribute("aria-selected")).toBe("true");
+    card.setConfig({ ...options, opening_view: "last_recording" });
+    await flush();
+    expect(root.querySelector(".recording")?.getAttribute("aria-selected")).toBe("true");
+    expect(TestCameraStream.active).toBe(0);
   });
 
   it("uses the synthetic scene in the card picker without requesting a camera", async () => {

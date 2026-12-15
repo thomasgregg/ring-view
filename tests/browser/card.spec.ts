@@ -36,6 +36,10 @@ test("uses only the sample photo for editor tabs and fullscreen", async ({ page 
   const image = card.locator(".preview > img");
   await expect(image).toHaveAttribute("src", /^(data:image\/webp|\/demo\/camera-preview\.webp)/);
   const sample = await image.getAttribute("src");
+  await expect(card.getByRole("tab", { name: "Live" })).toHaveAttribute("aria-selected", "true");
+  await expect(card.locator(".snapshot-camera")).toBeVisible();
+  await card.getByRole("tab", { name: "Last recording" }).click();
+  await expect(card.locator(".snapshot-camera")).toHaveCount(0);
   await card.getByRole("tab", { name: "Live" }).click();
   await expect(image).toHaveAttribute("src", sample!);
   await card.locator(".expand").click();

@@ -4,7 +4,7 @@ import { styleMap } from "lit/directives/style-map.js";
 import { customElement, property, state } from "lit/decorators.js";
 import samplePoster from "../demo/camera-preview.webp?inline";
 import "./activity-time";
-import "./dashboard-controls";
+import { previewActions } from "./dashboard-controls";
 import {
   aspectRatioNumber,
   aspectRatioCss,
@@ -303,9 +303,12 @@ export class RingView extends LitElement {
     const previous = editor ? editorSessions.get(editor) : undefined;
     const sameCamera = previous && previous.config.recording_entity === this.config.recording_entity
       && previous.config.live_entity === this.config.live_entity;
-    if (editor && previous && previous.config !== this.config) {
+    if (editor && previous?.config !== this.config) {
       if (sameCamera) this.restoreEditorPreview(previous, this.config);
-      else this.resetEditorPreview();
+      else {
+        this.resetEditorPreview();
+        this.previewLiveActions(false);
+      }
     }
     const entityId = this.previewEntityId();
     const fallbackPoster = editor ? samplePoster : posterUrl(this.hass, this.hass.states[entityId], entityId);
@@ -516,19 +519,25 @@ export class RingView extends LitElement {
 
   // Local to the HA card editor. Do not write to the real viewer's storage,
   // navigation history, doorbell state or Home Assistant.
+  private previewLiveActions(expanded: boolean, previous?: NormalizedConfig) {
+    const next = previewActions(this.hass!, this.config!, expanded);
+    const before = previous && previewActions(this.hass!, previous, expanded);
+    if ((next.talk && !before?.talk) || (next.snapshot && !before?.snapshot)
+      || (next.liveDoor && !before?.liveDoor)
+      || (previous && previous.show_action_button_labels !== this.config!.show_action_button_labels
+        && (next.talk || next.liveDoor))) {
+      this.editorMode = "live";
+    }
+  }
+
   private restoreEditorPreview(session: EditorSession, next: NormalizedConfig) {
     const previous = session.config;
     this.editorMode = session.mode;
     if (previous.dashboard_autoplay !== next.dashboard_autoplay || previous.opening_view !== next.opening_view
       || previous.preview_source !== next.preview_source) {
       this.editorMode = undefined;
-    } else if (next.dashboard_controls && (
-      (!previous.show_snapshot_button && next.show_snapshot_button)
-      || (!previous.two_way_audio && next.two_way_audio)
-      || (previous.show_action_button_labels !== next.show_action_button_labels
-        && (next.two_way_audio || (next.door_entity && next.door_control_visibility === "live_only")))
-    )) {
-      this.editorMode = "live";
+    } else {
+      this.previewLiveActions(this.editorExpanded, previous);
     }
     if (session.ringUntil && session.ringUntil > Date.now()) this.showSimulatedRing(session.ringUntil);
   }
@@ -540,6 +549,7 @@ export class RingView extends LitElement {
   private toggleEditorViewer = (event?: Event) => {
     this.editorExpanded = !this.editorExpanded;
     if (this.editorExpanded) {
+      if (!this.config?.dashboard_controls && !this.editorMode) this.previewLiveActions(true);
       // The toolbar button is recreated when the inline preview returns.
       const trigger = event?.currentTarget;
       this.editorFullscreenButton = trigger instanceof HTMLElement && trigger.localName === "ha-button"

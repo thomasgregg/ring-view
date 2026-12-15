@@ -114,6 +114,16 @@ export function openLivePrompt(hass: HomeAssistant | undefined, visitors: boolea
   </div>`;
 }
 
+// Keep the initial preview tab in sync with the actions the mock viewer can show.
+export function previewActions(hass: HomeAssistant, config: NormalizedConfig, expanded: boolean) {
+  const controls = expanded || config.dashboard_controls;
+  const talk = controls && config.two_way_audio && supportsRingTalkback(hass, config.live_entity);
+  const door = controls && !!config.door_entity
+    && config.door_control_location !== (expanded ? "dashboard_only" : "viewer_only");
+  const snapshot = controls && config.show_snapshot_button;
+  return { talk, snapshot, door, liveDoor: door && config.door_control_visibility === "live_only" };
+}
+
 // Editor navigation only changes the local view over a still. No media or
 // device controls are mounted, even when the preview opens as a modal.
 @customElement("ring-view-preview-controls")
@@ -158,10 +168,9 @@ export class PreviewControls extends LitElement {
     const { config, hass, mode, expanded } = this;
     const controls = expanded || config.dashboard_controls;
     const live = mode === "live";
-    const talk = controls && live && config.two_way_audio && supportsRingTalkback(hass, config.live_entity);
-    const door = controls && !!config.door_entity
-      && config.door_control_location !== (expanded ? "dashboard_only" : "viewer_only")
-      && (live || config.door_control_visibility === "all_views");
+    const actions = previewActions(hass, config, expanded);
+    const talk = live && actions.talk;
+    const door = actions.door && (live || !actions.liveDoor);
     const labels = config.show_action_button_labels;
     const open = config.door_action === "open";
     // Allow hover and tooltips, but keep these illustrations out of the
@@ -173,7 +182,7 @@ export class PreviewControls extends LitElement {
     const toolbar = {
       hass, modes: controls ? modeSwitch(hass, mode, this.select, this.keyDown) : nothing,
       bell: this.ringingUntil ? ringIndicator(hass, this.ringingUntil) : nothing,
-      snapshot: controls && live && config.show_snapshot_button
+      snapshot: live && actions.snapshot
         ? action("more snapshot-camera", mdiCameraOutline, localize(hass, "snapshot.options")) : nothing,
       pip: controls && config.show_pip_button
         ? action("pip-action", mdiPictureInPictureBottomRight, localize(hass, "editor.show_pip_button")) : nothing,
