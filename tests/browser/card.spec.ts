@@ -50,6 +50,27 @@ test("uses the newest device snapshot without adding a viewer mode", async ({ pa
   );
 });
 
+test("plays without a toolbar and enlarges on a second tap", async ({ page }) => {
+  await page.goto("/demo/?dashboard_controls=0&dashboard_tap_action=play&preview=snapshot");
+  const inline = page.locator("ring-view-dialog[inline]");
+  await expect(inline.locator(".poster")).toHaveAttribute("data-entity-id", "camera.device_snapshot");
+  await expect(inline.getByRole("tab")).toHaveCount(0);
+  await expect(inline.locator("ring-view-native-camera-adapter")).toHaveCount(0);
+  await inline.locator(".initial-start-surface").click();
+  await expect(inline.locator("ring-view-native-camera-adapter")).toHaveCount(1);
+  await inline.locator(".expand-surface").click();
+  await expect(page.locator("ring-view-dialog:not([inline])").getByRole("tab")).toHaveCount(2);
+});
+
+test("keeps the toolbar when the picture opens fullscreen directly", async ({ page }) => {
+  await page.goto("/demo/?dashboard_controls=1&dashboard_tap_action=fullscreen");
+  const inline = page.locator("ring-view-dialog[inline]");
+  await expect(inline.getByRole("tab")).toHaveCount(2);
+  await expect(inline.locator("ring-view-native-camera-adapter")).toHaveCount(0);
+  await inline.locator(".expand-surface").click();
+  await expect(page.locator("ring-view-dialog:not([inline])").getByRole("tab")).toHaveCount(2);
+});
+
 test("progressively reveals related dashboard preview settings", async ({ page }) => {
   await expect(page.locator("ring-view")).toBeAttached();
   const states = await page.evaluate(async () => {
@@ -83,13 +104,12 @@ test("progressively reveals related dashboard preview settings", async ({ page }
     };
     const visiblePreviewFields = () =>
       form.schema
-        .find((field) => field.name === "dashboard_preview")
-        ?.schema?.map((field) => ({
+        .filter(field => !field.schema).map((field) => ({
           name: field.name,
           required: field.required ?? false,
         }));
     const snapshotRequired = () => form.schema
-      .find((field) => field.name === "snapshots")
+      .find((field) => field.name === "sources")
       ?.schema?.find((field) => field.name === "snapshot_entity")
       ?.required ?? false;
     const current = () => ({
@@ -124,21 +144,27 @@ test("progressively reveals related dashboard preview settings", async ({ page }
   expect(states).toEqual({
     initial: {
       preview: [
-        { name: "dashboard_behavior", required: true },
+        { name: "dashboard_controls", required: false },
+        { name: "dashboard_start", required: true },
+        { name: "dashboard_tap_action", required: true },
         { name: "preview_source", required: true },
       ],
       snapshotRequired: false,
     },
     snapshot: {
       preview: [
-        { name: "dashboard_behavior", required: true },
+        { name: "dashboard_controls", required: false },
+        { name: "dashboard_start", required: true },
+        { name: "dashboard_tap_action", required: true },
         { name: "preview_source", required: true },
       ],
       snapshotRequired: true,
     },
     newest: {
       preview: [
-        { name: "dashboard_behavior", required: true },
+        { name: "dashboard_controls", required: false },
+        { name: "dashboard_start", required: true },
+        { name: "dashboard_tap_action", required: true },
         { name: "preview_source", required: true },
         { name: "preview_fallback", required: true },
       ],
@@ -175,18 +201,18 @@ test("places recording sound choices beside the playback behavior they control",
       schema: FormSchema[];
       computeLabel: (schema: FormSchema) => string;
     };
-    const dashboard = form.schema.find((field) => field.name === "dashboard_preview")!;
-    const viewer = form.schema.find((field) => field.name === "viewer_behavior")!;
+    const dashboard = form.schema.filter(field => !field.schema);
+    const viewer = form.schema.find((field) => field.name === "playback")!;
     const recording = viewer.schema?.find((field) => field.name === "recording_muted")!;
     const live = viewer.schema?.find((field) => field.name === "live_muted")!;
-    const dashboardRecording = dashboard.schema?.find(
+    const dashboardRecording = viewer.schema?.find(
       (field) => field.name === "dashboard_recording_muted",
     )!;
-    const dashboardLive = dashboard.schema?.find(
+    const dashboardLive = viewer.schema?.find(
       (field) => field.name === "dashboard_live_muted",
     )!;
     return {
-      dashboard: dashboard.schema?.map((field) => field.name),
+      dashboard: dashboard.map((field) => field.name),
       viewer: viewer.schema?.map((field) => field.name),
       recordingLabel: form.computeLabel(recording),
       liveLabel: form.computeLabel(live),
@@ -197,23 +223,21 @@ test("places recording sound choices beside the playback behavior they control",
 
   expect(editorFlow).toEqual({
     dashboard: [
-      "dashboard_behavior",
-      "dashboard_start",
-      "dashboard_recording_muted",
-      "dashboard_live_muted",
+      "dashboard_controls", "dashboard_start", "dashboard_tap_action", "preview_source",
     ],
     viewer: [
+      "dashboard_recording_muted",
+      "dashboard_live_muted",
       "default_mode",
       "remember_last_mode",
       "autoplay_recording",
       "recording_muted",
       "live_muted",
-      "two_way_audio",
     ],
-    recordingLabel: "Start recordings muted",
-    liveLabel: "Start Live muted",
-    dashboardRecordingLabel: "Start recordings muted",
-    dashboardLiveLabel: "Start Live muted",
+    recordingLabel: "Fullscreen · Mute recordings",
+    liveLabel: "Fullscreen · Mute Live",
+    dashboardRecordingLabel: "Dashboard · Mute recordings",
+    dashboardLiveLabel: "Dashboard · Mute Live",
   });
 });
 
@@ -252,7 +276,7 @@ test("allows editing the expanded name independently of dashboard visibility", a
       computeHelper: (schema: FormSchema) => string;
     };
     const section = form.schema.find((field) => field.name === "card_appearance");
-    const activity = section?.schema?.find(
+    const activity = form.schema.find(field => field.name === "sources")?.schema?.find(
       (field) => field.name === "last_activity_entity",
     );
     const hiddenNameFields = section?.schema?.map((field) => field.name);
@@ -286,7 +310,6 @@ test("allows editing the expanded name independently of dashboard visibility", a
     hiddenNameFields: [
       "show_name",
       "name",
-      "last_activity_entity",
       "show_action_button_labels",
       "show_pip_button",
       "",
@@ -294,7 +317,6 @@ test("allows editing the expanded name independently of dashboard visibility", a
     visibleNameFields: [
       "show_name",
       "name",
-      "last_activity_entity",
       "show_action_button_labels",
       "show_pip_button",
       "",
@@ -311,7 +333,7 @@ test("allows editing the expanded name independently of dashboard visibility", a
     },
     label: "Last activity timestamp (optional)",
     helper:
-      "Leave empty to automatically use the enabled official Ring Last recording sensor on the recording camera’s device. Select a source to override this. Recording sensors show recording age; timestamp, event, helper and Ring-MQTT Ding/motion sources show activity time. Shows time at the top left, below the camera name when visible.",
+      "Leave empty to use the Ring recording sensor. Other sources show the time of the last activity.",
   });
 });
 

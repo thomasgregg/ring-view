@@ -4,6 +4,9 @@ See the [release archive](https://github.com/thomasgregg/ring-view/releases) for
 
 ## Unreleased
 
+- Set dashboard controls, automatic playback and image taps independently. Existing dashboard modes still work.
+- Choose detected Ring, Ring-MQTT or mixed sources and reach every editor setting within one section.
+
 - Ring View and its doorbell notification blueprint now require Home Assistant Core 2026.12.3 or later. Update Core before updating either component.
 - The Newest snapshot or recording preview uses the official Ring recording timestamp when available, including on newer Core beta releases.
 

@@ -4,14 +4,12 @@
 
 ## Preview and playback
 
-The default **Open fullscreen viewer** card shows one still from Home Assistant’s camera
+The default card shows one still from Home Assistant’s camera
 proxy. It sizes the image request to the card and screen pixel density,
 refreshes every ten seconds while visible, and reacts to meaningful layout
 changes. It starts no Live session.
 
-With **Control camera in card**, the dashboard can also play recordings and
-Live. **Dashboard card → Start media automatically** controls startup. The
-default waits for a tap. [Compare dashboard modes](configuration.md#dashboard-card-behavior)
+Choose **Tap image → Play in card** to play on demand or **Start automatically** to start a recording or Live when visible. [Compare dashboard settings](configuration.md#dashboard-card-behavior)
 
 In fullscreen, recordings start automatically unless **Play recording
 automatically** is off. Tap the image to start a waiting recording. This also
@@ -20,8 +18,8 @@ in Live or select Live. The highlighted mode shows which view you selected,
 even if the recording has paused or ended.
 
 Recording sound is configured separately for the two places that can play it:
-**Fullscreen viewer → Start recordings muted** and, for an interactive card,
-**Dashboard card → Start recordings muted**. Ring View applies the
+**Playback & audio → Fullscreen · Mute recordings** and, for an interactive card,
+**Playback & audio → Dashboard · Mute recordings**. Ring View applies the
 selected value exactly. If muted is off and the browser refuses automatic
 playback with sound, the loaded recording stays ready and its native Play
 control supplies the required tap; Ring View does not silently mute it. Changing
@@ -174,7 +172,7 @@ Persistent camera failures keep Retry and alternative playback actions in the ce
 | Reconnecting, followed by Retry/error | Check Home Assistant connectivity and Ring Live availability. If you previously installed the [WebRTC backend patch](backend-patch.md), check whether your Core version already includes the upstream fix. |
 | Live plays but the Talk button is missing | Check **Enable two-way audio** and the **Live camera** entity. With Automatic, an unsupported one-way feed has no Talk button. For official Ring, select its **Live view** camera. |
 | Talk is visible but disabled | Wait for Live to connect and check the button’s status. Native audio needs active WebRTC, HTTPS in this card, and microphone permission. Reopen Live after changing settings. |
-| Snapshot button is missing | Enable **Snapshots → Show snapshot button** and select Live. Last recording hides this button. Passive cards open the viewer. |
+| Snapshot button is missing | Enable **Features → Snapshots** and select Live. Last recording hides this button. Passive cards open the viewer. |
 | Snapshot button is disabled | Confirm that the configured device snapshot camera or Live camera is available and that Home Assistant is connected. |
 | Snapshot cannot be saved | Start with `/media/ring-view`. For Home Assistant Container, mount `/media`. Custom folders may need `allowlist_external_dirs`. The editor can validate the path format, but only Home Assistant can test server write access. |
 | Snapshot works with Ring-MQTT but not the official Live camera | Keep the Ring-MQTT camera configured as `snapshot_entity`. Ring View prefers it automatically. The official fallback can save only the still image exposed by that entity, not pixels from the active WebRTC player, so it may be unavailable or show the latest recording. |

@@ -12,6 +12,7 @@ export type DoorAction = "unlock" | "open";
 export type DoorControlVisibility = "live_only" | "all_views";
 export type DoorControlLocation = "viewer_only" | "dashboard_and_viewer";
 export type DashboardBehavior = "open_viewer" | "interactive";
+export type DashboardTapAction = "fullscreen" | "play";
 export type DashboardStart = "on_demand" | "last_recording" | "live";
 export type TalkbackProvider = "auto" | "home_assistant" | "ring_view";
 export type RecordingSelection = "newest" | "selected";
@@ -105,7 +106,10 @@ export interface RingViewConfig {
   door_control_visibility?: DoorControlVisibility;
   door_control_location?: DoorControlLocation;
   door_hold_to_activate?: boolean;
+  /** Legacy input. The editor writes independent dashboard settings. */
   dashboard_behavior?: DashboardBehavior;
+  dashboard_controls?: boolean;
+  dashboard_tap_action?: DashboardTapAction;
   dashboard_start?: DashboardStart;
   dashboard_recording_muted?: boolean;
   dashboard_live_muted?: boolean;
@@ -124,6 +128,7 @@ export interface RingViewConfig {
 export interface NormalizedConfig extends Required<
   Omit<
     RingViewConfig,
+    | "dashboard_behavior"
     | "name"
     | "grid_options"
     | "doorbell_entity"

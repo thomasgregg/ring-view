@@ -15,48 +15,49 @@ For installation through the Home Assistant Marketplace, see [Get started](../RE
 
 ## Configuration reference
 
-For a new card, choose **Recording source** and **Live camera**. Home Assistant adds the card type. The other settings use the defaults below. The **Editor location** column uses the English labels from the visual editor. Some fields appear only after you enable a related feature.
+Choose a camera at the top of the editor. Ring View offers the setups it can detect.
 
-<p align="center">
-  <a href="https://github.com/thomasgregg/ring-view/blob/main/docs/images/configuration-editor-wide.png">
-    <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/configuration-editor-wide.png" alt="Ring View visual configuration editor with the interactive dashboard settings expanded" width="860">
-  </a>
-  <br>
-  <sub>Choose a simple preview or expose camera controls directly on the dashboard.</sub>
-</p>
+- **Ring** pairs Last recording and Live view on the same Home Assistant device.
+- **Ring-MQTT** uses Event Select and its device snapshot when available. Choose the matching Live stream.
+- **Mixed** uses the Ring pair and a Ring-MQTT snapshot you choose.
+
+Check the pairing before selecting **Apply sources**. Changing the camera in this picker clears the custom title and door lock assignments. Set those again for the new camera. Use **Camera sources** to specify individual entities, including other combinations or devices without registry information.
+
+Dashboard settings are on the main page. Each remaining section opens directly from that page. Enabling a feature can reveal related fields in the same section.
 
 | YAML option | Editor location | Default | Accepted values | Purpose |
 | --- | --- | --- | --- | --- |
 | `type` | Card picker | `custom:ring-view` | `custom:ring-view` | Required in YAML. The card picker sets this automatically. |
-| `recording_entity` | Recording source | Required | `camera.*` or `select.*` entity ID | Official Ring Last recording camera, or the Ring-MQTT Event Select entity whose current option identifies the recording to play. |
-| `recording_selection` | Ring-MQTT recording (Event Select only) | `newest` | `newest`, `selected` | `newest` maps the category from `last_activity_entity` to that category's slot 1 before playback. `selected` preserves the Event Select choice for manual history browsing. It has no effect on camera recording sources. |
-| `live_entity` | Live camera | Required | `camera.*` entity ID | Camera entity that starts the Ring live view. |
-| `dashboard_behavior` | Dashboard card → Dashboard behavior | `open_viewer` | `open_viewer`, `interactive` | Keeps the passive card that opens fullscreen, or exposes camera controls directly in the card. |
-| `dashboard_start` | Dashboard card → Start media automatically | `on_demand` | `on_demand`, `last_recording`, `live` | Interactive only. Wait for a tap or start Recording or Live when the card becomes visible. |
-| `dashboard_recording_muted` | Dashboard card → Start recordings muted | `true` | `true`, `false` | Interactive only. Starts recordings muted on the dashboard. |
-| `dashboard_live_muted` | Dashboard card → Start Live muted | `true` | `true`, `false` | Interactive only. Starts Live muted on the dashboard. |
-| `preview_source` | Dashboard card → Image source | `last_recording` | `last_recording`, `live`, `default`, `snapshot`, `newest` | For **Open fullscreen viewer**. Choose the still image. `default` follows the opening view. `newest` compares the snapshot and recording. |
-| `preview_fallback` | Dashboard card → If capture times cannot be compared | `last_recording` | `last_recording`, `snapshot` | Appears for `preview_source: newest`. Select the still to show if Ring View cannot determine which image is newer. |
-| `default_mode` | Fullscreen viewer → Open viewer on | `last_recording` | `last_recording`, `live` | View selected when the viewer opens. |
-| `remember_last_mode` | Fullscreen viewer → Remember last selected view | `false` | `true`, `false` | Remembers the most recent view in the current browser and uses it instead of `default_mode`. |
-| `autoplay_recording` | Fullscreen viewer → Play recording automatically | `true` | `true`, `false` | Starts the recording immediately in fullscreen. Turn off to wait for a tap. |
-| `recording_muted` | Fullscreen viewer → Start recordings muted | `false` | `true`, `false` | Starts fullscreen recordings muted. When disabled, a browser that refuses audible autoplay leaves the recording ready for a manual Play instead of changing this preference. |
-| `live_muted` | Fullscreen viewer → Start Live muted | `false` | `true`, `false` | Starts Live muted. Browser autoplay rules can still require muted playback. |
-| `two_way_audio` | Fullscreen viewer → Enable two-way audio | `false` | `true`, `false` | Enables push-to-talk in Live when a supported provider is available. |
-| `talkback_provider` | Fullscreen viewer → Talkback provider | `auto` | `auto`, `home_assistant`, `ring_view` | Appears when two-way audio is enabled. Automatic prefers native talkback and can fall back to Ring View for official Ring cameras. |
-| `snapshot_entity` | Snapshots → Device snapshot camera | Not set | `camera.*` entity ID | The editor requires a snapshot camera for **Device snapshot** and **Newest snapshot or recording** previews. Also used for Event Select posters and preferred for manual snapshots when available. |
-| `show_snapshot_button` | Snapshots → Show snapshot button | `false` | `true`, `false` | Shows the camera menu in Live on the interactive dashboard and in the expanded viewer. |
-| `snapshot_directory` | Snapshots → Save folder | `/media/ring-view` | Absolute directory path | Appears when **Show snapshot button** is on. Choose a directory Home Assistant can write to. |
-| `doorbell_entity` | Doorbell features → Doorbell entity | Not set | `event.*` or `binary_sensor.*` entity ID | Shows a 12-second alert for an official Ding event or a Ring-MQTT Ding press, including repeated presses with a newer Ding timestamp. |
+| `recording_entity` | Camera sources → Recording source | Required | `camera.*` or `select.*` entity ID | Official Ring Last recording camera, or the Ring-MQTT Event Select entity whose current option identifies the recording to play. |
+| `recording_selection` | Camera sources → Ring-MQTT recording | `newest` | `newest`, `selected` | `newest` maps the category from `last_activity_entity` to that category's slot 1 before playback. `selected` preserves the Event Select choice for manual history browsing. It has no effect on camera recording sources. |
+| `live_entity` | Camera sources → Live camera | Required | `camera.*` entity ID | Camera entity that starts the Ring live view. |
+| `dashboard_controls` | Show camera controls | `false` | `true`, `false` | Show the toolbar, player controls and configured visitor actions in the card. |
+| `dashboard_tap_action` | Tap image | `fullscreen` | `fullscreen`, `play` | Open the viewer or start playback in the card. A running player without controls always opens fullscreen on tap. |
+| `dashboard_start` | Start automatically | `on_demand` | `on_demand`, `last_recording`, `live` | Wait for a tap or start Recording or Live when the card becomes visible. |
+| `dashboard_recording_muted` | Playback & audio → Dashboard · Mute recordings | `true` | `true`, `false` | Starts recordings muted on the dashboard. |
+| `dashboard_live_muted` | Playback & audio → Dashboard · Mute Live | `true` | `true`, `false` | Starts Live muted on the dashboard. |
+| `preview_source` | Preview image | `last_recording` | `last_recording`, `live`, `default`, `snapshot`, `newest` | With automatic start off. Choose the still image. `default` follows the opening view. `newest` compares the snapshot and recording. |
+| `preview_fallback` | If capture times cannot be compared | `last_recording` | `last_recording`, `snapshot` | Appears for `preview_source: newest`. Select the still to show if Ring View cannot determine which image is newer. |
+| `default_mode` | Playback & audio → Open viewer on | `last_recording` | `last_recording`, `live` | View selected when the viewer opens. |
+| `remember_last_mode` | Playback & audio → Remember last selected view | `false` | `true`, `false` | Remembers the most recent view in the current browser and uses it instead of `default_mode`. |
+| `autoplay_recording` | Playback & audio → Play recording automatically | `true` | `true`, `false` | Starts the recording immediately in fullscreen. Turn off to wait for a tap. |
+| `recording_muted` | Playback & audio → Fullscreen · Mute recordings | `false` | `true`, `false` | Starts fullscreen recordings muted. When disabled, a browser that refuses audible autoplay leaves the recording ready for a manual Play instead of changing this preference. |
+| `live_muted` | Playback & audio → Fullscreen · Mute Live | `false` | `true`, `false` | Starts Live muted. Browser autoplay rules can still require muted playback. |
+| `two_way_audio` | Features → Enable two-way audio | `false` | `true`, `false` | Enables push-to-talk in Live when a supported provider is available. |
+| `talkback_provider` | Features → Talkback provider | `auto` | `auto`, `home_assistant`, `ring_view` | Appears when two-way audio is enabled. Automatic prefers native talkback and can fall back to Ring View for official Ring cameras. |
+| `snapshot_entity` | Camera sources → Device snapshot camera | Not set | `camera.*` entity ID | The editor requires a snapshot camera for **Device snapshot** and **Newest snapshot or recording** previews. Also used for Event Select posters and preferred for manual snapshots when available. |
+| `show_snapshot_button` | Features → Snapshots | `false` | `true`, `false` | Shows the camera menu in Live on the interactive dashboard and in the expanded viewer. |
+| `snapshot_directory` | Features → Save folder | `/media/ring-view` | Absolute directory path | Appears when **Snapshots** is on. Choose a directory Home Assistant can write to. |
+| `doorbell_entity` | Camera sources → Doorbell entity | Not set | `event.*` or `binary_sensor.*` entity ID | Shows a 12-second alert for an official Ding event or a Ring-MQTT Ding press, including repeated presses with a newer Ding timestamp. |
 | `door_entity` | Door access → Door lock | Not set | `lock.*` entity ID | Enables door access for the selected Home Assistant lock. |
 | `door_contact_entity` | Door access → Door contact sensor | Not set | `binary_sensor.*` entity ID | Appears after selecting a lock. Optionally makes the icon reflect the physical door state. An open contact replaces and disables the door action until the door closes. |
 | `door_action` | Door access → Action when pressed | `unlock` | `unlock`, `open` | Appears after selecting a lock. Calls `lock.unlock`, or `lock.open` for locks that advertise latch-opening support. |
 | `door_control_visibility` | Door access → Show control in | `live_only` | `live_only`, `all_views` | Appears after selecting a lock. Shows the door action only in Live by default, or also over recordings. |
 | `door_hold_to_activate` | Door access → Require hold to activate | `true` | `true`, `false` | Appears after selecting a lock. Requires a 1.6-second press-and-hold confirmation. Disable for one-tap operation. |
-| `door_control_location` | Door access → Door control location | `viewer_only` | `viewer_only`, `dashboard_and_viewer` | Appears with a lock in interactive mode. Choose where to show the door action. |
+| `door_control_location` | Door access → Door control location | `viewer_only` | `viewer_only`, `dashboard_and_viewer` | Appears with a lock and dashboard controls enabled. Choose where to show the door action. |
 | `show_name` | Card appearance → Show camera name | `false` | `true`, `false` | Shows the name at the top left of the dashboard card. The expanded header always identifies the camera. |
 | `name` | Card appearance → Camera name | Not set | Text | Sets the expanded title and the optional dashboard name. If left blank, Ring View uses the recording source’s friendly name. |
-| `last_activity_entity` | Card appearance → Last activity timestamp | Not set | `sensor.*`, `event.*`, `input_datetime.*`, or `binary_sensor.*` entity ID | When blank, Ring View looks for an enabled official Ring recording timestamp. Select a source to override discovery or show activity from Ring-MQTT. |
+| `last_activity_entity` | Camera sources → Last activity timestamp | Not set | `sensor.*`, `event.*`, `input_datetime.*`, or `binary_sensor.*` entity ID | When blank, Ring View looks for an enabled official Ring recording timestamp. Select a source to override discovery or show activity from Ring-MQTT. |
 | `show_action_button_labels` | Card appearance → Show Talk and door button text | `true` | `true`, `false` | Shows **Talk**, **Open** or **Unlock** beside the icons. Disable for icon-only controls on the dashboard and in fullscreen. Tooltips and screen readers retain the full instructions, including any required hold. |
 | `show_pip_button` | Card appearance → Show picture-in-picture button | `true` | `true`, `false` | Shows the button for Live and recordings on the interactive card and in fullscreen on supported players. [How to use it](#picture-in-picture). |
 | `aspect_ratio` | Card appearance → Image shape | `auto` | `auto`, `16:9`, `4:3`, `1:1` | Sets the image shape. `auto` detects the media shape; explicit values fix the shape. |
@@ -105,7 +106,8 @@ autoplay_recording: true
 recording_muted: false
 live_muted: false
 
-dashboard_behavior: interactive
+dashboard_controls: true
+dashboard_tap_action: play
 dashboard_start: on_demand
 dashboard_recording_muted: true
 dashboard_live_muted: true
@@ -162,7 +164,7 @@ An explicit source always takes precedence. Hover over the
 time for the exact date and time. Screen readers also identify the source. Ring-MQTT
 works without this sensor.
 
-Open **Card appearance** and choose **Last activity timestamp** to show compact
+Open **Camera sources** and choose **Last activity timestamp** to show compact
 relative text below the camera name on the dashboard. A Ring recording
 timestamp shows **2 min ago**. Other activity sources show
 **Activity · 2 min ago**. With the name hidden, the timestamp appears alone.
@@ -190,7 +192,7 @@ configuration warning instead.
 
 ## Saving a manual snapshot
 
-Enable **Snapshots → Show snapshot button**. Select **Live** to open the camera menu in either view. The camera icon is hidden in **Last recording**. If you previously used the expanded download with this setting off, turn it on to restore access. A passive card opens the viewer.
+Enable **Features → Snapshots**. Select **Live** to open the camera menu in either view. The camera icon is hidden in **Last recording**. If you previously used the expanded download with this setting off, turn it on to restore access. A passive card opens the viewer.
 
 **Download snapshot** saves an image on your device. **Save to Home Assistant** writes to the configured destination. The thumbnail identifies the source when you open the menu. The image is captured when you choose the action.
 
@@ -246,31 +248,27 @@ zone. Each tap creates a new file. Ring View does not currently provide a
 gallery, automatic cleanup, or a retention limit.
 
 Saving a file does not replace the dashboard preview. The preview continues to
-follow **Image source** and its own camera entity. A saved JPEG is a file, not a
+follow **Preview image** and its own camera entity. A saved JPEG is a file, not a
 camera entity, so treating it as the new preview would require a separate
 Local file camera and would change the meaning of the existing preview setting.
 
 ## Dashboard card behavior
 
-Open **Dashboard card** and choose one of two intentionally distinct surfaces:
+| Example | Show camera controls | Start automatically | Tap image |
+| --- | --- | --- | --- |
+| Simple preview (default) | Off | Off | Open fullscreen |
+| Preview with shortcuts | On | Off | Open fullscreen |
+| Wall tablet | On | Off | Play in card |
+| Unobstructed recording | Off | Off | Play in card |
+| Live monitor | Off | Live | Opens fullscreen automatically on tap |
 
-| Behavior | Dashboard | Fullscreen |
-| --- | --- | --- |
-| **Open fullscreen viewer** (default) | One passive still image; tapping opens the viewer. | Recording, Live, Talk, and configured door access. |
-| **Control camera in card** | Recording/Live tabs, media controls, optional Talk and optional door access, plus fullscreen. | The same full viewer, opened with the currently selected mode. |
+With automatic start off, **Preview image** selects the still. **Open viewer on** and **Remember last selected view** determine the initial playback view. The default card only loads an image. Showing the toolbar lets you select Recording or Live directly, even when tapping the picture opens fullscreen.
 
-The interactive fields appear only after that mode is selected. **No — wait for
-a tap** is the safest startup and does not mount a player until Recording or
-Live is started. The selected view remains highlighted while its still image is
-idle, making it clear what tapping the image will start. When a recording is
-waiting to start in either the dashboard card or fullscreen viewer, tap or
-click the camera image to play it. The large central Play button is
-intentionally omitted so the image stays unobstructed. The image surface is
-also keyboard accessible. The Recording mode remains highlighted after the
-video ends because it identifies the selected view, not the current playback
-state. Automatic Live starts only while the card is visible and is muted by
-default. Home Assistant edit and card-picker previews never connect to the
-camera and never expose Talk or door actions.
+When **Play in card** is selected, the first tap starts playback. With controls hidden, tap again to open fullscreen. With controls visible, use the expand button. For automatic playback with controls, choose whether the image opens fullscreen or uses the player controls. Without controls the image always opens fullscreen during playback.
+
+Automatic media starts only while the card is visible. Dashboard audio starts muted by default. Edit and card-picker previews never start playback or expose visitor actions.
+
+**Existing cards** keep working. The old `dashboard_behavior: open_viewer` ignores previously inactive autostart values. The old `interactive` setting shows controls, plays in the card and follows the opening view for its still. Saving an edit writes the individual settings. When editing YAML manually, remove `dashboard_behavior` when switching to the new settings.
 
 ### Control visibility
 
@@ -291,19 +289,9 @@ On supported browsers the interactive dashboard reserves the PiP button from the
 
 The setting does not change the browser’s own playback controls. To restore the button, turn the switch on or remove the line. On a supported player, start the video, select the PiP button beside **Expand** on the dashboard, or directly below it in narrow layouts. In [native expanded Live](compatibility.md#expanded-live-viewer), use the bottom right. For expanded recordings and fallback Live, use the header even on compact screens. Use **Return to viewer** on the card to bring it back. [Dashboard navigation and troubleshooting](playback-and-troubleshooting.md#picture-in-picture)
 
-### Settings that control different parts of the experience
+### Playback and visitor actions
 
-| Visual editor setting | It controls | It does not control |
-| --- | --- | --- |
-| **Dashboard behavior** | Whether the dashboard is a still image or an interactive camera. | Which media starts. |
-| **Start media automatically** | What an interactive card starts: nothing, Recording or Live. | What opens in fullscreen. |
-| **Start recordings muted** (Dashboard card) | Initial recording sound inside an interactive dashboard card. | Fullscreen recording or Live sound. |
-| **Start Live muted** (Dashboard card) | Initial Live sound inside an interactive dashboard card. | Fullscreen Live or recording sound. |
-| **Open viewer on** | Whether fullscreen initially shows Recording or Live. | The interactive dashboard startup. |
-| **Start recordings muted** (Fullscreen viewer) | Initial recording sound in the fullscreen viewer. | Dashboard recording or Live sound. |
-| **Start Live muted** (Fullscreen viewer) | Initial Live sound in the fullscreen viewer. | Dashboard Live or recording sound. |
-| **Show control in** | Whether the door action appears only in Live or also over recordings. | Whether it appears on the dashboard. |
-| **Door control location** | Fullscreen only, or dashboard and fullscreen. | Whether Talk is supported. |
+**Playback & audio** groups the separate dashboard and fullscreen sound settings. **Door access** controls where the door action appears. Hiding controls on the dashboard leaves the configured fullscreen actions available.
 
 Talk is always Live-only and requires **Enable two-way audio** plus a Live camera
 with a supported talkback provider. If Talk and door access are both available, they appear
@@ -312,13 +300,6 @@ unavailable, the remaining action stays centered on its own.
 
 ### Common configurations
 
-| Use case | Dashboard behavior | Startup | Door location | Suggested safety |
-| --- | --- | --- | --- | --- |
-| Normal phone or desktop dashboard | Open fullscreen viewer | Not applicable | Fullscreen only | Live-only door action with hold enabled. |
-| Shared family dashboard | Open fullscreen viewer | Not applicable | Fullscreen only | Keep the door action out of the dashboard. |
-| Wall tablet, start only when needed | Control camera in card | No, wait for a tap | Dashboard and fullscreen | Live-only, muted Live, hold enabled. |
-| Always-on entrance monitor | Control camera in card | Live | Your choice | Start muted; add dashboard door access only on a trusted tablet. |
-
 #### Wall tablet with on-demand media, Talk and a latch action
 
 ```yaml
@@ -326,7 +307,8 @@ type: custom:ring-view
 recording_entity: camera.front_door_last_recording
 live_entity: camera.front_door_live_view
 
-dashboard_behavior: interactive
+dashboard_controls: true
+dashboard_tap_action: play
 dashboard_start: on_demand
 dashboard_recording_muted: true
 dashboard_live_muted: true
@@ -347,7 +329,8 @@ type: custom:ring-view
 recording_entity: camera.front_door_last_recording
 live_entity: camera.front_door_live_view
 
-dashboard_behavior: interactive
+dashboard_controls: true
+dashboard_tap_action: play
 dashboard_start: live
 dashboard_recording_muted: true
 dashboard_live_muted: true
@@ -418,10 +401,8 @@ centered on its own.
 
 ## Freshest snapshot preview
 
-With **Open fullscreen viewer** selected, open **Dashboard card** and set **Image source** to **Newest snapshot or
-recording**, then open **Snapshots** and select **Device snapshot camera**. Ring View still
-renders only one passive image on the dashboard, and tapping it opens the
-configured Recording or Live view—there is no third viewer tab.
+With **Start automatically** off, set **Preview image** to **Newest snapshot or
+recording**, then open **Camera sources** and select **Device snapshot camera**. This only changes the still image. The configured tap action and the Recording and Live tabs stay the same.
 
 Ring-MQTT supplies a snapshot `timestamp` in Unix seconds. Ring View compares
 that time with the recording camera’s capture time when available.
@@ -487,7 +468,7 @@ Ring View already starts the stream on demand.
 
 ### Talkback provider
 
-In the card editor, turn on **Fullscreen viewer → Enable two-way audio** to reveal **Talkback provider**. **Automatic** is the default, including for existing YAML with `two_way_audio: true` and no provider specified. With two-way audio switched off, Live skips provider detection.
+In the card editor, turn on **Features → Enable two-way audio** to reveal **Talkback provider**. **Automatic** is the default, including for existing YAML with `two_way_audio: true` and no provider specified. With two-way audio switched off, Live skips provider detection.
 
 For official Ring native audio, turn on **Settings → System → Labs → Two-way audio**. Choose the official Ring **Live view** entity as the card’s **Live camera**. Reopen Live after changing Labs so the card checks the camera again. [Open Labs](https://my.home-assistant.io/redirect/labs/) · [Home Assistant’s Ring requirements](https://www.home-assistant.io/integrations/ring/#two-way-audio)
 

@@ -10,6 +10,7 @@ import {
   CARD_NAME,
   CARD_TAG,
   CARD_TYPE,
+  needsInlineViewer,
   normalizeConfig,
 } from "./config";
 import {
@@ -55,8 +56,8 @@ import {
   recordingMediaMarker,
   selectPreviewEntityId,
 } from "./utilities/preview-selection";
-import { isRingMqttEventSelect } from "./utilities/recording-source";
-import { findRingMqttSnapshotCamera } from "./utilities/snapshot";
+import { cameraChoices, cameraSetup } from "./utilities/camera-setup";
+import { supportsStream } from "./utilities/entity-validation";
 
 const PREVIEW_REFRESH_INTERVAL_MS = 10_000;
 const PREVIEW_FALLBACK_WIDTH = 640;
@@ -112,44 +113,30 @@ export class RingView extends LitElement {
   }
 
   public static getStubConfig(hass?: HomeAssistant): RingViewConfig {
-    const cameraIds = Object.keys(hass?.states ?? {}).filter((id) => id.startsWith("camera."));
-    const live =
-      cameraIds.find(
-        (id) =>
-          (Number(hass?.states[id]?.attributes.supported_features ?? 0) & 2) !== 0,
-      ) ??
-      cameraIds.find((id) => /live(_view)?$/i.test(id)) ??
-      cameraIds[1] ??
-      "camera.live_view";
-    const officialRecording = cameraIds.find(
-      (id) =>
-        id !== live
-        && hass?.entities?.[id]?.platform === "ring"
-        && (Number(hass.states[id]?.attributes.supported_features ?? 0) & 2) === 0,
-    );
-    const ringMqttRecording = Object.keys(hass?.states ?? {}).find((id) =>
-      hass ? isRingMqttEventSelect(hass, id) : false,
-    );
-    const recording = officialRecording
-      ?? ringMqttRecording
-      ?? cameraIds.find(
-        (id) =>
-          id !== live &&
-          (Number(hass?.states[id]?.attributes.supported_features ?? 0) & 2) === 0,
-      ) ??
-      cameraIds.find((id) => id !== live) ??
-      cameraIds[0] ??
-      "camera.latest_recording";
-    const snapshot = hass && recording === ringMqttRecording
-      ? findRingMqttSnapshotCamera(hass, recording)
-      : undefined;
-    return {
-      type: CARD_TYPE,
-      recording_entity: recording,
-      live_entity: live,
-      ...(snapshot ? { snapshot_entity: snapshot } : {}),
-      grid_options: { rows: "auto" },
-    };
+    const base = { type: CARD_TYPE, grid_options: { rows: "auto" as const } };
+    if (hass) {
+      const choices = cameraChoices(hass);
+      const recording = choices.ring[0];
+      const pair = recording ? cameraSetup(hass, choices, "ring", recording)
+        : choices.mqtt.length === 1 && choices.streams.length === 1
+          ? cameraSetup(hass, choices, "mqtt", choices.mqtt[0]!, choices.streams[0])
+          : undefined;
+      if (pair) return { ...base, ...pair };
+
+      // Older registries sometimes omit the device ID. Only suggest an unambiguous pair.
+      const cameras = Object.keys(hass.states).filter(id =>
+        id.startsWith("camera.") && !hass.entities?.[id]?.disabled_by);
+      const streams = cameras.filter(id => supportsStream(hass.states[id]));
+      const stills = cameras.filter(id => !supportsStream(hass.states[id]) && !choices.snapshots.includes(id));
+      if (!choices.mqtt.length && streams.length === 1 && stills.length === 1) {
+        const live = hass.entities?.[streams[0]!];
+        const still = hass.entities?.[stills[0]!];
+        if (live?.platform === still?.platform && !live?.device_id && !still?.device_id) {
+          return { ...base, recording_entity: stills[0]!, live_entity: streams[0]! };
+        }
+      }
+    }
+    return { ...base, recording_entity: "camera.latest_recording", live_entity: "camera.live_view" };
   }
 
   public setConfig(config: RingViewConfig): void {
@@ -323,7 +310,7 @@ export class RingView extends LitElement {
     }
     if (
       !this.isInCardPicker() &&
-      this.config?.dashboard_behavior === "open_viewer" &&
+      this.config && !needsInlineViewer(this.config) &&
       (changed.has("hass") || configChanged) &&
       this.previewVisible
     ) {
@@ -338,7 +325,7 @@ export class RingView extends LitElement {
     if (
       !this.isInCardPicker()
       && !this.preview
-      && this.config?.dashboard_behavior === "interactive"
+      && this.config && needsInlineViewer(this.config)
     ) {
       this.initializeInlineViewer();
     }
@@ -357,7 +344,7 @@ export class RingView extends LitElement {
     const openingMode = this.ringAlertVisible ? "live" : loadMode(this.config);
     const pickerPreview = this.isInCardPicker();
     const safePreview = pickerPreview || this.preview;
-    const interactive = this.config.dashboard_behavior === "interactive";
+    const interactive = needsInlineViewer(this.config);
     const unavailable = pickerPreview ? false : entityIsUnavailable(previewEntity);
     const aspectRatio = interactive && !pickerPreview
       ? this.inlineAspectRatio ?? (safePreview ? this.autoAspectRatio : undefined)
@@ -382,6 +369,7 @@ export class RingView extends LitElement {
             <ring-view-dialog
               inline
               .hass=${this.hass}
+              .dashboardPoster=${this.config.preview_source === "default" ? undefined : previewId}
               @ring-view-expand=${this.openExpandedViewer}
               @ring-view-media-aspect-ratio=${this.handleInlineAspectRatio}
             ></ring-view-dialog>
@@ -524,7 +512,7 @@ export class RingView extends LitElement {
 
   private refreshPicture = (): void => {
     this.pictureViewer = this.config && minimizedViewer(this.config);
-    if (this.pictureViewer && this.config?.dashboard_behavior === "interactive") {
+    if (this.pictureViewer && this.config && needsInlineViewer(this.config)) {
       this.inlinePausedForViewer = true;
       this.renderRoot?.querySelector<RingViewDialog>("ring-view-dialog[inline]")?.stopInline();
     }
@@ -602,7 +590,7 @@ export class RingView extends LitElement {
       const restore = decodeRingViewUrl();
       if (!ringViewUrlMatchesConfig(restore, this.config)) return;
       const trigger = this.renderRoot.querySelector<HTMLElement>(".preview") ?? undefined;
-      if (this.config.dashboard_behavior === "interactive") {
+      if (needsInlineViewer(this.config)) {
         this.renderRoot
           .querySelector<RingViewDialog>("ring-view-dialog[inline]")
           ?.stopInline();
@@ -763,7 +751,7 @@ export class RingView extends LitElement {
     const visible = this.previewIntersecting && document.visibilityState !== "hidden";
     if (visible === this.previewVisible) return;
     this.previewVisible = visible;
-    if (this.config?.dashboard_behavior === "interactive" && !this.preview) {
+    if (this.config && needsInlineViewer(this.config) && !this.preview) {
       this.stopPreviewRefreshTimer();
       this.renderRoot
         .querySelector<RingViewDialog>("ring-view-dialog[inline]")

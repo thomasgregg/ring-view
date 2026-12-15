@@ -23,7 +23,6 @@ const DEFAULTS = {
   door_control_visibility: "live_only",
   door_control_location: "viewer_only",
   door_hold_to_activate: true,
-  dashboard_behavior: "open_viewer",
   dashboard_start: "on_demand",
   dashboard_recording_muted: true,
   dashboard_live_muted: true,
@@ -185,10 +184,28 @@ export function validateConfig(config: RingViewConfig): void {
   if (config.dashboard_start && !DASHBOARD_STARTS.has(config.dashboard_start)) {
     throw new Error(localize(undefined, "config.dashboard_start"));
   }
+  if (config.dashboard_controls !== undefined && typeof config.dashboard_controls !== "boolean") {
+    throw new Error(localize(undefined, "config.dashboard_controls"));
+  }
+  if (config.dashboard_tap_action !== undefined
+    && !["fullscreen", "play"].includes(config.dashboard_tap_action)) {
+    throw new Error(localize(undefined, "config.dashboard_tap_action"));
+  }
+}
+
+// Keep the image-only path free of a player, observers and stream listeners.
+export function needsInlineViewer(config: NormalizedConfig): boolean {
+  return config.dashboard_controls || config.dashboard_tap_action === "play"
+    || config.dashboard_start !== "on_demand";
 }
 
 export function normalizeConfig(config: RingViewConfig): NormalizedConfig {
   validateConfig(config);
+  const legacyInline = config.dashboard_behavior === "interactive";
+  // The old editor serialized hidden fields too. Never activate a dormant
+  // Live start on a still card or a dormant snapshot on an inline card.
+  const legacy = config.dashboard_behavior !== undefined
+    && config.dashboard_controls === undefined && config.dashboard_tap_action === undefined;
   return {
     type: config.type ?? CARD_TYPE,
     recording_entity: config.recording_entity,
@@ -217,9 +234,9 @@ export function normalizeConfig(config: RingViewConfig): NormalizedConfig {
       config.door_control_location ?? DEFAULTS.door_control_location,
     door_hold_to_activate:
       config.door_hold_to_activate ?? DEFAULTS.door_hold_to_activate,
-    dashboard_behavior:
-      config.dashboard_behavior ?? DEFAULTS.dashboard_behavior,
-    dashboard_start: config.dashboard_start ?? DEFAULTS.dashboard_start,
+    dashboard_controls: config.dashboard_controls ?? legacyInline,
+    dashboard_tap_action: config.dashboard_tap_action ?? (legacyInline ? "play" : "fullscreen"),
+    dashboard_start: legacy && !legacyInline ? "on_demand" : config.dashboard_start ?? DEFAULTS.dashboard_start,
     dashboard_recording_muted:
       config.dashboard_recording_muted ?? DEFAULTS.dashboard_recording_muted,
     dashboard_live_muted:
@@ -228,7 +245,7 @@ export function normalizeConfig(config: RingViewConfig): NormalizedConfig {
     show_action_button_labels:
       config.show_action_button_labels ?? DEFAULTS.show_action_button_labels,
     show_pip_button: config.show_pip_button ?? DEFAULTS.show_pip_button,
-    preview_source: config.preview_source ?? DEFAULTS.preview_source,
+    preview_source: legacy && legacyInline ? "default" : config.preview_source ?? DEFAULTS.preview_source,
     preview_fallback: config.preview_fallback ?? DEFAULTS.preview_fallback,
     show_snapshot_button:
       config.show_snapshot_button ?? DEFAULTS.show_snapshot_button,

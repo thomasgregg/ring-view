@@ -97,10 +97,9 @@ export function validateEntities(
     });
   }
 
-  if (
-    config.snapshot_entity
-    && ["snapshot", "newest"].includes(config.preview_source)
-  ) {
+  const usesSnapshot = config.dashboard_start === "on_demand"
+    && ["snapshot", "newest"].includes(config.preview_source);
+  if (usesSnapshot && config.snapshot_entity) {
     const snapshot = hass.states[config.snapshot_entity];
     if (entityIsUnavailable(snapshot)) {
       warnings.push({
@@ -110,7 +109,7 @@ export function validateEntities(
         }),
       });
     }
-  } else if (["snapshot", "newest"].includes(config.preview_source)) {
+  } else if (usesSnapshot) {
     warnings.push({
       kind: "snapshot",
       message: localize(hass, "warning.snapshot_required"),

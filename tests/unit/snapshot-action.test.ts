@@ -71,7 +71,7 @@ async function mount({
   const dialog = document.createElement("ring-view-dialog");
   dialog.hass = hass;
   document.body.append(dialog);
-  const config = normalizeConfig({
+  const config = normalizeConfig({ dashboard_controls: true, dashboard_tap_action: "play",
     recording_entity: "camera.recording",
     live_entity: "camera.live",
     snapshot_entity: "camera.snapshot",

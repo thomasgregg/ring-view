@@ -387,8 +387,12 @@ card.setConfig({
   door_control_visibility:
     query.get("door_visibility") === "all" ? "all_views" : "live_only",
   door_hold_to_activate: query.get("door_hold") !== "0",
-  dashboard_behavior:
-    query.get("dashboard") === "interactive" ? "interactive" : "open_viewer",
+  ...(query.has("dashboard_controls") || query.has("dashboard_tap_action")
+    ? {
+        dashboard_controls: query.get("dashboard_controls") === "1",
+        dashboard_tap_action: query.get("dashboard_tap_action") === "play" ? "play" : "fullscreen",
+      }
+    : { dashboard_behavior: query.get("dashboard") === "interactive" ? "interactive" : "open_viewer" }),
   dashboard_start:
     query.get("dashboard_start") === "recording"
       ? "last_recording"

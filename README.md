@@ -89,7 +89,7 @@ is disabled by default and requires a supported camera with a Ring subscription.
 
 Ring View automatically finds the enabled sensor on the same device as the
 recording camera and shows **3 min ago** on the dashboard.
-If Ring View cannot identify the sensor, select it under **Card appearance →
+If Ring View cannot identify the sensor, select it under **Camera sources →
 Last activity timestamp**. An explicit selection takes precedence. Ding and
 motion sources show **Activity · 3 min ago**. The expanded viewer keeps the
 history and pulse icons. Hover for the exact time. Ring-MQTT setups can keep using
@@ -112,14 +112,14 @@ this option.
 If the official integration covers your needs, you can skip Ring-MQTT.
 Add it for a specific feature and keep the sources that already work.
 
-- **Dedicated snapshots.** Under **Snapshots → Device snapshot camera**, select
+- **Dedicated snapshots.** Under **Camera sources → Device snapshot camera**, select
   the Ring-MQTT **Snapshot** camera. For phone previews, choose a **Snapshot
   Mode** that includes **Ding**.
 - **Older recordings.** Choose **Event Select** as the recording source and
   **Selected event (manual)** to browse available clips by category.
 - **Missed doorbell or motion events.** Use the Ring-MQTT **Ding** sensor for
   the doorbell alert. For activity time, choose a Ding or motion sensor under
-  **Card appearance → Last activity timestamp**. This overrides recording age.
+  **Camera sources → Last activity timestamp**. This overrides recording age.
 
 For example, you can add just the Snapshot camera and keep the official
 **Last recording** and **Live view** cameras. [Compare entity types and setup requirements](docs/compatibility.md#official-ring-and-ring-mqtt-sources).
@@ -198,13 +198,7 @@ recording, Ring View requests the matching **(Transcoded)** delivery path.
 Ring-MQTT can take several seconds to prepare that URL, during which Ring View
 shows the **Loading…** badge.
 
-<p align="center">
-  <a href="https://github.com/thomasgregg/ring-view/blob/main/docs/images/configuration-editor.png">
-    <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/configuration-editor.png" alt="Ring View visual configuration editor showing camera selection, Dashboard card, Fullscreen viewer, Snapshots, Doorbell features, Door access, and Card appearance" width="760">
-  </a>
-  <br>
-  <sub>Everything can be configured from the Home Assistant card editor.</sub>
-</p>
+The editor suggests matching Ring cameras and offers Ring-MQTT and mixed sources when available. Choose **Camera sources** to override individual entities.
 
 Tap the card to open the viewer. The history icon selects the latest recording;
 the red dot selects Live. Ring View's own controls use consistent dark,
@@ -213,20 +207,9 @@ native playback, volume, timeline, and fullscreen controls remain unchanged.
 
 ### Choose how the dashboard card works
 
-In the visual editor, open **Dashboard card → Dashboard behavior**:
+Choose **Show camera controls**, **Start automatically** and **Tap image** directly in the editor. With automatic playback off, choose a **Preview image**. The default is a still that opens fullscreen. To play directly on the dashboard, choose **Play in card**. If controls are hidden, a second tap opens fullscreen.
 
-| Choose | What it does | Good for |
-| --- | --- | --- |
-| **Open fullscreen viewer** (default) | Shows a still image. Tap it to open the complete viewer. | Phones and everyday dashboards. |
-| **Control camera in card** | Adds Recording, Live and optional visitor controls directly to the card. The enlarge button remains at the top right and opens the complete Ring View viewer. | Wall tablets and hands-on dashboards. |
-
-For an interactive card, **No — wait for a tap** is the calmest startup choice.
-The selected Recording or Live view remains highlighted while its still image
-waits for your tap, but no player is loaded yet. You can instead start the last
-recording or Live automatically. The two nearby sound switches independently
-choose whether dashboard recordings and dashboard Live start muted. This keeps
-the choice visible and predictable instead of letting the card decide from the
-device type. In a Sections dashboard, the card requires at least **12 columns**.
+**Playback & audio** has independent sound switches for the dashboard and fullscreen. In a Sections dashboard, the card requires at least **12 columns**.
 New cards use automatic height; an explicitly selected row count, including
 three rows, remains fixed.
 
@@ -259,7 +242,7 @@ This applies to both the interactive card and fullscreen viewer.
 
 ### Save a snapshot
 
-Enable **Snapshots → Show snapshot button** and select **Live** on the interactive dashboard or in the expanded viewer. The camera icon opens a preview of the configured snapshot camera, falling back to the Live camera. The latest still can be older than the stream.
+Enable **Features → Snapshots** and select **Live** on the interactive dashboard or in the expanded viewer. The camera icon opens a preview of the configured snapshot camera, falling back to the Live camera. The latest still can be older than the stream.
 
 **Download snapshot** saves the image on your device. **Save to Home Assistant** uses the configured folder, normally **Media → My media → ring-view**, and refreshes the Ring-MQTT snapshot when configured.
 
@@ -272,7 +255,7 @@ Enable **Snapshots → Show snapshot button** and select **Live** on the interac
 Ring View can use Home Assistant’s own two-way audio on a compatible Live camera. For the official Ring integration, you need a device that supports talking in the Ring app.
 
 1. While two-way audio is a Labs preview, open **Settings → System → Labs** in Home Assistant and turn on **Two-way audio**. [Open Labs](https://my.home-assistant.io/redirect/labs/)
-2. Edit the Ring View card. Under **Live camera**, select the official Ring **Live view** entity. Expand **Fullscreen viewer**, turn on **Enable two-way audio**, leave **Talkback provider** on **Automatic**, and save.
+2. Edit the Ring View card. Under **Live camera**, select the official Ring **Live view** entity. Expand **Features**, turn on **Enable two-way audio**, leave **Talkback provider** on **Automatic**, and save.
 3. Open or reopen **Live** over HTTPS. Press and hold **Talk** and allow microphone access if prompted. Start speaking when the button lights up and the slash disappears from the microphone. Release to stop. If granting permission interrupted the hold, press again.
 
 **What Automatic does.** Each time Live starts, the card checks the selected camera and the Home Assistant player. If they support native two-way audio over WebRTC, Home Assistant handles the microphone. If that check fails on an official Ring Live camera, including with Labs off, the card uses Ring View’s own player. A one-way Ring-MQTT RTSP feed continues with video and incoming audio where available.

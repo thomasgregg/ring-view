@@ -44,7 +44,7 @@ async function mount(mode: CameraMode = "live", inline = false, width = 640, sho
     hassUrl: (path = "") => path, callWS: async () => ({}) as never,
   };
   document.body.append(dialog);
-  const config = normalizeConfig({
+  const config = normalizeConfig({ dashboard_controls: true, dashboard_tap_action: "play",
     recording_entity: "camera.clip", live_entity: "camera.live", show_pip_button: showPip,
   });
   if (inline) {
@@ -179,7 +179,7 @@ it.each([true, false])("retains a seekable Ring video and PiP after a failed fir
     hassUrl: (path = "") => path, callWS: async () => ({}) as never,
   };
   document.body.append(dialog);
-  const config = normalizeConfig({ recording_entity: "camera.clip", live_entity: "camera.clip" });
+  const config = normalizeConfig({ dashboard_controls: true, dashboard_tap_action: "play", recording_entity: "camera.clip", live_entity: "camera.clip" });
   if (inline) {
     dialog.showInline({ config, mode: "last_recording", start: "last_recording" });
     dialog.setInlineVisible(true);
@@ -658,7 +658,7 @@ it.each(["live", "last_recording"] as const)("reserves disabled PiP on the idle 
     hassUrl: (path = "") => path, callWS: async () => ({}) as never,
   };
   document.body.append(dialog);
-  const config = normalizeConfig({ recording_entity: "camera.clip", live_entity: "camera.clip" });
+  const config = normalizeConfig({ dashboard_controls: true, dashboard_tap_action: "play", recording_entity: "camera.clip", live_entity: "camera.clip" });
   dialog.showInline({ config, mode, start: "on_demand" });
   dialog.setInlineVisible(true);
   await flush();
@@ -694,7 +694,7 @@ it.each(["hidden", "blocked", "missing API"] as const)("omits idle PiP when %s",
   const dialog = document.createElement("ring-view-dialog");
   dialog.hass = { states: {}, hassUrl: (path = "") => path, callWS: async () => ({}) as never };
   document.body.append(dialog);
-  const config = normalizeConfig({ recording_entity: "camera.clip", live_entity: "camera.live", show_pip_button: reason !== "hidden" });
+  const config = normalizeConfig({ dashboard_controls: true, dashboard_tap_action: "play", recording_entity: "camera.clip", live_entity: "camera.live", show_pip_button: reason !== "hidden" });
   dialog.showInline({ config, mode: "last_recording", start: "on_demand" });
   dialog.setInlineVisible(true);
   await flush();

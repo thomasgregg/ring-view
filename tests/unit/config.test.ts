@@ -27,6 +27,18 @@ describe("configuration", () => {
     }
   });
 
+  it("rejects malformed control and tap settings and migrates legacy preferences", () => {
+    const base = { recording_entity: "camera.recording", live_entity: "camera.live" };
+    expect(() => validateConfig({ ...base, dashboard_controls: "false" } as never))
+      .toThrow(/dashboard_controls/);
+    expect(() => validateConfig({ ...base, dashboard_tap_action: "toggle" } as never))
+      .toThrow(/dashboard_tap_action/);
+    expect(normalizeConfig({ ...base, dashboard_behavior: "interactive",
+      preview_source: "snapshot" })).toMatchObject({
+        dashboard_controls: true, dashboard_tap_action: "play", preview_source: "default",
+      });
+  });
+
   it("applies the focused defaults to a minimal config", () => {
     const config = normalizeConfig({
       recording_entity: "camera.latest_recording",
@@ -46,7 +58,8 @@ describe("configuration", () => {
       door_control_visibility: "live_only",
       door_control_location: "viewer_only",
       door_hold_to_activate: true,
-      dashboard_behavior: "open_viewer",
+      dashboard_controls: false,
+      dashboard_tap_action: "fullscreen",
       dashboard_start: "on_demand",
       dashboard_recording_muted: true,
       dashboard_live_muted: true,
@@ -298,7 +311,8 @@ describe("configuration", () => {
         door_control_location: "dashboard_and_viewer",
       }),
     ).toMatchObject({
-      dashboard_behavior: "interactive",
+      dashboard_controls: true,
+      dashboard_tap_action: "play",
       dashboard_start: "live",
       dashboard_recording_muted: false,
       dashboard_live_muted: false,

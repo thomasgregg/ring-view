@@ -671,6 +671,12 @@ export const dialogStyles = css`
     -webkit-tap-highlight-color: transparent;
   }
 
+  /* Keep the native timeline and volume controls clickable. */
+  .expand-surface[data-transport] {
+    bottom: 64px;
+    height: calc(100% - 64px);
+  }
+
   .initial-start-surface:active {
     background: rgba(255, 255, 255, 0.07);
   }
@@ -1339,6 +1345,10 @@ export const dialogStyles = css`
 
   :host([inline]) button {
     scroll-margin-block-start: calc(var(--header-height, 0px) + var(--safe-area-inset-top, 0px));
+  }
+
+  :host([inline]) .header.without-controls {
+    grid-template-columns: minmax(0, 1fr) 0 auto;
   }
 
   :host([inline]) .header.camera-actions-one {
@@ -2097,6 +2107,35 @@ export const dialogStyles = css`
 `;
 
 export const editorStyles = css`
+  .setup, .setup label { display: grid; min-width: 0; gap: 8px; }
+  .setup { gap: 12px; margin-bottom: 16px; }
+  .setup small { color: var(--secondary-text-color); font-size: 13px; }
+  .setup select, .setup button {
+    font: inherit;
+    box-sizing: border-box;
+    min-height: 44px;
+    min-width: 0;
+    padding: 8px;
+    border-radius: 12px;
+    border: 1px solid var(--divider-color);
+    color: inherit;
+    cursor: pointer;
+    background: var(--card-background-color);
+  }
+  .setup select { width: 100%; text-overflow: ellipsis; }
+  .setup-actions, .providers { display: flex; justify-content: flex-end; }
+  .providers button { flex: 1; border-radius: 0; font-size: 14px; }
+  .providers button:first-child { border-radius: 12px 0 0 12px; }
+  .providers button:last-child { border-radius: 0 12px 12px 0; }
+  .providers button + button { border-inline-start: 0; }
+  .setup-actions button { border: none; color: var(--primary-color); }
+  .setup button:disabled { opacity: .5; cursor: default; }
+  .setup button:enabled:hover, .providers button[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--primary-color) 14%, var(--card-background-color));
+    color: var(--primary-color);
+    font-weight: 500;
+  }
+
   :host {
     display: block;
     min-width: 0;

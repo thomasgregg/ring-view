@@ -175,6 +175,11 @@ export class RingViewDialog extends LitElement {
   @property({ attribute: false }) public config?: NormalizedConfig;
   @property({ type: Boolean, reflect: true }) public open = false;
   @property({ type: Boolean, reflect: true }) public inline = false;
+  @property({ attribute: false }) public dashboardPoster?: string;
+
+  private get showControls(): boolean {
+    return !this.inline || Boolean(this.config?.dashboard_controls);
+  }
 
   @property({ type: Boolean, reflect: true }) public minimized = false;
   private managedPicture = false;
@@ -495,12 +500,12 @@ export class RingViewDialog extends LitElement {
       ?? this.renderRoot.querySelector("ring-view-ring-webrtc-player")?.videoElement;
     this.pip.bind(
       native?.pictureSource ?? (video ? { video } : undefined),
-      this.mode === "last_recording" && this.config?.show_pip_button ? this.renderRoot : undefined,
+      this.showControls && this.mode === "last_recording" && this.config?.show_pip_button ? this.renderRoot : undefined,
     );
   };
 
   private shouldShowPictureAction(): boolean {
-    if (this.nativeViewer || !this.config?.show_pip_button) return false;
+    if (!this.showControls || this.nativeViewer || !this.config?.show_pip_button) return false;
     // HA can report ready before attaching its video. Reserve the dashboard
     // slot from the still image onward. Only an eligible video enables it.
     if (this.inline) return this.pip.visible || supportsPictureInPicture();
@@ -511,7 +516,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private get showSnapshotMenu(): boolean {
-    return this.mode === "live" && Boolean(this.config?.show_snapshot_button);
+    return this.showControls && this.mode === "live" && Boolean(this.config?.show_snapshot_button);
   }
 
   private renderSnapshotTrigger() {
@@ -830,9 +835,10 @@ export class RingViewDialog extends LitElement {
           ${this.inline && (feedback !== nothing || pill !== nothing)
             ? html`<div class="dashboard-status">${feedback !== nothing ? feedback : pill}</div>`
             : nothing}
-          ${this.inline ? html`<header
+          ${this.inline && (this.showControls || showTitle || showActivity || this.ringing) ? html`<header
             class=${classMap({
               header: true,
+              "without-controls": !this.showControls,
               "has-pip": showPip,
               "camera-actions-one": cameraActionCount === 1,
               "camera-actions-two": cameraActionCount === 2,
@@ -863,13 +869,13 @@ export class RingViewDialog extends LitElement {
                     </div>
                   `
                 : nothing}
-              <button class="icon-button camera-control expand" type="button"
+              ${this.showControls ? html`<button class="icon-button camera-control expand" type="button"
                 aria-label=${localize(this.hass, "viewer.expand_aria")}
                 title=${localize(this.hass, "viewer.expand_aria")} @click=${this.expand}>
                 ${this.icon(mdiFullscreen)}
-              </button>
+              </button>` : nothing}
             </div>
-            ${this.renderModeSwitch()}
+            ${this.showControls ? this.renderModeSwitch() : nothing}
           </header>` : nothing}
           ${this.inline ? this.renderVisitorActions() : nothing}
           ${this.inline && this.showSnapshotMenu ? this.renderSnapshotMenu() : nothing}
@@ -1340,7 +1346,7 @@ export class RingViewDialog extends LitElement {
 
   private shouldShowDoorControl(): boolean {
     return Boolean(
-      this.config?.door_entity
+      this.showControls && this.config?.door_entity
       && (
         !this.inline
         || this.config.door_control_location === "dashboard_and_viewer"
@@ -1361,7 +1367,7 @@ export class RingViewDialog extends LitElement {
 
   private shouldShowTalkControl(): boolean {
     return Boolean(
-      this.mode === "live"
+      this.showControls && this.mode === "live"
       && this.config?.two_way_audio
       && ["pending", "ready"].includes(this.mediaStatus)
       // When both possible providers have Talk, render it disabled from
@@ -1747,9 +1753,11 @@ export class RingViewDialog extends LitElement {
       (this.mode === "live" || this.recordingStarted);
     const ratio = aspectRatioNumber(this.config!.aspect_ratio);
     const posterEntityId = this.activePosterEntityId();
-    const posterRevision = this.mode === "last_recording"
-      ? recordingPosterRevision(entity)
-      : undefined;
+    const posterRevision = posterEntityId === this.config!.recording_entity
+      ? recordingPosterRevision(this.hass!.states[posterEntityId])
+      : posterEntityId === this.config!.snapshot_entity
+        ? String(this.hass!.states[posterEntityId]?.attributes.timestamp ?? "")
+        : this.mode === "last_recording" ? recordingPosterRevision(entity) : undefined;
     const poster = posterUrl(
       this.hass!,
       this.hass!.states[posterEntityId],
@@ -1778,6 +1786,9 @@ export class RingViewDialog extends LitElement {
       && this.mode === "live"
       && this.activeTalkback === "ring_view",
     );
+    // With no toolbar a second tap still gives access to fullscreen.
+    const expandOnTap = this.inline && (this.config!.dashboard_tap_action === "fullscreen"
+      || (!this.showControls && this.inlineStarted));
     const waitingForInitialStart = Boolean(
       (this.inline && !this.inlineStarted)
       || (this.mode === "last_recording" && !this.recordingStarted),
@@ -1786,10 +1797,10 @@ export class RingViewDialog extends LitElement {
     return html`
       <div
         class="media-frame"
-        role="tabpanel"
+        role=${this.showControls ? "tabpanel" : "group"}
         @ring-view-media-aspect-ratio=${(event: CustomEvent<MediaAspectRatioDetail>) =>
           this.handlePlayerAspectRatio(event, session)}
-        aria-labelledby=${
+        aria-labelledby=${!this.showControls ? nothing :
           this.mode === "live" ? "ring-view-tab-live" : "ring-view-tab-recording"
         }
       >
@@ -1803,7 +1814,12 @@ export class RingViewDialog extends LitElement {
           @load=${this.handlePosterLoad}
           @error=${this.handlePosterError}
         />
-        ${waitingForInitialStart
+        ${expandOnTap
+          ? html`<button type="button" class="initial-start-surface expand-surface"
+              ?data-transport=${this.showControls && renderActiveMedia}
+              aria-label=${localize(this.hass, "viewer.expand_aria")}
+              @click=${this.expand}></button>`
+          : waitingForInitialStart
           ? html`
               <button
                 class="initial-start-surface"
@@ -1863,7 +1879,7 @@ export class RingViewDialog extends LitElement {
                         .persistentLive=${this.inline && this.mode === "live" && this.activeTalkback === "home_assistant"}
                         .nativeTalkback=${this.activeTalkback === "home_assistant"}
                         @ring-talkback-state=${this.handleTalkbackState}
-                        .controls=${true}
+                        .controls=${this.showControls}
                         .muted=${this.mode === "live" ? this.liveMuted : this.recordingMuted}
                         .allowExoPlayer=${true}
                         .aspectRatio=${ratio}
@@ -1897,8 +1913,8 @@ export class RingViewDialog extends LitElement {
                 playsinline
                 autoplay
                 preload="auto"
-                .controls=${true}
-                tabindex="0"
+                .controls=${this.showControls}
+                tabindex=${this.showControls ? "0" : "-1"}
                 @canplay=${this.handleRecordingCanPlay}
                 @loadedmetadata=${(event: Event) => this.handleRecordingDimensions(event, session)}
                 @resize=${(event: Event) => this.handleRecordingDimensions(event, session)}
@@ -2182,7 +2198,7 @@ export class RingViewDialog extends LitElement {
     this.talkbackReady = false;
     this.talkbackTalking = false;
     this.talkbackRequesting = false;
-    if (this.mode === "live" && this.config?.two_way_audio && this.hass) {
+    if (this.showControls && this.mode === "live" && this.config?.two_way_audio && this.hass) {
       this.activeTalkback = "detecting";
       void this.selectTalkback(this.session, this.config, this.hass);
     } else {
@@ -2989,6 +3005,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private activePosterEntityId(): string {
+    if (this.inline && !this.inlineStarted && this.dashboardPoster) return this.dashboardPoster;
     return this.mode === "last_recording"
       ? recordingPosterEntityId(this.hass!, this.config!)
       : this.activeEntityId();

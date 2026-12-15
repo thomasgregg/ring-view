@@ -160,29 +160,15 @@ who can view a dashboard containing an enabled one-tap door control may be able
 to operate that entity, so dashboard access and Home Assistant permissions must
 be treated accordingly.
 
-## Visual editor information architecture
+## Visual editor
 
-Door access has its own top-level expandable section. It is not nested under
-**Doorbell features**, because a lock action and a Ring Ding event are separate
-capabilities.
-
-The full editor order is:
-
-1. Recording source, Ring-MQTT recording (when applicable) and Live camera
-2. Dashboard card
-3. Fullscreen viewer
-4. Snapshots
-5. Doorbell features
-6. Door access
-7. Card appearance
-
-The **Door access** section uses progressive disclosure:
+Open **Door access** directly from the main page. The doorbell event belongs to **Camera sources**. The two settings work independently.
 
 1. Initially, show only **Door lock**.
 2. Once a `lock.*` entity is selected, reveal the optional **Door contact
    sensor**, followed by **Action when pressed**, **Show control in**, and
    **Require hold to activate**.
-3. When the dashboard behavior is interactive, also reveal **Door control
+3. When **Show camera controls** is on, also reveal **Door control
    location** after the safer viewer-only settings.
 4. If the lock does not support `open`, explain the issue next to the
    configuration while leaving **Unlock** available.

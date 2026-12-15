@@ -511,7 +511,7 @@ describe("Ring WebRTC player", () => {
         } },
       };
       document.body.append(dialog);
-      const config = normalizeConfig({ live_entity: "camera.live", recording_entity: "camera.recording",
+      const config = normalizeConfig({ dashboard_controls: true, dashboard_tap_action: "play", live_entity: "camera.live", recording_entity: "camera.recording",
         two_way_audio: true, show_pip_button: false });
       if (view === "expanded") dialog.showDialog({ config, mode: "live" });
       else {
