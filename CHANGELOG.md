@@ -4,22 +4,24 @@ See the [release archive](https://github.com/thomasgregg/ring-view/releases) for
 
 ## [0.16.0-beta.22] - 2026-12-15
 
-- [Migrate older playback and dashboard settings](docs/configuration.md#migration-from-older-cards) on visual edits. Keep inactive Live starts off and omit redundant defaults from saved YAML.
-- Choose one opening view for dashboard and fullscreen. Dashboard autoplay follows that view. Fullscreen recording autoplay stays independent. Existing playback YAML remains supported.
-- Preview Talk, Snapshot and Live-only door controls on a sunny, generated garden scene when opening the editor. The saved opening view still controls dashboard playback.
-- Switch between Live and Recording in the editor, preview fullscreen and simulate a doorbell press. Keep the title and age aligned when toggling controls.
-- Rename Camera sources to Advanced camera settings and clarify automatic video playback.
-- Default door controls to Dashboard and fullscreen. Recognizable legacy cards with a lock and no explicit location keep fullscreen-only access. Select Fullscreen only to prevent dashboard access.
-- Preview dashboard controls without starting playback. Show camera thumbnails in the native picker and reset manual source overrides directly.
-- Offer standalone Ring-MQTT only with a matching stream or an existing manual assignment. Keep Mixed available for Ring cameras with MQTT snapshots.
-- Choose Dashboard only for door access. Existing cards keep their configured location.
-- Give each dashboard and fullscreen mute switch its own labeled row.
-- Set dashboard controls, automatic playback and image taps independently. Existing dashboard modes still work.
-- Choose detected Ring, Ring-MQTT or mixed sources and reach every editor setting within one section.
-- Use Home Assistant’s native editor controls and a labeled integration picker. Review uncertain device matches before applying them.
-- Open Dashboard settings in a single section. Native dividers separate playback and sound by view. The optional `preview_fallback` setting remains available in YAML.
-- Ring View and its doorbell notification blueprint now require Home Assistant Core 2026.12.3 or later. Update Core before updating either component.
-- The Newest image preview uses the official Ring recording timestamp when available, including on newer Core beta releases.
+**Requires Home Assistant Core 2026.12.3 or later** for both the card and the doorbell notification blueprint. On earlier versions, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core.
+
+### Visual editor and preview
+
+- Choose a detected Ring, Ring-MQTT or mixed setup. The editor offers standalone Ring-MQTT when a matching stream or manual assignment is available.
+- Use native Home Assistant controls and reach each setting within one expandable section. Review uncertain camera matches in **Advanced camera settings** or reset to automatic detection.
+- Switch between Recording and Live, preview fullscreen, and simulate a doorbell press on a generated garden image. The preview keeps the microphone, door actions and camera playback inactive. Camera selectors can still show real thumbnails.
+
+### Playback and door access
+
+- Choose one opening view for dashboard and fullscreen. Dashboard autoplay follows that view. Fullscreen recording autoplay stays independent.
+- Configure dashboard controls, image taps and audio separately. Each mute switch has its own labeled row.
+- Show door controls on the dashboard, in fullscreen or in both places. New cards default to both. Recognizable legacy cards with a lock and no explicit placement keep fullscreen-only access.
+- **Newest image** uses the official Ring recording timestamp when available.
+
+### Existing cards
+
+Older YAML still works. When you edit and save a card in the visual editor, Ring View converts five legacy settings and omits redundant defaults. Previously inactive Live starts stay off. [Read the migration guide](https://github.com/thomasgregg/ring-view/blob/v0.16.0-beta.22/docs/configuration.md#migration-from-older-cards).
 
 ## [0.16.0-beta.21] - 2026-12-14
 
