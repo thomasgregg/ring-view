@@ -450,6 +450,53 @@ describe("card stream lifecycle", () => {
     );
   });
 
+  it("previews the dashboard without starting playback, opening a dialog or issuing actions", async () => {
+    const card = document.createElement("ring-view");
+    const callService = vi.fn();
+    card.hass = { ...hass, callService };
+    card.preview = true;
+    const options = {
+      recording_entity: "camera.recording", live_entity: "camera.live",
+      show_name: true, name: "Entrance", dashboard_controls: true,
+      two_way_audio: true, show_pip_button: true, show_snapshot_button: true,
+      door_entity: "lock.front", door_control_location: "dashboard_only" as const,
+      door_control_visibility: "live_only" as const, show_action_button_labels: true,
+    };
+    card.setConfig({ ...options, default_mode: "last_recording" });
+    document.body.append(card);
+    await flush();
+    const overlay = card.shadowRoot!.querySelector("ring-view-preview-controls")!;
+    expect(overlay.hasAttribute("inert")).toBe(true);
+    const root = overlay.shadowRoot!;
+    expect(root.querySelector("h2")?.textContent).toBe("Entrance");
+    expect(root.querySelectorAll(".pip-action, .expand, .mode-button")).toHaveLength(4);
+    expect(root.querySelector(".recording")?.getAttribute("aria-selected")).toBe("true");
+    expect(root.querySelector(".visitor-controls, .snapshot-camera")).toBeNull();
+    card.setConfig({ ...options, dashboard_start: "live" });
+    await flush();
+    expect(root.querySelector(".live")?.getAttribute("aria-selected")).toBe("true");
+    expect(root.querySelectorAll(".snapshot-camera, .talk-action, .door-action")).toHaveLength(3);
+    expect(root.querySelector(".talk-action")?.textContent).toContain("Talk");
+    expect(root.querySelector("ring-view-activity-time")).toBeNull();
+    for (const control of root.querySelectorAll<HTMLElement>(".camera-control, .mode-button")) {
+      control.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      control.click();
+    }
+    await flush();
+    expect(getDialog()).toBeNull();
+    expect(card.shadowRoot!.querySelector("ring-view-dialog")).toBeNull();
+    expect(TestCameraStream.active).toBe(0);
+    expect(callService).not.toHaveBeenCalled();
+    card.setConfig({ ...options, default_mode: "live", show_pip_button: false, show_snapshot_button: false,
+      show_name: false, show_action_button_labels: false, door_control_location: "viewer_only" });
+    await flush();
+    expect(root.querySelector("h2, .door-action, .pip-action, .snapshot-camera")).toBeNull();
+    expect(root.querySelector(".talk-action")?.textContent?.trim()).toBe("");
+    card.setConfig({ ...options, dashboard_controls: false });
+    await flush();
+    expect(card.shadowRoot!.querySelector("ring-view-preview-controls")).toBeNull();
+  });
+
   it("uses the synthetic scene in the card picker without requesting a camera", async () => {
     const callWS = vi.fn(async (_message: Record<string, unknown>) => ({
       path: "/api/camera_proxy/camera.recording?authSig=temporary",
@@ -462,6 +509,7 @@ describe("card stream lifecycle", () => {
       callWS: <T>(message: Record<string, unknown>) =>
         callWS(message) as unknown as Promise<T>,
     };
+    card.preview = true;
     picker.append(card);
     document.body.append(picker);
     await card.updateComplete;
@@ -470,6 +518,7 @@ describe("card stream lifecycle", () => {
     const image = card.shadowRoot?.querySelector<HTMLImageElement>("img");
     expect(image?.src).toMatch(/^data:image\/svg\+xml/);
     expect(image?.src).not.toContain("image.jpg");
+    expect(card.shadowRoot?.querySelector("ring-view-preview-controls")).toBeNull();
     expect(card.shadowRoot?.querySelector(".mode-indicator")).toBeNull();
     expect(callWS).not.toHaveBeenCalled();
   });

@@ -7,7 +7,6 @@ import {
   mdiDownload,
   mdiDoorClosed,
   mdiDoorOpen,
-  mdiFullscreen,
   mdiLoading,
   mdiLockOpenVariantOutline,
   mdiMicrophone,
@@ -53,7 +52,7 @@ import { hasRingTalkbackFallback, resolveTalkbackProvider, type ActiveTalkback }
 import { TapForPicture } from "./media/mjpeg-picture";
 import { PictureInPicture, supportsPictureInPicture } from "./media/picture-in-picture";
 import { posterUrl } from "./media/poster-provider";
-import { renderModeIcon } from "./mode-icon";
+import { dashboardHeader, modeSwitch } from "./dashboard-controls";
 import { dialogStyles } from "./styles";
 import type {
   CameraMode,
@@ -803,9 +802,6 @@ export class RingViewDialog extends LitElement {
     };
     const inlinePicture = this.inline && this.pip.active;
     const showPip = this.shouldShowPictureAction();
-    const cameraActionCount = Number(showPip)
-      + Number(this.showSnapshotMenu);
-
     return html`
       ${this.inline || this.minimized
         ? nothing
@@ -835,48 +831,16 @@ export class RingViewDialog extends LitElement {
           ${this.inline && (feedback !== nothing || pill !== nothing)
             ? html`<div class="dashboard-status">${feedback !== nothing ? feedback : pill}</div>`
             : nothing}
-          ${this.inline && (this.showControls || showTitle || showActivity || this.ringing) ? html`<header
-            class=${classMap({
-              header: true,
-              "without-controls": !this.showControls,
-              "has-pip": showPip,
-              "camera-actions-one": cameraActionCount === 1,
-              "camera-actions-two": cameraActionCount === 2,
-            })}
-          >
-            ${showTitle || showActivity
-              ? html`
-                  <div class="header-copy">
-                    <div class="camera-identity">
-                      ${showTitle ? html`<h2 id="ring-view-dialog-title">${title}</h2>` : nothing}
-                      ${showActivity
-                        ? html`<ring-view-activity-time dashboard
-                            .hass=${this.hass}
-                            .entityId=${activityId}
-                          ></ring-view-activity-time>`
-                        : nothing}
-                    </div>
-                  </div>
-                `
-              : nothing}
-            <div class="header-actions">
-              ${this.renderRingIndicator()}
-              ${cameraActionCount > 0
-                ? html`
-                    <div class="camera-actions">
-                      ${this.showSnapshotMenu ? this.renderSnapshotTrigger() : nothing}
-                      ${showPip ? this.renderPictureAction() : nothing}
-                    </div>
-                  `
-                : nothing}
-              ${this.showControls ? html`<button class="icon-button camera-control expand" type="button"
-                aria-label=${localize(this.hass, "viewer.expand_aria")}
-                title=${localize(this.hass, "viewer.expand_aria")} @click=${this.expand}>
-                ${this.icon(mdiFullscreen)}
-              </button>` : nothing}
-            </div>
-            ${this.showControls ? this.renderModeSwitch() : nothing}
-          </header>` : nothing}
+          ${this.inline && (this.showControls || showTitle || showActivity || this.ringing)
+            ? dashboardHeader({
+                hass: this.hass, title: showTitle ? title : undefined,
+                activityId: showActivity ? activityId : undefined,
+                bell: this.renderRingIndicator(),
+                snapshot: this.showSnapshotMenu ? this.renderSnapshotTrigger() : nothing,
+                pip: showPip ? this.renderPictureAction() : nothing,
+                modes: this.showControls ? this.renderModeSwitch() : nothing,
+                expand: this.expand,
+              }) : nothing}
           ${this.inline ? this.renderVisitorActions() : nothing}
           ${this.inline && this.showSnapshotMenu ? this.renderSnapshotMenu() : nothing}
           ${this.menuOpen ? html`<div class="menu-dismiss" @click=${() => this.dismissMenu()}></div>` : nothing}
@@ -982,46 +946,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private renderModeSwitch(): TemplateResult {
-    const recordingSelected = this.mode === "last_recording";
-    const liveSelected = this.mode === "live";
-    const recordingLabel = localize(this.hass, "common.last_recording");
-    const liveLabel = localize(this.hass, "common.live");
-    return html`
-      <div
-        class="mode-switch"
-        role="tablist"
-        aria-label=${localize(this.hass, "viewer.camera_view")}
-      >
-        <button
-          id="ring-view-tab-recording"
-          class="mode-button recording"
-          type="button"
-          role="tab"
-          aria-label=${recordingLabel}
-          title=${recordingLabel}
-          aria-selected=${String(recordingSelected)}
-          tabindex=${this.mode === "last_recording" ? "0" : "-1"}
-          @click=${() => this.selectMode("last_recording")}
-          @keydown=${this.handleTabKeyDown}
-        >
-          ${renderModeIcon("last_recording")}
-        </button>
-        <button
-          id="ring-view-tab-live"
-          class="mode-button live"
-          type="button"
-          role="tab"
-          aria-label=${liveLabel}
-          title=${liveLabel}
-          aria-selected=${String(liveSelected)}
-          tabindex=${this.mode === "live" ? "0" : "-1"}
-          @click=${() => this.selectMode("live")}
-          @keydown=${this.handleTabKeyDown}
-        >
-          ${renderModeIcon("live")}
-        </button>
-      </div>
-    `;
+    return modeSwitch(this.hass, this.mode, mode => this.selectMode(mode), this.handleTabKeyDown);
   }
 
   private snapshotEntityId(): string | undefined {

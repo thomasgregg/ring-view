@@ -1,6 +1,6 @@
 import type { HomeAssistant, RingViewConfig } from "../types";
 import { findSameDeviceEntityId } from "./entity-sources";
-import { supportsStream } from "./entity-validation";
+import { entityIsUnavailable, supportsStream } from "./entity-validation";
 import { isRingMqttEventSelect } from "./recording-source";
 
 export type SetupKind = "ring" | "mqtt" | "mixed";
@@ -8,14 +8,15 @@ export type SetupKind = "ring" | "mqtt" | "mixed";
 export interface CameraChoices {
   ring: string[];
   mqtt: string[];
+  mqttCameras: string[];
   snapshots: string[];
   streams: string[];
   ringStreams: string[];
 }
 
 // Never match cameras across integrations by their name, area or list position.
-export function cameraChoices(hass: HomeAssistant): CameraChoices {
-  const result: CameraChoices = { ring: [], mqtt: [], snapshots: [], streams: [], ringStreams: [] };
+export function cameraChoices(hass: HomeAssistant, current?: RingViewConfig): CameraChoices {
+  const result: CameraChoices = { ring: [], mqtt: [], mqttCameras: [], snapshots: [], streams: [], ringStreams: [] };
   const eventDevices = new Set<string>();
   const stills: string[] = [];
   for (const [id, entity] of Object.entries(hass.states)) {
@@ -34,7 +35,7 @@ export function cameraChoices(hass: HomeAssistant): CameraChoices {
       if (supportsStream(entity)) result.ringStreams.push(id);
       else if (entity.state !== "unavailable" || entry.translation_key === "last_recording") result.ring.push(id);
     } else if (supportsStream(entity)) {
-      result.streams.push(id);
+      if (!entityIsUnavailable(entity)) result.streams.push(id);
     } else if (entry?.platform === "mqtt") {
       stills.push(id);
     }
@@ -46,13 +47,20 @@ export function cameraChoices(hass: HomeAssistant): CameraChoices {
     return device && (eventDevices.has(device)
       || hass.devices?.[device]?.manufacturer?.trim().toLowerCase() === "ring");
   });
+  // Events work with Ring Live in Mixed. Standalone MQTT needs its own
+  // stream. An explicit RTSP mapping is evidence for this card only.
+  result.mqttCameras = result.mqtt.filter(id =>
+    !entityIsUnavailable(hass.states[id]) && (
+      pairedSource(hass, id, result.streams)
+      || (id === current?.recording_entity && result.streams.includes(current.live_entity))
+    ));
   return result;
 }
 
 export function availableIntegrations(choices: CameraChoices): SetupKind[] {
   const kinds: SetupKind[] = [];
   if (choices.ring.length) kinds.push("ring");
-  if (choices.mqtt.length) kinds.push("mqtt");
+  if (choices.mqttCameras.length) kinds.push("mqtt");
   if ((choices.ring.length && choices.snapshots.length)
     || (choices.ringStreams.length && choices.mqtt.length)) kinds.push("mixed");
   return kinds;

@@ -241,7 +241,7 @@
   "editor.check": "Prüfen",
   "editor.no_live": "Livebild fehlt",
   "editor.manual": "Manuell",
-  "editor.reset_sources": "Automatische Zuordnung wiederherstellen",
+  "editor.reset_sources": "Auf Automatik zurücksetzen",
   "editor.single_tap": "Ein Tipp reicht für die Türaktion.",
   "editor.door_recordings": "Die Tür reagiert auch bei der Wiedergabe alter Aufnahmen.",
   "editor.autoplay_sound": "Der Browser kann Autostart mit Ton blockieren.",

@@ -4,6 +4,8 @@ See the [release archive](https://github.com/thomasgregg/ring-view/releases) for
 
 ## [0.16.0-beta.22] - 2026-12-15
 
+- Preview dashboard controls without starting playback. Show camera thumbnails in the native picker and reset manual source overrides directly.
+- Offer standalone Ring-MQTT only with a matching stream or an existing manual assignment. Keep Mixed available for Ring cameras with MQTT snapshots.
 - Choose Dashboard only for door access. Existing cards keep their configured location.
 - Give each dashboard and fullscreen mute switch its own labeled row.
 - Set dashboard controls, automatic playback and image taps independently. Existing dashboard modes still work.

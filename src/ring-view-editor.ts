@@ -49,7 +49,20 @@ function cameras(choices: CameraChoices, kind?: SetupKind) {
     ...(choices.snapshots.length ? choices.ring : []),
     ...(choices.ringStreams.length ? choices.mqtt : []),
   ];
-  return kind ? choices[kind] : [];
+  return kind === "mqtt" ? choices.mqttCameras : kind === "ring" ? choices.ring : [];
+}
+
+// The native HA picker draws entity pictures. Represent an MQTT event selector
+// by its camera only when that mapping is unambiguous in both directions.
+function cameraOptions(hass: HomeAssistant, choices: CameraChoices, kind?: SetupKind) {
+  const ids = cameras(choices, kind);
+  const pictures = ids.map(id => choices.mqtt.includes(id)
+    ? pairedSource(hass, id, choices.snapshots) ?? pairedSource(hass, id, choices.streams) ?? id
+    : id);
+  return new Map(ids.map((id, i) => {
+    const picture = pictures[i]!;
+    return [pictures.indexOf(picture) === pictures.lastIndexOf(picture) ? picture : id, id];
+  }));
 }
 
 function setupFields(hass: HomeAssistant, choices: CameraChoices, kind?: SetupKind): ConfigFormSchema[] {
@@ -61,18 +74,9 @@ function setupFields(hass: HomeAssistant, choices: CameraChoices, kind?: SetupKi
     : [{ name: "_integration", required: true, selector: { select: {
       mode: "box", options: kinds.map(value => ({ value, label: labels[value] })),
     } } }];
-  const ids = cameras(choices, kind);
-  if (ids.length) {
-    const names = ids.map(id => {
-      const device = hass.devices?.[hass.entities?.[id]?.device_id ?? ""];
-      return device?.name_by_user || device?.name || hass.states[id]?.attributes.friendly_name || id;
-    });
-    fields.push({ name: "_camera", required: true, selector: { select: {
-      mode: "dropdown", options: ids.map((value, i) => ({
-        value, label: names.indexOf(names[i]!) === names.lastIndexOf(names[i]!)
-          ? names[i] : names[i] + " · " + value,
-      })),
-    } } });
+  const include_entities = [...cameraOptions(hass, choices, kind).keys()];
+  if (include_entities.length) {
+    fields.push({ name: "_camera", required: true, selector: { entity: { include_entities } } });
   }
   return fields;
 }
@@ -146,15 +150,16 @@ function configSchema(
 
   const automatic = kind && cameraSetup(hass, choices, kind, config.recording_entity);
   const manual = !automatic || sourceKeys.some(key => automatic[key] !== config[key]);
-  if (!pending && automatic && manual) sources.push(heading("_reset"));
-  let status: TranslationKey = manual ? "editor.manual" : "editor.talkback_auto";
+  const canReset = automatic?.live_entity && (kind !== "mixed" || event || automatic.snapshot_entity);
+  if (!pending && canReset && manual) sources.push(heading("_reset"));
+  let status: TranslationKey | undefined = manual ? "editor.manual" : undefined;
   if (pending) status = "editor.check";
   if (!hass.states[config.live_entity]) status = "editor.no_live";
   if (!hass.states[config.recording_entity]) status = "editor.choose_camera";
   const setup = [
     ...setupFields(hass, choices, kind),
     { ...group("sources", mdiCameraControl, sources),
-      title: localize(hass, "editor.sources") + " · " + localize(hass, status),
+      title: localize(hass, "editor.sources") + (status ? " · " + localize(hass, status) : ""),
       expanded: !!pending || !config._camera || !hass.states[config.live_entity] },
   ];
   if (pending) return setup;
@@ -314,7 +319,8 @@ export class RingViewEditor extends LitElement {
     const kinds = availableIntegrations(choices);
     const selected = this.draft?.kind ?? profile(choices, config);
     const kind = selected && kinds.includes(selected) ? selected : kinds.length === 1 ? kinds[0] : undefined;
-    const camera = cameras(choices, kind).includes(config.recording_entity) ? config.recording_entity : undefined;
+    const camera = [...cameraOptions(this.hass!, choices, kind)]
+      .find(([, id]) => id === config.recording_entity)?.[0];
     // Show the effective image without rewriting an existing YAML preference.
     if (choices.mqtt.includes(config.recording_entity) && ["last_recording", "newest"].includes(config.preview_source)) {
       config.preview_source = config.snapshot_entity ? "snapshot" : "live";
@@ -324,7 +330,7 @@ export class RingViewEditor extends LitElement {
 
   protected render() {
     if (!this.hass || !this.config) return nothing;
-    const choices = cameraChoices(this.hass);
+    const choices = cameraChoices(this.hass, this.config);
     const data = this.formData(choices);
     const warnings = this.draft ? [] : validateEntities(this.hass, this.config).filter(
       (warning) =>
@@ -415,7 +421,7 @@ export class RingViewEditor extends LitElement {
   };
 
   private resetSources = () => {
-    const choices = cameraChoices(this.hass!);
+    const choices = cameraChoices(this.hass!, this.config);
     const kind = profile(choices, this.config!);
     if (kind) this.selectCamera(choices, kind, this.config!.recording_entity, true);
   };
@@ -483,15 +489,18 @@ export class RingViewEditor extends LitElement {
 
   private valueChanged = (event: CustomEvent<{ value: Partial<EditorData> }>): void => {
     if (!this.config || !this.hass) return;
-    const choices = cameraChoices(this.hass);
+    const choices = cameraChoices(this.hass, this.config);
     const before = this.formData(choices);
     const value = { ...before, ...event.detail.value };
     const kind = value._integration;
     if (kind && !availableIntegrations(choices).includes(kind)) return;
     if (kind && (kind !== before._integration || value._camera !== before._camera)) {
-      const ids = cameras(choices, kind);
-      const id = value._camera && ids.includes(value._camera) ? value._camera
-        : pairedSource(this.hass, before.recording_entity, ids) ?? (ids.length === 1 ? ids[0] : undefined);
+      const options = cameraOptions(this.hass, choices, kind);
+      const ids = [...options.values()];
+      const chosen = value._camera && options.get(value._camera);
+      if (kind === before._integration && !chosen) return;
+      const id = chosen || (ids.includes(before.recording_entity) ? before.recording_entity
+        : pairedSource(this.hass, before.recording_entity, ids) ?? (ids.length === 1 ? ids[0] : undefined));
       this.selectCamera(choices, kind, id ?? "");
       return;
     }

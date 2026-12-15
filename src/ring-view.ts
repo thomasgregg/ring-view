@@ -4,6 +4,7 @@ import { styleMap } from "lit/directives/style-map.js";
 import { customElement, property, state } from "lit/decorators.js";
 import pickerPreviewSvg from "../demo/camera-preview.svg?raw";
 import "./activity-time";
+import "./dashboard-controls";
 import {
   aspectRatioNumber,
   aspectRatioCss,
@@ -116,7 +117,7 @@ export class RingView extends LitElement {
     const base = { type: CARD_TYPE, grid_options: { rows: "auto" as const } };
     if (hass) {
       const choices = cameraChoices(hass);
-      for (const recording of [...choices.ring, ...choices.mqtt]) {
+      for (const recording of [...choices.ring, ...choices.mqttCameras]) {
         const kind = choices.ring.includes(recording) ? "ring" : "mqtt";
         const pair = cameraSetup(hass, choices, kind, recording);
         if (pair?.live_entity) return { ...base, ...pair };
@@ -340,7 +341,8 @@ export class RingView extends LitElement {
         this.hass.states[this.config.recording_entity],
         localize(this.hass, "common.camera"),
       );
-    const openingMode = this.ringAlertVisible ? "live" : loadMode(this.config);
+    const openingMode = this.preview && this.config.dashboard_start !== "on_demand"
+      ? this.config.dashboard_start : this.ringAlertVisible ? "live" : loadMode(this.config);
     const pickerPreview = this.isInCardPicker();
     const safePreview = pickerPreview || this.preview;
     const interactive = needsInlineViewer(this.config);
@@ -384,7 +386,8 @@ export class RingView extends LitElement {
     }
 
     const previewInteractive = !safePreview;
-    const activityId = activityEntityId(this.hass, this.config);
+    const activityId = this.preview && interactive && openingMode === "live"
+      ? undefined : activityEntityId(this.hass, this.config);
     const activityAt = activityId
       ? resolveActivityTimestamp(this.hass, activityId)
       : undefined;
@@ -430,7 +433,13 @@ export class RingView extends LitElement {
             : html`<div class="placeholder">
                 ${localize(this.hass, "card.preview_unavailable")}
               </div>`}
-          ${this.config.show_name || activity
+          ${this.preview && !pickerPreview && this.config.dashboard_controls
+            ? html`<ring-view-preview-controls inline inert aria-hidden="true"
+                .hass=${this.hass} .config=${this.config} .mode=${openingMode}
+                .cameraName=${this.config.show_name ? name : undefined}
+                .activityId=${activity ? activityId : undefined}
+              ></ring-view-preview-controls>`
+            : this.config.show_name || activity
             ? html`
                 <div class="header-copy"><div class="camera-identity">
                   ${this.config.show_name
@@ -464,10 +473,12 @@ export class RingView extends LitElement {
   }
 
   private previewEntityId(): string {
+    const config = this.config!;
+    const start = this.preview && config.dashboard_start !== "on_demand" ? config.dashboard_start : undefined;
     return selectPreviewEntityId(
       this.hass!,
-      this.config!,
-      loadMode(this.config!),
+      start ? { ...config, preview_source: "default" } : config,
+      start ?? loadMode(config),
       this.latestObservedPreviewSource,
       this.recordingTime,
     );
@@ -577,7 +588,7 @@ export class RingView extends LitElement {
   };
 
   private scheduleViewerRestore(): void {
-    if (this.restoreViewerTimer !== undefined || !this.config || minimizedViewer(this.config)) return;
+    if (this.preview || this.restoreViewerTimer !== undefined || !this.config || minimizedViewer(this.config)) return;
     const state = decodeRingViewUrl();
     if (!ringViewUrlMatchesConfig(state, this.config)) return;
 
@@ -585,7 +596,7 @@ export class RingView extends LitElement {
     // from the previous document before asking its manager to reopen it.
     this.restoreViewerTimer = window.setTimeout(() => {
       this.restoreViewerTimer = undefined;
-      if (!this.isConnected || !this.hass || !this.config) return;
+      if (this.preview || !this.isConnected || !this.hass || !this.config) return;
       const restore = decodeRingViewUrl();
       if (!ringViewUrlMatchesConfig(restore, this.config)) return;
       const trigger = this.renderRoot.querySelector<HTMLElement>(".preview") ?? undefined;
@@ -850,7 +861,7 @@ if (!window.customCards.some((card) => card.type === CARD_TAG)) {
     ): { config: RingViewConfig } | null => {
       if (!entityId.startsWith("camera.") && !entityId.startsWith("select.")) return null;
       const choices = cameraChoices(hass);
-      for (const recording of [...choices.ring, ...choices.mqtt]) {
+      for (const recording of [...choices.ring, ...choices.mqttCameras]) {
         const kind = choices.ring.includes(recording) ? "ring" : "mqtt";
         const pair = cameraSetup(hass, choices, kind, recording);
         if (pair?.live_entity && [recording, pair.live_entity].includes(entityId)) {

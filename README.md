@@ -197,7 +197,7 @@ recording, Ring View requests the matching **(Transcoded)** delivery path.
 Ring-MQTT can take several seconds to prepare that URL, during which Ring View
 shows the **Loading…** badge.
 
-The **Integration** field shows the available Ring and Ring-MQTT setups. If both can be combined, **Mixed** is available. Select a camera, then open **Camera sources** to review or override its assignments. The editor uses Home Assistant’s native form and card preview.
+The **Integration** field shows the available Ring and Ring-MQTT setups. If both can be combined, **Mixed** is available. Select a camera, then open **Camera sources** to review or override its assignments. Use **Reset to automatic** to restore a detected pairing. Home Assistant’s native camera picker shows thumbnails when available. The editor previews the configured dashboard controls on a still image with all actions inactive.
 
 Tap the card to open the viewer. The history icon selects the latest recording;
 the red dot selects Live. Ring View's own controls use consistent dark,

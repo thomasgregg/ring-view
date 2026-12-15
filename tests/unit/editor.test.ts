@@ -138,6 +138,7 @@ describe("visual editor", () => {
           original_name: "Snapshot" },
         "select.front_door_events": { entity_id: "select.front_door_events", device_id: "mqtt",
           platform: "mqtt" },
+        "camera.mqtt_live": { entity_id: "camera.mqtt_live", platform: "generic", device_id: "mqtt" },
         "event.ding": { entity_id: "event.ding", device_id: "entrance", platform: "ring",
           translation_key: "ding" },
       },
@@ -178,11 +179,8 @@ describe("visual editor", () => {
       name: "Entrance", door_entity: "lock.front_door" });
     await choose({ _integration: "mqtt" });
     expect(apply()).toBeNull();
-    expect(form.data.live_entity).toBe("");
-    await choose({ live_entity: "camera.mqtt_live" });
-    expect(emitted).toHaveLength(1);
-    apply()!.click();
-    await editor.updateComplete;
+    expect(form.data.live_entity).toBe("camera.mqtt_live");
+    expect(emitted).toHaveLength(2);
     expect(emitted[1]).toMatchObject({ recording_entity: "select.front_door_events",
       live_entity: "camera.mqtt_live", snapshot_entity: "camera.snapshot", recording_selection: "selected" });
     for (const key of ["name", "door_entity", "door_contact_entity", "doorbell_entity"]) {
@@ -660,7 +658,7 @@ describe("visual editor", () => {
       "Gegensprechen",
     );
     expect(doorbellFeatures?.schema?.map((field) => field.name)).toEqual([
-      "recording_entity", "live_entity", "last_activity_entity", "doorbell_entity", "_reset",
+      "recording_entity", "live_entity", "last_activity_entity", "doorbell_entity",
     ]);
     expect(doorbellFeatures?.schema?.find(field => field.name === "doorbell_entity")?.selector).toEqual({
       entity: {

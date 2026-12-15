@@ -241,7 +241,7 @@
   "editor.check": "Review",
   "editor.no_live": "Select a live stream",
   "editor.manual": "Manual",
-  "editor.reset_sources": "Restore automatic pairing",
+  "editor.reset_sources": "Reset to automatic",
   "editor.single_tap": "One tap operates the door.",
   "editor.door_recordings": "The door action works even during recorded playback.",
   "editor.autoplay_sound": "Your browser may block autoplay with sound.",

@@ -241,7 +241,7 @@
   "editor.check": "À vérifier",
   "editor.no_live": "Flux en direct manquant",
   "editor.manual": "Manuel",
-  "editor.reset_sources": "Rétablir l’association automatique",
+  "editor.reset_sources": "Revenir au mode automatique",
   "editor.single_tap": "Un appui suffit pour actionner la porte.",
   "editor.door_recordings": "La commande de porte reste active pendant la lecture.",
   "editor.autoplay_sound": "Le navigateur peut bloquer la lecture automatique avec le son.",

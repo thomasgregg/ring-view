@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { render } from "lit";
 import "../../src/ring-view-editor";
 import type { ConfigFormSchema, HomeAssistant, RingViewConfig } from "../../src/types";
 import { availableIntegrations, cameraChoices, cameraSetup } from "../../src/utilities/camera-setup";
@@ -67,9 +68,9 @@ describe("native setup and integration detection", () => {
     const { section, changes } = await mount(hass);
     expect(section("_integration")).toEqual({ name: "_integration", type: "constant", value: "Ring" });
     expect(section("_camera")?.selector).toMatchObject({
-      select: { options: [{ value: "camera.clip", label: "Haustür" }] },
+      entity: { include_entities: ["camera.clip"] },
     });
-    expect(section("sources")?.title).toBe("Kameraquellen · Automatisch");
+    expect(section("sources")?.title).toBe("Kameraquellen");
     expect(section("sources")?.schema?.map(item => item.name)).not.toContain("snapshot_entity");
     expect(changes).toHaveLength(0);
   });
@@ -87,12 +88,12 @@ describe("native setup and integration detection", () => {
     expect(changes).toHaveLength(0);
   });
 
-  it("offers only MQTT when Ring is absent and never assumes a generic stream is the same camera", async () => {
+  it("keeps a manually selected stream on that card only", async () => {
     const { hass, mqtt, add } = household();
     mqtt();
     add("camera.generic", "generic", "rtsp", true);
     const choices = cameraChoices(hass);
-    expect(availableIntegrations(choices)).toEqual(["mqtt"]);
+    expect(availableIntegrations(choices)).toEqual([]);
     expect(cameraSetup(hass, choices, "mqtt", "select.events")).toMatchObject({
       snapshot_entity: "camera.photo", live_entity: "",
     });
@@ -103,6 +104,65 @@ describe("native setup and integration detection", () => {
     expect(section("dashboard")?.schema?.some(field => field.name === "preview_source")).toBe(false);
     await change({ show_name: true });
     expect(changes[0]).toMatchObject({ preview_fallback: "snapshot", preview_source: "last_recording" });
+  });
+
+  it("offers only Ring and Mixed until a unique, available matching stream exists", async () => {
+    const { hass, ring, mqtt, add } = household();
+    ring();
+    mqtt();
+    add("camera.other", "reolink", "other", true);
+    add("select.another", "mqtt", "another").attributes.recordingUrl = "https://example.test/b";
+    const rtsp = add("camera.rtsp", "generic", "rtsp", true);
+    hass.devices!.rtsp = { connections: [["mac", "11:22:33:44:55:66"]] };
+    rtsp.state = "unavailable";
+    expect(availableIntegrations(cameraChoices(hass))).toEqual(["ring", "mixed"]);
+    rtsp.state = "streaming";
+    hass.entities!["camera.rtsp"]!.disabled_by = "user";
+    expect(availableIntegrations(cameraChoices(hass))).toEqual(["ring", "mixed"]);
+    delete hass.entities!["camera.rtsp"]!.disabled_by;
+    const { section, change, changes } = await mount(hass);
+    await change({ _integration: "mqtt" });
+    expect(section("_camera")?.selector).toEqual({ entity: { include_entities: ["camera.photo"] } });
+    expect(changes[0]).toMatchObject({ recording_entity: "select.events", live_entity: "camera.rtsp" });
+    expect(changes[0]).not.toHaveProperty("_camera");
+    add("camera.more", "generic", "m", true);
+    expect(availableIntegrations(cameraChoices(hass))).toEqual(["ring", "mixed"]);
+  });
+
+  it("uses the stream picture without a snapshot and never aliases two recording selectors", async () => {
+    const { hass, mqtt, add } = household();
+    mqtt();
+    delete hass.states["camera.photo"];
+    add("camera.stream", "generic", "m", true);
+    const { form, editor } = await mount(hass, { recording_entity: "select.events", live_entity: "camera.stream" });
+    expect(form.data._camera).toBe("camera.stream");
+    add("select.second", "mqtt", "m").attributes.recordingUrl = "https://example.test/b";
+    editor.hass = { ...hass };
+    await editor.updateComplete;
+    expect(form.data._camera).toBe("select.events");
+  });
+
+  it("resets a manual override in place while preserving the name, door and other options", async () => {
+    const { hass, ring, add } = household();
+    ring();
+    add("sensor.time", "template", "r");
+    const { form, editor, changes, change, section } = await mount(hass, {
+      ...base, name: "Eingang", door_entity: "lock.front", show_name: true,
+    });
+    await change({ last_activity_entity: "sensor.time" });
+    const field = section("sources")!.schema!.find(item => item.name === "_reset")!;
+    expect(field).toBeDefined();
+    const host = document.createElement("div");
+    render(form.computeLabel(field), host);
+    expect(host.textContent).toContain("Auf Automatik zurücksetzen");
+    host.querySelector<HTMLElement>("ha-button")!.click();
+    await editor.updateComplete;
+    expect(changes).toHaveLength(2);
+    expect(changes[1]).toMatchObject({ ...base, name: "Eingang", door_entity: "lock.front", show_name: true });
+    expect(changes[1]).not.toHaveProperty("last_activity_entity");
+    expect(form.data._integration).toBe("ring");
+    expect(section("sources")?.title).toBe("Kameraquellen");
+    expect(section("sources")?.schema?.map(item => item.name)).not.toContain("_reset");
   });
 
   it("recognizes a Ring-MQTT snapshot without offering MQTT recording playback", async () => {
@@ -125,8 +185,9 @@ describe("native setup and integration detection", () => {
     });
     await change({ _integration: "mixed" });
     expect(changes[0]).toMatchObject({ ...base, name: "Eingang", snapshot_entity: "camera.photo", door_entity: "lock.front" });
-    expect(section("sources")?.title).toBe("Kameraquellen · Automatisch");
-    await change({ _camera: "select.events" });
+    expect(section("sources")?.title).toBe("Kameraquellen");
+    await change({ _camera: "camera.photo" });
+    expect(form.data._camera).toBe("camera.photo");
     expect(form.data._integration).toBe("mixed");
     expect(changes.at(-1)).toMatchObject({
       recording_entity: "select.events", live_entity: "camera.live", snapshot_entity: "camera.photo",
@@ -172,9 +233,9 @@ describe("native setup and integration detection", () => {
     const { changes, change, section } = await mount(hass, {
       ...base, name: "Entrance", door_entity: "lock.front", door_contact_entity: "binary_sensor.front",
     });
-    expect(section("_camera")?.selector).toMatchObject({ select: { options: [
-      { label: "Haustür · camera.clip" }, { label: "Haustür · camera.other_clip" },
-    ] } });
+    expect(section("_camera")?.selector).toMatchObject({
+      entity: { include_entities: ["camera.clip", "camera.other_clip"] },
+    });
     await change({ _camera: "camera.other_clip" });
     expect(changes[0]).toMatchObject({ recording_entity: "camera.other_clip", live_entity: "camera.other_live" });
     for (const key of ["name", "door_entity", "door_contact_entity"]) expect(changes[0]).not.toHaveProperty(key);

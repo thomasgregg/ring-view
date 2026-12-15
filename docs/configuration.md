@@ -18,10 +18,10 @@ For installation through the Home Assistant Marketplace, see [Get started](../RE
 **Integration** lists detected camera setups. With one setup the name appears directly. With no recognized sources, **Camera sources** opens for manual configuration. An unrelated MQTT device does not enable Ring-MQTT.
 
 - **Ring** pairs Last recording and Live view on the same Home Assistant device.
-- **Ring-MQTT** uses Event Select and a device snapshot when available. Select the corresponding stream if Home Assistant cannot match it.
+- **Ring-MQTT** appears when Event Select has a unique, available non-Ring stream on the same device or with the same hardware address. A manual stream assignment under **Camera sources** also works for that card. A snapshot is optional.
 - **Mixed** pairs a Ring recording camera with a Ring-MQTT snapshot, or Ring-MQTT Event Select with Ring Live.
 
-Choose **Camera** to apply a known pairing. Ring View checks device identity before matching sources and asks you to review uncertain combinations. A camera change clears the custom title, door lock and contact. Review door access before saving. The integration and camera pickers write the individual entity settings shown under **Camera sources**. They add no new YAML keys.
+Choose **Camera** to apply a known pairing. Home Assistant shows a thumbnail when available. For Event Select, the picker can show the corresponding snapshot or stream while the recording source remains the selector. **Camera sources · Manual** indicates an override. Use **Reset to automatic** to restore a complete detected pairing for the selected camera. Ring View checks device identity before matching sources and asks you to review uncertain combinations. A camera change clears the custom title, door lock and contact. Review door access before saving. The integration and camera pickers write the individual entity settings shown under **Camera sources**. They add no new YAML keys.
 
 Open **Dashboard** for controls, startup, tap behavior and the preview image. Each section opens directly from that page. **Playback & audio** groups the initial view, dashboard and fullscreen settings. Only reachable dashboard modes have sound switches. Home Assistant supplies the editor controls and preview.
 
@@ -266,7 +266,7 @@ With automatic start off, **Preview image** selects the still. **Initial view** 
 
 When **Play in card** is selected, the first tap starts playback. With controls hidden, tap again to open fullscreen. With controls visible, use the expand button. For automatic playback with controls, choose whether the image opens fullscreen or uses the player controls. Without controls the image always opens fullscreen during playback.
 
-Automatic media starts only while the card is visible. Dashboard audio starts muted by default. Edit and card-picker previews never start playback or expose visitor actions.
+Automatic media starts only while the card is visible. Dashboard audio starts muted by default. The editor previews the dashboard controls over a still image. The startup mode determines the controls shown. With automatic start off, the opening view applies. Live can show Snapshot and Talk. Door controls follow their placement and visibility settings. The preview never starts playback or enables actions. The card picker uses a sample image.
 
 **Existing cards** keep working. The old `dashboard_behavior: open_viewer` ignores previously inactive autostart values. The old `interactive` setting shows controls, plays in the card and follows the opening view for its still. Saving an edit writes the individual settings. When editing YAML manually, remove `dashboard_behavior` when switching to the new settings.
 
