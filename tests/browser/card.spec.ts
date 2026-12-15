@@ -1764,24 +1764,26 @@ test("uses the top-left activity position when the camera name is hidden", async
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/demo/?activity=1&activity_age=125");
   const root = page.locator("#card-root");
-  await root.evaluate((element) => {
-    element.style.width = "320px";
-  });
   const preview = page.locator("ring-view .preview");
-  const activity = page.locator(
-    "ring-view > ha-card ring-view-activity-time span",
-  );
+  const activity = preview.locator("ring-view-activity-time[dashboard]");
   await expect(page.locator("ring-view .name")).toHaveCount(0);
-  await expect(activity).toBeVisible();
-  const [previewBox, activityBox] = await Promise.all([
-    preview.boundingBox(),
-    page.locator("ring-view > ha-card ring-view-activity-time[dashboard]").boundingBox(),
-  ]);
-  if (!previewBox || !activityBox) {
-    throw new Error("Nameless card activity geometry unavailable");
+  await expect(activity.locator("span")).toBeVisible();
+
+  // Match the responsive dashboard toolbar even with the controls hidden.
+  // The text starts 3px below the top of the 42px button face.
+  for (const [width, left] of [[320, 8], [340, 12]] as const) {
+    await root.evaluate((element, value) => {
+      element.style.width = value + "px";
+    }, width);
+    const [previewBox, activityBox] = await Promise.all([
+      preview.boundingBox(), activity.boundingBox(),
+    ]);
+    if (!previewBox || !activityBox) {
+      throw new Error("Nameless card activity geometry unavailable");
+    }
+    expect(activityBox.x - previewBox.x).toBe(left);
+    expect(activityBox.y - previewBox.y).toBe(11);
   }
-  expect(activityBox.x - previewBox.x).toBe(16);
-  expect(activityBox.y - previewBox.y).toBe(12);
 
   await preview.click();
   const dialog = page.locator("ring-view-dialog[open]:not([inline])");
