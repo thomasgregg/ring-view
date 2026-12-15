@@ -85,6 +85,7 @@ import {
   newestRingMqttRecordingSelection,
   recordingPosterRevision,
   recordingPosterEntityId,
+  recordingEventMarker,
   recordingSourceMarker,
   recordingUrl,
   recordingUrlIsReady,
@@ -121,6 +122,9 @@ interface ViewerFeedback {
 const LIVE_TIMEOUT_SECONDS = 20;
 const LIVE_RETRY_DELAY_MS = 2_500;
 const DOOR_HOLD_DURATION_MS = 1_600;
+// A viewer can be replaced while the service call is still in flight.
+const pendingDoors = new WeakMap<object, Set<string>>();
+const doorChanges = new EventTarget();
 const DOOR_SUCCESS_DURATION_MS = 2_000;
 const DOOR_ERROR_DURATION_MS = 3_000;
 const SNAPSHOT_SUCCESS_DURATION_MS = 2_000;
@@ -258,6 +262,10 @@ export class RingViewDialog extends LitElement {
   private pendingRecordingUpdate?: {
     entityId: string;
     baseline?: string;
+    option: string;
+    url?: string;
+    event?: string;
+    requireNewEvent: boolean;
     timer: number;
     settleTimer?: number;
     resolve: (result: RecordingUpdateResult) => void;
@@ -401,7 +409,17 @@ export class RingViewDialog extends LitElement {
     this.finishClose();
   }
 
+  private readonly refreshDoor = () => {
+    if (this.config?.door_entity) this.requestUpdate();
+  };
+
+  public connectedCallback(): void {
+    super.connectedCallback();
+    doorChanges.addEventListener("change", this.refreshDoor);
+  }
+
   public disconnectedCallback(): void {
+    doorChanges.removeEventListener("change", this.refreshDoor);
     if (this.inline && this.mode === "live" && this.pip.active && !this.pageUnloading) {
       const entity = this.activeEntity();
       if (entity && !entityIsUnavailable(entity)) {
@@ -962,7 +980,7 @@ export class RingViewDialog extends LitElement {
             { entity_id: refreshButtonId },
           );
         } catch (error) {
-          this.finishPendingSnapshotUpdate("cancelled");
+          if (token === this.snapshotActionToken) this.finishPendingSnapshotUpdate("cancelled");
           throw error;
         }
         const result = await update;
@@ -971,6 +989,7 @@ export class RingViewDialog extends LitElement {
           throw new Error("Snapshot refresh timed out");
         }
       }
+      if (!this.open || token !== this.snapshotActionToken || this.snapshotEntityId() !== entityId) return;
       await hass.callService(
         "camera",
         "snapshot",
@@ -1037,7 +1056,7 @@ export class RingViewDialog extends LitElement {
     const pending = this.pendingSnapshotUpdate;
     if (!pending || !this.hass) return;
     const marker = snapshotCaptureMarker(this.hass, pending.entityId);
-    if (marker !== undefined && marker !== pending.baseline) {
+    if (marker !== undefined && (pending.baseline === undefined || marker > pending.baseline)) {
       this.finishPendingSnapshotUpdate("updated");
     }
   }
@@ -1284,6 +1303,12 @@ export class RingViewDialog extends LitElement {
     return "unknown";
   }
 
+  private doorPending(): boolean {
+    const hass = this.hass;
+    return !!(hass && this.config?.door_entity
+      && pendingDoors.get(hass.connection ?? hass.callService ?? hass)?.has(this.config.door_entity));
+  }
+
   private doorActionDisabled(): boolean {
     const entity = this.doorEntity();
     if (
@@ -1291,6 +1316,7 @@ export class RingViewDialog extends LitElement {
       || this.doorContactState() === "open"
       || entityIsUnavailable(entity)
       || entity?.state === "jammed"
+      || this.doorPending()
       || this.doorActionStatus === "working"
       || this.doorActionStatus === "success"
     ) {
@@ -1319,14 +1345,11 @@ export class RingViewDialog extends LitElement {
       return this.config?.door_action === "open" ? "door.open_when_ready" : "door.unlock_when_ready";
     }
     if (
-      this.doorActionStatus === "working"
+      this.doorPending() || this.doorActionStatus === "working"
       || (this.config?.door_action === "unlock" && entity?.state === "unlocking")
       || (this.config?.door_action === "open" && entity?.state === "opening")
     ) {
       return this.config?.door_action === "open" ? "door.opening" : "door.unlocking";
-    }
-    if (this.doorActionStatus === "success") {
-      return this.config?.door_action === "open" ? "door.opened" : "door.unlocked";
     }
     if (this.config?.door_action === "open" && entity?.state === "open") {
       return "door.opened";
@@ -1337,6 +1360,9 @@ export class RingViewDialog extends LitElement {
     ) {
       return "door.unlocked";
     }
+    if (this.doorActionStatus === "success") {
+      return this.config?.door_action === "open" ? "door.open_sent" : "door.unlock_sent";
+    }
     if (this.config?.door_hold_to_activate) {
       return this.config.door_action === "open" ? "door.hold_to_open" : "door.hold_to_unlock";
     }
@@ -1345,10 +1371,8 @@ export class RingViewDialog extends LitElement {
 
   private doorWaitingForLiveVideo(): boolean {
     return Boolean(
-      this.inline
-      && this.config?.door_control_visibility === "live_only"
-      && this.mode === "live"
-      && this.mediaStatus !== "ready"
+      this.config?.door_control_visibility === "live_only"
+      && (this.mode !== "live" || this.mediaStatus !== "ready" || this.suspended)
     );
   }
 
@@ -1551,14 +1575,29 @@ export class RingViewDialog extends LitElement {
     this.clearDoorFeedback();
     this.doorActionStatus = "working";
     const token = ++this.doorActionToken;
+    const owner = hass.connection ?? hass.callService ?? hass;
+    const pending = pendingDoors.get(owner) ?? new Set<string>();
+    pendingDoors.set(owner, pending);
+    pending.add(entityId);
+    doorChanges.dispatchEvent(new Event("change"));
+    let timeout: number | undefined;
+    let timedOut = false;
 
     try {
       if (!hass.callService) throw new Error("Home Assistant service API unavailable");
-      await hass.callService("lock", action, { entity_id: entityId });
+      await Promise.race([
+        hass.callService("lock", action, { entity_id: entityId }),
+        new Promise<never>((_, reject) => {
+          timeout = window.setTimeout(() => {
+            timedOut = true;
+            reject(new Error("Door response timed out"));
+          }, 30_000);
+        }),
+      ]);
       if (token !== this.doorActionToken || !this.open) return;
       const message = localize(
         this.hass,
-        action === "open" ? "door.opened" : "door.unlocked",
+        action === "open" ? "door.open_sent" : "door.unlock_sent",
       );
       this.doorActionStatus = "success";
       this.setViewerFeedback("door", message, "status");
@@ -1572,7 +1611,7 @@ export class RingViewDialog extends LitElement {
       if (token !== this.doorActionToken || !this.open) return;
       const message = localize(
         this.hass,
-        action === "open" ? "door.open_failed" : "door.unlock_failed",
+        timedOut ? "door.unconfirmed" : action === "open" ? "door.open_failed" : "door.unlock_failed",
       );
       this.doorActionStatus = "error";
       this.setViewerFeedback("door", message, "error");
@@ -1582,6 +1621,10 @@ export class RingViewDialog extends LitElement {
         this.clearViewerFeedback("door");
         this.doorActionStatus = "idle";
       }, DOOR_ERROR_DURATION_MS);
+    } finally {
+      window.clearTimeout(timeout);
+      pending.delete(entityId);
+      doorChanges.dispatchEvent(new Event("change"));
     }
   }
 
@@ -2136,14 +2179,10 @@ export class RingViewDialog extends LitElement {
       this.config.last_activity_entity,
       entity,
     );
-    if (
-      !selection
-      || (this.newestRecordingMarker === selection.marker
-        && entity?.state.trim() === selection.option)
-    ) {
-      return false;
-    }
-
+    // A transcoded fallback represents the same activity. Do not fight
+    // other viewers by reselecting a shared selector on every HA update.
+    if (!selection || this.newestRecordingMarker === selection.marker) return false;
+    const advanced = this.newestRecordingMarker !== undefined;
     this.newestRecordingMarker = selection.marker;
     this.recordingRefreshAttempted = false;
     this.recordingTranscodeFallbackAttempted = false;
@@ -2151,7 +2190,8 @@ export class RingViewDialog extends LitElement {
     this.recordingVideoFailed = false;
     void this.refreshRingMqttRecording(selection.option, {
       allowUnchangedReady:
-        selection.recordingReady && entity?.state.trim() === selection.option,
+        !advanced && selection.recordingReady && entity?.state.trim() === selection.option,
+      requireNewEvent: advanced || entity?.state.trim() !== selection.option || !selection.recordingReady,
       statusKey: "viewer.preparing_latest_recording",
     });
     return true;
@@ -2243,6 +2283,7 @@ export class RingViewDialog extends LitElement {
     requestedOption?: string,
     options: {
       allowUnchangedReady?: boolean;
+      requireNewEvent?: boolean;
       statusKey?: TranslationKey;
     } = {},
   ): Promise<void> {
@@ -2284,8 +2325,7 @@ export class RingViewDialog extends LitElement {
           : "viewer.refreshing_recording"),
     );
     const update = this.waitForRecordingUpdate(
-      entityId,
-      baseline,
+      entityId, option, !!options.requireNewEvent, baseline,
     );
 
     void Promise.resolve()
@@ -2303,6 +2343,7 @@ export class RingViewDialog extends LitElement {
           const current = this.hass?.states[entityId];
           if (
             token === this.recordingRefreshToken
+            && current?.state.trim() === option
             && recordingUrlIsReady(current)
             && recordingSourceMarker(current) === baseline
           ) {
@@ -2341,6 +2382,8 @@ export class RingViewDialog extends LitElement {
 
   private waitForRecordingUpdate(
     entityId: string,
+    option: string,
+    requireNewEvent: boolean,
     baseline?: string,
   ): Promise<RecordingUpdateResult> {
     this.finishPendingRecordingUpdate("cancelled");
@@ -2348,7 +2391,11 @@ export class RingViewDialog extends LitElement {
       const timer = window.setTimeout(() => {
         this.finishPendingRecordingUpdate("timeout");
       }, RECORDING_REFRESH_TIMEOUT_MS);
-      this.pendingRecordingUpdate = { entityId, baseline, timer, resolve };
+      const entity = this.activeEntity();
+      this.pendingRecordingUpdate = {
+        entityId, baseline, option, requireNewEvent, timer, resolve,
+        url: recordingUrl(entity), event: recordingEventMarker(entity),
+      };
     });
   }
 
@@ -2358,8 +2405,12 @@ export class RingViewDialog extends LitElement {
     const entity = this.hass.states[pending.entityId];
     const marker = recordingSourceMarker(entity);
     if (
-      marker !== undefined
+      entity?.state.trim() === pending.option
+      && marker !== undefined
       && marker !== pending.baseline
+      && recordingUrl(entity) !== pending.url
+      && (!pending.event || !pending.requireNewEvent
+        || (!!recordingEventMarker(entity) && recordingEventMarker(entity) !== pending.event))
       && recordingUrlIsReady(entity)
     ) {
       this.finishPendingRecordingUpdate("updated");
@@ -2504,7 +2555,7 @@ export class RingViewDialog extends LitElement {
       && !this.recordingPlayback.has(video)
       && video.error?.code !== 1 // MEDIA_ERR_ABORTED
       && video.error?.code !== 3; // MEDIA_ERR_DECODE
-    const sourceMarker = recordingSourceMarker(this.activeEntity());
+    const sourceMarker = mqtt ? this.activeEntity()?.state : recordingSourceMarker(this.activeEntity());
     if ((mqtt || retryRingStartup) && sourceMarker !== undefined
       && recordingUrlIsReady(this.activeEntity())
       && this.recordingPlaybackRetriedSource !== sourceMarker) {

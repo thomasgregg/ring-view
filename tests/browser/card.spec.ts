@@ -1104,7 +1104,7 @@ test("requires a complete hold before opening the configured door", async ({ pag
     service: "open",
     serviceData: { entity_id: "lock.front_door" },
   });
-  await expect(page.getByRole("button", { name: "Door opened" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Open command sent" })).toBeVisible();
 });
 
 test("shows door failures in the shared upper-left status area", async ({ page }) => {

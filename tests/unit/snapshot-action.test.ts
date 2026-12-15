@@ -190,6 +190,16 @@ describe("snapshot action", () => {
     );
   });
 
+  it("ignores an older timestamp during a snapshot refresh", async () => {
+    const { callService, dialog, hass } = await mount({ mqttSnapshot: true });
+    dialog.shadowRoot?.querySelector<HTMLButtonElement>(".snapshot-action")?.click();
+    await Promise.resolve();
+    hass.states["camera.snapshot"]!.attributes.timestamp = 1_789_208_129;
+    dialog.hass = { ...hass };
+    await vi.advanceTimersByTimeAsync(1);
+    expect(callService).toHaveBeenCalledTimes(1);
+  });
+
   it("does not save a stale Ring-MQTT image when refresh times out", async () => {
     const { callService, dialog } = await mount({ mqttSnapshot: true });
     dialog.shadowRoot?.querySelector<HTMLButtonElement>(".snapshot-action")?.click();

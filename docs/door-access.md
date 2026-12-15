@@ -131,7 +131,7 @@ temporarily suggesting that the door has physically moved.
 | Ready | **Unlock** or **Open**. The tooltip and accessible name indicate when a hold is required. | Yes. |
 | Holding | A fill in your theme’s primary color advances from left to right. Releasing cancels. | In progress; no service call until complete. |
 | Working | **Unlocking…** or **Opening…** and repeat calls are blocked. | No. |
-| Success | Brief green **Unlocked** or **Door opened** state, also announced to assistive technology. | No while success is shown or the lock already reports the requested state. |
+| Success | A command acknowledgement says **Open command sent** or **Unlock command sent**. Only device feedback confirms the physical state. | No while success is shown or the lock already reports the requested state. |
 | Error | Returns to the configured action and shows a concise error in the upper-left status area. | Yes; retry is available. |
 | Lock unavailable | Disabled with **Door unavailable**. | No. |
 | Lock jammed | Disabled with **Lock jammed**. | No. |
@@ -242,3 +242,5 @@ show_action_button_labels: true
 - Desktop and phone browser tests cover separate labelled and icon-only
   controls, narrow-card label removal, cancellation, service calls, visibility,
   hold progress, and automatic door-only fallback.
+
+Within the same Home Assistant page, cards sharing a connection and lock ignore repeated commands while a request is pending, even after switching views. A timeout after 30 seconds leaves the result unknown. Check the door before retrying. Live-only actions require ready video in both views.

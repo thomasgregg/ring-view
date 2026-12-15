@@ -102,6 +102,10 @@ async function mount({
   if (inline) dialog.showInline({ ...params, start: "on_demand" });
   else dialog.showDialog(params);
   await vi.advanceTimersByTimeAsync(0);
+  if (!inline && mode === "live") {
+    Object.assign(dialog, { mediaStatus: "ready" });
+    await dialog.updateComplete;
+  }
   return { dialog, hass, callService };
 }
 
@@ -114,6 +118,32 @@ describe("door control", () => {
     document.body.replaceChildren();
     vi.useRealTimers();
     vi.restoreAllMocks();
+  });
+
+  it("blocks repeated commands across viewers, including after closing the first one", async () => {
+    const first = await mount({ hold: false });
+    const second = await mount({ hold: false });
+    second.dialog.hass = { ...first.hass };
+    first.callService.mockImplementationOnce(() => new Promise<undefined>(() => {}));
+    const button = (d: typeof first.dialog) => d.shadowRoot!.querySelector<HTMLButtonElement>(".door-action")!;
+    button(first.dialog).click();
+    first.dialog.close();
+    await second.dialog.updateComplete;
+    expect(button(second.dialog).disabled).toBe(true);
+    button(second.dialog).click();
+    expect(first.callService).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(30_001);
+    expect(button(second.dialog).disabled).toBe(false);
+  });
+
+  it("requires connected live video in fullscreen too", async () => {
+    const { dialog, callService } = await mount({ hold: false });
+    Object.assign(dialog, { mediaStatus: "error" });
+    await dialog.updateComplete;
+    const button = dialog.shadowRoot!.querySelector<HTMLButtonElement>(".door-action")!;
+    expect(button.disabled).toBe(true);
+    button.click();
+    expect(callService).not.toHaveBeenCalled();
   });
 
   it("uses a cancellable hold and calls lock.open exactly once", async () => {
@@ -135,7 +165,7 @@ describe("door control", () => {
     expect(callService).toHaveBeenCalledWith("lock", "open", {
       entity_id: "lock.front_door",
     });
-    expect(dialog.shadowRoot?.textContent).toContain("Door opened");
+    expect(dialog.shadowRoot?.textContent).toContain("Open command sent");
 
     dispatchPointer(button!, "pointerup", 2);
     await vi.advanceTimersByTimeAsync(2_000);
@@ -169,9 +199,9 @@ describe("door control", () => {
     });
     await dialog.updateComplete;
     expect(button?.getAttribute("aria-label")).toBe(
-      "Door unlocked. Status unknown",
+      "Unlock command sent. Status unknown",
     );
-    expect(button?.title).toBe("Door unlocked. Status unknown");
+    expect(button?.title).toBe("Unlock command sent. Status unknown");
     expect(button?.querySelector(".door-action-copy")).toBeNull();
   });
 

@@ -254,5 +254,8 @@
   "editor.overrides": "Manual entity overrides",
   "editor.recordings": "Recordings",
   "editor.invalid_recording": "Choose a recording camera or Ring-MQTT Event Select. Live and snapshot cameras cannot play recordings.",
-  "editor.snapshot_fallback": "Manual snapshots temporarily use the live camera."
+  "editor.snapshot_fallback": "Manual snapshots temporarily use the live camera.",
+  "door.open_sent": "Open command sent",
+  "door.unlock_sent": "Unlock command sent",
+  "door.unconfirmed": "No response. Check the door before trying again."
 }

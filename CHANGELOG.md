@@ -2,6 +2,14 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.27] - 2026-12-15
+
+- Live-only door actions wait for ready video in both views. Switching views or cards cannot repeat a pending request on the same connection. Door feedback distinguishes a sent command from the physical door state.
+- Ring-MQTT snapshots require an identifiable refresh button and a newer capture. Unrelated MQTT buttons are ignored.
+- Last recording checks the requested Event Select option, event and URL. Compatible playback no longer loops back to the direct stream for the same activity.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
 ## [0.16.0-beta.26] - 2026-12-15
 
 **Camera sources** now groups recording, live video and snapshot choices with the manual entity pickers. The collapsed header shows the configured providers. The section opens when a required source needs attention.

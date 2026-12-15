@@ -174,16 +174,19 @@ describe("manual snapshots", () => {
         device_id: "front-door",
       },
     };
-    expect(findRingMqttSnapshotButton(hass, snapshotId)).toBe(firstId);
+    hass.devices = { "front-door": { manufacturer: "Ring" } };
+    expect(findRingMqttSnapshotButton(hass, snapshotId)).toBeUndefined();
+    hass.entities[firstId]!.unique_id = "abc_restart";
+    expect(findRingMqttSnapshotButton(hass, snapshotId)).toBeUndefined();
 
-    const secondId = "button.another_action";
+    const secondId = "button.front_door_take_snapshot";
     hass.states[secondId] = camera(secondId);
     hass.entities[secondId] = {
       entity_id: secondId,
       platform: "mqtt",
       device_id: "front-door",
     };
-    expect(findRingMqttSnapshotButton(hass, snapshotId)).toBeUndefined();
+    expect(findRingMqttSnapshotButton(hass, snapshotId)).toBe(secondId);
 
     hass.entities[snapshotId] = {
       ...hass.entities[snapshotId]!,

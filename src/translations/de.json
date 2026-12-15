@@ -254,5 +254,8 @@
   "editor.overrides": "Entitäten manuell zuweisen",
   "editor.recordings": "Aufnahmen",
   "editor.invalid_recording": "Wähle eine Aufnahmekamera oder Ring-MQTT Event Select. Live- und Snapshot-Kameras können keine Aufnahmen wiedergeben.",
-  "editor.snapshot_fallback": "Manuelle Snapshots verwenden vorübergehend die Live-Kamera."
+  "editor.snapshot_fallback": "Manuelle Snapshots verwenden vorübergehend die Live-Kamera.",
+  "door.open_sent": "Öffnungsbefehl gesendet",
+  "door.unlock_sent": "Entriegelungsbefehl gesendet",
+  "door.unconfirmed": "Keine Antwort. Vor erneutem Versuch Tür prüfen."
 }

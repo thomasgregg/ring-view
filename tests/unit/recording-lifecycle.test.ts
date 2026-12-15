@@ -304,6 +304,39 @@ describe("recording player lifecycle", () => {
       .toBe("https://example.test/ding.mp4");
   });
 
+  it("does not reselect direct video after a newest-event transcode", async () => {
+    const h = ringMqttHass("https://example.test/a.mp4");
+    const id = "select.front_door_events";
+    h.states[id]!.attributes.options = ["Ding 1", "Ding 1 (Transcoded)"];
+    h.states["sensor.last_activity"] = {
+      entity_id: "sensor.last_activity", state: "2026-09-15T10:00:00Z",
+      attributes: { category: "ding", recording_status: "ready" },
+    };
+    const dialog = document.createElement("ring-view-dialog");
+    dialog.hass = h;
+    document.body.append(dialog);
+    dialog.showDialog({ mode: "last_recording", config: normalizeConfig({
+      recording_entity: id, live_entity: "camera.live", last_activity_entity: "sensor.last_activity",
+    }) });
+    await vi.advanceTimersByTimeAsync(1_251);
+    const video = () => dialog.shadowRoot!.querySelector<HTMLVideoElement>(".video-fallback");
+    for (let i = 0; i < 2; i++) {
+      video()!.dispatchEvent(new Event("error"));
+      await flush();
+    }
+    const change = async (state: string) => {
+      dialog.hass = { ...h, states: { ...h.states, [id]: {
+        ...h.states[id]!, state, attributes: { ...h.states[id]!.attributes, recordingUrl: "https://example.test/b.mp4" },
+      } } };
+      await flush();
+    };
+    await change("Motion 3");
+    expect(video()).toBeNull();
+    await change("Ding 1 (Transcoded)");
+    expect(video()?.src).toContain("b.mp4");
+    expect(h.callService).toHaveBeenCalledTimes(2);
+  });
+
   it("reselects slot 1 when a newer event arrives in the same category", async () => {
     const mqttHass = ringMqttHass("https://example.test/ding-1.mp4");
     mqttHass.states["select.front_door_events"]!.attributes.options = ["Ding 1"];
@@ -343,7 +376,16 @@ describe("recording player lifecycle", () => {
     };
     await flush();
     expect(mqttHass.callService).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1_251);
     expect(dialog.shadowRoot?.querySelector(".video-fallback")).toBeNull();
+    const id = "select.front_door_events";
+    const original = dialog.hass!.states[id]!;
+    for (const partial of [{ eventId: "event-2" }, { recordingUrl: "https://example.test/ding-2.mp4" }]) {
+      dialog.hass = { ...dialog.hass!, states: { ...dialog.hass!.states,
+        [id]: { ...original, attributes: { ...original.attributes, ...partial } } } };
+      await flush();
+      expect(dialog.shadowRoot?.querySelector(".video-fallback")).toBeNull();
+    }
 
     dialog.hass = {
       ...dialog.hass,
