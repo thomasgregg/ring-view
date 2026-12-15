@@ -103,8 +103,24 @@ npm run build
 ```
 
 The command above runs all browser projects. The [Validate workflow](../.github/workflows/validate.yml)
-runs the desktop suite and the phone tests for native talkback, French and
-picture-in-picture.
+runs four jobs concurrently on main and beta branch pushes, pull requests, and
+manual runs. One checks types, unit tests, blueprints, the build and HACS.
+Two split the full desktop suite by test, and the fourth runs the phone tests
+for native talkback, French and picture-in-picture. A failed job leaves the
+other jobs running. New runs supersede older ones on the same branch or PR.
+
+To reproduce the browser jobs locally, run each command separately.
+
+```sh
+npm run test:browser -- --project=desktop --fully-parallel --shard=1/2
+npm run test:browser -- --project=desktop --fully-parallel --shard=2/2
+npm run test:browser -- --project=phone --fully-parallel tests/browser/native-talkback.spec.ts tests/browser/french.spec.ts tests/browser/picture-in-picture.spec.ts
+```
+
+[Release](../.github/workflows/release.yml) accepts a successful latest push or
+manual Validate run for the exact tagged commit. Otherwise it runs the same
+four jobs on the tag before publishing. To avoid a second run, wait for branch
+validation to pass before pushing the tag.
 
 In the card picker, check for the porch illustration and no camera requests. In the editor, switch cameras and tabs with automatic playback enabled. Confirm only still images are requested, including in fullscreen. Hide the tab, simulate an unavailable camera, then restore it. Verify the porch fallback clears when the still succeeds and no microphone, stream or device action starts.
 
