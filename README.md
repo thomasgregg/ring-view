@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **Beta 22 requires Home Assistant Core 2026.12.3 or later.** If you use an earlier Core version, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core. Manual snapshots remain available in **Live** only. [Doorbell alerts](docs/notifications.md#alerts-inside-the-card) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **Beta 23 requires Home Assistant Core 2026.12.2 or later.** If you use an earlier Core version, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core. Manual snapshots remain available in **Live** only. [Doorbell alerts](docs/notifications.md#alerts-inside-the-card) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 
@@ -126,10 +126,11 @@ For example, you can add just the Snapshot camera and keep the official
 
 ### 24/7 recording and event playback
 
-Use the official **Last recording** camera. Ring View relies on the
+Use the official **Last recording** camera. On Core 2026.12.2, a newer Live
+session without a ready clip can leave the camera and its timestamp sensor
+on different events. This can affect **Newest image**. The
 [Core fix for ready recordings](https://github.com/home-assistant/core/pull/195890)
-so the camera and timestamp sensor select the newest ready event even when
-a more recent Live session has no video.
+aligns the camera and sensor on the newest ready event.
 
 Ring may still omit a clip or its playback link. Check the camera in Home
 Assistant first. For manual browsing, Ring-MQTT **Event Select** offers
@@ -137,7 +138,7 @@ available event clips by category. Use the Ring app for the continuous timeline.
 
 ## Get started
 
-Ring View requires **Home Assistant Core 2026.12.3 or later**. For a new setup, add
+Ring View requires **Home Assistant Core 2026.12.2 or later**. For a new setup, add
 the official [Ring integration](https://www.home-assistant.io/integrations/ring/)
 and sign in there. Ring View uses your existing Home Assistant entities
 without a separate Ring login. [Ring-MQTT is optional](#when-to-add-ring-mqtt).

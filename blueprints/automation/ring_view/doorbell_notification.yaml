@@ -14,7 +14,7 @@ blueprint:
   source_url: >-
     https://github.com/thomasgregg/ring-view/blob/main/blueprints/automation/ring_view/doorbell_notification.yaml
   homeassistant:
-    min_version: 2026.12.3
+    min_version: 2026.12.2
   input:
     sources:
       name: Ring View sources

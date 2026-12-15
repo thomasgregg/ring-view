@@ -2,7 +2,7 @@
 
 ## Supported Home Assistant versions
 
-Ring View and the bundled notification blueprint require **Home Assistant Core 2026.12.3 or later**. Enable the Two-way audio Labs preview for native Ring talkback.
+Ring View and the bundled notification blueprint require **Home Assistant Core 2026.12.2 or later**. Enable the Two-way audio Labs preview for native Ring talkback.
 
 ## Official Ring and Ring-MQTT sources
 

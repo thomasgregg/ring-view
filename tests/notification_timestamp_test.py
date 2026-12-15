@@ -35,7 +35,7 @@ class States:
 class CompatibilityTests(unittest.TestCase):
     def test_minimum_core_version(self):
         manifest = json.loads((Path(__file__).parents[1] / "hacs.json").read_text())
-        self.assertEqual(manifest["homeassistant"], "2026.12.3")
+        self.assertEqual(manifest["homeassistant"], "2026.12.2")
         self.assertEqual(BLUEPRINT["blueprint"]["homeassistant"]["min_version"], manifest["homeassistant"])
 
 

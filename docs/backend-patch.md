@@ -32,7 +32,7 @@ it will not silently patch an unknown library version.
 
 ## Check your installation after updating Core
 
-Ring View now requires Core 2026.12.3 or later. A card update cannot update
+Ring View now requires Core 2026.12.2 or later. A card update cannot update
 Core or remove a separate integration.
 
 1. Check the Ring manifest for your exact Core release. [Core 2026.12.2](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/ring/manifest.json) pinned the affected `ring-doorbell==0.9.14`.

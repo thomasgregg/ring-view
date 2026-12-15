@@ -105,7 +105,7 @@ Companion app → Notifications → Snooze Actions** in the app and turn off the
 durations you do not want. This is a device-wide Companion app preference, not
 a setting that Ring View can disable for only this notification.
 
-The blueprint requires Home Assistant Core **2026.12.3 or later**, a supported Ding
+The blueprint requires Home Assistant Core **2026.12.2 or later**, a supported Ding
 entity, a camera preview entity, the Ring View Live and recording sources, and a
 working Companion app notification device.
 
@@ -127,7 +127,8 @@ the authenticated camera-proxy method, but does not remove an existing file
 from `/config/www`.
 
 With [24/7 recording](../README.md#247-recording-and-event-playback), Core
-can skip a recent Live View event that has no ready clip. The newest ready
+versions with the ready recording fix can skip a recent Live View event that
+has no ready clip. Core 2026.12.2 can miss a recording in this case. The newest ready
 clip may still predate the doorbell press. The blueprint sends the initial
 alert immediately and waits up to two minutes for a different recording ID.
 If the ID stays the same, the alert keeps **View Live** without adding a

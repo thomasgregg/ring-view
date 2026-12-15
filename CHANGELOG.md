@@ -2,6 +2,12 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.23] - 2026-12-15
+
+Ring View and the bundled doorbell notification blueprint now require **Home Assistant Core 2026.12.2 or later**. The card bundle is identical to beta 22. No configuration changes are needed.
+
+On Core 2026.12.2, a recent Live session without a ready recording can leave the Ring camera and its timestamp sensor on different events. This can affect **Newest image** with 24/7 recording. See the [Core fix for ready recordings](https://github.com/home-assistant/core/pull/195890).
+
 ## [0.16.0-beta.22] - 2026-12-15
 
 **Requires Home Assistant Core 2026.12.3 or later** for both the card and the doorbell notification blueprint. On earlier versions, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core.
