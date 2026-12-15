@@ -171,9 +171,12 @@ function configSchema(
       }, true),
       toggle("door_hold_to_activate"),
     );
-    if (config.dashboard_controls) {
+    // Keep an existing dashboard-only choice editable if controls are later hidden.
+    if (config.dashboard_controls || config.door_control_location === "dashboard_only") {
       door.push(pick("door_control_location", {
-        viewer_only: "editor.door_location_viewer", dashboard_and_viewer: "editor.door_location_dashboard",
+        viewer_only: "editor.door_location_viewer",
+        dashboard_only: "editor.door_location_dashboard_only",
+        dashboard_and_viewer: "editor.door_location_dashboard",
       }, true));
     }
   }
@@ -193,9 +196,6 @@ function configSchema(
 
   const reachable = (mode: "live" | "last_recording") => config.dashboard_controls ||
     (idle ? config.remember_last_mode || config.default_mode === mode : config.dashboard_start === mode);
-  // HA handles wrapping and spacing, including a single column on narrow screens.
-  const muteFields = (schema: ConfigFormSchema[]): ConfigFormSchema[] =>
-    schema.length > 1 ? [{ type: "grid", name: "", schema }] : schema;
   // All sections are siblings. Conditional fields never open another panel.
   return [
     ...setup,
@@ -217,14 +217,12 @@ function configSchema(
       ...(needsInlineViewer(config) ? [
         { name: "_before_dashboard", type: "divider" as const },
         heading("_audio_dashboard"),
-        ...muteFields([
-          ...(reachable("last_recording") ? [toggle("dashboard_recording_muted")] : []),
-          ...(reachable("live") ? [toggle("dashboard_live_muted")] : []),
-        ]),
+        ...(reachable("last_recording") ? [toggle("dashboard_recording_muted")] : []),
+        ...(reachable("live") ? [toggle("dashboard_live_muted")] : []),
       ] : []),
       { name: "_before_fullscreen", type: "divider" },
       heading("_fullscreen"), toggle("autoplay_recording"),
-      ...muteFields([toggle("recording_muted"), toggle("live_muted")]),
+      toggle("recording_muted"), toggle("live_muted"),
     ]),
   ];
 }
@@ -397,6 +395,10 @@ export class RingViewEditor extends LitElement {
         return localize(this.hass, "editor.helper_snapshot_directory_custom");
       }
       return undefined;
+    }
+    if (schema.name === "door_control_location" && !this.config?.dashboard_controls
+      && this.config?.door_control_location === "dashboard_only") {
+      return localize(this.hass, "editor.door_dashboard_hidden");
     }
     if (schema.name === "door_hold_to_activate" && !this.config?.door_hold_to_activate) {
       return localize(this.hass, "editor.single_tap");

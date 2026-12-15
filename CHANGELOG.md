@@ -4,6 +4,8 @@ See the [release archive](https://github.com/thomasgregg/ring-view/releases) for
 
 ## [0.16.0-beta.22] - 2026-12-15
 
+- Choose Dashboard only for door access. Existing cards keep their configured location.
+- Give each dashboard and fullscreen mute switch its own labeled row.
 - Set dashboard controls, automatic playback and image taps independently. Existing dashboard modes still work.
 - Choose detected Ring, Ring-MQTT or mixed sources and reach every editor setting within one section.
 - Use Home Assistant’s native editor controls and a labeled integration picker. Review uncertain device matches before applying them.

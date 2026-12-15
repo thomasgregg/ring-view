@@ -644,7 +644,7 @@ describe("visual editor", () => {
     const defaultMode = viewerBehavior?.schema?.find(
       (field) => field.name === "default_mode",
     );
-    expect(viewerBehavior?.schema?.flatMap(field => field.schema ?? [field]).map(field => field.name)).toEqual([
+    expect(viewerBehavior?.schema?.map(field => field.name)).toEqual([
       "_general", "default_mode", "remember_last_mode", "_before_fullscreen", "_fullscreen",
       "autoplay_recording",
       "recording_muted",
@@ -747,7 +747,7 @@ describe("visual editor", () => {
     ).toEqual([
       "dashboard_controls", "dashboard_start", "dashboard_tap_action", "preview_source",
     ]);
-    expect(form?.schema?.find(field => field.name === "playback")?.schema?.flatMap(field => field.schema ?? [field]).filter(field => field.name.startsWith("dashboard_"))
+    expect(form?.schema?.find(field => field.name === "playback")?.schema?.filter(field => field.name.startsWith("dashboard_"))
       .map(field => field.name)).toEqual([
       "dashboard_recording_muted",
       "dashboard_live_muted",

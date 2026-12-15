@@ -202,7 +202,7 @@ test("places recording sound choices beside the playback behavior they control",
       computeLabel: (schema: FormSchema) => string;
     };
     const dashboard = form.schema.find(field => field.name === "dashboard")!.schema!;
-    const viewer = form.schema.find((field) => field.name === "playback")!.schema!.flatMap(field => field.schema ?? [field]);
+    const viewer = form.schema.find((field) => field.name === "playback")!.schema!;
     const recording = viewer.find((field) => field.name === "recording_muted")!;
     const live = viewer.find((field) => field.name === "live_muted")!;
     const dashboardRecording = viewer.find(
@@ -465,6 +465,17 @@ test("keeps viewer-only door access out of the dashboard", async ({
 
   await expect(page.getByRole("img", { name: "Synthetic demo camera media" })).toBeVisible();
   await expect(page.locator("ring-view ring-view-dialog .door-action")).toHaveCount(0);
+});
+
+test("shows dashboard-only door controls without carrying them into fullscreen", async ({ page }) => {
+  await page.goto("/demo/?dashboard=interactive&dashboard_start=live&door=1&dashboard_door=only&live_platform=generic");
+  const inline = page.locator("ring-view ring-view-dialog");
+  await expect(inline.locator(".door-action")).toBeVisible();
+  await inline.locator(".expand").click();
+  const viewer = page.getByRole("dialog");
+  await expect(viewer).toBeVisible();
+  await expect(viewer.locator(".door-action")).toHaveCount(0);
+  expect(await page.evaluate(() => window.demoDoorCalls ?? [])).toEqual([]);
 });
 
 test("keeps the inline action dock consistently sized across card widths", async ({

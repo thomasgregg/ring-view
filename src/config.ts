@@ -53,6 +53,7 @@ const DOOR_ACTIONS = new Set(["unlock", "open"]);
 const DOOR_CONTROL_VISIBILITIES = new Set(["live_only", "all_views"]);
 const DOOR_CONTROL_LOCATIONS = new Set([
   "viewer_only",
+  "dashboard_only",
   "dashboard_and_viewer",
 ]);
 const DASHBOARD_BEHAVIORS = new Set(["open_viewer", "interactive"]);

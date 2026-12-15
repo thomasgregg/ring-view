@@ -41,6 +41,7 @@ const mount = async (hass: HomeAssistant, config: RingViewConfig = base) => {
   document.body.append(editor);
   await editor.updateComplete;
   const form = editor.shadowRoot!.querySelector("ha-form") as HTMLElement & {
+    computeLabel: (s: ConfigFormSchema) => string;
     schema: ConfigFormSchema[]; data: RingViewConfig & { _integration?: string; _camera?: string };
   };
   const change = async (patch: Record<string, unknown>) => {
@@ -179,6 +180,46 @@ describe("native setup and integration detection", () => {
     for (const key of ["name", "door_entity", "door_contact_entity"]) expect(changes[0]).not.toHaveProperty(key);
   });
 
+  it("keeps an explicit dashboard-only placement when camera controls are disabled", async () => {
+    const { hass, ring } = household();
+    ring();
+    const { section, change, changes } = await mount(hass, {
+      ...base, dashboard_controls: true, door_entity: "lock.front",
+    });
+    const picker = () => section("door_access")?.schema?.find(field => field.name === "door_control_location");
+    expect(picker()?.selector).toMatchObject({ select: { options: [
+      { value: "viewer_only", label: "Nur Vollbild" },
+      { value: "dashboard_only", label: "Nur Dashboard" },
+      { value: "dashboard_and_viewer", label: "Dashboard und Vollbild" },
+    ] } });
+    await change({ door_control_location: "dashboard_only" });
+    await change({ dashboard_controls: false });
+    expect(changes.at(-1)).toMatchObject({
+      door_control_location: "dashboard_only", dashboard_controls: false, door_control_visibility: "live_only",
+    });
+    expect(picker()).toBeDefined();
+    await change({ door_control_location: "viewer_only" });
+    expect(picker()).toBeUndefined();
+  });
+
+  it("keeps each labeled audio switch independent", async () => {
+    const { hass, ring } = household();
+    ring();
+    const { change, changes, form, section } = await mount(hass, { ...base, dashboard_controls: true });
+    const keys = ["dashboard_recording_muted", "dashboard_live_muted", "recording_muted", "live_muted"] as const;
+    const values = () => keys.map(key => form.data[key]);
+    for (const key of keys) {
+      const field = section("playback")!.schema!.find(item => item.name === key)!;
+      expect(field.selector).toEqual({ boolean: {} });
+      expect(form.computeLabel(field)).toBe(key.includes("recording") ? "Aufnahmen stumm" : "Live stumm");
+      const expected = values();
+      expected[keys.indexOf(key)] = !form.data[key];
+      await change({ [key]: !form.data[key] });
+      expect(keys.map(name => changes.at(-1)![name])).toEqual(expected);
+      expect(values()).toEqual(expected);
+    }
+  });
+
   it.each([
     [{}, []],
     [{ dashboard_start: "live" }, ["dashboard_live_muted"]],
@@ -192,8 +233,9 @@ describe("native setup and integration detection", () => {
     const { section } = await mount(hass, { ...base, ...options });
     const fields = section("playback")!.schema!;
     expect(fields.filter(field => field.type === "divider")).toHaveLength(expected.length ? 2 : 1);
-    expect(fields.filter(field => field.type === "grid")).toHaveLength(expected.length === 2 ? 2 : 1);
-    const names = fields.flatMap(field => field.schema ?? [field]).map(field => field.name);
+    expect(fields.some(field => field.type === "grid")).toBe(false);
+    const names = fields.map(field => field.name);
+    expect(new Set(names).size).toBe(names.length);
     expect(names.filter(name => name.startsWith("dashboard_"))).toEqual(expected);
     expect(names.includes("_audio_dashboard")).toBe(expected.length > 0);
     expect(names.slice(-4)).toEqual(["_fullscreen", "autoplay_recording", "recording_muted", "live_muted"]);

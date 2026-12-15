@@ -56,8 +56,10 @@ Door access appears only when `door_entity` is configured.
 
 - **Live view only** is the default and recommended visibility. It keeps the door
   operation next to a current camera view.
-- **Door controls** explicitly chooses **Fullscreen only** or
-  **Dashboard and fullscreen**. Selecting a lock defaults to fullscreen only.
+- Under **Door controls**, choose **Fullscreen only** (default), **Dashboard only**
+  or **Dashboard and fullscreen**. This choice is independent of **Visible in**.
+  Turning off camera controls hides a dashboard-only action everywhere until you
+  re-enable controls or change the location.
 - On an interactive card, the Live-only door action stays disabled until the
   current Live picture is ready and hides if Live fails. Talk and door
   controls keep their action labels while connecting. Each icon and label
@@ -168,8 +170,8 @@ Open **Door access** directly from the main page. The doorbell event belongs to 
 2. Once a `lock.*` entity is selected, reveal the optional **Door contact
    sensor**, followed by **Action**, **Visible in**, and
    **Require hold to activate**.
-3. When **Show camera controls** is on, also reveal **Door control
-   location** after the safer viewer-only settings.
+3. **Door controls** appears when **Show camera controls** is on or **Dashboard only**
+   is already selected. This lets you change the location even with controls hidden.
 4. If the lock does not support `open`, explain the issue next to the
    configuration while leaving **Unlock** available.
 
@@ -185,7 +187,7 @@ way, and presents dependent choices only when they can affect the viewer.
 | Action | `door_action` | `unlock` | `unlock`, `open` | Calls `lock.unlock`, or `lock.open` to release the latch when supported. |
 | Visible in | `door_control_visibility` | `live_only` | `live_only`, `all_views` | Keeps the control in Live only, or explicitly also shows it over recordings. |
 | Require hold to activate | `door_hold_to_activate` | `true` | `true`, `false` | Requires the 1.6-second hold confirmation; `false` enables one-tap operation. |
-| Door controls | `door_control_location` | `viewer_only` | `viewer_only`, `dashboard_and_viewer` | Keeps the action in fullscreen only, or places it on both the interactive dashboard card and fullscreen viewer. |
+| Door controls | `door_control_location` | `viewer_only` | `viewer_only`, `dashboard_only`, `dashboard_and_viewer` | Shows the action in fullscreen, on the dashboard or in both places. |
 | Talk and door button labels | `show_action_button_labels` | `true` | `true`, `false` | Shows text inside both visitor actions, or uses compact icon-only controls while retaining tooltips and accessible names. This setting is in **Appearance**. |
 
 Example:

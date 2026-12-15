@@ -1348,8 +1348,8 @@ export class RingViewDialog extends LitElement {
     return Boolean(
       this.showControls && this.config?.door_entity
       && (
-        !this.inline
-        || this.config.door_control_location === "dashboard_and_viewer"
+        this.config.door_control_location === "dashboard_and_viewer"
+        || this.config.door_control_location === (this.inline ? "dashboard_only" : "viewer_only")
       )
       && (
         !this.inline

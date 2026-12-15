@@ -54,7 +54,7 @@ Open **Dashboard** for controls, startup, tap behavior and the preview image. Ea
 | `door_action` | Door access → Action | `unlock` | `unlock`, `open` | Appears after selecting a lock. Calls `lock.unlock`, or `lock.open` for locks that advertise latch-opening support. |
 | `door_control_visibility` | Door access → Visible in | `live_only` | `live_only`, `all_views` | Appears after selecting a lock. Shows the door action only in Live by default, or also over recordings. |
 | `door_hold_to_activate` | Door access → Require hold to activate | `true` | `true`, `false` | Appears after selecting a lock. Requires a 1.6-second press-and-hold confirmation. Disable for one-tap operation. |
-| `door_control_location` | Door access → Door controls | `viewer_only` | `viewer_only`, `dashboard_and_viewer` | Appears with a lock and dashboard controls enabled. Choose where to show the door action. |
+| `door_control_location` | Door access → Door controls | `viewer_only` | `viewer_only`, `dashboard_only`, `dashboard_and_viewer` | Choose where to show the door action. Dashboard only requires visible dashboard controls. |
 | `show_name` | Appearance → Show camera name | `false` | `true`, `false` | Shows the name at the top left of the dashboard card. The expanded header always identifies the camera. |
 | `name` | Appearance → Camera name | Not set | Text | Sets the expanded title and the optional dashboard name. If left blank, Ring View uses the recording source’s friendly name. |
 | `last_activity_entity` | Camera sources → Last activity | Not set | `sensor.*`, `event.*`, `input_datetime.*`, or `binary_sensor.*` entity ID | When blank, Ring View looks for an enabled official Ring recording timestamp. Select a source to override discovery or show activity from Ring-MQTT. |
@@ -352,8 +352,10 @@ door_control_location: viewer_only
 door_hold_to_activate: true
 ```
 
-**Door controls** offers **Fullscreen only** or **Dashboard
-and fullscreen**. On the dashboard, a Live-only action keeps its **Open** or
+**Door controls** offers **Fullscreen only** (default), **Dashboard only**, and
+**Dashboard and fullscreen**. If you select **Dashboard only** and hide the camera
+controls, the action is hidden in both places. The location remains editable.
+On the dashboard, a Live-only action keeps its **Open** or
 **Unlock** label and stays dimmed and disabled until the current Live player
 connects. The center badge shows connection progress. If Live fails, the
 action disappears and the Retry control and mode tabs remain available.

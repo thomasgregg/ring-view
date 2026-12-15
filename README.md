@@ -279,8 +279,9 @@ and screen-reader names in both the dashboard card and fullscreen viewer.
 To add a door action, open **Door access** and select a lock. Choose **Unlock**
 or, for a compatible lock such as Nuki, **Open door** to release the latch. An
 optional contact sensor makes the icon show whether the physical door is open
-or closed. Door actions are Live-only, fullscreen-only and hold-to-activate by
-default.
+or closed. Door actions default to fullscreen Live with hold-to-activate.
+With camera controls enabled, **Door controls** also offers **Dashboard only**
+and **Dashboard and fullscreen**.
 
 [Door states and safety options](docs/door-access.md) · [All settings and examples](docs/configuration.md) · [Talkback help](docs/playback-and-troubleshooting.md)
 

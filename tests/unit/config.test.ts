@@ -168,7 +168,7 @@ describe("configuration", () => {
       validateConfig({
         recording_entity: "camera.recording",
         live_entity: "camera.live",
-        door_control_location: "dashboard_only",
+        door_control_location: "invalid_location",
       } as never),
     ).toThrow(/door_control_location/);
   });

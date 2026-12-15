@@ -5,6 +5,7 @@ import { normalizeConfig } from "../../src/config";
 import type {
   CameraMode,
   DoorAction,
+  DoorControlLocation,
   DoorControlVisibility,
   HomeAssistant,
 } from "../../src/types";
@@ -25,6 +26,9 @@ function dispatchPointer(
 
 async function mount({
   mode = "live",
+  inline = false,
+  controls = true,
+  location,
   visibility = "live_only",
   action = "open",
   hold = true,
@@ -35,6 +39,9 @@ async function mount({
   showLabels = true,
 }: {
   mode?: CameraMode;
+  inline?: boolean;
+  controls?: boolean;
+  location?: DoorControlLocation;
   visibility?: DoorControlVisibility;
   action?: DoorAction;
   hold?: boolean;
@@ -75,7 +82,7 @@ async function mount({
   const dialog = document.createElement("ring-view-dialog");
   dialog.hass = hass;
   document.body.append(dialog);
-  dialog.showDialog({
+  const params = {
     mode,
     config: normalizeConfig({
       recording_entity: "camera.recording",
@@ -85,11 +92,15 @@ async function mount({
         ? "binary_sensor.front_door_contact"
         : undefined,
       door_action: action,
+      dashboard_controls: controls,
+      door_control_location: location,
       door_control_visibility: visibility,
       door_hold_to_activate: hold,
       show_action_button_labels: showLabels,
     }),
-  });
+  };
+  if (inline) dialog.showInline({ ...params, start: "on_demand" });
+  else dialog.showDialog(params);
   await vi.advanceTimersByTimeAsync(0);
   return { dialog, hass, callService };
 }
@@ -296,6 +307,36 @@ describe("door control", () => {
     button?.click();
     await vi.advanceTimersByTimeAsync(0);
     expect(callService).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["viewer_only", false, true],
+    ["dashboard_only", true, false],
+    ["dashboard_and_viewer", true, true],
+  ] as const)("limits %s to the requested surfaces", async (location, dashboard, fullscreen) => {
+    for (const inline of [false, true]) {
+      const { dialog, callService } = await mount({
+        location, inline, visibility: "all_views", mode: "last_recording",
+      });
+      expect(Boolean(dialog.shadowRoot?.querySelector(".door-action"))).toBe(inline ? dashboard : fullscreen);
+      expect(callService).not.toHaveBeenCalled();
+      dialog.close();
+    }
+  });
+
+  it("never moves dashboard-only actions into fullscreen when controls are hidden", async () => {
+    for (const inline of [false, true]) {
+      const { dialog } = await mount({
+        location: "dashboard_only", controls: false, inline, visibility: "all_views",
+      });
+      expect(dialog.shadowRoot?.querySelector(".door-action")).toBeNull();
+      dialog.close();
+    }
+  });
+
+  it("keeps the live-only restriction with dashboard-only placement", async () => {
+    const { dialog } = await mount({ location: "dashboard_only", inline: true, mode: "last_recording" });
+    expect(dialog.shadowRoot?.querySelector(".door-action")).toBeNull();
   });
 
   it("defaults to Live only but can remain visible over recordings", async () => {

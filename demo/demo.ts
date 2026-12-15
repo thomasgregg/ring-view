@@ -403,9 +403,8 @@ card.setConfig({
   dashboard_live_muted: query.get("dashboard_muted") !== "0",
   show_action_button_labels: query.get("action_labels") !== "0",
   door_control_location:
-    query.get("dashboard_door") === "1"
-      ? "dashboard_and_viewer"
-      : "viewer_only",
+    query.get("dashboard_door") === "only" ? "dashboard_only"
+      : query.get("dashboard_door") === "1" ? "dashboard_and_viewer" : "viewer_only",
   show_snapshot_button: query.get("snapshot_button") === "1",
   snapshot_directory: query.get("snapshot_directory") || "/media/ring-view",
   aspect_ratio: aspectRatio,
