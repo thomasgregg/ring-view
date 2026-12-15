@@ -259,7 +259,7 @@
   "door.unlock_sent": "Entriegelungsbefehl gesendet",
   "door.unconfirmed": "Keine Antwort. Vor erneutem Versuch Tür prüfen.",
   "config.boolean": "true oder false ohne Anführungszeichen verwenden.",
-  "config.no_sources": "Mindestens eine Kameraquelle auswählen.",
+  "config.no_sources": "Keine aktive Quelle. In den erweiterten Kameraeinstellungen eine Quelle auswählen oder auf Automatik zurücksetzen.",
   "editor.source_hint": "Zum Deaktivieren die Auswahl löschen.",
   "editor.offline_source": "Diese Quelle ist nicht verfügbar. Bitte die Entität prüfen oder eine andere wählen.",
   "editor.source_disabled": "Deaktiviert. Entität wählen oder auf Automatik zurücksetzen."

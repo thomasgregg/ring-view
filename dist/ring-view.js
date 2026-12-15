@@ -838,7 +838,7 @@ const wt = "data:image/webp;base64,UklGRmB8AgBXRUJQVlA4IFR8AgDwIgedASogAyADPoU0k
   "door.unlock_sent": "Entriegelungsbefehl gesendet",
   "door.unconfirmed": "Keine Antwort. Vor erneutem Versuch Tür prüfen.",
   "config.boolean": "true oder false ohne Anführungszeichen verwenden.",
-  "config.no_sources": "Mindestens eine Kameraquelle auswählen.",
+  "config.no_sources": "Keine aktive Quelle. In den erweiterten Kameraeinstellungen eine Quelle auswählen oder auf Automatik zurücksetzen.",
   "editor.source_hint": "Zum Deaktivieren die Auswahl löschen.",
   "editor.offline_source": "Diese Quelle ist nicht verfügbar. Bitte die Entität prüfen oder eine andere wählen.",
   "editor.source_disabled": "Deaktiviert. Entität wählen oder auf Automatik zurücksetzen."
@@ -1103,7 +1103,7 @@ const wt = "data:image/webp;base64,UklGRmB8AgBXRUJQVlA4IFR8AgDwIgedASogAyADPoU0k
   "door.unlock_sent": "Unlock command sent",
   "door.unconfirmed": "No response. Check the door before trying again.",
   "config.boolean": "Use true or false without quotes.",
-  "config.no_sources": "Keep at least one camera source.",
+  "config.no_sources": "No active source. Choose a source or reset to automatic in Advanced camera settings.",
   "editor.source_hint": "Clear a source to disable it.",
   "editor.offline_source": "This source is unavailable. Check the entity or choose another.",
   "editor.source_disabled": "Disabled. Select an entity or reset to automatic."
@@ -1368,7 +1368,7 @@ const wt = "data:image/webp;base64,UklGRmB8AgBXRUJQVlA4IFR8AgDwIgedASogAyADPoU0k
   "door.unlock_sent": "Commande de déverrouillage envoyée",
   "door.unconfirmed": "Aucune réponse. Vérifiez la porte avant de réessayer.",
   "config.boolean": "Utilisez true ou false sans guillemets.",
-  "config.no_sources": "Conservez au moins une source.",
+  "config.no_sources": "Aucune source active. Choisissez une source ou rétablissez la détection automatique dans les paramètres avancés de la caméra.",
   "editor.source_hint": "Effacez la sélection pour désactiver la source.",
   "editor.offline_source": "Cette source est indisponible. Vérifiez l’entité ou choisissez-en une autre.",
   "editor.source_disabled": "Désactivé. Choisissez une entité ou rétablissez la détection automatique."
@@ -1884,6 +1884,8 @@ function Fr(e) {
 }
 function Br(e, t) {
   if (!e || !t) return [];
+  if (!t.live_entity && !t.recording_entity && !t.snapshot_entity)
+    return [{ kind: "snapshot", message: a(e, "config.no_sources") }];
   const i = e.states[t.recording_entity], n = e.states[t.live_entity], r = [];
   t.recording_entity && x(i) ? r.push({
     kind: "recording",
@@ -2325,7 +2327,7 @@ const U = [
   "snapshot_entity",
   "last_activity_entity",
   "doorbell_entity"
-], ee = (e) => !!(e.live_entity && e.recording_entity), W = (e) => !e.live_entity && !e.recording_entity, z = (e) => e.entity || e.recording_entity || e.live_entity || e.snapshot_entity || "";
+], ee = (e) => !!(e.live_entity && e.recording_entity), j = (e) => !e.live_entity && !e.recording_entity, z = (e) => e.entity || e.recording_entity || e.live_entity || e.snapshot_entity || "";
 function hn(e, t) {
   const i = e.entities?.[t];
   return !i?.disabled_by && !(i?.device_id && e.devices?.[i.device_id]?.disabled_by);
@@ -2408,7 +2410,7 @@ function de(e, t, i) {
   };
   c.recording_entity.startsWith("select.") && !c.last_activity_entity && (c.recording_selection ??= "selected");
   const d = je(c, !0);
-  return d.entity = n, d.snapshotDisabled = e.snapshot_entity === !1, d.activityDisabled = e.last_activity_entity === !1, ee(d) || (d.opening_view = d.recording_entity ? "last_recording" : "live"), !d.live_entity && d.preview_source === "live" && (d.preview_source = "last_recording"), !d.recording_entity && ["last_recording", "newest"].includes(d.preview_source) && (d.preview_source = d.snapshot_entity ? "snapshot" : "live"), !d.snapshot_entity && ["snapshot", "newest"].includes(d.preview_source) && (d.preview_source = "default"), W(d) && (d.dashboard_autoplay = !1, d.dashboard_controls = !1, d.dashboard_tap_action = "fullscreen", d.show_pip_button = !1, d.preview_source = "snapshot"), d;
+  return d.entity = n, d.snapshotDisabled = e.snapshot_entity === !1, d.activityDisabled = e.last_activity_entity === !1, ee(d) || (d.opening_view = d.recording_entity ? "last_recording" : "live"), !d.live_entity && d.preview_source === "live" && (d.preview_source = "last_recording"), !d.recording_entity && ["last_recording", "newest"].includes(d.preview_source) && (d.preview_source = d.snapshot_entity ? "snapshot" : "live"), !d.snapshot_entity && ["snapshot", "newest"].includes(d.preview_source) && (d.preview_source = "default"), j(d) && (d.dashboard_autoplay = !1, d.dashboard_controls = !1, d.dashboard_tap_action = "fullscreen", d.show_pip_button = !1, d.preview_source = "snapshot"), d;
 }
 function ko(e) {
   if (!("entity" in e)) {
@@ -4688,10 +4690,10 @@ function kn(e, t, i) {
   </div>`;
 }
 function It(e, t, i) {
-  const n = !W(t) && (i || t.dashboard_controls), r = n && !!t.live_entity && t.two_way_audio && Yt(e, t.live_entity), o = n && !!t.door_entity && t.door_control_location !== (i ? "dashboard_only" : "viewer_only"), s = n && !!t.live_entity && !t.snapshotDisabled && t.show_snapshot_button;
+  const n = !j(t) && (i || t.dashboard_controls), r = n && !!t.live_entity && t.two_way_audio && Yt(e, t.live_entity), o = n && !!t.door_entity && t.door_control_location !== (i ? "dashboard_only" : "viewer_only"), s = n && !!t.live_entity && !t.snapshotDisabled && t.show_snapshot_button;
   return { talk: r, snapshot: s, door: o, liveDoor: o && t.door_control_visibility === "live_only" };
 }
-let j = class extends K {
+let W = class extends K {
   constructor() {
     super(...arguments), this.expanded = !1, this.keyDown = (e) => {
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
@@ -4705,7 +4707,7 @@ let j = class extends K {
     e?.isConnected && !e.open && e.showModal();
   }
   render() {
-    const { config: e, hass: t, mode: i, expanded: n } = this, r = !W(e) && (n || e.dashboard_controls), o = i === "live", s = It(t, e, n), c = o && s.talk, d = s.door && (o || !s.liveDoor), u = e.show_action_button_labels, l = e.door_action === "open", v = (S, E, N) => p`<span aria-hidden="true"
+    const { config: e, hass: t, mode: i, expanded: n } = this, r = !j(e) && (n || e.dashboard_controls), o = i === "live", s = It(t, e, n), c = o && s.talk, d = s.door && (o || !s.liveDoor), u = e.show_action_button_labels, l = e.door_action === "open", v = (S, E, N) => p`<span aria-hidden="true"
       title=${N} class="icon-button ${n ? "chrome-action" : "camera-control"} ${S}">${Ie(E)}</span>`, g = a(t, "talkback.talk_short"), y = a(t, l ? "door.open_short" : "door.unlock"), A = {
       hass: t,
       modes: r && ee(e) ? fn(t, i, this.select, this.keyDown) : h,
@@ -4751,7 +4753,7 @@ let j = class extends K {
     </dialog>`;
   }
 };
-j.styles = [mn, J`
+W.styles = [mn, J`
     :host, :host([inline]) { display: block; position: absolute; inset: 0; z-index: auto; }
     :host([inline]) .body { background: transparent; }
     dialog.dialog {
@@ -4763,37 +4765,37 @@ j.styles = [mn, J`
   `];
 B([
   w({ attribute: !1 })
-], j.prototype, "hass", 2);
+], W.prototype, "hass", 2);
 B([
   w({ attribute: !1 })
-], j.prototype, "config", 2);
+], W.prototype, "config", 2);
 B([
   w({ attribute: !1 })
-], j.prototype, "mode", 2);
+], W.prototype, "mode", 2);
 B([
   w({ attribute: !1 })
-], j.prototype, "cameraName", 2);
+], W.prototype, "cameraName", 2);
 B([
   w({ attribute: !1 })
-], j.prototype, "activityId", 2);
+], W.prototype, "activityId", 2);
 B([
   w({ attribute: !1 })
-], j.prototype, "poster", 2);
+], W.prototype, "poster", 2);
 B([
   w({ attribute: !1 })
-], j.prototype, "expanded", 2);
+], W.prototype, "expanded", 2);
 B([
   w({ attribute: !1 })
-], j.prototype, "ringingUntil", 2);
+], W.prototype, "ringingUntil", 2);
 B([
   w({ attribute: !1 })
-], j.prototype, "select", 2);
+], W.prototype, "select", 2);
 B([
   w({ attribute: !1 })
-], j.prototype, "toggleViewer", 2);
-j = B([
+], W.prototype, "toggleViewer", 2);
+W = B([
   ve("ring-view-preview-controls")
-], j);
+], W);
 let _, G;
 function Co(e) {
   return _?.entityId === e.live_entity ? _ : void 0;
@@ -6925,7 +6927,7 @@ let b = class extends K {
   }
   render() {
     if (!this.open || !this.hass || !this.config) return h;
-    const e = this.dialogTitle(), t = !this.inline || this.config.show_name, i = Ye(this.hass, this.config), n = W(this.config) ? void 0 : this.mediaBadge(), r = this.inline && (this.ringing && (this.mode !== "live" || !this.inlineStarted) || n?.state === "reconnecting" || n?.state === "disconnected" || this.mediaStatus === "awaiting-resume" || this.mediaStatus === "playback-blocked") ? h : this.renderFeedback(), o = this.mode === "last_recording" && i && (this.inline || !n && (this.mediaStatus === "idle" || this.mediaStatus === "ready")) ? le(this.hass, i) !== void 0 : !1, s = Vt(this.config.aspect_ratio) ?? this.autoAspectRatio ?? 16 / 9, c = n ? p`<span class="media-badge" data-status=${n.state} aria-hidden="true"
+    const e = this.dialogTitle(), t = !this.inline || this.config.show_name, i = Ye(this.hass, this.config), n = j(this.config) ? void 0 : this.mediaBadge(), r = this.inline && (this.ringing && (this.mode !== "live" || !this.inlineStarted) || n?.state === "reconnecting" || n?.state === "disconnected" || this.mediaStatus === "awaiting-resume" || this.mediaStatus === "playback-blocked") ? h : this.renderFeedback(), o = this.mode === "last_recording" && i && (this.inline || !n && (this.mediaStatus === "idle" || this.mediaStatus === "ready")) ? le(this.hass, i) !== void 0 : !1, s = Vt(this.config.aspect_ratio) ?? this.autoAspectRatio ?? 16 / 9, c = n ? p`<span class="media-badge" data-status=${n.state} aria-hidden="true"
           ><span>${a(this.hass, n.label)}</span></span>` : !this.inline && o ? p`<ring-view-activity-time class="media-badge"
             .hass=${this.hass}
             .entityId=${i}
@@ -7216,7 +7218,7 @@ let b = class extends K {
     `;
   }
   shouldShowDoorControl() {
-    return !!(this.showControls && this.config?.door_entity && !W(this.config) && (this.config.door_control_location === "dashboard_and_viewer" || this.config.door_control_location === (this.inline ? "dashboard_only" : "viewer_only")) && (!this.inline || this.config.door_control_visibility === "all_views" || ["pending", "retrying", "ready", "playback-blocked"].includes(
+    return !!(this.showControls && this.config?.door_entity && !j(this.config) && (this.config.door_control_location === "dashboard_and_viewer" || this.config.door_control_location === (this.inline ? "dashboard_only" : "viewer_only")) && (!this.inline || this.config.door_control_visibility === "all_views" || ["pending", "retrying", "ready", "playback-blocked"].includes(
       this.mediaStatus
     )) && (this.mode === "live" || this.config.door_control_visibility === "all_views"));
   }
@@ -7324,7 +7326,7 @@ let b = class extends K {
   }
   renderMedia(e, t) {
     const i = this.activeEntity(), n = this.activeEntityId();
-    if (W(this.config))
+    if (j(this.config))
       return p`<div class="media-frame" role="group">
         ${x(i) ? p`<div class="state-layer" role="status">${a(this.hass, "viewer.entity_unavailable")}</div>` : p`<img class="poster" src=${et(this.hass, i, n)} alt=${this.dialogTitle()}>`}
       </div>`;
@@ -7579,7 +7581,7 @@ let b = class extends K {
     }
   }
   startMedia() {
-    if (this.config && W(this.config)) {
+    if (this.config && j(this.config)) {
       this.mediaStatus = "idle";
       return;
     }
@@ -7888,7 +7890,7 @@ let b = class extends K {
     }, t);
   }
   syncUrl() {
-    if (this.inline || this.minimized || !this.open || !this.config || !this.returnUrl || W(this.config)) return;
+    if (this.inline || this.minimized || !this.open || !this.config || !this.returnUrl || j(this.config)) return;
     const e = Vo(this.returnUrl, {
       liveEntity: this.config.live_entity,
       recordingEntity: this.config.recording_entity,
@@ -8203,6 +8205,10 @@ let M = class extends K {
   }
   render() {
     if (!this.hass || !this.config) return h;
+    if (j(this.config) && !this.config.snapshot_entity)
+      return p`<ha-card><ha-alert alert-type="warning" role="status">
+        ${a(this.hass, "config.no_sources")}
+      </ha-alert></ha-card>`;
     const e = this.previewEntityId(), t = this.hass.states[e], i = this.config.name || Z(
       this.hass.states[z(this.config)],
       a(this.hass, "common.camera")
@@ -8235,7 +8241,7 @@ let M = class extends K {
           </div>
         </ha-card>
       `;
-    const A = !s, T = this.preview && (n || c) && r === "live" ? void 0 : Ye(this.hass, this.config), S = T ? le(this.hass, T) : void 0, E = S === void 0 ? void 0 : rn(this.hass, S, Date.now(), !!(T && Qt(this.hass, T))), N = A && !W(this.config) ? a(this.hass, "card.open_viewer", {
+    const A = !s, T = this.preview && (n || c) && r === "live" ? void 0 : Ye(this.hass, this.config), S = T ? le(this.hass, T) : void 0, E = S === void 0 ? void 0 : rn(this.hass, S, Date.now(), !!(T && Qt(this.hass, T))), N = A && !j(this.config) ? a(this.hass, "card.open_viewer", {
       name: i,
       mode: pn(r, this.hass)
     }) : a(this.hass, "card.preview_alt", { name: i }), re = E ? `${N}. ${E.accessible}.` : N;
@@ -8249,7 +8255,7 @@ let M = class extends K {
           aria-label=${v ? g : re}
           title=${v ? g : A ? a(
       this.hass,
-      W(this.config) ? "editor.preview_fullscreen" : r === "live" ? "card.open_live" : "card.open_recording"
+      j(this.config) ? "editor.preview_fullscreen" : r === "live" ? "card.open_live" : "card.open_recording"
     ) : h}
           @click=${A ? this.openViewer : void 0}
           @keydown=${A ? this.handleKeyDown : void 0}
@@ -8545,7 +8551,7 @@ function it(e, t) {
   return !(t.startsWith("event.") && i?.state === "unknown") && x(i);
 }
 function Rs(e, t, i, n) {
-  const r = !!t.live_entity, o = !!t.recording_entity, s = ee(t), c = W(t), d = F(e, t.recording_entity), u = !!t.snapshot_entity, l = (L) => ({ name: L, type: "constant" }), v = (L, gt, mt = !1) => ({
+  const r = !!t.live_entity, o = !!t.recording_entity, s = ee(t), c = j(t), d = F(e, t.recording_entity), u = !!t.snapshot_entity, l = (L) => ({ name: L, type: "constant" }), v = (L, gt, mt = !1) => ({
     name: L,
     required: mt,
     selector: { select: { mode: "dropdown", options: Object.entries(gt).map(
@@ -8590,7 +8596,7 @@ function Rs(e, t, i, n) {
   !n && N && (!("entity" in i) || U.some((L) => i[L] !== void 0)) && E.push(l("_reset"));
   const f = [
     { name: "_camera", required: !0, selector: { entity: { include_entities: Object.keys(e.states).filter((L) => Fe(e, L)) } } },
-    { ...y("sources", On, E), expanded: !!n || !N }
+    { ...y("sources", On, E), expanded: !!n || !N || c && !u }
   ];
   if (n) return f;
   const C = [
@@ -8828,7 +8834,7 @@ let ne = class extends K {
       this.draft = { input: this.input, issue: typeof l == "string" && l.startsWith("select.") && !F(i, l) ? "editor.invalid_recording" : "config.no_sources" };
       return;
     }
-    if (W(r) && !r.snapshot_entity) {
+    if (j(r) && !r.snapshot_entity) {
       this.draft = { input: this.input, issue: "config.no_sources" };
       return;
     }

@@ -112,6 +112,15 @@ describe("legacy card migration", () => {
     }
   });
 
+  it("documents single-camera setup without retired provider choices", () => {
+    const readme = readFileSync("README.md", "utf8");
+    const docs = readFileSync("docs/configuration.md", "utf8");
+    expect(readme).not.toContain("requires both fields");
+    expect(docs).not.toContain("under **Recordings**");
+    expect(docs).not.toContain("for **Snapshot image**");
+    expect(readFileSync("examples/card.yaml", "utf8")).toMatch(/^entity: camera\./m);
+  });
+
   it("keeps retired keys out of published examples and the demo card", () => {
     const files = ["README.md", "examples/card.yaml", "docs/configuration.md", "demo/demo.ts"];
     for (const file of files) {

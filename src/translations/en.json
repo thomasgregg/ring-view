@@ -259,7 +259,7 @@
   "door.unlock_sent": "Unlock command sent",
   "door.unconfirmed": "No response. Check the door before trying again.",
   "config.boolean": "Use true or false without quotes.",
-  "config.no_sources": "Keep at least one camera source.",
+  "config.no_sources": "No active source. Choose a source or reset to automatic in Advanced camera settings.",
   "editor.source_hint": "Clear a source to disable it.",
   "editor.offline_source": "This source is unavailable. Check the entity or choose another.",
   "editor.source_disabled": "Disabled. Select an entity or reset to automatic."

@@ -144,38 +144,28 @@ available event clips by category. Use the Ring app for the continuous timeline.
 
 ## Get started
 
-Ring View requires **Home Assistant Core 2026.12.2 or later**. For a new setup, add
-the official [Ring integration](https://www.home-assistant.io/integrations/ring/)
-and sign in there. Ring View uses your existing Home Assistant entities
-without a separate Ring login. [Ring-MQTT is optional](#when-to-add-ring-mqtt).
+Use **Home Assistant Core 2026.12.2 or later**. Start with one camera already available in Home Assistant. Ring View uses its existing credentials. You can set up a live-only, recording-only or still-image card.
 
-The card requires both fields, even if you only plan to watch Live.
-
-- **Recordings** — Enable the **Last recording** camera on your Ring
-  device. Home Assistant disables it by default. Playing saved Ring videos
-  requires a Ring plan that includes recording.
-- **Live stream** — Choose **Live view**. You can watch live video without
-  a Ring subscription.
+For Ring cameras, use the [Ring integration](https://www.home-assistant.io/integrations/ring/) or [Ring-MQTT](#when-to-add-ring-mqtt). **Live view** works without a Ring subscription. To play saved clips with the official Ring integration, enable **Last recording** on the device and use a plan that includes recording.
 
 [Find your camera entities](docs/configuration.md#choosing-camera-entities) ·
-[Other supported sources](docs/compatibility.md#official-ring-and-ring-mqtt-sources)
+[Other supported sources](docs/compatibility.md#other-home-assistant-cameras)
 
 [![Open Ring View in the Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=thomasgregg&repository=ring-view&category=plugin)
 
 Find Ring View in **Settings → Marketplace** in Home Assistant.
 
-1. Use the button above or search for **Ring View** under **Settings → Marketplace**, then select **Install**.
+1. Select **Ring View** under **Settings → Marketplace**. Choose **0.17.0-beta.2** in the version list, or use the [manual installation guide](docs/configuration.md#manual-installation).
 2. Refresh Home Assistant.
 3. Edit your dashboard, select **Add card → Ring View**, and choose your camera. Check **Advanced camera settings** if a stream is missing.
 
 The Marketplace and HACS register the JavaScript module automatically when dashboard resources are managed in the UI. For manual installation, see the [installation and configuration guide](docs/configuration.md#manual-installation).
 
-The minimal YAML equivalent is:
+The following example lets Ring View detect the available companion sources.
 
 ```yaml
 type: custom:ring-view
-recording_entity: camera.front_door_last_recording
-live_entity: camera.front_door_live_view
+entity: camera.front_door_live_view
 ```
 
 ### Configure visually
@@ -190,10 +180,10 @@ matches each YAML option to its editor label, default and available values.
 Event Select is a Home Assistant menu that divides recordings into Ding,
 Motion, Person, and on-demand categories. Ring View offers two behaviors:
 
-- **Newest event** is the default. Configure **Last activity** with a Ring source that reports an event category. Ring View maps
+- **Newest event** is the default when an activity source is available. Check **Last activity** for a Ring source that reports an event category. Ring View maps
   that latest category to its slot 1, waits for Ring-MQTT to publish the matching
   event ID and URL, and then starts playback.
-- **Selected event** keeps the Event Select choice. Use it to browse
+- **Selected event** keeps the Event Select choice. New cards use this option when no activity source is available. Use it to browse
   older entries such as Ding 3 or Motion 2.
 
 Automatic mode also reselects slot 1 when a second event arrives in the same
@@ -305,20 +295,11 @@ is included in the [0.11.1 library update](https://github.com/home-assistant/cor
 
 ## Make your doorbell do more
 
-The included **Ring View doorbell notification** blueprint connects either an
-official Ring Ding event or Ring-MQTT Ding sensor, a preview camera, and the
-Companion app:
+The **Ring View doorbell notification** blueprint connects a doorbell signal and a preview camera to the Companion app. It works when the dashboard is closed.
 
-1. Someone rings → your phone gets an immediate notification.
-2. Tap the notification or choose **View Live** → Ring View opens directly in
-   its fullscreen Live viewer.
-3. The automation waits up to two minutes for a fresh preview. A new official
-   recording adds an image and **Watch latest recording**. A new Ring-MQTT Ding
-   snapshot adds just the image. If neither arrives, the original alert stays in place.
-
-It works even when the dashboard is closed, and the preview does not start
-another live session. Select the matching Ring View Live camera and recording
-source when creating or updating the blueprint automation.
+1. A doorbell press sends an immediate notification.
+2. Tap it to open fullscreen Live if configured, or the dashboard otherwise.
+3. The automation waits up to two minutes for a fresh preview. A verified recording adds **Watch latest recording** when the card’s recording source is configured. A new snapshot adds the image. If neither arrives, the original alert stays in place.
 
 If iOS can display the expanded camera view but shows an attachment error in
 the compact thumbnail, the blueprint can optionally save the fresh frame in
@@ -328,11 +309,7 @@ who knows their URL.
 
 [![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.2/blueprints/automation/ring_view/doorbell_notification.yaml)
 
-Already using an older version? Import it again and choose **Overwrite**. Your
-automation must then be updated with the Ring View Live camera and recording
-source used by the card. You can also switch its Ding and preview entities
-between official Ring and Ring-MQTT in the normal visual editor. Choose English, French
-or German notification text and optionally name the entrance. Tapping opens Live if configured, otherwise the dashboard. Each doorbell gets its own alert tag.
+To update the blueprint, reimport it and choose **Overwrite**. Match the available playback sources to those in **Advanced camera settings** and leave missing sources empty. Choose English, French or German and optionally name the entrance. Each doorbell gets its own alert tag.
 
 Use the same doorbell signal in your own Home Assistant automations for porch
 lights, announcements, or presence-aware alerts. Those are ideas for

@@ -104,7 +104,7 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
   const ids = Object.keys(hass.states).filter(id => selectable(hass, id));
   const setup: ConfigFormSchema[] = [
     { name: "_camera", required: true, selector: { entity: { include_entities: ids } } },
-    { ...group("sources", mdiTune, sources), expanded: !!pending || !available },
+    { ...group("sources", mdiTune, sources), expanded: !!pending || !available || (image && !still) },
   ];
   if (pending) return setup;
 

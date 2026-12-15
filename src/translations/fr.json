@@ -259,7 +259,7 @@
   "door.unlock_sent": "Commande de déverrouillage envoyée",
   "door.unconfirmed": "Aucune réponse. Vérifiez la porte avant de réessayer.",
   "config.boolean": "Utilisez true ou false sans guillemets.",
-  "config.no_sources": "Conservez au moins une source.",
+  "config.no_sources": "Aucune source active. Choisissez une source ou rétablissez la détection automatique dans les paramètres avancés de la caméra.",
   "editor.source_hint": "Effacez la sélection pour désactiver la source.",
   "editor.offline_source": "Cette source est indisponible. Vérifiez l’entité ou choisissez-en une autre.",
   "editor.source_disabled": "Désactivé. Choisissez une entité ou rétablissez la détection automatique."

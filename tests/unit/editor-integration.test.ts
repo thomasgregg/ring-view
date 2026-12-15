@@ -197,6 +197,20 @@ describe("native setup and integration detection", () => {
     expect(() => resolveCard({ ...input, snapshot_entity: false, live_entity: false })).toThrow();
   });
 
+  it("offers a working reset for YAML that disables the only possible image", async () => {
+    const { hass, add } = household();
+    add("camera.image", "reolink", "r");
+    const { changes, editor, form, section } = await mount(hass, { entity: "camera.image", snapshot_entity: false });
+    expect(section("sources")?.expanded).toBe(true);
+    expect(editor.shadowRoot!.querySelector("ha-alert")).not.toBeNull();
+    const host = document.createElement("div");
+    render(form.computeLabel(section("_reset")!), host);
+    host.querySelector<HTMLElement>("ha-button")!.click();
+    await editor.updateComplete;
+    expect(changes[0]).toEqual({ type: "custom:ring-view", entity: "camera.image" });
+    expect(form.data.snapshot_entity).toBe("camera.image");
+  });
+
   it("refuses to clear the final image and keeps the editor recoverable", async () => {
     const { hass, add } = household();
     add("camera.image", "reolink", "r");

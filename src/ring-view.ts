@@ -361,6 +361,12 @@ export class RingView extends LitElement {
 
   protected render() {
     if (!this.hass || !this.config) return nothing;
+    // Keep an empty assignment inert while waiting for the registry or a source override.
+    if (stillOnly(this.config) && !this.config.snapshot_entity) {
+      return html`<ha-card><ha-alert alert-type="warning" role="status">
+        ${localize(this.hass, "config.no_sources")}
+      </ha-alert></ha-card>`;
+    }
     const previewId = this.previewEntityId();
     const previewEntity = this.hass.states[previewId];
     const name =

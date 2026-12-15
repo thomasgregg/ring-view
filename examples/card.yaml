@@ -1,25 +1,27 @@
 type: custom:ring-view
 
-recording_entity: camera.front_door
-live_entity: camera.front_door_live_view
+# Replace this with a camera in your Home Assistant.
+entity: camera.front_door_live_view
+# Optional override when the camera also has a recording source.
+# recording_entity: camera.front_door_last_recording
 name: Entrance
 
 live_muted: true
 two_way_audio: true
-doorbell_entity: event.front_door_ding
+# doorbell_entity: event.front_door_ding
 
 # Optional door access
-door_entity: lock.front_door
-door_contact_entity: binary_sensor.front_door_contact
-door_action: unlock
-door_control_visibility: live_only
-door_hold_to_activate: true
+# door_entity: lock.front_door
+# door_contact_entity: binary_sensor.front_door_contact
+# door_action: unlock
+# door_control_visibility: live_only
+# door_hold_to_activate: true
 
 # Optional: put the camera controls directly on the dashboard.
 dashboard_controls: true
 dashboard_tap_action: play
 preview_source: default
-door_control_location: viewer_only
+# door_control_location: viewer_only
 
 # Optional: save a still image while Live is active.
 # Uses snapshot_entity when configured and available, then live_entity.

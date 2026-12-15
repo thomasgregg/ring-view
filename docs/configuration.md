@@ -6,7 +6,7 @@
 
 Check that Home Assistant Core is **2026.12.2 or later** before installing this build.
 
-1. Download `ring-view.js` from the [latest release](https://github.com/thomasgregg/ring-view/releases/latest).
+1. Download `ring-view.js` from [0.17.0-beta.2](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.2).
 2. Copy it to `<config>/www/ring-view.js`.
 3. Add `/local/ring-view.js` as a **JavaScript module** under **Settings → Dashboards → Resources**.
 4. Refresh the browser. After upgrades, a hard refresh may be necessary.
@@ -39,7 +39,7 @@ With `entity`, each of `live_entity`, `recording_entity`, `snapshot_entity`, `la
 
 Ring View looks for unambiguous Ring matches on the same device or an exact hardware identifier. Ring recordings and Ring Live are preferred, along with a matching MQTT snapshot when available. Choose an alternative directly by its entity ID. Automatic mode cannot identify arbitrary recorder channels from their name or area. When you select an Event Select override, Ring View looks for activity on that selector’s device. With no matching activity source the default is **Selected event**. Explicit activity assignments take precedence.
 
-A source marked **Disabled** stays off across reloads. Pick an entity to re-enable it, or use **Reset to automatic** to remove all overrides. If a configured source is offline, the reset is hidden until it recovers. A doorbell event waiting for its first press does not block setup.
+A source marked **Disabled** stays off across reloads. If no usable source remains, the card displays a warning and waits for an assignment. Pick an entity to re-enable it, or use **Reset to automatic** to remove all overrides. If a configured source is offline, the reset is hidden until it recovers. A doorbell event waiting for its first press does not block setup.
 
 ### Existing YAML
 
@@ -297,7 +297,7 @@ Existing YAML still works. To convert a card, change a setting in the visual edi
 
 **Remembered views.** Both remembered options use the same browser storage as before. `last_used_or_live` opens Live if the browser has no saved choice or storage is unavailable. The editor displays **Last used view** with a note about Live. Choosing a fixed view and then **Last used view** restores the usual Last recording fallback.
 
-**What stays in YAML?** The editor keeps the card type, both required entities, non-default choices, layout, visibility and extension settings such as `card_mod`. It omits redundant defaults, even if an earlier editor wrote them explicitly. A legacy lock with no configured placement keeps `door_control_location: viewer_only`. Check placement before saving if you want door access on the dashboard.
+**What stays in YAML?** The editor keeps the card type, the primary camera or existing explicit pair, source overrides, non-default choices, layout, visibility and extension settings such as `card_mod`. It omits redundant defaults, even if an earlier editor wrote them explicitly. A legacy lock with no configured placement keeps `door_control_location: viewer_only`. Check placement before saving if you want door access on the dashboard.
 
 ### Control visibility
 
@@ -429,7 +429,7 @@ centered on its own.
 
 ## Freshest snapshot preview
 
-Choose **Ring** for **Recordings** and **Ring-MQTT** for **Snapshot image**, or assign a **Device snapshot** manually under **Advanced camera settings**. With **Start video automatically** off, set **Preview image** to **Newest image**. This only changes the still image. The configured tap action and the Recording and Live tabs stay the same.
+In **Advanced camera settings**, check **Recording entity** and **Device snapshot**. You can pair a Ring recording camera with a Ring-MQTT snapshot camera. With **Start video automatically** off, set **Preview image** to **Newest image**. This only changes the still image. The configured tap action and the Recording and Live tabs stay the same.
 
 Ring-MQTT supplies a snapshot `timestamp` in Unix seconds. Ring View compares
 that time with the recording camera’s capture time when available.
@@ -453,7 +453,7 @@ an unknown order use `preview_fallback` (YAML only, default `last_recording`). H
 
 ## Choosing camera entities
 
-For the official Ring integration, use its last-recording and live-view entities. With a suitable Ring subscription, Home Assistant provides both but [disables Last recording by default](https://www.home-assistant.io/integrations/ring/#camera).
+Start with any camera in Home Assistant. For a live-only Ring card, select **Live view**. For saved videos, enable **Last recording**. With a suitable Ring subscription, Home Assistant provides both but [disables Last recording by default](https://www.home-assistant.io/integrations/ring/#camera).
 
 1. Open **Settings → Devices & services → Ring**, then open your Ring device and its entity list.
 2. Show disabled entities. Before enabling it, the disabled camera entry is **Last recording**; enable it if you have the required Ring subscription. The camera enabled by default is **Live view**.
@@ -463,7 +463,7 @@ The `_last_recording` and `_live_view` suffixes in this guide are examples, not 
 
 For Ring-MQTT recording playback:
 
-1. In **Advanced camera settings**, choose **Ring-MQTT** under **Recordings** or assign the device’s **Event Select** to **Recording entity**.
+1. In **Advanced camera settings**, assign the device’s **Event Select** to **Recording entity**.
 2. For **Newest event**, choose a Ring **Last activity**
    entity that reports the event category. Official Ring last-activity sensors
    and same-device Ring-MQTT Ding/motion timestamps are supported.

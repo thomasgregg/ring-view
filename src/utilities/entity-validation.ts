@@ -71,6 +71,9 @@ export function validateEntities(
   config: NormalizedConfig | undefined,
 ): EntityWarning[] {
   if (!hass || !config) return [];
+  if (!config.live_entity && !config.recording_entity && !config.snapshot_entity) {
+    return [{ kind: "snapshot", message: localize(hass, "config.no_sources") }];
+  }
   const recording = hass.states[config.recording_entity];
   const live = hass.states[config.live_entity];
   const warnings: EntityWarning[] = [];

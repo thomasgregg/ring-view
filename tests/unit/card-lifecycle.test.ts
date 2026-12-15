@@ -86,6 +86,26 @@ describe("card stream lifecycle", () => {
     expect(TestCameraStream.active).toBe(0);
   });
 
+  it("remains inert when YAML disables every available role and recovers after discovery", async () => {
+    const id = "camera.front";
+    const card = document.createElement("ring-view");
+    card.setConfig({ entity: id, snapshot_entity: false });
+    const callWS = vi.fn(async () => ({}) as never);
+    card.hass = { ...hass, callWS, states: { [id]: camera(id, 0) },
+      entities: { [id]: { entity_id: id, platform: "custom" } } };
+    document.body.append(card);
+    await card.updateComplete;
+    await flush();
+    expect(card.shadowRoot!.querySelector("ha-alert")?.textContent).toContain("Advanced camera settings");
+    expect(card.shadowRoot!.querySelector(".preview, img, ring-view-dialog")).toBeNull();
+    expect(callWS).not.toHaveBeenCalled();
+    card.hass = { ...card.hass, states: { [id]: camera(id, 2) } };
+    await card.updateComplete;
+    expect(card.shadowRoot!.querySelector("ha-alert")).toBeNull();
+    expect(card.shadowRoot!.querySelector(".preview")).not.toBeNull();
+    expect(TestCameraStream.active).toBe(0);
+  });
+
   it("never mounts a camera stream for the dashboard preview", async () => {
     const card = await mount();
     expect(card.shadowRoot?.querySelector("ring-view-native-camera-adapter")).toBeNull();
