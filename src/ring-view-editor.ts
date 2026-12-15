@@ -103,10 +103,11 @@ function configSchema(
   const group = (name: string, iconPath: string, schema: ConfigFormSchema[]): ConfigFormSchema =>
     ({ name, iconPath, type: "expandable", flatten: true, schema });
   const modes = { last_recording: "common.last_recording", live: "common.live" } as const;
-  const idle = config.dashboard_start === "on_demand";
+  const idle = !config.dashboard_autoplay;
   const dashboard = [
     toggle("dashboard_controls"),
-    pick("dashboard_start", { on_demand: "editor.dashboard_start_on_demand", ...modes }, true),
+    pick("opening_view", { ...modes, last_used: "editor.last_used" }, true),
+    toggle("dashboard_autoplay"),
   ];
   if (idle || config.dashboard_controls) {
     dashboard.push(pick("dashboard_tap_action", {
@@ -200,7 +201,7 @@ function configSchema(
   }
 
   const reachable = (mode: "live" | "last_recording") => config.dashboard_controls ||
-    (idle ? config.remember_last_mode || config.default_mode === mode : config.dashboard_start === mode);
+    config.opening_view === "last_used" || config.opening_view === mode;
   // All sections are siblings. Conditional fields never open another panel.
   return [
     ...setup,
@@ -218,15 +219,13 @@ function configSchema(
     group("features", mdiDoorbellVideo, features),
     group("door_access", mdiLockOpenVariantOutline, door),
     group("playback", mdiPlayCircleOutline, [
-      heading("_general"), pick("default_mode", modes), toggle("remember_last_mode"),
       ...(needsInlineViewer(config) ? [
-        { name: "_before_dashboard", type: "divider" as const },
         heading("_audio_dashboard"),
         ...(reachable("last_recording") ? [toggle("dashboard_recording_muted")] : []),
         ...(reachable("live") ? [toggle("dashboard_live_muted")] : []),
+        { name: "_before_fullscreen", type: "divider" as const },
       ] : []),
-      { name: "_before_fullscreen", type: "divider" },
-      heading("_fullscreen"), toggle("autoplay_recording"),
+      heading("_fullscreen"), toggle("fullscreen_autoplay_recording"),
       toggle("recording_muted"), toggle("live_muted"),
     ]),
   ];
@@ -244,12 +243,11 @@ const LABELS: Record<string, TranslationKey> = {
   features: "editor.features",
   sources: "editor.sources",
   playback: "editor.playback",
-  dashboard_start: "editor.dashboard_start",
+  dashboard_autoplay: "editor.dashboard_autoplay",
   dashboard_recording_muted: "editor.dashboard_recording_muted",
   dashboard_live_muted: "editor.dashboard_live_muted",
-  default_mode: "editor.default_mode",
-  remember_last_mode: "editor.remember_last_mode",
-  autoplay_recording: "editor.autoplay_recording",
+  opening_view: "editor.opening_view",
+  fullscreen_autoplay_recording: "editor.fullscreen_autoplay_recording",
   recording_muted: "editor.recording_muted",
   live_muted: "editor.live_muted",
   two_way_audio: "editor.two_way_audio",
@@ -271,7 +269,6 @@ const LABELS: Record<string, TranslationKey> = {
   preview_source: "editor.preview_source",
   _integration: "editor.integration",
   _camera: "common.camera",
-  _general: "editor.general",
   dashboard: "editor.dashboard",
   _audio_dashboard: "editor.dashboard",
   _fullscreen: "editor.fullscreen",
@@ -289,12 +286,15 @@ export class RingViewEditor extends LitElement {
   @state() private draft?: Draft;
   private remembered = new Map<string, RingViewConfig>();
 
+  private explicit = new Set<string>();
   private passthrough: Record<string, unknown> = {};
 
   public setConfig(config: RingViewConfig): void {
     // Home Assistant and extensions may own additional fields (visibility, card_mod, ...).
+    this.explicit = new Set(Object.keys(config));
     this.passthrough = Object.fromEntries(Object.entries(config).filter(([key]) =>
-      !["dashboard_behavior", "preview", "appearance", "viewer", "performance", "show_mode_icon"].includes(key)));
+      !["dashboard_behavior", "dashboard_start", "default_mode", "remember_last_mode", "autoplay_recording",
+        "preview", "appearance", "viewer", "performance", "show_mode_icon"].includes(key)));
     if (this.config?.recording_entity !== config.recording_entity
       || this.config.live_entity !== config.live_entity
       || this.config.snapshot_entity !== config.snapshot_entity) {
@@ -388,7 +388,7 @@ export class RingViewEditor extends LitElement {
   };
 
   private computeHelper = (schema: ConfigFormSchema): string | undefined => {
-    if (schema.name === "dashboard_tap_action" && this.config?.dashboard_start === "on_demand"
+    if (schema.name === "dashboard_tap_action" && this.config && !this.config.dashboard_autoplay
       && !this.config.dashboard_controls && this.config.dashboard_tap_action === "play") {
       return localize(this.hass, "editor.helper_second_tap");
     }
@@ -412,10 +412,14 @@ export class RingViewEditor extends LitElement {
     if (schema.name === "door_control_visibility" && this.config?.door_control_visibility === "all_views") {
       return localize(this.hass, "editor.door_recordings");
     }
-    if (schema.name === "dashboard_start" && this.config && this.config.dashboard_start !== "on_demand") {
-      const muted = this.config.dashboard_start === "live"
-        ? this.config.dashboard_live_muted : this.config.dashboard_recording_muted;
-      if (!muted) return localize(this.hass, "editor.autoplay_sound");
+    if (schema.name === "dashboard_autoplay" && this.config?.dashboard_autoplay) {
+      const { opening_view, dashboard_live_muted, dashboard_recording_muted } = this.config;
+      const sound = (opening_view !== "last_recording" && !dashboard_live_muted)
+        || (opening_view !== "live" && !dashboard_recording_muted);
+      const hints = [];
+      if (opening_view === "last_used") hints.push(localize(this.hass, "editor.autoplay_last_used"));
+      if (sound) hints.push(localize(this.hass, "editor.autoplay_sound"));
+      return hints.join(" ") || undefined;
     }
     return undefined;
   };
@@ -528,10 +532,14 @@ export class RingViewEditor extends LitElement {
 
   private applyChanges(changes: Partial<RingViewConfig>): void {
     if (!this.config) return;
+    // Keep an old remembered Live fallback until the user chooses a new view.
+    const retainFallback = this.config.default_mode === "live" && !("opening_view" in changes);
     const next = normalizeConfig({
       ...this.config,
+      ...(retainFallback ? { opening_view: undefined, remember_last_mode: true } : {}),
       ...changes,
     });
+    const defaults = normalizeConfig({ recording_entity: next.recording_entity, live_entity: next.live_entity });
     this.config = next;
     const inactiveDoorOptions = new Set([
       "door_contact_entity",
@@ -544,11 +552,17 @@ export class RingViewEditor extends LitElement {
       Object.entries(next).filter(
         ([key, value]) =>
           value !== undefined
+          && (key === "type" || key === "recording_entity" || key === "live_entity"
+            || this.explicit.has(key) || value !== defaults[key as keyof NormalizedConfig])
           && (key !== "recording_selection"
             || next.recording_entity.startsWith("select."))
           && (Boolean(next.door_entity) || !inactiveDoorOptions.has(key)),
       ),
     ) as unknown as RingViewConfig;
+    if (retainFallback) {
+      delete emitted.opening_view;
+      emitted.remember_last_mode = true;
+    }
     this.dispatchEvent(
       new CustomEvent("config-changed", {
         detail: { config: { ...this.passthrough, ...emitted } },

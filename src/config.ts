@@ -11,10 +11,9 @@ export const CARD_TAG = "ring-view";
 export const CARD_NAME = "Ring View";
 
 const DEFAULTS = {
-  default_mode: "last_recording",
+  opening_view: "last_recording",
   recording_selection: "newest",
-  remember_last_mode: false,
-  autoplay_recording: true,
+  fullscreen_autoplay_recording: true,
   recording_muted: false,
   live_muted: false,
   two_way_audio: false,
@@ -23,7 +22,6 @@ const DEFAULTS = {
   door_control_visibility: "live_only",
   door_control_location: "dashboard_and_viewer",
   door_hold_to_activate: true,
-  dashboard_start: "on_demand",
   dashboard_recording_muted: true,
   dashboard_live_muted: true,
   show_name: false,
@@ -103,6 +101,15 @@ export function validateConfig(config: RingViewConfig): void {
   if (config.talkback_provider !== undefined
     && !["auto", "home_assistant", "ring_view"].includes(config.talkback_provider)) {
     throw new Error(localize(undefined, "config.talkback_provider"));
+  }
+  if (config.opening_view !== undefined && config.opening_view !== "last_used"
+    && !CAMERA_MODES.has(config.opening_view)) {
+    throw new Error(localize(undefined, "config.opening_view"));
+  }
+  for (const key of ["dashboard_autoplay", "fullscreen_autoplay_recording"] as const) {
+    if (config[key] !== undefined && typeof config[key] !== "boolean") {
+      throw new Error(localize(undefined, `config.${key}`));
+    }
   }
   if (config.default_mode && !CAMERA_MODES.has(config.default_mode)) {
     throw new Error(localize(undefined, "config.default_mode"));
@@ -197,7 +204,7 @@ export function validateConfig(config: RingViewConfig): void {
 // Keep the image-only path free of a player, observers and stream listeners.
 export function needsInlineViewer(config: NormalizedConfig): boolean {
   return config.dashboard_controls || config.dashboard_tap_action === "play"
-    || config.dashboard_start !== "on_demand";
+    || config.dashboard_autoplay;
 }
 
 export function normalizeConfig(config: RingViewConfig): NormalizedConfig {
@@ -207,6 +214,10 @@ export function normalizeConfig(config: RingViewConfig): NormalizedConfig {
   // Live start on a still card or a dormant snapshot on an inline card.
   const legacy = config.dashboard_behavior !== undefined
     && config.dashboard_controls === undefined && config.dashboard_tap_action === undefined;
+  const start = legacy && !legacyInline ? "on_demand" : config.dashboard_start ?? "on_demand";
+  const autoplay = config.dashboard_autoplay ?? (start !== "on_demand");
+  const opening = config.opening_view ?? (autoplay && start !== "on_demand" ? start
+    : config.remember_last_mode ? "last_used" : config.default_mode ?? DEFAULTS.opening_view);
   return {
     type: config.type ?? CARD_TYPE,
     recording_entity: config.recording_entity,
@@ -216,11 +227,12 @@ export function normalizeConfig(config: RingViewConfig): NormalizedConfig {
     snapshot_entity: config.snapshot_entity || undefined,
     last_activity_entity: config.last_activity_entity || undefined,
     name: config.name,
-    default_mode: config.default_mode ?? DEFAULTS.default_mode,
-    remember_last_mode:
-      config.remember_last_mode ?? DEFAULTS.remember_last_mode,
-    autoplay_recording:
-      config.autoplay_recording ?? DEFAULTS.autoplay_recording,
+    opening_view: opening,
+    ...(opening === "last_used" && config.opening_view === undefined && config.default_mode === "live"
+      ? { default_mode: "live" as const } : {}),
+    dashboard_autoplay: autoplay,
+    fullscreen_autoplay_recording:
+      config.fullscreen_autoplay_recording ?? config.autoplay_recording ?? DEFAULTS.fullscreen_autoplay_recording,
     recording_muted: config.recording_muted ?? DEFAULTS.recording_muted,
     live_muted: config.live_muted ?? DEFAULTS.live_muted,
     two_way_audio: config.two_way_audio ?? DEFAULTS.two_way_audio,
@@ -237,7 +249,6 @@ export function normalizeConfig(config: RingViewConfig): NormalizedConfig {
       config.door_hold_to_activate ?? DEFAULTS.door_hold_to_activate,
     dashboard_controls: config.dashboard_controls ?? legacyInline,
     dashboard_tap_action: config.dashboard_tap_action ?? (legacyInline ? "play" : "fullscreen"),
-    dashboard_start: legacy && !legacyInline ? "on_demand" : config.dashboard_start ?? DEFAULTS.dashboard_start,
     dashboard_recording_muted:
       config.dashboard_recording_muted ?? DEFAULTS.dashboard_recording_muted,
     dashboard_live_muted:

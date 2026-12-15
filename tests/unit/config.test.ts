@@ -15,7 +15,7 @@ describe("configuration", () => {
       Object.keys(defaults).map(key => "`" + key + "`").sort(),
     );
     for (const [option, location, value, accepted] of rows) {
-      const key = option!.slice(1, -1) as keyof typeof defaults;
+      const key = option!.slice(1, -1) as Exclude<keyof typeof defaults, "default_mode">;
       const actual = defaults[key];
       const expected = key in required ? "Required"
         : actual === undefined ? "Not set" : "`" + actual + "`";
@@ -39,6 +39,31 @@ describe("configuration", () => {
       });
   });
 
+  it.each([
+    [{ default_mode: "live" }, "live", false, true],
+    [{ remember_last_mode: true, autoplay_recording: false }, "last_used", false, false],
+    [{ remember_last_mode: true, dashboard_start: "live" }, "live", true, true],
+    [{ default_mode: "live", dashboard_start: "last_recording" }, "last_recording", true, true],
+    [{ dashboard_behavior: "open_viewer", dashboard_start: "live" }, "last_recording", false, true],
+    [{ opening_view: "last_used", dashboard_start: "live", autoplay_recording: true,
+      fullscreen_autoplay_recording: false }, "last_used", true, false],
+    [{ opening_view: "last_recording", dashboard_autoplay: false, default_mode: "live",
+      remember_last_mode: true, dashboard_start: "live" }, "last_recording", false, true],
+  ] as const)("resolves playback preferences %j", (input, view, dashboard, fullscreen) => {
+    const normalized = normalizeConfig({ recording_entity: "camera.recording", live_entity: "camera.live", ...input });
+    expect(normalized).toMatchObject({
+      opening_view: view, dashboard_autoplay: dashboard, fullscreen_autoplay_recording: fullscreen,
+    });
+    expect(normalizeConfig(normalized)).toEqual(normalized);
+  });
+
+  it.each([["opening_view", "unknown"], ["dashboard_autoplay", "false"], ["fullscreen_autoplay_recording", 1]])
+    ("rejects invalid %s values", (key, value) => {
+      expect(() => normalizeConfig({
+        recording_entity: "camera.recording", live_entity: "camera.live", [String(key)]: value,
+      })).toThrow(String(key));
+    });
+
   it("applies the focused defaults to a minimal config", () => {
     const config = normalizeConfig({
       recording_entity: "camera.latest_recording",
@@ -47,10 +72,10 @@ describe("configuration", () => {
 
     expect(config).toMatchObject({
       type: "custom:ring-view",
-      default_mode: "last_recording",
+      opening_view: "last_recording",
       recording_selection: "newest",
-      remember_last_mode: false,
-      autoplay_recording: true,
+      dashboard_autoplay: false,
+      fullscreen_autoplay_recording: true,
       recording_muted: false,
       live_muted: false,
       two_way_audio: false,
@@ -60,7 +85,6 @@ describe("configuration", () => {
       door_hold_to_activate: true,
       dashboard_controls: false,
       dashboard_tap_action: "fullscreen",
-      dashboard_start: "on_demand",
       dashboard_recording_muted: true,
       dashboard_live_muted: true,
       show_name: false,
@@ -313,7 +337,8 @@ describe("configuration", () => {
     ).toMatchObject({
       dashboard_controls: true,
       dashboard_tap_action: "play",
-      dashboard_start: "live",
+      opening_view: "live",
+      dashboard_autoplay: true,
       dashboard_recording_muted: false,
       dashboard_live_muted: false,
       door_control_location: "dashboard_and_viewer",

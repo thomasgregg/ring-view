@@ -1,3 +1,4 @@
+import samplePoster from "../../demo/camera-preview.webp?inline";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../../src/index";
 import type { HomeAssistant, HassEntity } from "../../src/types";
@@ -503,12 +504,13 @@ describe("card stream lifecycle", () => {
     const card = document.createElement("ring-view");
     const callService = vi.fn();
     const changed = vi.fn();
+    const callWS = vi.fn();
     const settings = {
       recording_entity: "camera.recording", live_entity: "camera.live",
       show_name: true, name: "Entrance", dashboard_controls: true,
       two_way_audio: true, show_snapshot_button: true, door_entity: "lock.front",
     };
-    card.hass = { ...hass, callService };
+    card.hass = { ...hass, callService, callWS };
     card.preview = true;
     card.setConfig(settings);
     card.addEventListener("config-changed", changed);
@@ -517,6 +519,7 @@ describe("card stream lifecycle", () => {
     const tick = async (ms = 0) => vi.advanceTimersByTimeAsync(ms);
     await tick();
     const outer = card.shadowRoot!;
+    expect(outer.querySelector("img")?.getAttribute("src")).toBe(samplePoster);
     const overlay = outer.querySelector("ring-view-preview-controls")!;
     expect(overlay.hasAttribute("inert")).toBe(false);
     const root = overlay.shadowRoot!;
@@ -571,6 +574,9 @@ describe("card stream lifecycle", () => {
     await click(".live");
     expect(outer.querySelector("img")?.dataset.entityId).toBe("camera.live");
     await click(".expand");
+    expect(outer.querySelector("img")?.getAttribute("src")).toBe(samplePoster);
+    expect(root.querySelector("dialog img")?.getAttribute("src")).toBe(samplePoster);
+    expect(callWS).not.toHaveBeenCalled();
     expect(root.querySelector("dialog[open] .viewer-header .snapshot-camera")).toBeTruthy();
     checkPreviewActions();
     await click(".recording");
@@ -643,7 +649,7 @@ describe("card stream lifecycle", () => {
     await Promise.resolve();
 
     const image = card.shadowRoot?.querySelector<HTMLImageElement>("img");
-    expect(image?.src).toMatch(/^data:image\/svg\+xml/);
+    expect(image?.getAttribute("src")).toBe(samplePoster);
     expect(image?.src).not.toContain("image.jpg");
     expect(card.shadowRoot?.querySelector("ring-view-preview-controls")).toBeNull();
     expect(card.shadowRoot?.querySelector(".mode-indicator")).toBeNull();
@@ -900,12 +906,40 @@ describe("card stream lifecycle", () => {
     expect(TestCameraStream.active).toBe(1);
   });
 
-  it("can remember the selected view", async () => {
+  it.each([
+    ["last_used", "live", "live"],
+    ["last_used", "invalid", "last_recording"],
+    ["last_recording", "live", "last_recording"],
+    ["live", "last_recording", "live"],
+  ] as const)("autoplays %s with stored %s, then expands the current tab", async (view, saved, mode) => {
+    const key = "ring-view:mode:camera.recording|camera.live";
+    window.localStorage.setItem(key, saved);
+    const card = document.createElement("ring-view");
+    card.hass = hass;
+    card.setConfig({
+      recording_entity: "camera.recording", live_entity: "camera.live",
+      dashboard_controls: true, dashboard_autoplay: true, opening_view: view,
+      fullscreen_autoplay_recording: false,
+    });
+    document.body.append(card);
+    await flush();
+    const root = card.shadowRoot!.querySelector("ring-view-dialog")!.shadowRoot!;
+    expect(root.querySelector(mode === "live" ? ".live" : ".recording")?.getAttribute("aria-selected")).toBe("true");
+    expect(window.localStorage.getItem(key)).toBe(saved);
+    expect(TestCameraStream.active).toBe(1);
+    root.querySelector<HTMLElement>(".expand")!.click();
+    await flush();
+    expect(getDialog()?.shadowRoot?.querySelector(mode === "live" ? ".live" : ".recording")
+      ?.getAttribute("aria-selected")).toBe("true");
+    expect(TestCameraStream.active).toBe(mode === "live" ? 1 : 0);
+  });
+
+  it.each([{ opening_view: "last_used" }, { remember_last_mode: true }] as const)("remembers explicit tab changes for %j", async options => {
     const card = document.createElement("ring-view");
     card.setConfig({
       recording_entity: "camera.recording",
       live_entity: "camera.live",
-      remember_last_mode: true,
+      ...options,
     });
     card.hass = hass;
     document.body.append(card);

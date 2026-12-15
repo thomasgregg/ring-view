@@ -25,9 +25,22 @@ test("uses a privacy-safe synthetic image in the card picker", async ({ page }) 
 
   const image = page.locator("hui-card-picker ring-view img");
   await expect(image).toBeVisible();
-  await expect(image).toHaveAttribute("src", /^data:image\/svg\+xml/);
+  await expect(image).toHaveAttribute("src", /^(data:image\/webp|\/demo\/camera-preview\.webp)/);
   await expect(image).not.toHaveAttribute("src", /camera-preview\.svg/);
   await expect(page.locator("hui-card-picker ring-view .mode-indicator")).toHaveCount(0);
+});
+
+test("uses only the sample photo for editor tabs and fullscreen", async ({ page }) => {
+  await page.goto("/demo/?editor=1&dashboard_controls=1&name=1&aspect=auto&snapshot_button=1");
+  const card = page.locator("hui-dialog-edit-card ring-view");
+  const image = card.locator(".preview > img");
+  await expect(image).toHaveAttribute("src", /^(data:image\/webp|\/demo\/camera-preview\.webp)/);
+  const sample = await image.getAttribute("src");
+  await card.getByRole("tab", { name: "Live" }).click();
+  await expect(image).toHaveAttribute("src", sample!);
+  await card.locator(".expand").click();
+  await expect(card.locator("dialog img.poster")).toHaveAttribute("src", sample!);
+  expect(await page.evaluate(() => window.demoActiveStreams ?? 0)).toBe(0);
 });
 
 test("uses the newest device snapshot without adding a viewer mode", async ({ page }) => {
@@ -146,7 +159,8 @@ test("progressively reveals related dashboard preview settings", async ({ page }
     initial: {
       preview: [
         { name: "dashboard_controls", required: false },
-        { name: "dashboard_start", required: true },
+        { name: "opening_view", required: true },
+        { name: "dashboard_autoplay", required: false },
         { name: "dashboard_tap_action", required: true },
         { name: "preview_source", required: true },
       ],
@@ -155,7 +169,8 @@ test("progressively reveals related dashboard preview settings", async ({ page }
     snapshot: {
       preview: [
         { name: "dashboard_controls", required: false },
-        { name: "dashboard_start", required: true },
+        { name: "opening_view", required: true },
+        { name: "dashboard_autoplay", required: false },
         { name: "dashboard_tap_action", required: true },
         { name: "preview_source", required: true },
       ],
@@ -164,7 +179,8 @@ test("progressively reveals related dashboard preview settings", async ({ page }
     newest: {
       preview: [
         { name: "dashboard_controls", required: false },
-        { name: "dashboard_start", required: true },
+        { name: "opening_view", required: true },
+        { name: "dashboard_autoplay", required: false },
         { name: "dashboard_tap_action", required: true },
         { name: "preview_source", required: true },
       ],
@@ -223,13 +239,12 @@ test("places recording sound choices beside the playback behavior they control",
 
   expect(editorFlow).toEqual({
     dashboard: [
-      "dashboard_controls", "dashboard_start", "dashboard_tap_action", "preview_source",
+      "dashboard_controls", "opening_view", "dashboard_autoplay", "dashboard_tap_action", "preview_source",
     ],
     viewer: [
-      "_general", "default_mode", "remember_last_mode",
-      "_before_dashboard", "_audio_dashboard", "dashboard_recording_muted", "dashboard_live_muted",
+      "_audio_dashboard", "dashboard_recording_muted", "dashboard_live_muted",
       "_before_fullscreen", "_fullscreen",
-      "autoplay_recording",
+      "fullscreen_autoplay_recording",
       "recording_muted",
       "live_muted",
     ],

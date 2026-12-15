@@ -197,7 +197,7 @@ recording, Ring View requests the matching **(Transcoded)** delivery path.
 Ring-MQTT can take several seconds to prepare that URL, during which Ring View
 shows the **Loading…** badge.
 
-The **Integration** field shows the available Ring and Ring-MQTT setups. If both can be combined, **Mixed** is available. Select a camera, then open **Advanced camera settings** to review or override its assignments. Use **Reset to automatic** to restore a detected pairing. Home Assistant’s native camera picker shows thumbnails when available. Switch between Recording and Live, expand the still preview or choose **Simulate doorbell**. The preview cannot operate devices or start playback.
+The **Integration** field shows the available Ring and Ring-MQTT setups. If both can be combined, **Mixed** is available. Select a camera, then open **Advanced camera settings** to review or override its assignments. Use **Reset to automatic** to restore a detected pairing. Home Assistant’s native camera picker shows thumbnails when available. Switch between Recording and Live, expand the still preview or choose **Simulate doorbell**. The editor and fullscreen preview use a generated garden image. Preview controls cannot operate devices or start playback.
 
 Tap the card to open the viewer. The history icon selects the latest recording;
 the red dot selects Live. Ring View's own controls use consistent dark,
@@ -206,7 +206,7 @@ native playback, volume, timeline, and fullscreen controls remain unchanged.
 
 ### Choose how the dashboard card works
 
-Open **Dashboard** in the editor to configure **Show camera controls**, **Start video automatically** and **Tap image**. With automatic playback off, choose a **Preview image**. The default is a still that opens fullscreen. To play directly on the dashboard, choose **Play in card**. If controls are hidden, a second tap opens fullscreen.
+Under **Dashboard**, choose **Opening view** (Last recording, Live or Last used view). **Start video automatically** plays that view when the card becomes visible. **Playback & audio → Fullscreen → Autoplay recordings** is independent. With automatic playback off, choose a **Preview image**. The default is a still that opens fullscreen. To play directly on the dashboard, choose **Play in card**. If controls are hidden, a second tap opens fullscreen.
 
 **Playback & audio** has independent sound switches for the dashboard and fullscreen. In a Sections dashboard, the card requires at least **12 columns**.
 New cards use automatic height; an explicitly selected row count, including

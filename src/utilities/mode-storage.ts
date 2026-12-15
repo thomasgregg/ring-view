@@ -7,20 +7,21 @@ export function storageKey(config: NormalizedConfig): string {
 }
 
 export function loadMode(config: NormalizedConfig): CameraMode {
-  if (!config.remember_last_mode) return config.default_mode;
+  if (config.opening_view !== "last_used") return config.opening_view;
+  const fallback = config.default_mode ?? "last_recording";
 
   try {
     const saved = window.localStorage.getItem(storageKey(config));
     return saved === "live" || saved === "last_recording"
       ? saved
-      : config.default_mode;
+      : fallback;
   } catch {
-    return config.default_mode;
+    return fallback;
   }
 }
 
 export function saveMode(config: NormalizedConfig, mode: CameraMode): void {
-  if (!config.remember_last_mode) return;
+  if (config.opening_view !== "last_used") return;
 
   try {
     window.localStorage.setItem(storageKey(config), mode);

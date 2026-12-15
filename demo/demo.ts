@@ -411,7 +411,15 @@ card.setConfig({
   fit_mode: query.get("fit") === "contain" ? "contain" : "cover",
 });
 card.hass = hass;
-document.querySelector("#card-root")!.append(card);
+const root = document.querySelector("#card-root")!;
+if (query.get("editor") === "1") {
+  const editor = document.createElement("hui-dialog-edit-card");
+  card.preview = true;
+  editor.append(card);
+  root.append(editor);
+} else {
+  root.append(card);
+}
 
 window.demoSetEntityState = (entityId: string, state: string) => {
   const current = hass.states[entityId];

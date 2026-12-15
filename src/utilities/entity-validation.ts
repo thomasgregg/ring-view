@@ -97,7 +97,7 @@ export function validateEntities(
     });
   }
 
-  const usesSnapshot = config.dashboard_start === "on_demand"
+  const usesSnapshot = !config.dashboard_autoplay
     && ["snapshot", "newest"].includes(config.preview_source);
   if (usesSnapshot && config.snapshot_entity) {
     const snapshot = hass.states[config.snapshot_entity];

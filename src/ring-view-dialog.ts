@@ -295,7 +295,7 @@ export class RingViewDialog extends LitElement {
     this.liveMuted = params.restored && this.mode === "live"
       ? true
       : this.config.live_muted;
-    this.recordingStarted = this.mode === "live" || this.config.autoplay_recording;
+    this.recordingStarted = this.mode === "live" || this.config.fullscreen_autoplay_recording;
     this.resetMediaAttempt();
     this.automaticLiveRetry = !params.restored;
     this.pageUnloading = false;
@@ -1987,7 +1987,7 @@ export class RingViewDialog extends LitElement {
     this.inlineStarted = true;
     this.recordingStarted = this.inline
       ? true
-      : mode === "live" || this.config.autoplay_recording;
+      : mode === "live" || this.config.fullscreen_autoplay_recording;
     this.resetMediaAttempt();
     this.statusAnnouncement = localize(
       this.hass,

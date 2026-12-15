@@ -100,6 +100,10 @@ export interface RingViewConfig {
   snapshot_entity?: string;
   last_activity_entity?: string;
   name?: string;
+  opening_view?: CameraMode | "last_used";
+  dashboard_autoplay?: boolean;
+  fullscreen_autoplay_recording?: boolean;
+  /** Legacy playback inputs. */
   default_mode?: CameraMode;
   remember_last_mode?: boolean;
   autoplay_recording?: boolean;
@@ -137,6 +141,10 @@ export interface NormalizedConfig extends Required<
   Omit<
     RingViewConfig,
     | "dashboard_behavior"
+    | "default_mode"
+    | "remember_last_mode"
+    | "dashboard_start"
+    | "autoplay_recording"
     | "name"
     | "grid_options"
     | "doorbell_entity"
@@ -146,6 +154,8 @@ export interface NormalizedConfig extends Required<
     | "last_activity_entity"
   >
 > {
+  /** Older cards could use Live before a view was remembered. */
+  default_mode?: CameraMode;
   name?: string;
   doorbell_entity?: string;
   door_entity?: string;

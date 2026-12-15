@@ -9,7 +9,7 @@ proxy. It sizes the image request to the card and screen pixel density,
 refreshes every ten seconds while visible, and reacts to meaningful layout
 changes. It starts no Live session.
 
-Choose **Tap image → Play in card** to play on demand or **Start video automatically** to start a recording or Live when visible. [Compare dashboard settings](configuration.md#dashboard-card-behavior)
+Choose **Dashboard → Opening view** to select Last recording, Live or Last used view. Choose **Tap image → Play in card** to play on demand or **Start video automatically** to start a recording or Live when visible. [Compare dashboard settings](configuration.md#dashboard-card-behavior)
 
 In fullscreen, recordings start automatically unless **Play recording
 automatically** is off. Tap the image to start a waiting recording. This also

@@ -99,19 +99,19 @@ describe("visual editor", () => {
     const form = editor.shadowRoot!.querySelector("ha-form") as HTMLElement & {
       schema: ConfigFormSchema[]; data: RingViewConfig;
     };
-    expect(form.data.dashboard_start).toBe("on_demand");
+    expect(form.data.dashboard_autoplay).toBe(false);
     const emitted: RingViewConfig[] = [];
     editor.addEventListener("config-changed", event => emitted.push((event as CustomEvent).detail.config));
     const update = async (value: Partial<RingViewConfig>) => {
       form.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { ...form.data, ...value } } }));
       await editor.updateComplete;
     };
-    await update({ dashboard_start: "live" });
-    expect(emitted[0]).toMatchObject({ ...external, dashboard_start: "live", dashboard_controls: false });
+    await update({ opening_view: "live", dashboard_autoplay: true });
+    expect(emitted[0]).toMatchObject({ ...external, opening_view: "live", dashboard_autoplay: true });
     expect(emitted[0]).not.toHaveProperty("dashboard_behavior");
     expect(form.schema.find(field => field.name === "dashboard")?.schema?.map(field => field.name))
-      .toEqual(["dashboard_controls", "dashboard_start"]);
-    await update({ dashboard_start: "on_demand", dashboard_controls: true });
+      .toEqual(["dashboard_controls", "opening_view", "dashboard_autoplay"]);
+    await update({ dashboard_autoplay: false, dashboard_controls: true });
     const checkDepth = (schema: ConfigFormSchema[], depth = 0): string[] => schema.flatMap(field => {
       const next = depth + Number(field.type === "expandable");
       expect(next).toBeLessThanOrEqual(1);
@@ -276,29 +276,15 @@ describe("visual editor", () => {
     const event = listener.mock.calls[0]?.[0] as CustomEvent<{
       config: RingViewConfig;
     }>;
-    expect(event.detail.config).toMatchObject({
+    expect(event.detail.config).toEqual({
+      type: "custom:ring-view",
       recording_entity: "camera.recording",
       live_entity: "camera.live",
       name: "Entrance",
       show_name: true,
       last_activity_entity: "sensor.front_door_last_activity",
       show_action_button_labels: false,
-      default_mode: "last_recording",
       show_pip_button: false,
-      remember_last_mode: false,
-      autoplay_recording: true,
-      recording_muted: false,
-      live_muted: false,
-      two_way_audio: false,
-      dashboard_controls: false,
-      dashboard_tap_action: "fullscreen",
-      dashboard_start: "on_demand",
-      dashboard_recording_muted: true,
-      dashboard_live_muted: true,
-      preview_source: "last_recording",
-      preview_fallback: "last_recording",
-      aspect_ratio: "auto",
-      fit_mode: "contain",
     });
     expect(event.detail.config).not.toHaveProperty("preview");
     expect(event.detail.config).not.toHaveProperty("show_mode_icon");
@@ -365,7 +351,7 @@ describe("visual editor", () => {
 
     const schema = (forms?.[0] as HTMLElement & { schema?: ConfigFormSchema[] }).schema ?? [];
     expect(schema.find(field => field.name === "dashboard")?.schema?.map(field => field.name)).toEqual([
-      "dashboard_controls", "dashboard_start", "dashboard_tap_action", "preview_source",
+      "dashboard_controls", "opening_view", "dashboard_autoplay", "dashboard_tap_action", "preview_source",
     ]);
     expect(schema.filter(field => field.type !== "expandable").map(field => field.name))
       .toEqual(["_integration", "_camera"]);
@@ -500,7 +486,8 @@ describe("visual editor", () => {
 
     expect(previewFields()).toEqual([
       { name: "dashboard_controls", required: false },
-      { name: "dashboard_start", required: true },
+      { name: "opening_view", required: true },
+      { name: "dashboard_autoplay", required: false },
       { name: "dashboard_tap_action", required: true },
       { name: "preview_source", required: true },
     ]);
@@ -522,7 +509,8 @@ describe("visual editor", () => {
     await editor.updateComplete;
     expect(previewFields()).toEqual([
       { name: "dashboard_controls", required: false },
-      { name: "dashboard_start", required: true },
+      { name: "opening_view", required: true },
+      { name: "dashboard_autoplay", required: false },
       { name: "dashboard_tap_action", required: true },
       { name: "preview_source", required: true },
     ]);
@@ -544,7 +532,8 @@ describe("visual editor", () => {
     await editor.updateComplete;
     expect(previewFields()).toEqual([
       { name: "dashboard_controls", required: false },
-      { name: "dashboard_start", required: true },
+      { name: "opening_view", required: true },
+      { name: "dashboard_autoplay", required: false },
       { name: "dashboard_tap_action", required: true },
       { name: "preview_source", required: true },
     ]);
@@ -571,13 +560,14 @@ describe("visual editor", () => {
     expect(form.computeLabel({ name: "recording_entity" })).toBe("Enregistrements");
     expect(form.computeLabel({ name: "name" })).toBe("Nom de la caméra");
     expect(form.computeHelper({ name: "door_hold_to_activate" })).toBeUndefined();
-    const mode = form.schema.find((field) => field.name === "playback")
-      ?.schema?.find((field) => field.name === "default_mode");
+    const mode = form.schema.find((field) => field.name === "dashboard")
+      ?.schema?.find((field) => field.name === "opening_view");
     expect(mode?.selector).toMatchObject({
       select: {
         options: [
           { value: "last_recording", label: "Dernier enregistrement" },
           { value: "live", label: "Direct" },
+          { value: "last_used", label: "Dernière vue utilisée" },
         ],
       },
     });
@@ -639,12 +629,12 @@ describe("visual editor", () => {
     const viewerBehavior = form?.schema?.find(
       (field) => field.name === "playback",
     );
-    const defaultMode = viewerBehavior?.schema?.find(
-      (field) => field.name === "default_mode",
+    const defaultMode = form?.schema?.find(field => field.name === "dashboard")?.schema?.find(
+      (field) => field.name === "opening_view",
     );
     expect(viewerBehavior?.schema?.map(field => field.name)).toEqual([
-      "_general", "default_mode", "remember_last_mode", "_before_fullscreen", "_fullscreen",
-      "autoplay_recording",
+      "_fullscreen",
+      "fullscreen_autoplay_recording",
       "recording_muted",
       "live_muted",
     ]);
@@ -679,6 +669,7 @@ describe("visual editor", () => {
         options: [
           { value: "last_recording", label: "Letzte Aufnahme" },
           { value: "live", label: "Live" },
+          { value: "last_used", label: "Zuletzt verwendete Ansicht" },
         ],
       },
     });
@@ -708,7 +699,7 @@ describe("visual editor", () => {
     });
     const dashboardPreview = form?.schema?.find(field => field.name === "dashboard")?.schema;
     expect(dashboardPreview?.map(field => field.name)).toEqual([
-      "dashboard_controls", "dashboard_start", "dashboard_tap_action", "preview_source",
+      "dashboard_controls", "opening_view", "dashboard_autoplay", "dashboard_tap_action", "preview_source",
     ]);
     const previewSource = dashboardPreview?.find(
       (field) => field.name === "preview_source",
@@ -743,7 +734,7 @@ describe("visual editor", () => {
       form?.schema
         ?.find(field => field.name === "dashboard")?.schema?.map((field) => field.name),
     ).toEqual([
-      "dashboard_controls", "dashboard_start", "dashboard_tap_action", "preview_source",
+      "dashboard_controls", "opening_view", "dashboard_autoplay", "dashboard_tap_action", "preview_source",
     ]);
     expect(form?.schema?.find(field => field.name === "playback")?.schema?.filter(field => field.name.startsWith("dashboard_"))
       .map(field => field.name)).toEqual([

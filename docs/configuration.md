@@ -23,7 +23,7 @@ For installation through the Home Assistant Marketplace, see [Get started](../RE
 
 Choose **Camera** to apply a known pairing. Home Assistant shows a thumbnail when available. For Event Select, the picker can show the corresponding snapshot or stream while the recording source remains the selector. **Advanced camera settings · Manual** indicates an override. Use **Reset to automatic** to restore a complete detected pairing for the selected camera. Ring View checks device identity before matching sources and asks you to review uncertain combinations. A camera change clears the custom title, door lock and contact. Review door access before saving. The integration and camera pickers write the individual entity settings shown under **Advanced camera settings**. They add no new YAML keys.
 
-Open **Dashboard** for controls, startup, tap behavior and the preview image. Each section opens directly from that page. **Playback & audio** groups the initial view, dashboard and fullscreen settings. Only reachable dashboard modes have sound switches. Home Assistant supplies the editor controls and preview.
+Open **Dashboard** for controls, opening view, automatic playback, tap behavior and the preview image. Each section opens directly from that page. **Playback & audio** groups sound settings by view and controls fullscreen recording autoplay. Only reachable dashboard modes have sound switches. The editor uses native Home Assistant controls.
 
 | YAML option | Editor location | Default | Accepted values | Purpose |
 | --- | --- | --- | --- | --- |
@@ -33,14 +33,13 @@ Open **Dashboard** for controls, startup, tap behavior and the preview image. Ea
 | `live_entity` | Advanced camera settings → Live stream | Required | `camera.*` entity ID | Camera entity that starts the Ring live view. |
 | `dashboard_controls` | Dashboard → Show camera controls | `false` | `true`, `false` | Show the toolbar, player controls and configured visitor actions in the card. |
 | `dashboard_tap_action` | Dashboard → Tap image | `fullscreen` | `fullscreen`, `play` | Open the viewer or start playback in the card. A running player without controls always opens fullscreen on tap. |
-| `dashboard_start` | Dashboard → Start video automatically | `on_demand` | `on_demand`, `last_recording`, `live` | Wait for a tap or start Recording or Live when the card becomes visible. |
+| `opening_view` | Dashboard → Opening view | `last_recording` | `last_recording`, `live`, `last_used` | Choose the first view for dashboard playback and direct fullscreen opens. |
+| `dashboard_autoplay` | Dashboard → Start video automatically | `false` | `true`, `false` | Start the opening view when the card becomes visible. |
 | `dashboard_recording_muted` | Playback & audio → Dashboard → Mute recordings | `true` | `true`, `false` | Starts recordings muted on the dashboard. |
 | `dashboard_live_muted` | Playback & audio → Dashboard → Mute Live | `true` | `true`, `false` | Starts Live muted on the dashboard. |
 | `preview_source` | Dashboard → Preview image | `last_recording` | `last_recording`, `live`, `default`, `snapshot`, `newest` | With automatic start off. Choose the still image. `default` follows the opening view. `newest` compares the snapshot and recording. |
 | `preview_fallback` | YAML only · If capture times cannot be compared | `last_recording` | `last_recording`, `snapshot` | Used with `preview_source: newest`. Select the still to show if Ring View cannot determine which image is newer. |
-| `default_mode` | Playback & audio → General → Initial view | `last_recording` | `last_recording`, `live` | View selected when the viewer opens. |
-| `remember_last_mode` | Playback & audio → General → Remember last view | `false` | `true`, `false` | Remembers the most recent view in the current browser and uses it instead of `default_mode`. |
-| `autoplay_recording` | Playback & audio → Fullscreen → Autoplay recordings | `true` | `true`, `false` | Starts the recording immediately in fullscreen. Turn off to wait for a tap. |
+| `fullscreen_autoplay_recording` | Playback & audio → Fullscreen → Autoplay recordings | `true` | `true`, `false` | Starts the recording immediately in fullscreen. Turn off to wait for a tap. |
 | `recording_muted` | Playback & audio → Fullscreen → Mute recordings | `false` | `true`, `false` | Starts fullscreen recordings muted. When disabled, a browser that refuses audible autoplay leaves the recording ready for a manual Play instead of changing this preference. |
 | `live_muted` | Playback & audio → Fullscreen → Mute Live | `false` | `true`, `false` | Starts Live muted. Browser autoplay rules can still require muted playback. |
 | `two_way_audio` | Features → Talk | `false` | `true`, `false` | Enables push-to-talk in Live when a supported provider is available. |
@@ -100,15 +99,14 @@ snapshot_entity: camera.front_door_snapshot
 name: Entrance
 last_activity_entity: sensor.front_door_last_activity
 
-default_mode: last_recording
-remember_last_mode: false
-autoplay_recording: true
+fullscreen_autoplay_recording: true
 recording_muted: false
 live_muted: false
 
 dashboard_controls: true
 dashboard_tap_action: play
-dashboard_start: on_demand
+opening_view: last_recording
+dashboard_autoplay: false
 dashboard_recording_muted: true
 dashboard_live_muted: true
 
@@ -254,25 +252,33 @@ Local file camera and would change the meaning of the existing preview setting.
 
 ## Dashboard card behavior
 
-| Example | Show camera controls | Start video automatically | Tap image |
-| --- | --- | --- | --- |
-| Simple preview (default) | Off | Off | Open fullscreen |
-| Preview with shortcuts | On | Off | Open fullscreen |
-| Wall tablet | On | Off | Play in card |
-| Unobstructed recording | Off | Off | Play in card |
-| Live monitor | Off | Live | Opens fullscreen automatically on tap |
+| Example | Show camera controls | Opening view | Start video automatically | Tap image |
+| --- | --- | --- | --- | --- |
+| Simple preview (default) | Off | Last recording | Off | Open fullscreen |
+| Preview with shortcuts | On | Live | Off | Open fullscreen |
+| Wall tablet | On | Last used view | Off | Play in card |
+| Unobstructed recording | Off | Last recording | Off | Play in card |
+| Live monitor | Off | Live | On | Open fullscreen |
 
-With automatic start off, **Preview image** selects the still. **Initial view** and **Remember last view** determine the initial playback view. The default card only loads an image. Showing the toolbar lets you select Recording or Live directly, even when tapping the picture opens fullscreen.
+**Opening view** sets the first tab. Expanding a running card keeps its current tab. **Last used view** remembers your tab selection in this browser for the recording and live entity pair. It starts with Last recording if no selection is available. If you enable **Start video automatically** after using Live, the camera can reconnect as soon as the card is visible.
+
+With automatic start off, **Preview image** selects the dashboard still. **Follow opening view** uses the selected tab’s image. The default card only loads an image. With controls visible you can select Recording or Live directly.
 
 When **Play in card** is selected, the first tap starts playback. With controls hidden, tap again to open fullscreen. With controls visible, use the expand button. For automatic playback with controls, choose whether the image opens fullscreen or uses the player controls. Without controls the image always opens fullscreen during playback.
 
-Automatic media starts only while the card is visible. Dashboard audio starts muted by default. The editor previews the dashboard controls over a still image. The startup mode determines the controls shown. With automatic start off, the opening view applies. Live can show Snapshot and Talk. Door controls follow their placement and visibility settings.
+Automatic media starts only while the card is visible. Dashboard audio starts muted by default. Under **Playback & audio → Fullscreen**, **Autoplay recordings** controls whether a recording starts immediately in fullscreen. It has no effect on dashboard playback. Live can show Snapshot and Talk. Door controls follow their placement and visibility settings.
 
-Switch Recording and Live in the editor or expand the preview to check fullscreen controls. The editor always shows **Simulate doorbell** and **Preview fullscreen** below the picture. Enabling **Show camera controls** also shows the fullscreen icon on the picture. Enabling Snapshot or Talk previews Live on supported dashboards. Changing the preview mode leaves the configured startup view unchanged.
+The editor, fullscreen preview and card picker use a bundled, generated garden image. Home Assistant’s camera selectors can still display real thumbnails. Switch Recording and Live in the editor or expand the preview to check fullscreen controls. The editor always shows **Simulate doorbell** and **Preview fullscreen** below the picture. Enabling **Show camera controls** also shows the fullscreen icon on the picture. Enabling Snapshot or Talk previews Live on supported dashboards. Changing the preview mode leaves the configured startup view unchanged.
 
-**Simulate doorbell** shows the amber bell for 12 seconds, even without a configured doorbell entity. In Recording, **Open live view** switches the preview to Live. The simulation sends no doorbell event. Playback, microphone, door, snapshot and PiP actions stay inactive. The card picker uses a sample image.
+**Simulate doorbell** shows the amber bell for 12 seconds, even without a configured doorbell entity. In Recording, **Open live view** switches the preview to Live. The simulation sends no doorbell event. Playback, microphone, door, snapshot and PiP actions stay inactive.
 
-**Existing cards** keep working. The old `dashboard_behavior: open_viewer` ignores previously inactive autostart values. The old `interactive` setting shows controls, plays in the card and follows the opening view for its still. Saving an edit writes the individual settings. When editing YAML manually, remove `dashboard_behavior` when switching to the new settings.
+**Existing cards** need no manual migration. The editor saves the required entities and non-default choices, retains explicit settings and preserves Home Assistant layout and extension fields.
+
+- `default_mode` maps to `opening_view`. With `remember_last_mode: true`, it maps to `last_used`. An existing Live fallback is preserved until you choose a new opening view.
+- An active `dashboard_start` of `live` or `last_recording` sets the opening view and enables dashboard autoplay. `on_demand` leaves autoplay off.
+- `autoplay_recording` maps to `fullscreen_autoplay_recording`. Explicit new settings take precedence over their old equivalents.
+
+The old `dashboard_behavior: open_viewer` ignores previously inactive autostart values. The old `interactive` setting shows controls, plays in the card and follows the opening view for its still. Saving an edit writes the individual settings. When editing YAML manually, remove `dashboard_behavior` when switching to the new settings.
 
 ### Control visibility
 
@@ -313,7 +319,8 @@ live_entity: camera.front_door_live_view
 
 dashboard_controls: true
 dashboard_tap_action: play
-dashboard_start: on_demand
+opening_view: last_recording
+dashboard_autoplay: false
 dashboard_recording_muted: true
 dashboard_live_muted: true
 two_way_audio: true
@@ -335,7 +342,8 @@ live_entity: camera.front_door_live_view
 
 dashboard_controls: true
 dashboard_tap_action: play
-dashboard_start: live
+opening_view: live
+dashboard_autoplay: true
 dashboard_recording_muted: true
 dashboard_live_muted: true
 two_way_audio: true

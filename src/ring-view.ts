@@ -2,7 +2,7 @@ import { mdiBellRingOutline, mdiPictureInPictureBottomRightOutline } from "@mdi/
 import { LitElement, html, nothing, type PropertyValues } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import { customElement, property, state } from "lit/decorators.js";
-import pickerPreviewSvg from "../demo/camera-preview.svg?raw";
+import samplePoster from "../demo/camera-preview.webp?inline";
 import "./activity-time";
 import "./dashboard-controls";
 import {
@@ -64,9 +64,6 @@ const PREVIEW_REFRESH_INTERVAL_MS = 10_000;
 const PREVIEW_FALLBACK_WIDTH = 640;
 const PREVIEW_FALLBACK_RATIO = 16 / 9;
 const PREVIEW_RESIZE_THRESHOLD_PX = 16;
-const PICKER_PREVIEW_URL = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
-  pickerPreviewSvg,
-)}`;
 
 // HA can replace the preview card on every form change. Scope transient
 // choices to this one editor dialog and never persist them in Lovelace.
@@ -311,7 +308,7 @@ export class RingView extends LitElement {
       else this.resetEditorPreview();
     }
     const entityId = this.previewEntityId();
-    const fallbackPoster = posterUrl(this.hass, this.hass.states[entityId], entityId);
+    const fallbackPoster = editor ? samplePoster : posterUrl(this.hass, this.hass.states[entityId], entityId);
     const entityChanged = entityId !== this.activePreviewEntityId;
     const posterChanged = fallbackPoster !== this.lastFallbackPoster;
     const tokenOnlyRefresh = !entityChanged
@@ -372,12 +369,12 @@ export class RingView extends LitElement {
       );
     const editor = !!this.editorDialog() && !this.isInCardPicker();
     const openingMode = this.preview
-      ? this.editorMode ?? (this.config.dashboard_start === "on_demand" ? loadMode(this.config) : this.config.dashboard_start)
+      ? this.editorMode ?? loadMode(this.config)
       : this.ringAlertVisible ? "live" : loadMode(this.config);
     const pickerPreview = this.isInCardPicker();
     const safePreview = pickerPreview || this.preview;
     const interactive = needsInlineViewer(this.config);
-    const unavailable = pickerPreview ? false : entityIsUnavailable(previewEntity);
+    const unavailable = !pickerPreview && !editor && entityIsUnavailable(previewEntity);
     const aspectRatio = interactive && !pickerPreview
       ? this.inlineAspectRatio ?? (safePreview ? this.autoAspectRatio : undefined)
       : this.autoAspectRatio;
@@ -455,7 +452,7 @@ export class RingView extends LitElement {
             ? html`
                 <img
                   data-entity-id=${previewId}
-                  src=${pickerPreview ? PICKER_PREVIEW_URL : (this.lastPoster ?? "")}
+                  src=${pickerPreview || editor ? samplePoster : (this.lastPoster ?? "")}
                   alt=${localize(this.hass, "card.preview_alt", { name })}
                   @load=${this.handlePreviewLoad}
                   @error=${this.handlePreviewError}
@@ -468,7 +465,7 @@ export class RingView extends LitElement {
             ? html`<ring-view-preview-controls ?inline=${!this.editorExpanded}
                 ?inert=${!editor} aria-hidden=${editor ? nothing : "true"}
                 .hass=${this.hass} .config=${this.config} .mode=${openingMode}
-                .cameraName=${name} .poster=${unavailable || this.previewFailed ? undefined : this.lastPoster}
+                .cameraName=${name} .poster=${editor ? samplePoster : undefined}
                 .expanded=${this.editorExpanded} .ringingUntil=${this.simulatedRingUntil}
                 .select=${editor ? this.selectEditorMode : undefined}
                 .toggleViewer=${editor ? this.toggleEditorViewer : undefined}
@@ -522,8 +519,8 @@ export class RingView extends LitElement {
   private restoreEditorPreview(session: EditorSession, next: NormalizedConfig) {
     const previous = session.config;
     this.editorMode = session.mode;
-    if (previous.dashboard_start !== next.dashboard_start || previous.default_mode !== next.default_mode
-      || previous.remember_last_mode !== next.remember_last_mode || previous.preview_source !== next.preview_source) {
+    if (previous.dashboard_autoplay !== next.dashboard_autoplay || previous.opening_view !== next.opening_view
+      || previous.preview_source !== next.preview_source) {
       this.editorMode = undefined;
     } else if (next.dashboard_controls && (
       (!previous.show_snapshot_button && next.show_snapshot_button)
@@ -580,7 +577,7 @@ export class RingView extends LitElement {
   private previewEntityId(): string {
     const config = this.config!;
     const start = this.preview ? this.editorMode
-      ?? (config.dashboard_start !== "on_demand" ? config.dashboard_start : undefined) : undefined;
+      ?? (config.dashboard_autoplay ? loadMode(config) : undefined) : undefined;
     return selectPreviewEntityId(
       this.hass!,
       start ? { ...config, preview_source: "default" } : config,
@@ -659,10 +656,11 @@ export class RingView extends LitElement {
     );
     if (!viewer) return;
     viewer.hass = this.hass;
+    const mode = start ?? loadMode(this.config);
     viewer.showInline({
       config: this.config,
-      mode: loadMode(this.config),
-      start: start ?? this.config.dashboard_start,
+      mode,
+      start: start ?? (this.config.dashboard_autoplay ? mode : "on_demand"),
       aspectRatio: this.inlineAspectRatio,
       ringingUntil: this.ringAlertVisible
         ? this.lastRingAlertAt + RING_ALERT_DURATION_MS
@@ -805,7 +803,8 @@ export class RingView extends LitElement {
   }
 
   private setupPreviewLifecycle(): void {
-    if (this.isInCardPicker()) return;
+    // The catalog and editor use bundled artwork, never a camera proxy.
+    if (this.isInCardPicker() || this.editorDialog()) return;
     if (this.previewIntersectionObserver || this.previewResizeObserver) return;
     const preview = this.renderRoot.querySelector<HTMLElement>(
       ".preview, .inline-shell",
@@ -892,7 +891,7 @@ export class RingView extends LitElement {
   }
 
   private async refreshPreview(force: boolean): Promise<void> {
-    if (this.isInCardPicker() || !this.previewVisible || !this.hass || !this.config) return;
+    if (this.isInCardPicker() || this.editorDialog() || !this.previewVisible || !this.hass || !this.config) return;
     const preview = this.renderRoot.querySelector<HTMLElement>(".preview");
     if (!preview) return;
 

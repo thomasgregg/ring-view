@@ -4,7 +4,7 @@ recording_entity: camera.front_door
 live_entity: camera.front_door_live_view
 name: Entrance
 
-default_mode: last_recording
+opening_view: last_recording
 live_muted: true
 two_way_audio: true
 doorbell_entity: event.front_door_ding
@@ -17,9 +17,10 @@ door_control_visibility: live_only
 door_hold_to_activate: true
 
 # Optional: put the camera controls directly on the dashboard.
-# Existing cards default to open_viewer and remain unchanged.
-dashboard_behavior: interactive
-dashboard_start: on_demand
+dashboard_controls: true
+dashboard_tap_action: play
+dashboard_autoplay: false
+preview_source: default
 dashboard_recording_muted: true
 dashboard_live_muted: true
 door_control_location: viewer_only
