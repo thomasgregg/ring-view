@@ -56,9 +56,9 @@ Door access appears only when `door_entity` is configured.
 
 - **Live view only** is the default and recommended visibility. It keeps the door
   operation next to a current camera view.
-- Under **Door controls**, choose **Dashboard and fullscreen** (default),
-  **Fullscreen only** or **Dashboard only**. This choice is independent of **Visible in**.
-  Turning off camera controls hides a dashboard-only action everywhere until you
+- Under **Door controls**, choose **Card and fullscreen** (default),
+  **Fullscreen only** or **Card only**. This choice is independent of **Visible in**.
+  Turning off camera controls hides a **Card only** action everywhere until you
   re-enable controls or change the location.
 - On an interactive card, the Live-only door action stays disabled until the
   current Live picture is ready and hides if Live fails. Talk and door
@@ -170,7 +170,7 @@ Open **Door access** directly from the main page. The doorbell event belongs to 
 2. Once a `lock.*` entity is selected, reveal the optional **Door contact
    sensor**, followed by **Action**, **Visible in**, and
    **Require hold to activate**.
-3. **Door controls** appears when **Show camera controls** is on or **Dashboard only**
+3. **Door controls** appears when **Show camera controls** is on or **Card only**
    is already selected. This lets you change the location even with controls hidden.
 4. If the lock does not support `open`, explain the issue next to the
    configuration while leaving **Unlock** available.

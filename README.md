@@ -155,7 +155,7 @@ For Ring cameras, use the [Ring integration](https://www.home-assistant.io/integ
 
 Find Ring View in **Settings → Marketplace** in Home Assistant.
 
-1. Select **Ring View** under **Settings → Marketplace**. Choose **0.17.0-beta.6** in the version list, or use the [manual installation guide](docs/configuration.md#manual-installation).
+1. Select **Ring View** under **Settings → Marketplace**. Choose **0.17.0-beta.7** in the version list, or use the [manual installation guide](docs/configuration.md#manual-installation).
 2. Refresh Home Assistant.
 3. Edit your dashboard, select **Add card → Ring View**, and choose your camera. Check **Advanced camera settings** if a stream is missing.
 
@@ -205,9 +205,9 @@ native playback, volume, timeline, and fullscreen controls remain unchanged.
 
 ### Choose how the dashboard card works
 
-Under **Dashboard**, choose **Opening view** (Last recording, Live or Last used view). **Start video automatically** plays that view when the card becomes visible. **Playback & audio → Fullscreen → Autoplay recordings** is independent. With automatic playback off, choose a **Preview image**. The default is a still that opens fullscreen. To play directly on the dashboard, choose **Play in card**. If controls are hidden, a second tap opens fullscreen.
+Under **Card behavior**, choose **Opening view** (Last recording, Live or Last used view). **Start video automatically** plays that view when the card becomes visible. **Playback & audio → Fullscreen → Autoplay recordings** is independent. With automatic playback off, choose a **Preview image**. The default is a still that opens fullscreen. To play directly in the card, choose **Tap action → Play in card**. If controls are hidden, a second tap opens fullscreen.
 
-**Playback & audio** has independent sound switches for the dashboard and fullscreen. In a Sections dashboard, the card requires at least **12 columns**.
+**Playback & audio** has separate sound settings for **Card** and **Fullscreen**. In a Sections dashboard, the card requires at least **12 columns**.
 New cards use automatic height; an explicitly selected row count, including
 three rows, remains fixed.
 
@@ -307,7 +307,7 @@ the compact thumbnail, the blueprint can optionally save the fresh frame in
 opt-in because files served through `/local` are publicly accessible to anyone
 who knows their URL.
 
-[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.6/blueprints/automation/ring_view/doorbell_notification.yaml)
+[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.7/blueprints/automation/ring_view/doorbell_notification.yaml)
 
 To update the blueprint, reimport it and choose **Overwrite**. Match the available playback sources to those in **Advanced camera settings** and leave missing sources empty. Choose English, French or German and optionally name the entrance. Each doorbell gets its own alert tag.
 

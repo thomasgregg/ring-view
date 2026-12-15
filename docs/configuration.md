@@ -6,7 +6,7 @@
 
 Check that Home Assistant Core is **2026.12.2 or later** before installing this build.
 
-1. Download `ring-view.js` from [0.17.0-beta.6](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.6).
+1. Download `ring-view.js` from [0.17.0-beta.7](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.7).
 2. Copy it to `<config>/www/ring-view.js`.
 3. Add `/local/ring-view.js` as a **JavaScript module** under **Settings → Dashboards → Resources**.
 4. Refresh the browser. After upgrades, a hard refresh may be necessary.
@@ -45,7 +45,7 @@ A source marked **Disabled** stays off across reloads. If no usable source remai
 
 Configurations without `entity` keep their explicit Live and recording pair. No migration is required. Editing unrelated settings preserves the pair. Choosing a new primary camera or resetting sources opts into automatic detection. For these older configurations, `live_entity` and `recording_entity` are both required and must be entity IDs. Defaults describe a full two-mode setup.
 
-Open **Dashboard** for controls, opening view, automatic playback, tap behavior and the preview image. Each section opens directly from that page. **Playback & audio** groups sound settings by view and controls fullscreen recording autoplay. Only reachable dashboard modes have sound switches. The editor uses native Home Assistant controls.
+Open **Card behavior** for controls, opening view, automatic playback, tap behavior and the preview image. Each section opens directly from that page. **Playback & audio** groups sound settings under **Card** and **Fullscreen** and controls fullscreen recording autoplay. Only reachable dashboard modes have sound switches. The editor uses native Home Assistant controls.
 
 | YAML option | Editor location | Default | Accepted values | Purpose |
 | --- | --- | --- | --- | --- |
@@ -54,13 +54,13 @@ Open **Dashboard** for controls, opening view, automatic playback, tap behavior 
 | `recording_entity` | Advanced camera settings → Recording entity | Automatic | `camera.*`, Ring-MQTT Event Select or `false` | A camera with a recording URL, Ring Last recording or Ring-MQTT Event Select. |
 | `recording_selection` | Advanced camera settings → Event | `newest` | `newest`, `selected` | `newest` maps the category from `last_activity_entity` to that category's slot 1 before playback. `selected` preserves the Event Select choice for manual history browsing. Without an activity source, Event Select uses the selected event. The editor omits the default `newest` value. This setting has no effect on camera recording sources. |
 | `live_entity` | Advanced camera settings → Live stream | Automatic | `camera.*` or `false` | Camera entity for live video in Home Assistant. |
-| `dashboard_controls` | Dashboard → Show camera controls | `false` | `true`, `false` | Show the toolbar, player controls and configured visitor actions in the card. |
-| `dashboard_tap_action` | Dashboard → Tap image | `fullscreen` | `fullscreen`, `play` | Open the viewer or start playback in the card. A running player without controls always opens fullscreen on tap. |
-| `opening_view` | Dashboard → Opening view | `last_recording` | `last_recording`, `live`, `last_used`, `last_used_or_live` (migration) | Choose the first view for dashboard playback and direct fullscreen opens. |
-| `dashboard_autoplay` | Dashboard → Start video automatically | `false` | `true`, `false` | Start the opening view when the card becomes visible. |
-| `dashboard_recording_muted` | Playback & audio → Dashboard → Mute recordings | `true` | `true`, `false` | Starts recordings muted on the dashboard. |
-| `dashboard_live_muted` | Playback & audio → Dashboard → Mute Live | `true` | `true`, `false` | Starts Live muted on the dashboard. |
-| `preview_source` | Dashboard → Preview image | `last_recording` | `last_recording`, `live`, `default`, `snapshot`, `newest` | With automatic start off. Choose the still image. `default` follows the opening view. `newest` compares the snapshot and recording. |
+| `dashboard_controls` | Card behavior → Show camera controls | `false` | `true`, `false` | Show the toolbar, player controls and configured visitor actions in the card. |
+| `dashboard_tap_action` | Card behavior → Tap action | `fullscreen` | `fullscreen`, `play` | Open the viewer or start playback in the card. A running player without controls always opens fullscreen on tap. |
+| `opening_view` | Card behavior → Opening view | `last_recording` | `last_recording`, `live`, `last_used`, `last_used_or_live` (migration) | Choose the first view for dashboard playback and direct fullscreen opens. |
+| `dashboard_autoplay` | Card behavior → Start video automatically | `false` | `true`, `false` | Start the opening view when the card becomes visible. |
+| `dashboard_recording_muted` | Playback & audio → Card → Mute recordings | `true` | `true`, `false` | Starts recordings muted on the dashboard. |
+| `dashboard_live_muted` | Playback & audio → Card → Mute Live | `true` | `true`, `false` | Starts Live muted on the dashboard. |
+| `preview_source` | Card behavior → Preview image | `last_recording` | `last_recording`, `live`, `default`, `snapshot`, `newest` | With automatic start off. Choose the still image. `default` follows the opening view. `newest` compares the snapshot and recording. |
 | `preview_fallback` | YAML only · If capture times cannot be compared | `last_recording` | `last_recording`, `snapshot` | Used with `preview_source: newest`. Select the still to show if Ring View cannot determine which image is newer. |
 | `fullscreen_autoplay_recording` | Playback & audio → Fullscreen → Autoplay recordings | `true` | `true`, `false` | Starts the recording immediately in fullscreen. Turn off to wait for a tap. |
 | `recording_muted` | Playback & audio → Fullscreen → Mute recordings | `false` | `true`, `false` | Starts fullscreen recordings muted. When disabled, a browser that refuses audible autoplay leaves the recording ready for a manual Play instead of changing this preference. |
@@ -76,7 +76,7 @@ Open **Dashboard** for controls, opening view, automatic playback, tap behavior 
 | `door_action` | Door access → Action | `unlock` | `unlock`, `open` | Appears after selecting a lock. Calls `lock.unlock`, or `lock.open` for locks that advertise latch-opening support. |
 | `door_control_visibility` | Door access → Visible in | `live_only` | `live_only`, `all_views` | Appears after selecting a lock. Shows the door action only in Live by default, or also over recordings. |
 | `door_hold_to_activate` | Door access → Require hold to activate | `true` | `true`, `false` | Appears after selecting a lock. Requires a 1.6-second press-and-hold confirmation. Disable for one-tap operation. |
-| `door_control_location` | Door access → Door controls | `dashboard_and_viewer` | `dashboard_and_viewer`, `viewer_only`, `dashboard_only` | Choose where to show the door action. Dashboard only requires visible dashboard controls. |
+| `door_control_location` | Door access → Door controls | `dashboard_and_viewer` | `dashboard_and_viewer`, `viewer_only`, `dashboard_only` | Choose where to show the door action. The **Card only** option requires **Show camera controls** to be on. |
 | `show_name` | Appearance → Show camera name | `false` | `true`, `false` | Shows the name at the top left of the dashboard card. The expanded header always identifies the camera. |
 | `name` | Appearance → Camera name | Not set | Text | Sets the expanded title and the optional dashboard name. If left blank, Ring View uses the recording source’s friendly name. |
 | `last_activity_entity` | Advanced camera settings → Last activity | Automatic | `sensor.*`, `event.*`, `input_datetime.*`, or `binary_sensor.*` entity ID or `false` | When blank, Ring View looks for an enabled official Ring recording timestamp. Select a source to override discovery or show activity from Ring-MQTT. |
@@ -261,7 +261,7 @@ Local file camera and would change the meaning of the existing preview setting.
 
 ## Dashboard card behavior
 
-| Example | Show camera controls | Opening view | Start video automatically | Tap image |
+| Example | Show camera controls | Opening view | Start video automatically | Tap action |
 | --- | --- | --- | --- | --- |
 | Simple preview (default) | Off | Last recording | Off | Open fullscreen |
 | Preview with shortcuts | On | Live | Off | Open fullscreen |
@@ -379,9 +379,9 @@ door_control_location: viewer_only
 door_hold_to_activate: true
 ```
 
-**Door controls** offers **Dashboard and fullscreen** (default), **Fullscreen only**
-and **Dashboard only**. The [migration rules](#migration-from-older-cards) preserve fullscreen-only placement on legacy cards.
-To keep a lock off the dashboard, set `door_control_location: viewer_only`. If you select **Dashboard only** and hide the camera
+**Door controls** offers **Card and fullscreen** (default), **Fullscreen only**
+and **Card only**. The [migration rules](#migration-from-older-cards) preserve fullscreen-only placement on legacy cards.
+To keep a lock off the dashboard, set `door_control_location: viewer_only`. If you select **Card only** and hide the camera
 controls, the action is hidden in both places. The location remains editable.
 On the dashboard, a Live-only action keeps its **Open** or
 **Unlock** label and stays dimmed and disabled until the current Live player

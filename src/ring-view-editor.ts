@@ -5,7 +5,7 @@ import {
   mdiLockOpenVariantOutline,
   mdiPaletteOutline,
   mdiPlayCircleOutline,
-  mdiViewDashboardOutline,
+  mdiCardOutline,
 } from "@mdi/js";
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
@@ -146,7 +146,7 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
   // All sections are siblings. Conditional fields never open another panel.
   return [
     ...setup,
-    ...(!image ? [group("dashboard", mdiViewDashboardOutline, dashboard)] : []),
+    ...(!image ? [group("dashboard", mdiCardOutline, dashboard)] : []),
     group("card_appearance", mdiPaletteOutline, [
       toggle("show_name"), { name: "name", selector: { text: {} } },
       ...(!image && ((config.two_way_audio && hasLive) || config.door_entity) ? [toggle("show_action_button_labels")] : []),
@@ -212,8 +212,8 @@ const LABELS: Record<string, TranslationKey> = {
   show_pip_button: "editor.show_pip_button",
   preview_source: "editor.preview_source",
   _camera: "common.camera",
-  dashboard: "editor.dashboard",
-  _audio_dashboard: "editor.dashboard",
+  dashboard: "editor.card_behavior",
+  _audio_dashboard: "editor.card",
   _fullscreen: "editor.fullscreen",
   aspect_ratio: "editor.aspect_ratio",
   fit_mode: "editor.fit_mode",

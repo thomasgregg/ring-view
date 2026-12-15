@@ -183,7 +183,7 @@ Verify each item on current stable Home Assistant and, where practical, the prev
 6. Rapid repeated switching never leaves two active media renderers.
 7. iOS and Android Companion apps both play recording and live views.
 8. Fullscreen recordings follow **Playback & audio → Fullscreen · Mute recordings** and interactive-card
-   recordings independently follow **Playback & audio → Dashboard · Mute recordings**. With
+   recordings independently follow **Playback & audio → Card · Mute recordings**. With
    either option disabled, an audible-autoplay rejection keeps the recording
    and native Play control available without silently muting it.
 9. No authenticated URL or token appears in browser logs or Lovelace storage.

@@ -35,7 +35,7 @@ The card supports keyboard activation, Escape to close, focus trapping and resto
   viewer closes, changes view, loses focus, or becomes hidden. A user who disables
   this confirmation accepts one-tap operation for everyone allowed to use that
   dashboard and entity.
-- Dashboard controls are opt-in. **Door controls** defaults to **Dashboard and
+- Dashboard controls are opt-in. **Door controls** defaults to **Card and
   fullscreen** when a lock is configured. Select **Fullscreen only** to hide
   it from the dashboard. A Live-only action waits for the inline Live picture.
   Editor previews show inactive visitor controls. Preview navigation and

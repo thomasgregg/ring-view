@@ -22,7 +22,7 @@ README hero.
 `configuration-editor.png` and `configuration-editor-wide.png` were recaptured
 from the current Home Assistant visual editor on **12 September 2026**. The
 first shows every current editor section, including Snapshots and Fullscreen
-viewer; the second expands the interactive Dashboard card settings. Both are
+viewer; the second expands the Card behavior settings. Both are
 single real captures rather than stitched or reconstructed images. They are
 tightly framed around the dialog, with the surrounding dashboard removed to
 transparent pixels so the rounded corners render cleanly on light and dark

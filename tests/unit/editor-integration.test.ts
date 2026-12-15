@@ -356,6 +356,34 @@ describe("native setup and integration detection", () => {
       .toEqual({ entity: "camera.live", type: "custom:ring-view", recording_entity: false });
   });
 
+  it.each([
+    ["en", "Card behavior", "Tap action", "Card", "Fullscreen", "Card only", "Card and fullscreen"],
+    ["de", "Kartenverhalten", "Aktion beim Tippen", "Karte", "Vollbild", "Nur Karte", "Karte und Vollbild"],
+    ["fr", "Comportement de la carte", "Action au toucher", "Carte", "Plein écran", "Carte uniquement", "Carte et plein écran"],
+  ])("distinguishes the behavior section from audio and door placement in %s", async (
+    language, behavior, tap, card, fullscreen, only, both,
+  ) => {
+    const { hass, ring } = household();
+    ring();
+    const { section, form, changes } = await mount({ ...hass, language }, {
+      ...base, dashboard_controls: false, dashboard_tap_action: "play",
+      door_entity: "lock.front", door_control_location: "dashboard_only",
+    });
+    const field = (group: string, name: string) => section(group)!.schema!.find(item => item.name === name)!;
+    expect(form.computeLabel(section("dashboard")!)).toBe(behavior);
+    expect(form.computeLabel(field("dashboard", "dashboard_tap_action"))).toBe(tap);
+    expect(form.computeLabel(field("playback", "_audio_dashboard"))).toBe(card);
+    expect(form.computeLabel(field("playback", "_fullscreen"))).toBe(fullscreen);
+    const placement = field("door_access", "door_control_location");
+    expect(form.computeHelper(placement)).toContain(behavior);
+    expect(placement.selector).toMatchObject({ select: { options: [
+      { value: "dashboard_and_viewer", label: both },
+      { value: "viewer_only" },
+      { value: "dashboard_only", label: only },
+    ] } });
+    expect(changes).toHaveLength(0);
+  });
+
   it("keeps an explicit dashboard-only placement when camera controls are disabled", async () => {
     const { hass, ring } = household();
     ring();
@@ -364,9 +392,9 @@ describe("native setup and integration detection", () => {
     });
     const picker = () => section("door_access")?.schema?.find(field => field.name === "door_control_location");
     expect(picker()?.selector).toMatchObject({ select: { options: [
-      { value: "dashboard_and_viewer", label: "Dashboard und Vollbild" },
+      { value: "dashboard_and_viewer", label: "Karte und Vollbild" },
       { value: "viewer_only", label: "Nur Vollbild" },
-      { value: "dashboard_only", label: "Nur Dashboard" },
+      { value: "dashboard_only", label: "Nur Karte" },
     ] } });
     await change({ door_control_location: "dashboard_only" });
     await change({ dashboard_controls: false });

@@ -9,7 +9,7 @@ proxy. It sizes the image request to the card and screen pixel density,
 refreshes every ten seconds while visible, and reacts to meaningful layout
 changes. It starts no Live session.
 
-Choose **Dashboard → Opening view** to select Last recording, Live or Last used view. Choose **Tap image → Play in card** to play on demand or **Start video automatically** to start a recording or Live when visible. [Compare dashboard settings](configuration.md#dashboard-card-behavior)
+Choose **Card behavior → Opening view** to select Last recording, Live or Last used view. Choose **Tap action → Play in card** to play on demand or **Start video automatically** to start a recording or Live when visible. [Compare dashboard settings](configuration.md#dashboard-card-behavior)
 
 In fullscreen, recordings start automatically unless **Play recording
 automatically** is off. Tap the image to start a waiting recording. This also
@@ -19,7 +19,7 @@ even if the recording has paused or ended.
 
 Recording sound is configured separately for the two places that can play it:
 **Playback & audio → Fullscreen · Mute recordings** and, for an interactive card,
-**Playback & audio → Dashboard · Mute recordings**. Ring View applies the
+**Playback & audio → Card · Mute recordings**. Ring View applies the
 selected value exactly. If muted is off and the browser refuses automatic
 playback with sound, the loaded recording stays ready and its native Play
 control supplies the required tap; Ring View does not silently mute it. Changing

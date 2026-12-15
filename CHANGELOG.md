@@ -2,6 +2,13 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.17.0-beta.7] - 2026-12-15
+
+- Rename **Dashboard** to **Card behavior** and **Tap image** to **Tap action**. Use **Card** and **Fullscreen** consistently in the audio and door controls in English, German and French.
+- Existing YAML keys, saved settings and playback behavior are unchanged.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
 ## [0.17.0-beta.6] - 2026-12-15
 
 - Show a still from the selected camera in the editor and fullscreen preview. Refresh it while visible without opening a stream, starting playback or enabling device actions.
