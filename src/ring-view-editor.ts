@@ -7,7 +7,8 @@ import {
   mdiPlayCircleOutline,
   mdiCardOutline,
 } from "@mdi/js";
-import { LitElement, html, nothing } from "lit";
+import { viewerInputsChanged } from "./utilities/viewer-inputs";
+import { LitElement, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { needsInlineViewer } from "./config";
 import {
@@ -25,7 +26,7 @@ import { entityIsUnavailable, isRecordingSource, validateEntities } from "./util
 import { isRingMqttEventSelect } from "./utilities/recording-source";
 import { snapshotDirectoryWarning } from "./utilities/snapshot";
 import { sameCamera } from "./utilities/camera-setup";
-import { bothModes, detectSources, primary, resolveCard, saveInput, selectable, sourceKeys, stillOnly } from "./utilities/camera-resolver";
+import { bothModes, detectSources, primary, resolveCard, sourcesChanged, saveInput, selectable, sourceKeys, stillOnly } from "./utilities/camera-resolver";
 
 type EditorData = NormalizedConfig & { _camera?: string };
 type Draft = { input: CardInput; confirm?: boolean; issue?: TranslationKey };
@@ -36,7 +37,7 @@ function offline(h: HomeAssistant, id: string): boolean {
   return !(id.startsWith("event.") && state?.state === "unknown") && entityIsUnavailable(state);
 }
 
-function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput, pending?: Draft): ConfigFormSchema[] {
+function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput, ids: string[], pending?: Draft): ConfigFormSchema[] {
   const hasLive = !!config.live_entity;
   const hasClip = !!config.recording_entity;
   const both = bothModes(config);
@@ -101,7 +102,6 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
   if (!pending && available && (!("entity" in input) || sourceKeys.some(k => input[k] !== undefined))) {
     sources.push(heading("_reset"));
   }
-  const ids = Object.keys(hass.states).filter(id => selectable(hass, id));
   const setup: ConfigFormSchema[] = [
     { name: "_camera", required: true, selector: { entity: { include_entities: ids } } },
     { ...group("sources", mdiTune, sources), expanded: !!pending || !available || (image && !still) },
@@ -243,7 +243,51 @@ export class RingViewEditor extends LitElement {
     });
   }
 
+  private cameraIds: string[] = [];
+  private candidateIds: string[] = [];
+  private inventoryTimer?: number;
+
+  public disconnectedCallback(): void {
+    window.clearTimeout(this.inventoryTimer);
+    this.inventoryTimer = undefined;
+    super.disconnectedCallback();
+  }
+
+  private readInventory(hass: HomeAssistant): string[] {
+    this.candidateIds = Object.keys(hass.states).filter(id => /^(camera|select)\./.test(id));
+    return this.candidateIds.filter(id => selectable(hass, id));
+  }
+
+  protected shouldUpdate(changed: PropertyValues<this>): boolean {
+    const previous = changed.get("hass") as HomeAssistant | undefined;
+    const h = this.hass;
+    if (!previous || !h || changed.size !== 1 || !this.config || this.draft
+      || viewerInputsChanged(previous, h, this.config)
+      || (this.input && "entity" in this.input && sourcesChanged(previous, h, this.input))
+      || this.candidateIds.some(id => previous.states[id] !== h.states[id])) return true;
+
+    // Keep the native selectors current without replacing their schema.
+    const form = this.renderRoot.querySelector<HTMLElement & { hass: HomeAssistant }>("ha-form");
+    if (form) form.hass = h;
+    // Unregistered cameras and late states can appear without a registry
+    // change. Coalesce discovery, even during sustained sensor traffic.
+    if (this.isConnected && this.inventoryTimer === undefined) {
+      this.inventoryTimer = window.setTimeout(() => {
+        this.inventoryTimer = undefined;
+        if (!this.isConnected || !this.hass) return;
+        const ids = this.readInventory(this.hass);
+        if (ids.length !== this.cameraIds.length || ids.some((id, i) => id !== this.cameraIds[i])) {
+          this.requestUpdate();
+        }
+      }, 1000);
+    }
+    return false;
+  }
+
   protected willUpdate() {
+    window.clearTimeout(this.inventoryTimer);
+    this.inventoryTimer = undefined;
+    if (this.hass) this.cameraIds = this.readInventory(this.hass);
     if (this.input && this.hass) this.config = resolveCard(this.input, this.hass, this.config);
   }
 
@@ -292,7 +336,7 @@ export class RingViewEditor extends LitElement {
       <ha-form
         .hass=${this.hass}
         .data=${data}
-        .schema=${configSchema(this.hass, data, this.input, this.draft)}
+        .schema=${configSchema(this.hass, data, this.input, this.cameraIds, this.draft)}
         .computeLabel=${this.computeLabel}
         .computeHelper=${this.computeHelper}
         @value-changed=${this.valueChanged}

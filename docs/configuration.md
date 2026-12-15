@@ -6,7 +6,7 @@
 
 Check that Home Assistant Core is **2026.12.2 or later** before installing this build.
 
-1. Download `ring-view.js` from [0.17.0-beta.8](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.8).
+1. Download `ring-view.js` from [0.17.0-beta.9](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.9).
 2. Copy it to `<config>/www/ring-view.js`.
 3. Add `/local/ring-view.js` as a **JavaScript module** under **Settings → Dashboards → Resources**.
 4. Refresh the browser. After upgrades, a hard refresh may be necessary.

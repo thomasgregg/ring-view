@@ -317,3 +317,23 @@ Automated coverage lives in `tests/unit/native-talkback.test.ts` and
 `tests/browser/native-talkback.spec.ts`. Both simulate HA camera events and
 permissions. The physical checks above establish first-word delivery, audible
 cut-off and real device timing that a simulated player cannot measure.
+
+## Viewer lifecycle and performance
+
+The card, expanded viewer and editor use `src/utilities/viewer-inputs.ts` to
+compare relevant state references. The device index follows the lifetime of the
+Home Assistant entity registry. Source selection and service calls still read
+the current entities. The editor also checks for new unregistered cameras within
+one second of otherwise unrelated state changes.
+
+The dialog renders controls and coordinates sessions. The controllers under
+`src/controllers/` handle door actions, snapshot capture and download, recording
+URL changes and Event Select refresh, and single-attempt Live recovery. Keep
+native renderer discovery inside the camera adapter.
+
+Run `npm test -- tests/unit/viewer-performance.test.ts` to check registry
+enumeration, rendering, late entities, cleanup, and 100 viewer open/close cycles.
+These tests count operations so they are independent of runner speed. They use
+simulated HA entities. For device testing, compare idle and expanded views while
+unrelated sensors update, then background and resume the Companion app. Confirm
+that playback resumes once, the age label refreshes, and PiP survives navigation.

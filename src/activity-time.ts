@@ -57,6 +57,11 @@ export class RingViewActivityTime extends LitElement {
   @property({ type: Boolean }) public dashboard = false;
   private refreshTimer?: number;
 
+  public connectedCallback(): void {
+    super.connectedCallback();
+    if (this.hasUpdated) this.requestUpdate();
+  }
+
   public disconnectedCallback(): void {
     this.clearRefreshTimer();
     super.disconnectedCallback();
@@ -87,6 +92,7 @@ export class RingViewActivityTime extends LitElement {
 
   protected updated(): void {
     this.clearRefreshTimer();
+    if (!this.isConnected) return;
     const timestamp = this.hass && this.entityId
       ? resolveActivityTimestamp(this.hass, this.entityId)
       : undefined;

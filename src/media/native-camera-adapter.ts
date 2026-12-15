@@ -732,12 +732,10 @@ export class RingViewNativeCameraAdapter extends LitElement {
     root.addEventListener("streams", this.handleStreams as EventListener, true);
     root.addEventListener("load", this.handleShadowLoad, true);
     this.mediaObserver = new MutationObserver(() => {
-      this.observeNativeMedia(root);
       this.prepareNativeRoot(root);
       this.detectReadyMedia(root);
     });
     this.mediaObserver.observe(root, { childList: true, subtree: true });
-    this.observeNativeMedia(root);
     this.prepareNativeRoot(root);
     this.detectReadyMedia(root);
   }
@@ -901,7 +899,6 @@ export class RingViewNativeCameraAdapter extends LitElement {
     );
     if (detail?.hasVideo === true) this.handleReady();
     if (this.eventRoot) {
-      this.observeNativeMedia(this.eventRoot);
       this.detectReadyMedia(this.eventRoot);
     }
     // A failed HLS/WebRTC candidate is not a final camera failure. Home

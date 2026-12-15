@@ -2,6 +2,15 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.17.0-beta.9] - 2026-12-15
+
+- Skip repeated registry searches and unnecessary card, fullscreen and editor redraws when unrelated sensors change. Keep camera, activity, door and connection updates responsive.
+- Stop pending updates from restarting preview observers or recording age timers after a card leaves the page.
+- Separate door access, snapshots, recording playback and Live recovery into dedicated controllers. Cancel queued Event Select requests when their session ends.
+- Avoid duplicate media searches in the native camera adapter. Reduce the size of the bundled fallback image while keeping its original 1536 × 1024 resolution.
+
+No YAML changes or blueprint re-import required for users of beta 8. Requires **Home Assistant Core 2026.12.2 or later**.
+
 ## [0.17.0-beta.8] - 2026-12-15
 
 - Restore fullscreen with the original card’s door settings. Hide door actions when a notification matches conflicting cards or the browser loses the saved reference.

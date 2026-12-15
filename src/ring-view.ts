@@ -1,3 +1,4 @@
+import { viewerInputsChanged } from "./utilities/viewer-inputs";
 import { mdiBellRingOutline, mdiPictureInPictureBottomRightOutline } from "@mdi/js";
 import { LitElement, html, nothing, type PropertyValues } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
@@ -37,7 +38,6 @@ import type { RingViewDialog } from "./ring-view-dialog";
 import {
   activityEntityId,
   isRecordingTimestamp,
-  recordingTimestampSensor,
   formatActivityTime,
   resolveActivityTimestamp,
 } from "./utilities/activity-time";
@@ -249,47 +249,21 @@ export class RingView extends LitElement {
     super.disconnectedCallback();
   }
 
+  private connectedToHa?: boolean;
+
   protected shouldUpdate(changed: PropertyValues<this>): boolean {
     for (const key of changed.keys()) {
       if (key !== "hass") return true;
     }
     if (!changed.has("hass") || !this.hass || !this.config) return false;
     const previous = changed.get("hass") as HomeAssistant | undefined;
-    if (!previous) return true;
+    if (!previous || this.connectedToHa !== this.hass.connection?.connected) return true;
     if (this.input && "entity" in this.input && sourcesChanged(previous, this.hass, this.input)) return true;
-    // A custom activity timestamp watches a different entity from the preview.
-    if (this.config.preview_source === "newest" && (this.config.last_activity_entity || this.config.activityDisabled)) {
-      const current = recordingTimestampSensor(this.hass, this.config.recording_entity);
-      const prior = recordingTimestampSensor(previous, this.config.recording_entity);
-      if (prior !== current || (current && previous.states[current] !== this.hass.states[current])) {
-        return true;
-      }
-    }
-    return (
-      previous.language !== this.hass.language ||
-      previous.locale?.language !== this.hass.locale?.language ||
-      previous.states[this.config.recording_entity] !==
-        this.hass.states[this.config.recording_entity] ||
-      previous.states[this.config.live_entity] !== this.hass.states[this.config.live_entity] ||
-      (this.config.snapshot_entity !== undefined &&
-        previous.states[this.config.snapshot_entity] !==
-          this.hass.states[this.config.snapshot_entity]) ||
-      (previous.entities !== this.hass.entities ||
-        resolveActivityTimestamp(previous, activityEntityId(previous, this.config) ?? "") !==
-          resolveActivityTimestamp(this.hass, activityEntityId(this.hass, this.config) ?? "")) ||
-      (this.config.doorbell_entity !== undefined &&
-        previous.states[this.config.doorbell_entity] !==
-          this.hass.states[this.config.doorbell_entity]) ||
-      (this.config.door_entity !== undefined &&
-        previous.states[this.config.door_entity] !==
-          this.hass.states[this.config.door_entity]) ||
-      (this.config.door_contact_entity !== undefined &&
-        previous.states[this.config.door_contact_entity] !==
-          this.hass.states[this.config.door_contact_entity])
-    );
+    return viewerInputsChanged(previous, this.hass, this.config);
   }
 
   protected willUpdate(changed: PropertyValues<this>): void {
+    this.connectedToHa = this.hass?.connection?.connected;
     if (!this.hass || !this.config) return;
     if (this.input && "entity" in this.input && changed.has("hass")) {
       const prior = changed.get("hass") as HomeAssistant | undefined;
@@ -344,10 +318,11 @@ export class RingView extends LitElement {
   }
 
   protected updated(changed: PropertyValues<this>): void {
+    if (!this.isConnected) return;
     const props = changed as unknown as Map<PropertyKey, unknown>;
     const configChanged = props.has("config");
     if ((configChanged || changed.has("preview")) && !this.isInCardPicker()) {
-      if (this.isConnected) trackViewerCard(this, this.preview ? undefined : this.config);
+      trackViewerCard(this, this.preview ? undefined : this.config);
       this.teardownPreviewLifecycle();
       this.setupPreviewLifecycle();
     }
@@ -943,7 +918,7 @@ export class RingView extends LitElement {
   }
 
   private async refreshPreview(force: boolean): Promise<void> {
-    if (this.isInCardPicker() || !this.previewVisible || !this.hass || !this.config) return;
+    if (!this.isConnected || this.isInCardPicker() || !this.previewVisible || !this.hass || !this.config) return;
     const editor = this.editorDialog();
     if (editor && this.lastFallbackPoster === samplePoster) return;
     const preview = this.renderRoot.querySelector<HTMLElement>(".preview");
