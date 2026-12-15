@@ -70,8 +70,24 @@ npm run build
 ```
 
 The command above runs all browser projects. The [Validate workflow](../.github/workflows/validate.yml)
-runs the desktop suite and the phone tests for native talkback, French and
-picture-in-picture.
+runs four jobs concurrently on main and beta branch pushes, pull requests, and
+manual runs. One checks types, unit tests, blueprints, the build and HACS.
+Two split the full desktop suite by test, and the fourth runs the phone tests
+for native talkback, French and picture-in-picture. A failed job leaves the
+other jobs running. New runs supersede older ones on the same branch or PR.
+
+To reproduce the browser jobs locally, run each command separately.
+
+```sh
+npm run test:browser -- --project=desktop --fully-parallel --shard=1/2
+npm run test:browser -- --project=desktop --fully-parallel --shard=2/2
+npm run test:browser -- --project=phone --fully-parallel tests/browser/native-talkback.spec.ts tests/browser/french.spec.ts tests/browser/picture-in-picture.spec.ts
+```
+
+[Release](../.github/workflows/release.yml) accepts a successful latest push or
+manual Validate run for the exact tagged commit. Otherwise it runs the same
+four jobs on the tag before publishing. To avoid a second run, wait for branch
+validation to pass before pushing the tag.
 
 Language tests verify that every translation file is registered, has the same keys as English, and preserves placeholders such as `{name}` and `{time}`. To add a language, copy `src/translations/en.json` to the new language code, translate its values, and register it in `src/localize.ts`. Check the editor and viewer with a regional locale, for example `/demo/?lang=fr-CA&activity=1`.
 
