@@ -226,8 +226,6 @@
   "editor.features": "Features",
   "editor.sources": "Advanced camera settings",
   "editor.playback": "Playback & audio",
-  "editor.mixed": "Mixed",
-  "editor.integration": "Integration",
   "editor.choose_camera": "Choose a camera",
   "editor.cancel": "Cancel",
   "editor.apply_sources": "Apply sources",
@@ -236,7 +234,6 @@
   "editor.fullscreen": "Fullscreen",
   "editor.check": "Review",
   "editor.no_live": "Select a live stream",
-  "editor.manual": "Manual",
   "editor.reset_sources": "Reset to automatic",
   "editor.single_tap": "One tap operates the door.",
   "editor.door_recordings": "The door action works even during recorded playback.",
@@ -251,9 +248,6 @@
   "config.dashboard_autoplay": "dashboard_autoplay must be true or false.",
   "config.fullscreen_autoplay_recording": "fullscreen_autoplay_recording must be true or false.",
   "editor.last_used_live_fallback": "Opens Live if this browser has no saved view.",
-  "editor.mqtt_choose_stream": "Couldn’t match Live automatically. Select this camera’s RTSP stream.",
-  "editor.mqtt_add_stream": "Ring-MQTT needs a live stream. Add this camera’s RTSP stream to Home Assistant.",
-  "editor.mqtt_use_mixed": "For Ring Live, choose Mixed.",
-  "editor.mqtt_events": "Ring-MQTT snapshots detected. Enable Event Select for recordings.",
-  "editor.mqtt_events_mixed": "Ring-MQTT snapshots detected. Enable Event Select for recordings or choose Mixed to use Ring recordings."
+  "editor.live_video": "Live video",
+  "editor.snapshot_image": "Snapshot image"
 }

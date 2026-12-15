@@ -15,15 +15,21 @@ For installation through the Home Assistant Marketplace, see [Get started](../RE
 
 ## Configuration reference
 
-**Integration** lists detected camera sources. With one integration the name appears directly. With no recognized sources, **Advanced camera settings** opens for manual configuration. An unrelated MQTT device does not enable Ring-MQTT.
+Choose **Camera** first. The native Home Assistant picker shows a thumbnail when available. Ring View groups Ring and Ring-MQTT entities when they share a device or a matching hardware identifier. Names and areas alone never establish a match.
 
-- **Ring** pairs Last recording and Live view on the same Home Assistant device.
-- **Ring-MQTT** appears when an Event Select or Ring-MQTT snapshot is detected, even before you set up Live. Standalone playback requires Event Select for recordings and a separate Live camera.
-- **Mixed** pairs a Ring recording camera with a Ring-MQTT snapshot, or Ring-MQTT Event Select with Ring Live.
+The following choices appear only when both sources are available for the selected camera. Each choice is independent.
 
-If Ring View cannot match exactly one live stream to the selected Ring-MQTT device, choose its RTSP camera under **Advanced camera settings → Live stream**. If the camera is missing, [add the RTSP stream to Home Assistant](compatibility.md#live-video-and-talkback). Choose **Mixed** to keep official Ring Live and Talk. Incomplete selections stay in the editor until the required sources are available. **Cancel** restores the previous selection.
+| Setting | Ring | Alternative |
+| --- | --- | --- |
+| **Recordings** | Last recording | Ring-MQTT Event Select |
+| **Live video** | Live view, with Talk on supported setups | RTSP via a matching Generic Camera |
+| **Snapshot image** | Still from the Ring Live camera | Ring-MQTT snapshot camera |
 
-Choose **Camera** to apply a known pairing. Home Assistant shows a thumbnail when available. For Event Select, the picker can show the corresponding snapshot or stream while the recording source remains the selector. **Advanced camera settings · Manual** indicates an override. Use **Reset to automatic** to restore a complete detected pairing for the selected camera. Ring View checks device identity before matching sources and asks you to review uncertain combinations. A camera change clears the custom title, door lock and contact. Review door access before saving. The integration and camera pickers write the individual entity settings shown under **Advanced camera settings**. They add no new YAML keys.
+For a new camera or **Reset to automatic**, Ring View prefers Ring recordings, Ring Live and Ring doorbell events, plus a matched Ring-MQTT snapshot. If necessary, it uses Event Select, a matched RTSP camera or the Ring-MQTT Ding sensor for the corresponding function. Choosing Ring-MQTT recordings does not require RTSP when Ring Live is available. The snapshot choice does not enable capturing frames from recordings.
+
+Open **Advanced camera settings** to assign entities manually. If no stream matches, select **Live stream** or [add an RTSP stream to Home Assistant](compatibility.md#live-video-and-talkback). An incomplete choice stays in the editor. **Cancel** restores the previous setup. Ring View asks for confirmation before combining sources it cannot match. A change to a different camera clears the custom name, lock and contact. Review door access before saving.
+
+Opening the editor keeps existing assignments. Source choices use the existing YAML entity settings. **Reset to automatic** appears when a complete detected setup differs from your choices.
 
 Open **Dashboard** for controls, opening view, automatic playback, tap behavior and the preview image. Each section opens directly from that page. **Playback & audio** groups sound settings by view and controls fullscreen recording autoplay. Only reachable dashboard modes have sound switches. The editor uses native Home Assistant controls.
 
@@ -408,7 +414,7 @@ centered on its own.
 
 ## Freshest snapshot preview
 
-Select **Mixed** and pair a **Device snapshot** with a Ring recording camera in **Advanced camera settings**. With **Start video automatically** off, set **Preview image** to **Newest image**. This only changes the still image. The configured tap action and the Recording and Live tabs stay the same.
+Choose **Ring** for **Recordings** and **Ring-MQTT** for **Snapshot image**, or assign a **Device snapshot** manually under **Advanced camera settings**. With **Start video automatically** off, set **Preview image** to **Newest image**. This only changes the still image. The configured tap action and the Recording and Live tabs stay the same.
 
 Ring-MQTT supplies a snapshot `timestamp` in Unix seconds. Ring View compares
 that time with the recording camera’s capture time when available.

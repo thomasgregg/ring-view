@@ -2,6 +2,16 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.25] - 2026-12-15
+
+**Choose your camera first.** The visual editor replaces the Integration and Mixed choices with separate controls for **Recordings**, **Live video** and **Snapshot image**. Each control appears only when the selected camera has matching alternatives.
+
+- Keep Ring Live and Talk while using Ring-MQTT recordings or snapshots. No separate RTSP stream is required for this combination.
+- New setups prefer Ring recordings and Live, plus a Ring-MQTT snapshot when available. Existing cards keep their saved sources.
+- Use **Advanced camera settings** to assign individual entities or **Reset to automatic** to restore the detected setup.
+
+Requires **Home Assistant Core 2026.12.2 or later**. No YAML changes are needed.
+
 ## [0.16.0-beta.24] - 2026-12-15
 
 **Ring-MQTT now appears in the visual editor as soon as Ring View detects Event Select or a Ring-MQTT snapshot.** You can choose it before setting up a separate live stream.

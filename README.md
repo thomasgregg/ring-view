@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **Beta 24 requires Home Assistant Core 2026.12.2 or later.** If you use an earlier Core version, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core. Manual snapshots remain available in **Live** only. [Doorbell alerts](docs/notifications.md#alerts-inside-the-card) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **Beta 25 requires Home Assistant Core 2026.12.2 or later.** If you use an earlier Core version, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core. Manual snapshots remain available in **Live** only. [Doorbell alerts](docs/notifications.md#alerts-inside-the-card) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 
@@ -198,7 +198,9 @@ recording, Ring View requests the matching **(Transcoded)** delivery path.
 Ring-MQTT can take several seconds to prepare that URL, during which Ring View
 shows the **Loading…** badge.
 
-The **Integration** field shows Ring-MQTT as soon as the editor detects Event Select or a Ring-MQTT snapshot. For Live, select a separate RTSP camera or choose **Mixed** to use the official Ring Live camera. Select a camera, then open **Advanced camera settings** to review or override its assignments. Use **Reset to automatic** to restore a detected pairing. Home Assistant’s native camera picker shows thumbnails when available. Switch between Recording and Live, expand the still preview or choose **Simulate doorbell**. The editor and fullscreen preview use a generated garden image. Preview controls cannot operate devices or start playback.
+Choose **Camera** first. Home Assistant shows a thumbnail when available. Ring View shows **Recordings**, **Live video** and **Snapshot image** only when the selected camera has a choice of sources. You can use Ring-MQTT recordings or snapshots while keeping Ring Live and Talk. **Advanced camera settings** lets you override individual entities or **Reset to automatic**.
+
+Switch between Recording and Live, expand the still preview or choose **Simulate doorbell**. The editor and fullscreen preview use a generated garden image. Preview controls cannot operate devices or start playback.
 
 Tap the card to open the viewer. The history icon selects the latest recording;
 the red dot selects Live. Ring View's own controls use consistent dark,

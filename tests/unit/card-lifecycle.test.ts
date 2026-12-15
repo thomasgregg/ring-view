@@ -1,7 +1,7 @@
 import samplePoster from "../../demo/camera-preview.webp?inline";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../../src/index";
-import type { HomeAssistant, HassEntity } from "../../src/types";
+import type { HomeAssistant, HassEntity, RingViewConfig } from "../../src/types";
 import type { RingView } from "../../src/ring-view";
 import { RingViewDialog } from "../../src/ring-view-dialog";
 import type { RingViewNativeCameraAdapter } from "../../src/media/native-camera-adapter";
@@ -185,6 +185,36 @@ describe("card stream lifecycle", () => {
     });
     addLive("camera.other");
     expect(cardClass.getStubConfig(devices).live_entity).toBe("camera.live_view");
+  });
+
+  it("uses the same defaults in the card picker and respects an explicit source suggestion", () => {
+    const devices: HomeAssistant = {
+      ...hass,
+      entities: {
+        "camera.recording": { entity_id: "camera.recording", platform: "ring", device_id: "front" },
+        "camera.live": { entity_id: "camera.live", platform: "ring", device_id: "front" },
+        "camera.rtsp": { entity_id: "camera.rtsp", platform: "generic", device_id: "front" },
+        "camera.photo": { entity_id: "camera.photo", platform: "mqtt", device_id: "front" },
+        "select.events": { entity_id: "select.events", platform: "mqtt", device_id: "front" },
+      },
+      states: {
+        ...hass.states,
+        "camera.rtsp": camera("camera.rtsp", 2),
+        "camera.photo": camera("camera.photo", 0),
+        "select.events": { entity_id: "select.events", state: "Ding 1",
+          attributes: { recordingUrl: "https://example.test/event.mp4" } },
+      },
+    };
+    const cardClass = customElements.get("ring-view") as typeof RingView;
+    const expected = { recording_entity: "camera.recording", live_entity: "camera.live",
+      snapshot_entity: "camera.photo" };
+    expect(cardClass.getStubConfig(devices)).toMatchObject(expected);
+    const suggest = window.customCards!.find(card => card.type === "ring-view")!.getEntitySuggestion as
+      (hass: HomeAssistant, entityId: string) => { config: RingViewConfig } | null;
+    expect(suggest(devices, "camera.photo")?.config).toMatchObject(expected);
+    expect(suggest(devices, "select.events")?.config).toMatchObject({ ...expected, recording_entity: "select.events" });
+    expect(suggest(devices, "camera.rtsp")?.config).toMatchObject({ ...expected, live_entity: "camera.rtsp" });
+    expect(suggest(devices, "camera.other")).toBeNull();
   });
 
   it("creates an equivalent Ring-MQTT stub from renamed registry entities", () => {

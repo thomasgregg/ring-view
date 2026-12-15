@@ -226,8 +226,6 @@
   "editor.features": "Funktionen",
   "editor.sources": "Erweiterte Kameraeinstellungen",
   "editor.playback": "Wiedergabe und Ton",
-  "editor.mixed": "Gemischt",
-  "editor.integration": "Integration",
   "editor.choose_camera": "Kamera auswählen",
   "editor.cancel": "Abbrechen",
   "editor.apply_sources": "Quellen übernehmen",
@@ -236,7 +234,6 @@
   "editor.fullscreen": "Vollbild",
   "editor.check": "Prüfen",
   "editor.no_live": "Livebild fehlt",
-  "editor.manual": "Manuell",
   "editor.reset_sources": "Auf Automatik zurücksetzen",
   "editor.single_tap": "Ein Tipp reicht für die Türaktion.",
   "editor.door_recordings": "Die Tür reagiert auch bei der Wiedergabe alter Aufnahmen.",
@@ -251,9 +248,6 @@
   "config.dashboard_autoplay": "dashboard_autoplay muss true oder false sein.",
   "config.fullscreen_autoplay_recording": "fullscreen_autoplay_recording muss true oder false sein.",
   "editor.last_used_live_fallback": "Öffnet Live, wenn in diesem Browser noch keine Ansicht gespeichert ist.",
-  "editor.mqtt_choose_stream": "Livebild konnte nicht automatisch zugeordnet werden. Wähle den RTSP-Stream dieser Kamera.",
-  "editor.mqtt_add_stream": "Ring-MQTT benötigt einen Livestream. Füge den RTSP-Stream dieser Kamera in Home Assistant hinzu.",
-  "editor.mqtt_use_mixed": "Für Ring Live wähle „Gemischt“.",
-  "editor.mqtt_events": "Ring-MQTT-Snapshots erkannt. Aktiviere „Event Select“ für Aufnahmen.",
-  "editor.mqtt_events_mixed": "Ring-MQTT-Snapshots erkannt. Aktiviere „Event Select“ für Aufnahmen oder wähle „Gemischt“ für Ring-Aufnahmen."
+  "editor.live_video": "Livevideo",
+  "editor.snapshot_image": "Snapshot-Bild"
 }

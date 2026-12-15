@@ -226,8 +226,6 @@
   "editor.features": "Fonctionnalités",
   "editor.sources": "Paramètres avancés de la caméra",
   "editor.playback": "Lecture et audio",
-  "editor.mixed": "Mixte",
-  "editor.integration": "Intégration",
   "editor.choose_camera": "Choisir une caméra",
   "editor.cancel": "Annuler",
   "editor.apply_sources": "Appliquer les sources",
@@ -236,7 +234,6 @@
   "editor.fullscreen": "Plein écran",
   "editor.check": "À vérifier",
   "editor.no_live": "Flux en direct manquant",
-  "editor.manual": "Manuel",
   "editor.reset_sources": "Revenir au mode automatique",
   "editor.single_tap": "Un appui suffit pour actionner la porte.",
   "editor.door_recordings": "La commande de porte reste active pendant la lecture.",
@@ -251,9 +248,6 @@
   "config.dashboard_autoplay": "dashboard_autoplay doit valoir true ou false.",
   "config.fullscreen_autoplay_recording": "fullscreen_autoplay_recording doit valoir true ou false.",
   "editor.last_used_live_fallback": "Ouvre le direct si ce navigateur n’a aucune vue enregistrée.",
-  "editor.mqtt_choose_stream": "Association automatique impossible. Sélectionnez le flux RTSP de cette caméra.",
-  "editor.mqtt_add_stream": "Ring-MQTT nécessite un flux en direct. Ajoutez le flux RTSP de cette caméra à Home Assistant.",
-  "editor.mqtt_use_mixed": "Pour le direct Ring, choisissez « Mixte ».",
-  "editor.mqtt_events": "Snapshots Ring-MQTT détectés. Activez « Event Select » pour les enregistrements.",
-  "editor.mqtt_events_mixed": "Snapshots Ring-MQTT détectés. Activez « Event Select » pour les enregistrements ou choisissez « Mixte » pour ceux de Ring."
+  "editor.live_video": "Vidéo en direct",
+  "editor.snapshot_image": "Image instantanée"
 }

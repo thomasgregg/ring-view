@@ -126,7 +126,7 @@ describe("visual editor", () => {
     editor.remove();
   });
 
-  it("offers Ring, Ring-MQTT and mixed sources and requires confirmation before changing devices", async () => {
+  it("offers distinct cameras and advanced overrides and requires confirmation before changing devices", async () => {
     const editor = document.createElement("ring-view-editor");
     editor.hass = {
       ...hass,
@@ -145,7 +145,7 @@ describe("visual editor", () => {
       states: { ...hass.states, "event.ding": entity("event.ding", 0) },
     };
     editor.setConfig({ recording_entity: "camera.recording", live_entity: "camera.live",
-      name: "Entrance", door_entity: "lock.front_door", door_contact_entity: "binary_sensor.front_door_contact" });
+      name: "Entrance", doorbell_entity: "event.ding", door_entity: "lock.front_door", door_contact_entity: "binary_sensor.front_door_contact" });
     const emitted: RingViewConfig[] = [];
     editor.addEventListener("config-changed", event => emitted.push((event as CustomEvent).detail.config));
     document.body.append(editor);
@@ -156,17 +156,15 @@ describe("visual editor", () => {
     };
     expect(root.querySelector("button, select, style")).toBeNull();
     expect(root.querySelector("ha-settings-row, img")).toBeNull();
-    expect(form.computeLabel(form.schema[0]!)).toBe("Integration");
-    expect(form.schema[0]?.selector).toEqual({ select: { mode: "box", options: [
-      { value: "ring", label: "Ring" }, { value: "mqtt", label: "Ring-MQTT" },
-      { value: "mixed", label: "Mixed" },
-    ] } });
+    expect(form.computeLabel(form.schema[0]!)).toBe("Camera");
+    expect(form.schema[0]?.selector).toEqual({ entity: {
+      include_entities: ["camera.recording", "camera.snapshot"],
+    } });
     const choose = async (value: Record<string, string>) => {
       form.dispatchEvent(new CustomEvent("value-changed", { detail: { value: { ...form.data, ...value } } }));
       await editor.updateComplete;
     };
     const apply = () => root.querySelector<HTMLElement>("ha-button:not([appearance])");
-    await choose({ _integration: "mixed" });
     expect(apply()).toBeNull();
     await choose({ snapshot_entity: "camera.snapshot" });
     expect(emitted).toHaveLength(0);
@@ -177,7 +175,7 @@ describe("visual editor", () => {
     expect(emitted[0]).toMatchObject({ recording_entity: "camera.recording", live_entity: "camera.live",
       snapshot_entity: "camera.snapshot", doorbell_entity: "event.ding",
       name: "Entrance", door_entity: "lock.front_door" });
-    await choose({ _integration: "mqtt" });
+    await choose({ _camera: "camera.snapshot" });
     expect(apply()).toBeNull();
     expect(form.data.live_entity).toBe("camera.mqtt_live");
     expect(emitted).toHaveLength(2);
@@ -354,7 +352,7 @@ describe("visual editor", () => {
       "dashboard_controls", "opening_view", "dashboard_autoplay", "dashboard_tap_action", "preview_source",
     ]);
     expect(schema.filter(field => field.type !== "expandable").map(field => field.name))
-      .toEqual(["_integration", "_camera"]);
+      .toEqual(["_camera"]);
     const sections = schema.filter(field => field.type === "expandable");
     expect(sections.map(field => field.name)).toEqual([
       "sources", "dashboard", "card_appearance", "features", "door_access", "playback",
@@ -625,7 +623,7 @@ describe("visual editor", () => {
       "Türkontakt",
     );
     expect(form?.computeHelper?.({ name: "live_muted" })).toBeUndefined();
-    expect(form?.computeLabel?.({ name: "_integration" })).toBe("Integration");
+    expect(form?.computeLabel?.({ name: "_recordings" })).toBe("Aufnahmen");
     const viewerBehavior = form?.schema?.find(
       (field) => field.name === "playback",
     );
@@ -648,7 +646,7 @@ describe("visual editor", () => {
       "Gegensprechen",
     );
     expect(doorbellFeatures?.schema?.map((field) => field.name)).toEqual([
-      "recording_entity", "live_entity", "last_activity_entity", "doorbell_entity",
+      "recording_entity", "live_entity", "snapshot_entity", "last_activity_entity", "doorbell_entity",
     ]);
     expect(doorbellFeatures?.schema?.find(field => field.name === "doorbell_entity")?.selector).toEqual({
       entity: {

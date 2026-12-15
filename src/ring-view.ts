@@ -58,7 +58,7 @@ import {
   recordingMediaMarker,
   selectPreviewEntityId,
 } from "./utilities/preview-selection";
-import { cameraChoices, cameraSetup } from "./utilities/camera-setup";
+import { cameraChoices, cameraSetup, physicalCameras } from "./utilities/camera-setup";
 import { supportsStream } from "./utilities/entity-validation";
 
 const PREVIEW_REFRESH_INTERVAL_MS = 10_000;
@@ -130,10 +130,9 @@ export class RingView extends LitElement {
     const base = { type: CARD_TYPE, grid_options: { rows: "auto" as const } };
     if (hass) {
       const choices = cameraChoices(hass);
-      for (const recording of [...choices.ring, ...choices.mqtt]) {
-        const kind = choices.ring.includes(recording) ? "ring" : "mqtt";
-        const pair = cameraSetup(hass, choices, kind, recording);
-        if (pair?.live_entity) return compactConfig(normalizeConfig({ ...base, ...pair }));
+      for (const camera of physicalCameras(hass, choices)) {
+        const pair = cameraSetup(hass, choices, camera);
+        if (pair.live_entity) return compactConfig(normalizeConfig({ ...base, ...pair }));
       }
 
       // Older registries sometimes omit the device ID. Only suggest an unambiguous pair.
@@ -985,11 +984,12 @@ if (!window.customCards.some((card) => card.type === CARD_TAG)) {
     ): { config: RingViewConfig } | null => {
       if (!entityId.startsWith("camera.") && !entityId.startsWith("select.")) return null;
       const choices = cameraChoices(hass);
-      for (const recording of [...choices.ring, ...choices.mqtt]) {
-        const kind = choices.ring.includes(recording) ? "ring" : "mqtt";
-        const pair = cameraSetup(hass, choices, kind, recording);
-        if (pair?.live_entity && [recording, pair.live_entity].includes(entityId)) {
-          return { config: compactConfig(normalizeConfig(pair)) };
+      for (const camera of physicalCameras(hass, choices)) {
+        const pair = cameraSetup(hass, choices, camera);
+        if (pair.live_entity && [camera.ring, camera.mqtt, camera.ringLive, camera.stream, camera.snapshot].includes(entityId)) {
+          const suggested = entityId === camera.mqtt ? cameraSetup(hass, choices, camera, entityId) : pair;
+          if (entityId === camera.stream) suggested.live_entity = entityId;
+          return { config: compactConfig(normalizeConfig(suggested)) };
         }
       }
       return null;
