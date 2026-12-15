@@ -20,6 +20,6 @@ test("French door and audio controls have distinct accessible labels", async ({ 
   await page.goto("/demo/?lang=fr-CH&mode=live&two_way_audio=1&door=1&door_action=open");
   await page.locator("ring-view .preview").click();
   const dock = page.locator(".visitor-action-dock");
-  await expect(dock.getByRole("button", { name: "Maintenir pour ouvrir" })).toBeVisible();
+  await expect(dock.getByRole("button", { name: /Ouverture de la porte disponible/ })).toBeDisabled();
   await expect(dock.getByRole("button", { name: "Connexion…" })).toBeDisabled();
 });

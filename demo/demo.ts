@@ -466,6 +466,8 @@ window.demoRefreshRecording = (option?: string) => {
         state: option ?? current.state,
         attributes: {
           ...current.attributes,
+          eventId: option && option.replace(/ \(Transcoded\)$/, "") !== current.state.replace(/ \(Transcoded\)$/, "")
+            ? "demo-event-" + Date.now() : current.attributes.eventId,
           recordingUrl: `/demo/pending-recording.mp4?event=${Date.now()}`,
         },
       },

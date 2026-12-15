@@ -1034,7 +1034,8 @@ test("renders labelled Talk and door access as independent action pills", async 
 
   const dock = page.locator(".visitor-action-dock");
   const talk = dock.getByRole("button", { name: "Connecting…" });
-  const door = dock.getByRole("button", { name: "Hold to open" });
+  const door = dock.getByRole("button", { name: "Open door available after live video connects" });
+  await expect(door).toBeDisabled();
   await expect(dock).toBeVisible();
   await expect(talk).toBeDisabled();
   await expect(door).toBeVisible();
