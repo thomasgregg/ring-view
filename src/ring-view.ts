@@ -41,7 +41,7 @@ import {
   formatActivityTime,
   resolveActivityTimestamp,
 } from "./utilities/activity-time";
-import { isDoorbellRingTransition } from "./utilities/doorbell";
+import { doorbellPressedAt, isDoorbellRingTransition } from "./utilities/doorbell";
 import {
   aspectRatioFromMedia,
   aspectRatiosMatch,
@@ -740,8 +740,7 @@ export class RingView extends LitElement {
     const after = this.hass.states[entityId];
     if (!isDoorbellRingTransition(entityId, before, after)) return;
 
-    const now = Date.now();
-    this.lastRingAlertAt = now;
+    this.lastRingAlertAt = doorbellPressedAt(after);
     this.updateRingAlert();
   }
 

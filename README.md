@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **Beta 27 requires Home Assistant Core 2026.12.2 or later.** If you use an earlier Core version, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core. Manual snapshots remain available in **Live** only. [Doorbell alerts](docs/notifications.md#alerts-inside-the-card) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **Beta 28 requires Home Assistant Core 2026.12.2 or later.** If you use an earlier Core version, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core. Manual snapshots remain available in **Live** only. [Doorbell alerts](docs/notifications.md#alerts-inside-the-card) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 
@@ -71,12 +71,12 @@ or [mix sources](#when-to-add-ring-mqtt) on the same card.
 | **Doorbell and motion** | Ding and motion events | Ding and motion binary sensors |
 | **Dashboard preview** | Still from Last recording or Live view | [Snapshot camera](docs/configuration.md#freshest-snapshot-preview) |
 | **Manual snapshots** | Saves a [camera still](#save-a-snapshot), which can differ from the current Live frame. | Requests a fresh image with Take Snapshot and waits for it before saving. |
-| **Phone notifications** | A fresh recording adds a preview and **Watch Recording**. | A fresh Ding snapshot adds a preview. **View Live** remains the only Ring View action. |
+| **Phone notifications** | A fresh recording adds a preview and **Watch latest recording**. | A fresh Ding snapshot adds a preview. **View Live** remains the only Ring View action. |
 | **Door access** | Home Assistant lock with optional contact sensor | Home Assistant lock with optional contact sensor |
 
 Use **Ding** for the doorbell alert. The [notification blueprint](docs/notifications.md#setup)
 offers **View Live** immediately. You can mix the trigger and preview sources.
-The preview camera determines whether **Watch Recording** appears.
+The preview camera determines whether **Watch latest recording** appears.
 
 [Door access](docs/door-access.md) defaults to **Unlock**. Choose **Open**
 only if your lock supports releasing the latch.
@@ -307,7 +307,7 @@ Companion app:
 2. Tap the notification or choose **View Live** → Ring View opens directly in
    its fullscreen Live viewer.
 3. The automation waits up to two minutes for a fresh preview. A new official
-   recording adds an image and **Watch Recording**. A new Ring-MQTT Ding
+   recording adds an image and **Watch latest recording**. A new Ring-MQTT Ding
    snapshot adds just the image. If neither arrives, the original alert stays in place.
 
 It works even when the dashboard is closed, and the preview does not start
@@ -320,12 +320,12 @@ the compact thumbnail, the blueprint can optionally save the fresh frame in
 opt-in because files served through `/local` are publicly accessible to anyone
 who knows their URL.
 
-[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/main/blueprints/automation/ring_view/doorbell_notification.yaml)
+[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.16.0-beta.28/blueprints/automation/ring_view/doorbell_notification.yaml)
 
 Already using an older version? Import it again and choose **Overwrite**. Your
 automation must then be updated with the Ring View Live camera and recording
 source used by the card. You can also switch its Ding and preview entities
-between official Ring and Ring-MQTT in the normal visual editor. Choose English
+between official Ring and Ring-MQTT in the normal visual editor. Choose English, French
 or German notification text and optionally name the entrance. Tapping always
 opens Live. Each doorbell gets its own alert tag.
 

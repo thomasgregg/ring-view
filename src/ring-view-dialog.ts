@@ -60,7 +60,7 @@ import type {
   NormalizedConfig,
 } from "./types";
 import { activityEntityId, resolveActivityTimestamp } from "./utilities/activity-time";
-import { isDoorbellRingTransition } from "./utilities/doorbell";
+import { doorbellPressedAt, isDoorbellRingTransition } from "./utilities/doorbell";
 import {
   aspectRatioFromMedia,
   aspectRatiosMatch,
@@ -234,6 +234,7 @@ export class RingViewDialog extends LitElement {
   private lastDoorbellEntity?: HassEntity;
   // Playback belongs to an element, not the dialog: every replacement video
   // needs its own attempt, while repeated canplay events must not replay it.
+  private activeClip?: { key: string; url: string };
   private readonly recordingPlayback = new WeakSet<HTMLVideoElement>();
   private recordingPlaybackRetriedSource?: string;
   private automaticLiveRetry = true;
@@ -649,8 +650,12 @@ export class RingViewDialog extends LitElement {
     this.clearViewerFeedback("download");
     const request = new AbortController();
     this.download = request;
-    const timer = window.setTimeout(() => request.abort(), 15000);
+    let timer: number | undefined;
     try {
+      if (isRingMqttSnapshotSource(hass, entityId)
+        && !await this.refreshSnapshot(hass, entityId, this.snapshotActionToken)) return;
+      if (this.download !== request || !this.open) return;
+      timer = window.setTimeout(() => request.abort(), 15000);
       const result = await hass.fetchWithAuth(`/api/camera_proxy/${encodeURIComponent(entityId)}`, {
         signal: request.signal, cache: "no-store",
       });
@@ -963,32 +968,8 @@ export class RingViewDialog extends LitElement {
       if (hass.connection?.connected === false || !hass.callService) {
         throw new Error("Home Assistant service API unavailable");
       }
-      const refreshButtonId = findRingMqttSnapshotButton(hass, entityId);
-      if (isRingMqttSnapshotSource(hass, entityId) && !refreshButtonId) {
-        throw new Error("Ring-MQTT snapshot refresh control unavailable");
-      }
-      if (refreshButtonId) {
-        const update = this.waitForSnapshotUpdate(
-          entityId,
-          snapshotCaptureMarker(hass, entityId),
-        );
-        try {
-          await hass.callService(
-            "button",
-            "press",
-            {},
-            { entity_id: refreshButtonId },
-          );
-        } catch (error) {
-          if (token === this.snapshotActionToken) this.finishPendingSnapshotUpdate("cancelled");
-          throw error;
-        }
-        const result = await update;
-        if (result !== "updated") {
-          if (result === "cancelled") return;
-          throw new Error("Snapshot refresh timed out");
-        }
-      }
+      if (isRingMqttSnapshotSource(hass, entityId)
+        && !await this.refreshSnapshot(hass, entityId, token)) return;
       if (!this.open || token !== this.snapshotActionToken || this.snapshotEntityId() !== entityId) return;
       await hass.callService(
         "camera",
@@ -1001,6 +982,32 @@ export class RingViewDialog extends LitElement {
       this.finishSnapshot(token, snapshotErrorKey(error));
     }
   };
+
+  private async refreshSnapshot(hass: HomeAssistant, id: string, token: number): Promise<boolean> {
+    const button = findRingMqttSnapshotButton(hass, id);
+    if (!button || !hass.callService) throw new Error("Ring-MQTT snapshot refresh control unavailable");
+    const baseline = snapshotCaptureMarker(hass, id);
+    const update = this.waitForSnapshotUpdate(id, baseline);
+    let timer: number | undefined;
+    try {
+      const [, result] = await Promise.race([
+        Promise.all([hass.callService("button", "press", {}, { entity_id: button }), update]),
+        new Promise<never>((_, reject) => {
+          timer = window.setTimeout(() => reject(new Error("Snapshot refresh timed out")), SNAPSHOT_REFRESH_TIMEOUT_MS);
+        }),
+      ]);
+      if (token !== this.snapshotActionToken || !this.open || result === "cancelled") return false;
+      const marker = this.hass && snapshotCaptureMarker(this.hass, id);
+      if (result !== "updated" || marker === undefined || (baseline !== undefined && marker <= baseline)) {
+        throw new Error("Snapshot refresh timed out");
+      }
+      if (this.snapshotEntityId() !== id) throw new Error("Snapshot source changed");
+      return true;
+    } finally {
+      window.clearTimeout(timer);
+      if (token === this.snapshotActionToken) this.finishPendingSnapshotUpdate("cancelled");
+    }
+  }
 
   private finishSnapshot(token: number, error?: TranslationKey): void {
     if (token !== this.snapshotActionToken || !this.open) return;
@@ -1699,9 +1706,16 @@ export class RingViewDialog extends LitElement {
       posterEntityId,
       posterRevision,
     );
-    const fallbackUrl = this.mode === "last_recording"
-      ? recordingUrl(entity)
-      : undefined;
+    const clip = this.mode === "last_recording" ? recordingEventMarker(entity) : undefined;
+    const clipKey = `${entityId}:${session}:${clip ?? ""}`;
+    let fallbackUrl = this.mode === "last_recording" ? recordingUrl(entity) : undefined;
+    // Keep an already playing or paused clip mounted through URL renewal.
+    const mounted = this.renderRoot.querySelector<HTMLVideoElement>(".video-fallback");
+    if (clip && this.activeClip?.key === clipKey && mounted && this.recordingPlayback.has(mounted)) {
+      fallbackUrl = this.activeClip.url;
+    } else if (fallbackUrl) {
+      this.activeClip = { key: clipKey, url: fallbackUrl };
+    }
     const recordingSelect = this.mode === "last_recording"
       && entityId.startsWith("select.");
     const renderActiveMedia =
@@ -1832,7 +1846,7 @@ export class RingViewDialog extends LitElement {
           : nothing}
         ${useRecordingVideo
           ? keyed(
-              `${entityId}:${this.session}:recording-video`,
+              `${clipKey}:recording-video`,
               html`
               <video
                 .defaultMuted=${this.recordingMuted}
@@ -1887,6 +1901,13 @@ export class RingViewDialog extends LitElement {
       return openLivePrompt(this.hass, hasVisitorControls, () => this.selectMode("live"));
     }
 
+    if (this.mediaStatus === "playback-blocked" && hasRecordingFallback && !this.showControls) {
+      return html`<div class="state-layer blocking-state"><button class="action-button primary"
+        type="button" @click=${() => {
+          const video = this.renderRoot.querySelector<HTMLVideoElement>(".video-fallback");
+          if (video) void this.playRecording(video, this.session);
+        }}>${localize(this.hass, "viewer.play_recording")}</button></div>`;
+    }
     if (this.waitingForCamera) return nothing;
     if (unavailable) {
       return html`
@@ -2618,7 +2639,7 @@ export class RingViewDialog extends LitElement {
       return;
     }
     this.enforceNormalRecordingRate(video);
-    video.controls = true;
+    video.controls = this.showControls;
     this.statusAnnouncement = localize(
       this.hass,
       this.recordingMuted
@@ -2653,7 +2674,7 @@ export class RingViewDialog extends LitElement {
     if (!(video instanceof HTMLVideoElement) || !this.isCurrentRecording(video, this.session)) {
       return;
     }
-    video.controls = true;
+    video.controls = this.showControls;
   };
 
   private handleRecordingEnded = (event: Event): void => {
@@ -2661,7 +2682,7 @@ export class RingViewDialog extends LitElement {
     if (!(video instanceof HTMLVideoElement) || !this.isCurrentRecording(video, this.session)) {
       return;
     }
-    video.controls = true;
+    video.controls = this.showControls;
   };
 
   private isCurrentRecording(video: HTMLVideoElement, session: number): boolean {
@@ -2682,8 +2703,8 @@ export class RingViewDialog extends LitElement {
       // configured mute preference and let the native Play control provide
       // the required user gesture.
       this.lifecycle.clearTimeout();
-      video.controls = true;
-      this.mediaStatus = "ready";
+      video.controls = this.showControls;
+      this.mediaStatus = this.showControls ? "ready" : "playback-blocked";
       this.statusAnnouncement = localize(
         this.hass,
         this.recordingMuted
@@ -3142,7 +3163,7 @@ export class RingViewDialog extends LitElement {
     const before = previous?.states[entityId] ?? this.lastDoorbellEntity;
     this.lastDoorbellEntity = after;
     if (!isDoorbellRingTransition(entityId, before, after)) return;
-    this.setRingingUntil(Date.now() + RING_ALERT_DURATION_MS);
+    this.setRingingUntil(doorbellPressedAt(after) + RING_ALERT_DURATION_MS);
   }
 
   private setRingingUntil(until?: number): void {

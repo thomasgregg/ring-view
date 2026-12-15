@@ -2,17 +2,17 @@ blueprint:
   name: Ring View doorbell notification
   description: >-
     Sends an immediate Home Assistant Companion notification for an official
-    Ring or Ring-MQTT doorbell signal. View Live and Watch Recording actions
+    Ring or Ring-MQTT doorbell signal. View Live and Watch latest recording actions
     open the matching Ring View fullscreen mode directly. When the
     selected preview camera publishes a new recording or snapshot, the same
     notification is updated with that image. The preview itself does not start
-    an additional Ring live-view session. Notification text supports English
-    and German. Tapping always opens Live; Watch Recording is offered only
+    an additional Ring live-view session. Notification text supports English,
+    French and German. Tapping always opens Live; Watch latest recording is offered only
     after a new recording is detected. Each doorbell has its own notification.
   domain: automation
   author: Thomas Gregg
   source_url: >-
-    https://github.com/thomasgregg/ring-view/blob/main/blueprints/automation/ring_view/doorbell_notification.yaml
+    https://github.com/thomasgregg/ring-view/blob/v0.16.0-beta.28/blueprints/automation/ring_view/doorbell_notification.yaml
   homeassistant:
     min_version: 2026.12.2
   input:
@@ -87,7 +87,7 @@ blueprint:
           description: >-
             Select the same Last recording camera or Ring-MQTT Event Select
             used by the Ring View card. Together with the Live camera above,
-            this adds Watch Recording after a fresh recording is detected. A new
+            this adds Watch latest recording after a fresh recording is detected. A new
             snapshot alone does not confirm recording availability.
           selector:
             entity:
@@ -105,6 +105,8 @@ blueprint:
                   value: en
                 - label: Deutsch
                   value: de
+                - label: Français
+                  value: fr
         doorbell_name:
           name: Doorbell name (optional)
           description: Add a name such as Front door to the notification title.
@@ -148,7 +150,8 @@ conditions:
           {% set current_event = as_timestamp(after.state, none) %}
           {% set previous_event = as_timestamp(before_state, none) %}
           {% set event_type = after.attributes.event_type | default('ring', true) %}
-          {{ event_type == 'ring' and current_event is not none and (
+          {{ event_type == 'ring' and current_event is not none
+            and now().timestamp() - 12 <= current_event <= now().timestamp() + 5 and (
             (previous_event is not none and current_event > previous_event)
             or (recent_before
               and current_event >= now().timestamp() - 12
@@ -167,16 +170,16 @@ conditions:
           {% set previous_epoch_number = previous_epoch_raw | float(none) %}
           {% set current_time_number = current_time_raw | float(none) %}
           {% set current_epoch_number = current_epoch_raw | float(none) %}
-          {% set previous_time = previous_time_number
+          {% set previous_time = (previous_time_number / 1000 if previous_time_number >= 1000000000000 else previous_time_number)
             if previous_time_number is not none
             else as_timestamp(previous_time_raw, none) %}
-          {% set previous_epoch = previous_epoch_number
+          {% set previous_epoch = (previous_epoch_number / 1000 if previous_epoch_number >= 1000000000000 else previous_epoch_number)
             if previous_epoch_number is not none
             else as_timestamp(previous_epoch_raw, none) %}
-          {% set current_time = current_time_number
+          {% set current_time = (current_time_number / 1000 if current_time_number >= 1000000000000 else current_time_number)
             if current_time_number is not none
             else as_timestamp(current_time_raw, none) %}
-          {% set current_epoch = current_epoch_number
+          {% set current_epoch = (current_epoch_number / 1000 if current_epoch_number >= 1000000000000 else current_epoch_number)
             if current_epoch_number is not none
             else as_timestamp(current_epoch_raw, none) %}
           {% set previous_ding = previous_time
@@ -196,8 +199,11 @@ conditions:
             before.last_updated, none
           ) if before is not none else none %}
           {% set current_update = as_timestamp(after.last_updated, none) %}
-          {{ after.state == 'on' and (
-            before_state == 'off'
+          {% set pressed = current_ding if current_has_marker else current_update %}
+          {{ after.state == 'on' and pressed is not none
+            and now().timestamp() - 12 <= pressed <= now().timestamp() + 5 and (
+            (before_state == 'off' and (not current_has_marker
+              or previous_ding is none or current_ding > previous_ding))
             or (recent_before and current_ding is not none
               and current_ding >= now().timestamp() - 12
               and current_ding <= now().timestamp() + 5)
@@ -223,32 +229,47 @@ variables:
   doorbell_name_value: !input doorbell_name
   notification_tag: "{{ 'ring-view-doorbell-' ~ doorbell_entity_id }}"
   notification_title: >-
-    {{ 'Jemand ist an der Tür' if notification_language_value == 'de' else 'Someone is at the door' }}{{ ' · ' ~ (doorbell_name_value | trim) if doorbell_name_value | trim else '' }}
+    {{ 'Jemand ist an der Tür' if notification_language_value == 'de' else 'Quelqu’un est à la porte' if notification_language_value == 'fr' else 'Someone is at the door' }}{{ ' · ' ~ (doorbell_name_value | trim) if doorbell_name_value | trim else '' }}
   live_message: >-
-    {{ 'Tippe, um die Live-Ansicht zu öffnen' if notification_language_value == 'de' else 'Tap to view Live' }}
+    {{ 'Tippe, um die Live-Ansicht zu öffnen' if notification_language_value == 'de' else 'Touchez pour voir le direct' if notification_language_value == 'fr' else 'Tap to view Live' }}
   live_action_title: >-
-    {{ 'Live ansehen' if notification_language_value == 'de' else 'View Live' }}
+    {{ 'Live ansehen' if notification_language_value == 'de' else 'Voir le direct' if notification_language_value == 'fr' else 'View Live' }}
   recording_action_title: >-
-    {{ 'Aufnahme ansehen' if notification_language_value == 'de' else 'Watch Recording' }}
+    {{ 'Letzte Aufnahme ansehen' if notification_language_value == 'de' else 'Voir le dernier enregistrement' if notification_language_value == 'fr' else 'Watch latest recording' }}
   recording_timestamp_id: !input recording_timestamp
-  doorbell_pressed_at: "{{ as_timestamp(trigger.to_state.state, none) if trigger.to_state.entity_id.startswith('event.') else as_timestamp(trigger.to_state.last_updated) }}"
+  doorbell_pressed_at: >-
+    {% set after = trigger.to_state if trigger is defined and trigger.platform == 'state' else none %}
+    {% if after is none %}
+      {{ now().timestamp() }}
+    {% elif after.entity_id.startswith('event.') %}
+      {{ as_timestamp(after.state, now().timestamp()) }}
+    {% else %}
+      {% set press = namespace(time=0) %}
+      {% for raw in [after.attributes.lastDingTime | default(none), after.attributes.lastDing | default(none)] %}
+        {% set t = raw | float(as_timestamp(raw, 0)) %}
+        {% set press.time = [press.time, t / 1000 if t >= 1000000000000 else t] | max %}
+      {% endfor %}
+      {{ press.time or as_timestamp(after.last_updated, now().timestamp()) }}
+    {% endif %}
   preview_camera_id: !input recording_camera
   dashboard_path_value: !input dashboard_path
   viewer_live_camera_id: !input viewer_live_camera
   viewer_recording_source_id: !input viewer_recording_source
   notification_image_base_url_value: !input notification_image_base_url
+  view_path: "{{ dashboard_path_value.split('#', 1)[0] }}"
+  view_fragment: "{{ '#' ~ dashboard_path_value.split('#', 1)[1] if '#' in dashboard_path_value else '' }}"
   viewer_url_separator: >-
-    {{ '&' if '?' in dashboard_path_value else '?' }}
+    {{ '&' if '?' in view_path else '?' }}
   live_view_url: >-
-    {{ dashboard_path_value }}{{ viewer_url_separator
+    {{ view_path }}{{ viewer_url_separator
     }}ring-view-live-entity={{ viewer_live_camera_id
     }}&ring-view-recording-entity={{ viewer_recording_source_id
-    }}&ring-view-mode=live
+    }}&ring-view-mode=live{{ view_fragment }}
   recording_view_url: >-
-    {{ dashboard_path_value }}{{ viewer_url_separator
+    {{ view_path }}{{ viewer_url_separator
     }}ring-view-live-entity={{ viewer_live_camera_id
     }}&ring-view-recording-entity={{ viewer_recording_source_id
-    }}&ring-view-mode=last_recording
+    }}&ring-view-mode=last_recording{{ view_fragment }}
   notification_image_file_key: >-
     {{ preview_camera_id | replace('.', '-') | replace('_', '-') }}
   notification_image_filename: >-
@@ -262,6 +283,7 @@ variables:
     {% else %}
       camera
     {% endif %}
+  preview_updated_before: "{{ as_timestamp(states[preview_camera_id].last_updated, 0) }}"
   preview_marker_before: >-
     {% set preview = states[preview_camera_id] %}
     {% if preview_kind == 'recording' %}
@@ -269,7 +291,7 @@ variables:
     {% elif preview_kind == 'snapshot' %}
       {% set raw = preview.attributes.timestamp %}
       {% set numeric = raw | float(none) %}
-      {{ numeric if numeric is not none else as_timestamp(raw, none) }}
+      {{ (numeric / 1000 if numeric >= 1000000000000 else numeric) if numeric is not none else as_timestamp(raw, none) }}
     {% else %}
       {{ as_timestamp(preview.last_updated, none) }}
     {% endif %}
@@ -296,26 +318,28 @@ actions:
     # the immediate mobile notification is being sent.
     wait_template: >-
       {% set preview = states[preview_camera_id] %}
-      {% if preview_kind == 'recording' %}
+      {% set press = doorbell_pressed_at | float %}
+      {% if preview is none or preview.state in ['unknown', 'unavailable'] %}
+        {{ false }}
+      {% elif preview_kind == 'recording' %}
         {% set current = preview.attributes.last_video_id | default(none) %}
-        {{ current is not none
-          and (current ~ '') != (preview_marker_before ~ '')
-          and (recording_timestamp_id == ''
-            or (as_timestamp(states(recording_timestamp_id), none) is not none
-              and as_timestamp(states(recording_timestamp_id)) >= (doorbell_pressed_at | float) - 5
-              and as_timestamp(states(recording_timestamp_id)) <= now().timestamp() + 5)) }}
+        {% set recorded = as_timestamp(states(recording_timestamp_id), none) if recording_timestamp_id else none %}
+        {{ current is not none and (current ~ '') | trim != ''
+          and preview.attributes.video_url | default('', true) | trim != ''
+          and ((current ~ '') != (preview_marker_before ~ '') or (recorded is not none and recorded >= press and as_timestamp(preview.last_updated, 0) >= press and as_timestamp(preview.last_updated, 0) <= (preview_updated_before | default(0) | float(0))))
+          and (not recording_timestamp_id or (recorded is not none and press - 5 <= recorded <= now().timestamp() + 5)) }}
       {% elif preview_kind == 'snapshot' %}
         {% set raw = preview.attributes.timestamp | default(none) %}
         {% set numeric = raw | float(none) %}
-        {% set current = numeric
+        {% set current = (numeric / 1000 if numeric >= 1000000000000 else numeric)
           if numeric is not none else as_timestamp(raw, none) %}
-        {{ current is not none
-          and current > (preview_marker_before | float(-1))
+        {{ current is not none and press - 5 <= current <= now().timestamp() + 5
+          and (current > (preview_marker_before | float(-1)) or current >= press)
           and (preview.attributes.type | default('ding', true)) == 'ding' }}
       {% else %}
         {% set current = as_timestamp(preview.last_updated, none) %}
-        {{ current is not none
-          and current > (preview_marker_before | float(-1)) }}
+        {{ current is not none and current >= press and current <= now().timestamp() + 5
+          and current > (preview_marker_before | float(-1)) and preview.attributes.entity_picture | default('', true) != '' }}
       {% endif %}
     timeout: "00:02:00"
     continue_on_timeout: false
@@ -324,9 +348,9 @@ actions:
       recording_ready: "{{ preview_kind == 'recording' }}"
       preview_message: >-
         {% if preview_kind == 'recording' %}
-          {{ 'Aufnahme verfügbar' if notification_language_value == 'de' else 'Recording ready' }}
+          {{ 'Aufnahme verfügbar' if notification_language_value == 'de' else 'Enregistrement disponible' if notification_language_value == 'fr' else 'Recording ready' }}
         {% else %}
-          {{ 'Neues Bild verfügbar' if notification_language_value == 'de' else 'New image available' }}
+          {{ 'Neues Bild verfügbar' if notification_language_value == 'de' else 'Nouvelle image disponible' if notification_language_value == 'fr' else 'New image available' }}
         {% endif %}
       notification_image_url: >-
         /api/camera_proxy/{{ preview_camera_id }}?v={{ now().timestamp() | int }}

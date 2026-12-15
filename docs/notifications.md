@@ -21,7 +21,7 @@ closed. The included
 [Ring View doorbell notification blueprint](../blueprints/automation/ring_view/doorbell_notification.yaml)
 runs in Home Assistant instead.
 
-[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/main/blueprints/automation/ring_view/doorbell_notification.yaml)
+[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.16.0-beta.28/blueprints/automation/ring_view/doorbell_notification.yaml)
 
 ### Setup
 
@@ -35,7 +35,7 @@ runs in Home Assistant instead.
 
    | Preview camera | What the notification adds when a new preview arrives |
    | --- | --- |
-   | Official **Last recording** | A recording preview and **Watch Recording**. You can also enable the [optional timestamp check](#optional-recording-age-check). |
+   | Official **Last recording** | A recording preview and **Watch latest recording**. You can also enable the [optional timestamp check](#optional-recording-age-check). |
    | Ring-MQTT **Snapshot** | A new image. **View Live** remains the only Ring View action. |
 
 3. For a Ring-MQTT preview, set the camera's **Snapshot Mode** to an option that includes
@@ -54,7 +54,7 @@ runs in Home Assistant instead.
    `https://example.ui.nabu.casa`. Ring View then saves the fresh frame under
    `/config/www` and gives iOS an absolute `/local/...` image URL. Leave this
    field empty when authenticated camera-proxy thumbnails already work.
-8. Choose **Notification language** (**English** or **Deutsch**) and optionally
+8. Choose **Notification language** (**English**, **Français** or **Deutsch**) and optionally
    enter a **Doorbell name** to identify the entrance in the title. Existing
    automations default to English when these new inputs are not set.
 9. Save, then test with a real doorbell press. Confirm phone notification
@@ -72,14 +72,14 @@ runs in Home Assistant instead.
 - The automation waits up to **two minutes** for a new official recording ID or
   a newer Ring-MQTT Ding snapshot timestamp.
 - When a new recording is detected, the same notification says **Recording
-  ready** and offers **View Live** and **Watch Recording**. A fresh snapshot or
+  ready** and offers **View Live** and **Watch latest recording**. A fresh snapshot or
   generic camera update instead says **New image available** and offers only
   **View Live**: an image alone does not confirm a recording is ready.
 - Tapping the notification always opens Live, before and after its image update.
-  **Watch Recording** opens recording mode separately when offered. The preview
+  **Watch latest recording** opens recording mode separately when offered. The preview
   does not start an extra Ring live session.
 - German notifications use **Jemand ist an der Tür**, **Live ansehen**, and
-  **Aufnahme ansehen**, with **Aufnahme verfügbar** for recordings and
+  **Letzte Aufnahme ansehen**, with **Aufnahme verfügbar** for recordings and
   **Neues Bild verfügbar** for other images. An optional doorbell name is
   appended to the title in either language.
 - By default the preview uses Home Assistant's authenticated camera proxy. If
@@ -164,3 +164,7 @@ checks. The timestamp does not prove that the camera serves the corresponding
 clip, so the recording-ID check remains in place.
 
 [Card configuration](configuration.md) · [Talkback help](playback-and-troubleshooting.md)
+
+### Changing sources
+
+After changing a camera source in the card, check the corresponding entity IDs in your automation. **Watch latest recording** opens the latest clip available when you tap. A newer event can replace the original clip. A preview image alone never verifies a playable recording.

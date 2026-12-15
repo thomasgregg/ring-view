@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HassEntity } from "../../src/types";
-import { isDoorbellRingTransition } from "../../src/utilities/doorbell";
+import { doorbellPressedAt, isDoorbellRingTransition } from "../../src/utilities/doorbell";
 
 function entity(
   entityId: string,
@@ -17,6 +17,14 @@ function entity(
 
 describe("doorbell ring transitions", () => {
   const now = Date.parse("2026-09-12T14:20:12Z");
+
+  it("uses the original press time and rejects delayed normal transitions", () => {
+    const id = "binary_sensor.ding";
+    expect(doorbellPressedAt(entity(id, "on", undefined, { lastDing: now - 9000 }), now)).toBe(now - 9000);
+    const delayed = entity(id, "on", undefined, { lastDing: now - 35000 });
+    expect(isDoorbellRingTransition(id, entity(id, "off"), delayed, now)).toBe(false);
+    expect(isDoorbellRingTransition(id, entity(id, "on", undefined, { lastDing: now - 50000 }), delayed, now)).toBe(false);
+  });
 
   it("accepts off-to-on binary-sensor transitions without stale recovery noise", () => {
     const id = "binary_sensor.front_door_ding";

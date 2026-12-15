@@ -202,7 +202,7 @@ The first choice uses the same **Device snapshot** already configured
 for dashboard snapshot previews. When it belongs to Ring-MQTT, Ring View first
 finds the enabled **Take Snapshot** button on the same Home Assistant device,
 presses it, and waits for the snapshot camera's explicit `timestamp` attribute
-to change. Only then does it call `camera.snapshot` to save the fresh image.
+to advance. Both Download and Save wait for the fresh image before continuing.
 This wait reacts to Home Assistant state updates and never polls. It times out
 after 15 seconds rather than saving the old image. A missing or ambiguous
 Ring-MQTT refresh control is also reported as an error instead of false success.

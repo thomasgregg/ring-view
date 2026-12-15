@@ -2377,7 +2377,7 @@ test("recording without a frame blocks both destinations, then Live downloads th
   await more.click();
   await dialog.locator(".menu-dismiss").click({ position: { x: 4, y: 120 } });
   await expect(more).toBeFocused();
-  expect(await page.evaluate(() => window.demoDoorCalls ?? [])).toHaveLength(0);
+  expect(await page.evaluate(() => window.demoDoorCalls ?? [])).toMatchObject([{ domain: "button", service: "press" }]);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });

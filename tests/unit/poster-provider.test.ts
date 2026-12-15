@@ -8,6 +8,16 @@ import {
 import type { HomeAssistant } from "../../src/types";
 
 describe("sized camera poster", () => {
+  it("shares signatures across HA updates but isolates connections", async () => {
+    const callWS = vi.fn(async () => ({ path: "/proxy?authSig=one" }) as never);
+    const connection = { subscribeMessage: async () => () => undefined };
+    const h = { states: {}, callWS, connection, hassUrl: (path = "") => path };
+    for (let i = 0; i < 6; i++) await widthSizedPosterUrl({ ...h }, "camera.front", 200);
+    expect(callWS).toHaveBeenCalledTimes(1);
+    await widthSizedPosterUrl({ ...h, connection: { ...connection } }, "camera.front", 200);
+    expect(callWS).toHaveBeenCalledTimes(2);
+  });
+
   it("recognizes only a Home Assistant camera-proxy token rotation", () => {
     expect(
       cameraProxyTokenIsOnlyUrlChange(

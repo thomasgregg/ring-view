@@ -2,6 +2,14 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.16.0-beta.28] - 2026-12-15
+
+- Doorbell alerts keep their original expiry and reject stale presses. The notification blueprint supports French, normalizes timestamps, checks preview freshness and opens the latest recording. Reimport the blueprint to use the changes.
+- Renewing a signed video link preserves playback and paused position. Hidden dashboard controls stay hidden, with an accessible Play button if autoplay is blocked.
+- Downloading and saving a Ring-MQTT snapshot both wait for a fresh image. Repeated state updates share short-lived poster requests on the same connection.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
 ## [0.16.0-beta.27] - 2026-12-15
 
 - Live-only door actions wait for ready video in both views. Switching views or cards cannot repeat a pending request on the same connection. Door feedback distinguishes a sent command from the physical door state.

@@ -175,7 +175,7 @@ describe("snapshot action", () => {
       },
     };
     await dialog.updateComplete;
-    await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(0);
 
     expect(callService).toHaveBeenCalledTimes(2);
     expect(callService).toHaveBeenNthCalledWith(

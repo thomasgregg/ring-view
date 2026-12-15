@@ -18,7 +18,13 @@ export function isDoorbellRingTransition(
   }
 
   if (entityId.startsWith("binary_sensor.")) {
-    if (previous.state === "off" && current.state === "on") return true;
+    if (previous.state === "off" && current.state === "on") {
+      const press = ringMqttDingTimestamp(current);
+      const old = ringMqttDingTimestamp(previous);
+      return hasRingMqttDingMarker(current)
+        ? press !== undefined && isRecentTimestamp(press, now) && (old === undefined || press > old)
+        : !current.last_updated || isRecentTimestamp(parseTimestampValue(current.last_updated), now);
+    }
     if (previous.state !== "on" || current.state !== "on") return false;
 
     const previousDing = ringMqttDingTimestamp(previous);
@@ -26,14 +32,14 @@ export function isDoorbellRingTransition(
     if (hasRingMqttDingMarker(previous) || hasRingMqttDingMarker(current)) {
       return previousDing !== undefined
         && currentDing !== undefined
-        && currentDing > previousDing;
+        && currentDing > previousDing && isRecentTimestamp(currentDing, now);
     }
 
     const previousUpdate = parseTimestampValue(previous.last_updated);
     const currentUpdate = parseTimestampValue(current.last_updated);
     return previousUpdate !== undefined
       && currentUpdate !== undefined
-      && currentUpdate > previousUpdate;
+      && currentUpdate > previousUpdate && isRecentTimestamp(currentUpdate, now);
   }
 
   if (
@@ -47,9 +53,7 @@ export function isDoorbellRingTransition(
   const previousEvent = parseTimestampValue(previous.state);
   const currentEvent = parseTimestampValue(current.state);
   if (currentEvent === undefined) return false;
-  return previousEvent === undefined
-    ? isRecentTimestamp(currentEvent, now)
-    : currentEvent > previousEvent;
+  return isRecentTimestamp(currentEvent, now) && (previousEvent === undefined || currentEvent > previousEvent);
 }
 
 function isRecentRetainedRing(
@@ -86,4 +90,11 @@ function ringMqttDingTimestamp(entity: HassEntity): number | undefined {
 function hasRingMqttDingMarker(entity: HassEntity): boolean {
   return entity.attributes.lastDingTime !== undefined
     || entity.attributes.lastDing !== undefined;
+}
+
+export function doorbellPressedAt(entity?: HassEntity, now = Date.now()): number {
+  if (!entity) return now;
+  const time = entity.entity_id.startsWith("event.") ? parseTimestampValue(entity.state)
+    : ringMqttDingTimestamp(entity) ?? parseTimestampValue(entity.last_updated);
+  return Math.min(time ?? now, now);
 }

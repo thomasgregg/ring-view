@@ -33,7 +33,7 @@ describe("doorbell notification blueprint", () => {
     expect(blueprint).toContain("ring-view-mode=last_recording");
     expect(blueprint).toContain("notification_language:");
     expect(blueprint).toContain("Recording ready");
-    expect(blueprint).toContain("Watch Recording");
+    expect(blueprint).toContain("Watch latest recording");
   });
 
   it("requires viewer sources and has no dashboard-only fallback", () => {

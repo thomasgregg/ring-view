@@ -768,7 +768,7 @@ describe("card stream lifecycle", () => {
       ...hass,
       states: {
         ...hass.states,
-        [doorbell.entity_id]: { ...doorbell, state: "2026-09-06T12:01:00Z" },
+        [doorbell.entity_id]: { ...doorbell, state: new Date().toISOString() },
       },
     };
     await card.updateComplete;
@@ -1289,7 +1289,7 @@ describe("card stream lifecycle", () => {
     document.body.append(card);
     await vi.advanceTimersByTimeAsync(0);
     card.hass = {
-      ...card.hass, states: { ...card.hass.states, [doorbell.entity_id]: { ...doorbell, state: "2026-09-07T12:00:30Z" } },
+      ...card.hass, states: { ...card.hass.states, [doorbell.entity_id]: { ...doorbell, state: new Date().toISOString() } },
     };
     await vi.advanceTimersByTimeAsync(0);
     expect(card.shadowRoot!.querySelector(".ring-alert")).not.toBeNull();
@@ -1391,7 +1391,7 @@ describe("card stream lifecycle", () => {
         ...hass.states,
         [doorbell.entity_id]: {
           ...doorbell,
-          state: "2026-09-07T08:01:00Z",
+          state: new Date().toISOString(),
         },
       },
     };
@@ -1431,6 +1431,7 @@ describe("card stream lifecycle", () => {
     await flush();
 
     vi.useFakeTimers();
+    vi.setSystemTime(Date.parse("2026-09-12T14:20:10Z"));
     const dialog = getDialog();
     expect(dialog?.shadowRoot?.querySelector(".ring-indicator")).toBeNull();
     dialog!.hass = {
@@ -1504,7 +1505,7 @@ describe("card stream lifecycle", () => {
         "camera.live": { ...hass.states["camera.live"]!, state: "unavailable" },
         [doorbell.entity_id]: {
           ...doorbell,
-          state: "2026-09-07T08:01:00Z",
+          state: new Date().toISOString(),
         },
       },
     };

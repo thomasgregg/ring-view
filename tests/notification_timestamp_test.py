@@ -26,7 +26,7 @@ def timestamp(value, default=None):
 class States:
     def __init__(self, age, event_id):
         self.age = age
-        self.preview = SimpleNamespace(attributes={'last_video_id': event_id}, last_updated='2026-10-01T12:00:00Z')
+        self.preview = SimpleNamespace(state='idle', attributes={'last_video_id': event_id, 'video_url': 'https://example.test/clip.mp4'}, last_updated='2026-10-01T12:00:00Z')
     def __getitem__(self, key):
         return self.preview
     def __call__(self, key):
@@ -38,6 +38,29 @@ class CompatibilityTests(unittest.TestCase):
         self.assertEqual(manifest["homeassistant"], "2026.12.2")
         self.assertEqual(BLUEPRINT["blueprint"]["homeassistant"]["min_version"], manifest["homeassistant"])
 
+
+class DingTests(unittest.TestCase):
+    def test_retained_seconds_milliseconds_and_stale_changes(self):
+        now = datetime(2026, 10, 1, tzinfo=timezone.utc)
+        template = jinja2.Environment().from_string(BLUEPRINT['conditions'][0]['value_template'])
+        for before in ['off', 'unavailable', 'on']:
+            for delta, units, expected in [(-8, 1, True), (-8, 1000, True), (-60, 1, False), (10, 1000, False)]:
+                def sensor(state, ts):
+                    return SimpleNamespace(entity_id='binary_sensor.ding', state=state,
+                                           attributes={'lastDing': ts}, last_updated=now)
+                trigger = SimpleNamespace(platform='state', from_state=sensor(before, now.timestamp()-120),
+                                          to_state=sensor('on', (now.timestamp()+delta)*units))
+                value = template.render(trigger=trigger, now=lambda: now, as_timestamp=timestamp)
+                self.assertEqual(value.strip() == 'True', expected)
+
+    def test_snapshot_age_and_unavailable_camera(self):
+        now = datetime(2026, 10, 1, tzinfo=timezone.utc)
+        for age, state, expected in [(2700, 'idle', False), (1, 'idle', True), (1, 'unavailable', False)]:
+            obj = SimpleNamespace(state=state, attributes={'timestamp': (now.timestamp()-age)*1000})
+            result = jinja2.Environment().from_string(WAIT).render(states={'cam': obj}, preview_camera_id='cam',
+                preview_kind='snapshot', preview_marker_before=now.timestamp()-3600, doorbell_pressed_at=now.timestamp()-4,
+                now=lambda: now, as_timestamp=timestamp)
+            self.assertEqual(result.strip() == 'True', expected)
 
 class RecordingFreshnessTests(unittest.TestCase):
     def render(self, age, event_id='new', sensor='sensor.age'):
@@ -87,9 +110,11 @@ class NotificationDeliveryTests(unittest.TestCase):
     def test_both_languages_cover_titles_messages_and_buttons(self):
         expected = {
             'en': ('Someone is at the door', 'Tap to view Live', 'View Live',
-                   'Watch Recording', 'Recording ready', 'New image available'),
+                   'Watch latest recording', 'Recording ready', 'New image available'),
+            'fr': ('Quelqu’un est à la porte', 'Touchez pour voir le direct', 'Voir le direct',
+                   'Voir le dernier enregistrement', 'Enregistrement disponible', 'Nouvelle image disponible'),
             'de': ('Jemand ist an der Tür', 'Tippe, um die Live-Ansicht zu öffnen',
-                   'Live ansehen', 'Aufnahme ansehen', 'Aufnahme verfügbar',
+                   'Live ansehen', 'Letzte Aufnahme ansehen', 'Aufnahme verfügbar',
                    'Neues Bild verfügbar'),
         }
         for language, texts in expected.items():

@@ -83,6 +83,44 @@ async function mountRingMqtt(recordingUrl?: string) {
 }
 
 describe("recording player lifecycle", () => {
+  it("preserves paused video on signed URL rotation and remounts for a different event", async () => {
+    const { dialog, hass: h } = await mountRingMqtt("https://example.test/a?first");
+    const id = "select.front_door_events";
+    const video = () => dialog.shadowRoot!.querySelector<HTMLVideoElement>(".video-fallback")!;
+    const original = video();
+    original.dispatchEvent(new Event("canplay"));
+    await flush();
+    original.currentTime = 6;
+    original.dispatchEvent(new Event("pause"));
+    const renew = async (eventId: string) => {
+      dialog.hass = { ...h, states: { ...h.states, [id]: {
+        ...h.states[id]!, attributes: { eventId, recordingUrl: "https://example.test/a?second" },
+      } } };
+      await flush();
+    };
+    await renew("event-1");
+    expect(video()).toBe(original);
+    expect(video().currentTime).toBe(6);
+    expect(video().src).toContain("?first");
+    await renew("event-2");
+    expect(video()).not.toBe(original);
+    expect(video().src).toContain("?second");
+  });
+
+  it("keeps dashboard video controls hidden during playback", async () => {
+    const dialog = document.createElement("ring-view-dialog");
+    dialog.hass = hass;
+    document.body.append(dialog);
+    dialog.showInline({ mode: "last_recording", config: { ...config, dashboard_controls: false }, start: "last_recording" });
+    dialog.setInlineVisible(true);
+    await flush();
+    const video = dialog.shadowRoot!.querySelector<HTMLVideoElement>(".video-fallback")!;
+    for (const event of ["play", "pause", "ended"]) {
+      video.dispatchEvent(new Event(event));
+      expect(video.controls).toBe(false);
+    }
+  });
+
   it("hides pending and failed posters and recovers when a replacement loads", async () => {
     const { dialog } = await mount();
     const poster = dialog.shadowRoot!.querySelector<HTMLImageElement>(".poster")!;
