@@ -1,5 +1,5 @@
 import { localize, type TranslationKey } from "./localize";
-import type { NormalizedConfig, RingViewConfig } from "./types";
+import type { HomeAssistant, NormalizedConfig, RingViewConfig } from "./types";
 import {
   DEFAULT_SNAPSHOT_DIRECTORY,
   normalizeSnapshotDirectory,
@@ -61,41 +61,42 @@ const DOORBELL_ENTITY_DOMAINS = ["event.", "binary_sensor."];
 function assertCameraEntity(
   value: unknown,
   labelKey: TranslationKey,
+  hass?: HomeAssistant,
 ): asserts value is string {
   if (typeof value !== "string" || !/^camera\.[a-z0-9_]+$/.test(value)) {
     throw new Error(
-      localize(undefined, "config.entity_required", {
-        label: localize(undefined, labelKey),
+      localize(hass, "config.entity_required", {
+        label: localize(hass, labelKey),
       }),
     );
   }
 }
 
-function assertRecordingSource(value: unknown): asserts value is string {
+function assertRecordingSource(value: unknown, hass?: HomeAssistant): asserts value is string {
   if (
     typeof value !== "string"
     || !/^(camera|select)\.[a-z0-9_]+$/.test(value)
   ) {
-    throw new Error(localize(undefined, "config.recording_source_required"));
+    throw new Error(localize(hass, "config.recording_source_required"));
   }
 }
 
-export function validateConfig(config: RingViewConfig, partial = false): void {
+export function validateConfig(config: RingViewConfig, partial = false, hass?: HomeAssistant): void {
   if (!config || typeof config !== "object") {
-    throw new Error(localize(undefined, "config.invalid"));
+    throw new Error(localize(hass, "config.invalid"));
   }
-  if (!partial || config.recording_entity !== "") assertRecordingSource(config.recording_entity);
-  if (!partial || config.live_entity !== "") assertCameraEntity(config.live_entity, "config.live_entity");
-  if (config.name !== undefined && typeof config.name !== "string") throw new Error(localize(undefined, "config.invalid"));
+  if (!partial || config.recording_entity !== "") assertRecordingSource(config.recording_entity, hass);
+  if (!partial || config.live_entity !== "") assertCameraEntity(config.live_entity, "config.live_entity", hass);
+  if (config.name !== undefined && typeof config.name !== "string") throw new Error(localize(hass, "config.invalid"));
   for (const key of ["two_way_audio", "show_name", "show_snapshot_button", "show_pip_button",
     "show_action_button_labels", "door_hold_to_activate", "live_muted", "recording_muted",
     "dashboard_live_muted", "dashboard_recording_muted", "remember_last_mode", "autoplay_recording"] as const) {
     if (config[key] !== undefined && typeof config[key] !== "boolean") {
-      throw new Error(`${key} — ${localize(undefined, "config.boolean")}`);
+      throw new Error(`${key} — ${localize(hass, "config.boolean")}`);
     }
   }
   if (config.snapshot_entity !== undefined && config.snapshot_entity !== "") {
-    assertCameraEntity(config.snapshot_entity, "config.snapshot_entity");
+    assertCameraEntity(config.snapshot_entity, "config.snapshot_entity", hass);
   }
   if (
     config.last_activity_entity !== undefined
@@ -103,53 +104,53 @@ export function validateConfig(config: RingViewConfig, partial = false): void {
     && (typeof config.last_activity_entity !== "string"
       || !/^[a-z0-9_]+\.[a-z0-9_]+$/i.test(config.last_activity_entity))
   ) {
-    throw new Error(localize(undefined, "config.last_activity_entity"));
+    throw new Error(localize(hass, "config.last_activity_entity"));
   }
 
   if (config.talkback_provider !== undefined
     && !["auto", "home_assistant", "ring_view"].includes(config.talkback_provider)) {
-    throw new Error(localize(undefined, "config.talkback_provider"));
+    throw new Error(localize(hass, "config.talkback_provider"));
   }
   if (config.opening_view !== undefined && config.opening_view !== "last_used"
     && config.opening_view !== "last_used_or_live" && !CAMERA_MODES.has(config.opening_view)) {
-    throw new Error(localize(undefined, "config.opening_view"));
+    throw new Error(localize(hass, "config.opening_view"));
   }
   for (const key of ["dashboard_autoplay", "fullscreen_autoplay_recording"] as const) {
     if (config[key] !== undefined && typeof config[key] !== "boolean") {
-      throw new Error(localize(undefined, `config.${key}`));
+      throw new Error(localize(hass, `config.${key}`));
     }
   }
   if (config.default_mode !== undefined && !CAMERA_MODES.has(config.default_mode)) {
-    throw new Error(localize(undefined, "config.default_mode"));
+    throw new Error(localize(hass, "config.default_mode"));
   }
   if (
     config.recording_selection !== undefined
     && !RECORDING_SELECTIONS.has(config.recording_selection)
   ) {
-    throw new Error(localize(undefined, "config.recording_selection"));
+    throw new Error(localize(hass, "config.recording_selection"));
   }
   if (config.preview_source !== undefined && !PREVIEW_SOURCES.has(config.preview_source)) {
-    throw new Error(localize(undefined, "config.preview_source"));
+    throw new Error(localize(hass, "config.preview_source"));
   }
   if (
     config.preview_fallback !== undefined
     && !PREVIEW_FALLBACKS.has(config.preview_fallback)
   ) {
-    throw new Error(localize(undefined, "config.preview_fallback"));
+    throw new Error(localize(hass, "config.preview_fallback"));
   }
   if (config.snapshot_directory !== undefined) {
     const problem = snapshotDirectoryProblem(config.snapshot_directory);
     if (problem) {
       throw new Error(
-        localize(undefined, `config.snapshot_directory_${problem}`),
+        localize(hass, `config.snapshot_directory_${problem}`),
       );
     }
   }
   if (config.aspect_ratio !== undefined && !ASPECT_RATIOS.has(config.aspect_ratio)) {
-    throw new Error(localize(undefined, "config.aspect_ratio"));
+    throw new Error(localize(hass, "config.aspect_ratio"));
   }
   if (config.fit_mode !== undefined && !FIT_MODES.has(config.fit_mode)) {
-    throw new Error(localize(undefined, "config.fit_mode"));
+    throw new Error(localize(hass, "config.fit_mode"));
   }
   if (
     config.doorbell_entity !== undefined
@@ -159,7 +160,7 @@ export function validateConfig(config: RingViewConfig, partial = false): void {
       || !DOORBELL_ENTITY_DOMAINS.some((domain) =>
         config.doorbell_entity!.startsWith(domain)))
   ) {
-    throw new Error(localize(undefined, "config.doorbell_entity"));
+    throw new Error(localize(hass, "config.doorbell_entity"));
   }
   if (
     config.door_entity !== undefined
@@ -167,7 +168,7 @@ export function validateConfig(config: RingViewConfig, partial = false): void {
     && (typeof config.door_entity !== "string"
       || !/^lock\.[a-z0-9_]+$/.test(config.door_entity))
   ) {
-    throw new Error(localize(undefined, "config.door_entity"));
+    throw new Error(localize(hass, "config.door_entity"));
   }
   if (
     config.door_contact_entity !== undefined
@@ -175,38 +176,38 @@ export function validateConfig(config: RingViewConfig, partial = false): void {
     && (typeof config.door_contact_entity !== "string"
       || !/^binary_sensor\.[a-z0-9_]+$/.test(config.door_contact_entity))
   ) {
-    throw new Error(localize(undefined, "config.door_contact_entity"));
+    throw new Error(localize(hass, "config.door_contact_entity"));
   }
   if (config.door_action !== undefined && !DOOR_ACTIONS.has(config.door_action)) {
-    throw new Error(localize(undefined, "config.door_action"));
+    throw new Error(localize(hass, "config.door_action"));
   }
   if (
     config.door_control_visibility !== undefined
     && !DOOR_CONTROL_VISIBILITIES.has(config.door_control_visibility)
   ) {
-    throw new Error(localize(undefined, "config.door_control_visibility"));
+    throw new Error(localize(hass, "config.door_control_visibility"));
   }
   if (
     config.door_control_location !== undefined
     && !DOOR_CONTROL_LOCATIONS.has(config.door_control_location)
   ) {
-    throw new Error(localize(undefined, "config.door_control_location"));
+    throw new Error(localize(hass, "config.door_control_location"));
   }
   if (
     config.dashboard_behavior !== undefined
     && !DASHBOARD_BEHAVIORS.has(config.dashboard_behavior)
   ) {
-    throw new Error(localize(undefined, "config.dashboard_behavior"));
+    throw new Error(localize(hass, "config.dashboard_behavior"));
   }
   if (config.dashboard_start !== undefined && !DASHBOARD_STARTS.has(config.dashboard_start)) {
-    throw new Error(localize(undefined, "config.dashboard_start"));
+    throw new Error(localize(hass, "config.dashboard_start"));
   }
   if (config.dashboard_controls !== undefined && typeof config.dashboard_controls !== "boolean") {
-    throw new Error(localize(undefined, "config.dashboard_controls"));
+    throw new Error(localize(hass, "config.dashboard_controls"));
   }
   if (config.dashboard_tap_action !== undefined
     && !["fullscreen", "play"].includes(config.dashboard_tap_action)) {
-    throw new Error(localize(undefined, "config.dashboard_tap_action"));
+    throw new Error(localize(hass, "config.dashboard_tap_action"));
   }
 }
 
@@ -223,8 +224,8 @@ const RETIRED_KEYS = new Set<string>([
   ...LEGACY_KEYS, "preview", "appearance", "viewer", "performance", "show_mode_icon",
 ]);
 
-export function normalizeConfig(config: RingViewConfig, partial = false): NormalizedConfig {
-  validateConfig(config, partial);
+export function normalizeConfig(config: RingViewConfig, partial = false, hass?: HomeAssistant): NormalizedConfig {
+  validateConfig(config, partial, hass);
   const legacyInline = config.dashboard_behavior === "interactive";
   const hasDashboardSettings = config.dashboard_controls !== undefined || config.dashboard_tap_action !== undefined;
   // Before independent dashboard settings, omitted behavior meant open_viewer.

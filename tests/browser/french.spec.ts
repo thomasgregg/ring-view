@@ -47,3 +47,33 @@ for (const kind of ["live", "clip", "still", "event"]) {
     await expect.poll(() => page.evaluate(() => window.demoActiveStreams ?? 0)).toBe(0);
   });
 }
+
+for (const [lang, live, clip, close, still] of [
+  ["en-US", "Live", "Last recording", "Close camera viewer", "Open image in fullscreen"],
+  ["de-DE", "Live", "Letzte Aufnahme", "Kameraansicht schließen", "Bild im Vollbild öffnen"],
+  ["fr-CA", "Direct", "Dernier enregistrement", "Fermer la vue de la caméra", "Afficher l’image en plein écran"],
+] as const) {
+  for (const theme of ["light", "dark"]) {
+    test(`Editor and still viewer in ${lang}, ${theme} HA theme`, async ({ page }) => {
+      // The HA theme can differ from the operating system preference.
+      await page.emulateMedia({ colorScheme: theme === "light" ? "dark" : "light" });
+      await page.goto(`/demo/?editor=1&dashboard_controls=1&name=1&aspect=auto&snapshot_button=1&lang=${lang}&theme=${theme}`);
+      const card = page.locator("hui-dialog-edit-card ring-view");
+      await expect(card.getByRole("tab", { name: live, exact: true })).toBeVisible();
+      await card.getByRole("tab", { name: clip, exact: true }).click();
+      await card.locator(".expand").click();
+      const header = card.locator("dialog .viewer-header");
+      await expect(header).toBeVisible();
+      await expect(header).toHaveCSS("background-color", theme === "dark" ? "rgb(28, 33, 36)" : "rgb(255, 255, 255)");
+      await expect(header.locator(".close")).toHaveCSS("color", theme === "dark" ? "rgb(242, 243, 244)" : "rgb(32, 33, 36)");
+      await expect(header.getByRole("tab", { name: clip, exact: true })).toHaveAttribute("aria-selected", "true");
+      await header.getByRole("button", { name: close }).click();
+      expect(await page.evaluate(() => window.demoActiveStreams ?? 0)).toBe(0);
+      await page.goto(`/demo/?single=still&lang=${lang}&theme=${theme}`);
+      const preview = page.locator("ring-view .preview");
+      await expect(preview).toHaveAttribute("title", still);
+      await preview.click();
+      await page.getByRole("dialog").getByRole("button", { name: close }).click();
+    });
+  }
+}

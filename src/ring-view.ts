@@ -137,7 +137,7 @@ export class RingView extends LitElement {
   private input?: CardInput;
 
   public setConfig(config: CardInput): void {
-    const next = resolveCard(config, this.hass);
+    const next = resolveCard(config, this.hass, this.config);
     this.input = config;
     this.applyConfig(next);
   }
@@ -251,7 +251,7 @@ export class RingView extends LitElement {
     if (!previous) return true;
     if (this.input && "entity" in this.input && sourcesChanged(previous, this.hass, this.input)) return true;
     // A custom activity timestamp watches a different entity from the preview.
-    if (this.config.preview_source === "newest" && this.config.last_activity_entity) {
+    if (this.config.preview_source === "newest" && (this.config.last_activity_entity || this.config.activityDisabled)) {
       const current = recordingTimestampSensor(this.hass, this.config.recording_entity);
       const prior = recordingTimestampSensor(previous, this.config.recording_entity);
       if (prior !== current || (current && previous.states[current] !== this.hass.states[current])) {
@@ -430,7 +430,9 @@ export class RingView extends LitElement {
     const activity = activityAt === undefined
       ? undefined
       : formatActivityTime(this.hass, activityAt, Date.now(), Boolean(activityId && isRecordingTimestamp(this.hass, activityId)));
-    const previewLabel = previewInteractive && !stillOnly(this.config)
+    const previewLabel = previewInteractive && stillOnly(this.config)
+      ? localize(this.hass, "card.open_named_image", { name })
+      : previewInteractive
       ? localize(this.hass, "card.open_viewer", {
           name,
           mode: modeLabel(openingMode, this.hass),
@@ -450,7 +452,7 @@ export class RingView extends LitElement {
           title=${minimized ? returnLabel : previewInteractive
             ? localize(
                 this.hass,
-                stillOnly(this.config) ? "editor.preview_fullscreen" : openingMode === "live" ? "card.open_live" : "card.open_recording",
+                stillOnly(this.config) ? "card.open_image" : openingMode === "live" ? "card.open_live" : "card.open_recording",
               )
             : nothing}
           @click=${previewInteractive ? this.openViewer : undefined}

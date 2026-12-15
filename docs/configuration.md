@@ -6,7 +6,7 @@
 
 Check that Home Assistant Core is **2026.12.2 or later** before installing this build.
 
-1. Download `ring-view.js` from [0.17.0-beta.2](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.2).
+1. Download `ring-view.js` from [0.17.0-beta.3](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.3).
 2. Copy it to `<config>/www/ring-view.js`.
 3. Add `/local/ring-view.js` as a **JavaScript module** under **Settings → Dashboards → Resources**.
 4. Refresh the browser. After upgrades, a hard refresh may be necessary.
@@ -277,7 +277,7 @@ When **Play in card** is selected, the first tap starts playback. With controls 
 
 Automatic media starts only while the card is visible. Dashboard audio starts muted by default. Under **Playback & audio → Fullscreen**, **Autoplay recordings** controls whether a recording starts immediately in fullscreen. It has no effect on dashboard playback. Live can show Snapshot and Talk. Door controls follow their placement and visibility settings.
 
-The editor, fullscreen preview and card picker use a bundled, generated garden image. Home Assistant’s camera selectors can still display real thumbnails. Switch Recording and Live in the editor or expand the preview to check fullscreen controls. The editor always shows **Simulate doorbell** and **Preview fullscreen** below the picture. Enabling **Show camera controls** also shows the fullscreen icon on the picture. The editor initially shows Live when it can display Talk, Snapshot or a Live-only door action on the dashboard. Select Last recording to check the recording controls. Changing the preview mode leaves the configured startup view unchanged.
+The editor, fullscreen preview and card picker use a bundled, puppy and parcel illustration. Home Assistant’s camera selectors can still display real thumbnails. Switch Recording and Live in the editor or expand the preview to check fullscreen controls. The editor always shows **Simulate doorbell** and **Preview fullscreen** below the picture. Enabling **Show camera controls** also shows the fullscreen icon on the picture. The editor initially shows Live when it can display Talk, Snapshot or a Live-only door action on the dashboard. Select Last recording to check the recording controls. Changing the preview mode leaves the configured startup view unchanged.
 
 **Simulate doorbell** shows the amber bell for 12 seconds, even without a configured doorbell entity. In Recording, **Open live view** switches the preview to Live. The simulation sends no doorbell event. Playback, microphone, door, snapshot and PiP actions stay inactive.
 

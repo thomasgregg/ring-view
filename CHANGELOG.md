@@ -2,6 +2,16 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.17.0-beta.3] - 2026-12-15
+
+- Preview the card with a smaller puppy and parcel illustration in the card picker, editor and fullscreen preview.
+- Keep detected camera roles through temporary outages and avoid mistaking an offline Ring stream for a recording.
+- Check recording and snapshot channel changes on shared recorders before carrying over door access. Respect disabled activity sources when selecting MQTT recordings.
+- Use the Home Assistant language for validation, improve still-image labels in English, German and French, and show Ring Protect guidance only for Ring cameras.
+- Match the fullscreen doorbell indicator to the Home Assistant theme even when the browser uses a different appearance.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
 ## [0.17.0-beta.2] - 2026-12-15
 
 - Keep a working camera selectable during an optional source outage. Discover delayed Ring and MQTT entities, retain known stream roles during disconnects and prefer an available camera in new cards.

@@ -466,3 +466,73 @@ describe("native setup and integration detection", () => {
     expect(names.slice(-4)).toEqual(["_fullscreen", "fullscreen_autoplay_recording", "recording_muted", "live_muted"]);
   });
 });
+
+describe("camera role and channel regressions", () => {
+  it.each(["live_entity", "recording_entity"] as const)("retains %s through offline edits", async key => {
+    const { hass, add } = household();
+    const camera = add("camera.test", "custom", "front", key === "live_entity");
+    if (key === "recording_entity") camera.attributes.video_url = "/api/play";
+    const { editor, form, change, changes } = await mount(hass, { entity: camera.entity_id });
+    editor.hass = { ...hass, states: { [camera.entity_id]: { ...camera, state: "unavailable", attributes: {} } } };
+    await editor.updateComplete;
+    expect(form.data[key]).toBe(camera.entity_id);
+    await change({ show_name: true });
+    expect(form.data[key]).toBe(camera.entity_id);
+    expect(changes[0]).not.toHaveProperty(key);
+    editor.hass = hass;
+    await editor.updateComplete;
+    expect(form.data[key]).toBe(camera.entity_id);
+  });
+
+  it("keeps a known Ring sibling while its state is missing", () => {
+    const { hass, ring } = household();
+    ring();
+    const input = { entity: "camera.clip" };
+    const previous = resolveCard(input, hass);
+    delete hass.states["camera.live"];
+    expect(resolveCard(input, hass, previous).live_entity).toBe("camera.live");
+    expect(resolveCard({ ...input, live_entity: false }, hass, previous).live_entity).toBe("");
+  });
+
+  it("keeps the identified recording and doorbell when Ring Live starts offline", () => {
+    const { hass, add, ring, mqtt } = household();
+    ring(); mqtt();
+    add("event.front", "ring", "r").attributes.device_class = "doorbell";
+    Object.assign(hass.states["camera.live"]!, { state: "unavailable", attributes: {} });
+    expect(resolveCard({ entity: "camera.photo" }, hass)).toMatchObject({
+      live_entity: "", recording_entity: "camera.clip", doorbell_entity: "event.front",
+    });
+  });
+
+  it.each(["snapshot_entity", "recording_entity"] as const)("protects door access on a shared %s change", async key => {
+    const { hass, add } = household();
+    for (const id of ["camera.one", "camera.two"]) {
+      const cam = add(id, "custom", "nvr");
+      if (key === "recording_entity") cam.attributes.video_url = "/api/" + id;
+    }
+    const { editor, change, changes } = await mount(hass, {
+      entity: "camera.one", name: "Side", door_entity: "lock.side", door_contact_entity: "binary_sensor.side",
+    });
+    await change({ [key]: "camera.two" });
+    expect(changes).toHaveLength(0);
+    editor.shadowRoot!.querySelector<HTMLElement>("ha-button:not([appearance])")!.click();
+    expect(changes[0]).toEqual({ type: "custom:ring-view", entity: "camera.one", [key]: "camera.two" });
+  });
+
+  it("does not imply newest-event selection with an explicitly disabled activity source", () => {
+    const { hass, mqtt } = household();
+    mqtt();
+    expect(resolveCard({ entity: "select.events", last_activity_entity: false,
+      recording_selection: "newest" }, hass).recording_selection).toBe("selected");
+  });
+
+  it.each([["en", "must be"], ["fr-CH", "doit"], ["de-DE", "muss"]])(
+    "uses the active HA language for invalid YAML in %s", (language, phrase) => {
+      const { hass } = household();
+      hass.language = language;
+      expect(() => resolveCard({ entity: "camera.test", show_name: "false" } as unknown as CardInput, hass))
+        .toThrow(new RegExp({ en: "without quotes", "fr-CH": "guillemets", "de-DE": "Anführungszeichen" }[language]!));
+      expect(() => resolveCard({ ...base, opening_view: "wrong" } as unknown as CardInput, hass))
+        .toThrow(new RegExp(phrase));
+    });
+});

@@ -73,7 +73,8 @@ export function detectSources(h: HomeAssistant | undefined, id: string, previous
   else own.snapshot_entity = id;
 
   if (!ring && !select && !["mqtt", "generic"].includes(entry?.platform ?? "")) return own;
-  const related = relatedIds(h, id).filter(key => h.states[key]);
+  const related = relatedIds(h, id).filter(key => h.states[key]
+    || (same && (key === previous.live_entity || key === previous.recording_entity) && key.startsWith("camera.")));
   const only = (filter: (key: string) => boolean) => {
     const matches = related.filter(filter);
     return matches.length === 1 ? matches[0] : undefined;
@@ -89,20 +90,20 @@ export function detectSources(h: HomeAssistant | undefined, id: string, previous
     && !stream(key) && !h.entities?.[key]?.translation_key && !recordingUrl(h.states[key])
     && h.states[key]?.attributes.last_video_id == null && !(same && previous.recording_entity === key);
   if (unknownRing(id)) return { snapshot_entity: id };
+  // An unidentified offline sibling must not compete with the real clip.
+  const clips = cameras.filter(key => platform(key) === "ring" && !stream(key) && !unknownRing(key));
   if (["ring", "generic"].some(provider => cameras.filter(key => platform(key) === provider && stream(key)).length > 1)
-    || cameras.filter(key => platform(key) === "ring" && !stream(key)).length > 1) return own;
+    || clips.length > 1) return own;
   own.live_entity ??= camera("ring", true) ?? camera("generic", true);
-  const recording = camera("ring", false);
-  if (recording && !unknownRing(recording)) own.recording_entity ??= recording;
-  if (!recording) own.recording_entity ??= mqtt;
+  own.recording_entity ??= clips[0] ?? mqtt;
   own.snapshot_entity ??= camera("mqtt", false);
   const ding = only(key => key.startsWith("binary_sensor.") && platform(key) === "mqtt" &&
     ("lastDingTime" in h.states[key]!.attributes || "lastDing" in h.states[key]!.attributes ||
       h.entities?.[key]?.unique_id?.endsWith("_ding") === true));
   own.doorbell_entity = only(key => {
+    if (!key.startsWith("event.") || platform(key) !== "ring") return false;
     const a = h.states[key]!.attributes;
-    return key.startsWith("event.") && platform(key) === "ring"
-      && (h.entities?.[key]?.translation_key === "ding" || a.device_class === "doorbell"
+    return (h.entities?.[key]?.translation_key === "ding" || a.device_class === "doorbell"
         || (Array.isArray(a.event_types) && a.event_types.includes("ring")));
   }) ?? ding;
   if (own.recording_entity?.startsWith("select.")) {
@@ -119,7 +120,7 @@ function invalidSelect(h: HomeAssistant | undefined, id: string) {
 }
 
 export function resolveCard(input: CardInput, h?: HomeAssistant, previous?: NormalizedConfig): NormalizedConfig {
-  if (!input || typeof input !== "object" || !("entity" in input)) return normalizeConfig(input);
+  if (!input || typeof input !== "object" || !("entity" in input)) return normalizeConfig(input, false, h);
   const { entity, ...settings } = input;
   if (typeof entity !== "string" || !/^(camera|select)\.[a-z0-9_]+$/.test(entity)
     || invalidSelect(h, entity)) {
@@ -155,8 +156,8 @@ export function resolveCard(input: CardInput, h?: HomeAssistant, previous?: Norm
     snapshot_entity: sources.snapshot_entity, doorbell_entity: sources.doorbell_entity,
     last_activity_entity: sources.last_activity_entity,
   };
-  if (raw.recording_entity.startsWith("select.") && !raw.last_activity_entity) raw.recording_selection ??= "selected";
-  const config = normalizeConfig(raw, true);
+  if (raw.recording_entity.startsWith("select.") && !raw.last_activity_entity) raw.recording_selection = "selected";
+  const config = normalizeConfig(raw, true, h);
   config.entity = entity;
   config.snapshotDisabled = input.snapshot_entity === false;
   config.activityDisabled = input.last_activity_entity === false;

@@ -25,7 +25,7 @@ import { entityIsUnavailable, isRecordingSource, validateEntities } from "./util
 import { isRingMqttEventSelect } from "./utilities/recording-source";
 import { snapshotDirectoryWarning } from "./utilities/snapshot";
 import { sameCamera } from "./utilities/camera-setup";
-import { bothModes, primary, resolveCard, saveInput, selectable, sourceKeys, stillOnly } from "./utilities/camera-resolver";
+import { bothModes, detectSources, primary, resolveCard, saveInput, selectable, sourceKeys, stillOnly } from "./utilities/camera-resolver";
 
 type EditorData = NormalizedConfig & { _camera?: string };
 type Draft = { input: CardInput; confirm?: boolean; issue?: TranslationKey };
@@ -68,7 +68,7 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
       play: idle ? "editor.tap_play" : "editor.tap_player",
     }, true));
   }
-  if (idle && (both || still) && (!event || still)) {
+  if (idle && (both || still) && (!event || (hasLive && still))) {
     dashboard.push(pick("preview_source", {
       ...(hasClip && !event ? { last_recording: "editor.preview_recording" as const } : {}),
       ...(hasLive ? { live: "editor.preview_live" as const } : {}),
@@ -229,7 +229,7 @@ export class RingViewEditor extends LitElement {
   private input?: CardInput;
 
   public setConfig(input: CardInput): void {
-    this.config = resolveCard(input, this.hass);
+    this.config = resolveCard(input, this.hass, this.config);
     this.input = input;
     this.draft = undefined;
   }
@@ -243,11 +243,18 @@ export class RingViewEditor extends LitElement {
     });
   }
 
+  protected willUpdate() {
+    if (this.input && this.hass) this.config = resolveCard(this.input, this.hass, this.config);
+  }
+
   private formData(): EditorData {
     const source = this.draft?.input ?? this.input!;
-    const config: EditorData = resolveCard(source, this.hass);
+    const config: EditorData = { ...(this.draft ? resolveCard(source, this.hass, this.config) : this.config!) };
     config._camera = primary(config);
     if (config.opening_view === "last_used_or_live") config.opening_view = "last_used";
+    if (!bothModes(config) && config.preview_source === "default") {
+      config.preview_source = config.live_entity ? "live" : config.recording_entity ? "last_recording" : "snapshot";
+    }
     if (config.recording_entity.startsWith("select.") && ["last_recording", "newest"].includes(config.preview_source)) {
       config.preview_source = config.snapshot_entity ? "snapshot" : "live";
     }
@@ -360,7 +367,7 @@ export class RingViewEditor extends LitElement {
 
   private resetSources = () => {
     if (!this.hass || !this.config || !this.input) return;
-    const data = resolveCard(this.input, this.hass);
+    const data = resolveCard(this.input, this.hass, this.config);
     if (sourceKeys.some(k => data[k] && offline(this.hass!, data[k]!))) return;
     const next: CameraConfig = { ...this.input, entity: primary(data) };
     for (const key of sourceKeys) delete next[key];
@@ -370,10 +377,10 @@ export class RingViewEditor extends LitElement {
 
   private propose(input: CardInput, confirmed = false) {
     const h = this.hass!;
-    const previous = resolveCard(this.input!, h);
+    const previous = resolveCard(this.input!, h, this.config);
     let next: NormalizedConfig;
     try {
-      next = resolveCard(input, h);
+      next = resolveCard(input, h, previous);
     } catch {
       const clip = input.recording_entity;
       this.draft = { input: this.input!, issue: typeof clip === "string" && clip.startsWith("select.")
@@ -397,11 +404,28 @@ export class RingViewEditor extends LitElement {
     const anchor = primary(next);
     // A recorder can group many unrelated camera channels under one device ID.
     // Only the Ring pairing rules establish that alternate streams share the same door.
-    const changingStream = changed("live_entity") && !!previous.live_entity && anchor === primary(previous);
-    const trustedPair = [previous.live_entity, next.live_entity, anchor].some(id =>
-      h.entities?.[id]?.platform === "ring" || isRingMqttEventSelect(h, id))
-      && sameCamera(h, anchor, previous.live_entity) && sameCamera(h, anchor, next.live_entity);
-    const changedChannel = changingStream && !trustedPair;
+    const media = ["live_entity", "recording_entity", "snapshot_entity"] as const;
+    const automatic = detectSources(h, anchor, previous);
+    // Shared device IDs and MACs do not establish channel identity. Only
+    // unambiguous Ring pairs can switch sources without changing the door.
+    const trusted = (id: string) => {
+      if (id === anchor) return true;
+      if (!sameCamera(h, anchor, id)) return false;
+      const pair = detectSources(h, id);
+      const ring = [anchor, id, automatic.recording_entity, pair.recording_entity].some(key =>
+        key && (h.entities?.[key]?.platform === "ring" || isRingMqttEventSelect(h, key)));
+      return ring && (Object.values(automatic).includes(id) || Object.values(pair).includes(anchor)
+        || (pair.live_entity === id && !!pair.recording_entity && pair.recording_entity === automatic.recording_entity)
+        || (pair.live_entity === id && !!pair.snapshot_entity && pair.snapshot_entity === automatic.snapshot_entity));
+    };
+    const changedChannel = anchor === primary(previous) && media.some(key => {
+      const from = previous[key], to = next[key];
+      // An additional external still can be explicitly paired with an
+      // existing stream. Replacing a channel is a camera change.
+      if (from === to || (key === "snapshot_entity" && !from && previous.live_entity
+        && to && !sameCamera(h, anchor, to))) return false;
+      return Boolean((to && !trusted(to)) || (from && !trusted(from)));
+    });
     if (!confirmed && (changedChannel || sourceKeys.some(key => {
       const id = next[key];
       return id && changed(key) && !sameCamera(h, anchor, id)

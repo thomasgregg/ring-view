@@ -1985,7 +1985,8 @@ export class RingViewDialog extends LitElement {
 
     if (this.mediaStatus === "error") {
       const recordingDetail = this.recordingFailureDetail
-        ?? localize(this.hass, "viewer.ring_protect");
+        ?? (this.hass?.entities?.[this.config!.recording_entity]?.platform === "ring"
+          ? localize(this.hass, "viewer.ring_protect") : undefined);
       const errorTitle = this.mode === "live"
         ? localize(this.hass, "viewer.live_failed")
         : localize(
@@ -2000,7 +2001,7 @@ export class RingViewDialog extends LitElement {
             <div class="state-title" data-status=${this.inline ? "disconnected" : nothing}>
               ${this.inline && this.mode === "live" ? localize(this.hass, "viewer.badge_disconnected") : errorTitle}
             </div>
-            ${this.mode === "last_recording"
+            ${this.mode === "last_recording" && recordingDetail
               ? html`<div class="state-detail">
                   ${recordingDetail}
                 </div>`

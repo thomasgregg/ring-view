@@ -1677,7 +1677,7 @@ export const dialogStyles = css`
   .viewer-header .ring-indicator {
     right: calc(var(--toolbar-inset) + var(--face-inset) + 2 * (var(--ring-view-control-size) + var(--camera-gap)));
     background: #45494d;
-    background: light-dark(#45494d, #131619);
+    background: color-mix(in srgb, var(--toolbar-surface) 24%, #090e13);
   }
 
   .viewer-heading h2 {
