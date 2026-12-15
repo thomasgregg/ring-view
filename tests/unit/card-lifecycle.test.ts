@@ -546,7 +546,21 @@ describe("card stream lifecycle", () => {
     expect(root.querySelector(".snapshot-camera")).toBeTruthy();
     expect(root.querySelector(".talk-action")?.textContent).toContain("Talk");
     expect(root.querySelector(".door-action")?.textContent).toContain("Unlock");
-    expect(root.querySelector(".visitor-controls")?.hasAttribute("inert")).toBe(true);
+    const checkPreviewActions = () => {
+      const icons = root.querySelectorAll<HTMLElement>(".snapshot-camera, .pip-action, .visitor-action");
+      expect(icons).toHaveLength(4);
+      for (const icon of icons) {
+        expect(icon.closest("[inert]")).toBeNull();
+        expect(icon.closest('[aria-hidden="true"]')).toBeTruthy();
+        expect(icon.tabIndex).toBe(-1);
+        expect(icon.title).toBeTruthy();
+        icon.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+        icon.click();
+      }
+      expect(root.querySelector("#viewer-menu")).toBeNull();
+      expect(callService).not.toHaveBeenCalled();
+    };
+    checkPreviewActions();
     await tick(11000);
     expect(root.querySelector(".ring-indicator")).toBeNull();
     card.setConfig({ ...settings, show_action_button_labels: false });
@@ -558,6 +572,7 @@ describe("card stream lifecycle", () => {
     expect(outer.querySelector("img")?.dataset.entityId).toBe("camera.live");
     await click(".expand");
     expect(root.querySelector("dialog[open] .viewer-header .snapshot-camera")).toBeTruthy();
+    checkPreviewActions();
     await click(".recording");
     expect(root.querySelector("dialog .snapshot-camera")).toBeNull();
     await click(".close");

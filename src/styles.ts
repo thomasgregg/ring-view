@@ -1706,7 +1706,9 @@ export const dialogStyles = css`
 
   .viewer-header .icon-button:disabled { opacity: 0.4; }
   @media (hover: hover) {
-    .viewer-header .icon-button:enabled:hover::before,
+    /* Preview icons are non-interactive spans. Exclude disabled player
+       buttons while keeping the same hover surface in the editor. */
+    .viewer-header .icon-button:not(:disabled):hover::before,
     .viewer-header .mode-button:hover::before {
       background: color-mix(in srgb, currentColor 10%, transparent);
     }
@@ -1876,7 +1878,7 @@ export const dialogStyles = css`
       background: rgba(0, 0, 0, 0.45);
       pointer-events: none;
     }
-    .camera-control:where(:enabled:not(.active, .working, .success, .error, .contact-open)) {
+    .camera-control:where(:not(:disabled, .active, .working, .success, .error, .contact-open)) {
       color: var(--ha-color-white, #fff);
     }
     .camera-control::before {
@@ -1887,7 +1889,7 @@ export const dialogStyles = css`
       background-clip: padding-box, border-box;
     }
     @media (hover: hover) {
-      .camera-control:enabled:hover:not(.active, .working, .success, .error, .contact-open, .holding, :active) {
+      .camera-control:hover:not(:disabled, .active, .working, .success, .error, .contact-open, .holding, :active) {
         --camera-highlight: color-mix(in srgb, currentColor 10%, transparent);
       }
     }

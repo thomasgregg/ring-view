@@ -127,7 +127,6 @@ export class PreviewControls extends LitElement {
     }
     dialog.dialog::backdrop { background: rgba(0, 0, 0, 0.58); }
     dialog .body { aspect-ratio: var(--ring-view-aspect-ratio, 16 / 9); }
-    [inert] { pointer-events: none; }
   `];
 
   @property({ attribute: false }) hass!: HomeAssistant;
@@ -165,13 +164,19 @@ export class PreviewControls extends LitElement {
       && (live || config.door_control_visibility === "all_views");
     const labels = config.show_action_button_labels;
     const open = config.door_action === "open";
-    const action = (name: string, path: string) => html`<span inert aria-hidden="true"
-      class="icon-button ${expanded ? "chrome-action" : "camera-control"} ${name}">${icon(path)}</span>`;
+    // Allow hover and tooltips, but keep these illustrations out of the
+    // tab order and never attach device, media or pointer handlers.
+    const action = (name: string, path: string, title: string) => html`<span aria-hidden="true"
+      title=${title} class="icon-button ${expanded ? "chrome-action" : "camera-control"} ${name}">${icon(path)}</span>`;
+    const talkLabel = localize(hass, "talkback.talk_short");
+    const doorLabel = localize(hass, open ? "door.open_short" : "door.unlock");
     const toolbar = {
       hass, modes: controls ? modeSwitch(hass, mode, this.select, this.keyDown) : nothing,
       bell: this.ringingUntil ? ringIndicator(hass, this.ringingUntil) : nothing,
-      snapshot: controls && live && config.show_snapshot_button ? action("more snapshot-camera", mdiCameraOutline) : nothing,
-      pip: controls && config.show_pip_button ? action("pip-action", mdiPictureInPictureBottomRight) : nothing,
+      snapshot: controls && live && config.show_snapshot_button
+        ? action("more snapshot-camera", mdiCameraOutline, localize(hass, "snapshot.options")) : nothing,
+      pip: controls && config.show_pip_button
+        ? action("pip-action", mdiPictureInPictureBottomRight, localize(hass, "editor.show_pip_button")) : nothing,
     } as const;
     const body = html`<div class="body">
       ${expanded ? html`<img class="poster" src=${this.poster || nothing} alt=${this.cameraName}>`
@@ -180,15 +185,15 @@ export class PreviewControls extends LitElement {
             activityId: this.activityId, expand: this.toggleViewer,
           }) : nothing}
       ${this.ringingUntil && !live ? openLivePrompt(hass, talk || door, () => this.select?.("live")) : nothing}
-      ${talk || door ? html`<div class="visitor-controls" inert aria-hidden="true"><div class=${classMap({
+      ${talk || door ? html`<div class="visitor-controls" aria-hidden="true"><div class=${classMap({
         "visitor-action-dock": true, "door-only": !talk, "talk-only": !door, "icon-only": !labels,
       })}>
-        ${talk ? html`<span class="visitor-action camera-control talk-action">
-          ${icon(mdiMicrophoneOff)}${labels ? html`<span>${localize(hass, "talkback.talk_short")}</span>` : nothing}
+        ${talk ? html`<span class="visitor-action camera-control talk-action" title=${talkLabel}>
+          ${icon(mdiMicrophoneOff)}${labels ? html`<span>${talkLabel}</span>` : nothing}
         </span>` : nothing}
-        ${door ? html`<span class="visitor-action camera-control door-action">
+        ${door ? html`<span class="visitor-action camera-control door-action" title=${doorLabel}>
           ${icon(open ? mdiDoorOpen : mdiLockOpenVariantOutline)}
-          ${labels ? html`<span class="door-action-copy">${localize(hass, open ? "door.open_short" : "door.unlock")}</span>` : nothing}
+          ${labels ? html`<span class="door-action-copy">${doorLabel}</span>` : nothing}
         </span>` : nothing}
       </div></div>` : nothing}
     </div>`;

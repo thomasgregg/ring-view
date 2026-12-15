@@ -115,6 +115,44 @@ test("crossing the dashboard toolbar leaves the recording preview transparent un
   await expect(surface).toHaveCount(0);
 });
 
+test("highlights preview actions on hover without activating them", async ({ page }) => {
+  await page.goto("/demo/");
+  test.skip(!await page.evaluate(() => matchMedia("(hover: hover)").matches), "Requires a pointer");
+  await page.locator("ring-view").first().evaluate(element => {
+    const card = element as import("../../src/ring-view").RingView;
+    const editor = document.createElement("hui-dialog-edit-card");
+    card.replaceWith(editor);
+    card.preview = true;
+    card.setConfig({
+      recording_entity: "camera.latest_recording", live_entity: "camera.live_view",
+      dashboard_controls: true, dashboard_start: "live", show_snapshot_button: true,
+      show_pip_button: true, two_way_audio: true, door_entity: "lock.front_door",
+    });
+    editor.append(card);
+  });
+  const preview = page.locator("ring-view-preview-controls");
+  for (const expanded of [false, true]) {
+    if (expanded) await preview.locator(".expand").click();
+    for (const selector of [".snapshot-camera", ".pip-action", ".talk-action", ".door-action"]) {
+      const control = preview.locator(selector);
+      const paint = () => control.evaluate(el => {
+        const style = getComputedStyle(el, "::before");
+        return style.backgroundColor + style.backgroundImage;
+      });
+      await page.mouse.move(0, 0);
+      await expect(control).toBeVisible();
+      const idle = await paint();
+      await control.hover();
+      await expect.poll(paint).not.toBe(idle);
+      await control.click();
+      await page.mouse.move(0, 0);
+      await expect.poll(paint).toBe(idle);
+    }
+    await expect(preview.locator("#viewer-menu, video")).toHaveCount(0);
+    expect(await page.evaluate(() => window.demoDoorCalls ?? [])).toHaveLength(0);
+  }
+});
+
 test("keeps selected, hover, and keyboard focus states inside their hit targets", async ({
   page,
 }) => {
