@@ -97,6 +97,7 @@ export class RingView extends LitElement {
   @state() private editorExpanded = false;
   @state() private simulatedRingUntil?: number;
   private simulationTimer?: number;
+  private editorFullscreenButton?: HTMLElement;
   @state() private lastPoster?: string;
   @state() private autoAspectRatio?: number;
   @state() private inlineAspectRatio?: number;
@@ -508,10 +509,10 @@ export class RingView extends LitElement {
           <ha-icon slot="start" icon="mdi:bell-ring-outline"></ha-icon>
           ${localize(this.hass, "editor.simulate_ring")}
         </ha-button>
-        ${!this.config.dashboard_controls ? html`<ha-button appearance="plain" @click=${this.toggleEditorViewer}>
+        <ha-button appearance="plain" @click=${this.toggleEditorViewer}>
           <ha-icon slot="start" icon="mdi:fullscreen"></ha-icon>
           ${localize(this.hass, "editor.preview_fullscreen")}
-        </ha-button>` : nothing}
+        </ha-button>
       </div>` : nothing}
     `;
   }
@@ -539,16 +540,21 @@ export class RingView extends LitElement {
     this.editorMode = mode;
   };
 
-  private toggleEditorViewer = () => {
+  private toggleEditorViewer = (event?: Event) => {
     this.editorExpanded = !this.editorExpanded;
-    if (!this.editorExpanded) {
-      void this.updateComplete.then(() => {
-        const control = this.renderRoot.querySelector("ring-view-preview-controls");
-        const trigger = control?.shadowRoot?.querySelector<HTMLElement>(".expand")
-          ?? this.renderRoot.querySelector<HTMLElement>(".preview-tools ha-button:last-child");
-        trigger?.focus({ preventScroll: true });
-      });
+    if (this.editorExpanded) {
+      // The toolbar button is recreated when the inline preview returns.
+      const trigger = event?.currentTarget;
+      this.editorFullscreenButton = trigger instanceof HTMLElement && trigger.localName === "ha-button"
+        ? trigger : undefined;
+      return;
     }
+    void this.updateComplete.then(() => {
+      const control = this.renderRoot.querySelector("ring-view-preview-controls");
+      const trigger = this.editorFullscreenButton ?? control?.shadowRoot?.querySelector<HTMLElement>(".expand");
+      trigger?.focus({ preventScroll: true });
+      this.editorFullscreenButton = undefined;
+    });
   };
 
   private simulateRing = () => this.showSimulatedRing(Date.now() + RING_ALERT_DURATION_MS);
@@ -567,6 +573,7 @@ export class RingView extends LitElement {
     this.simulationTimer = undefined;
     this.simulatedRingUntil = undefined;
     this.editorExpanded = false;
+    this.editorFullscreenButton = undefined;
     this.editorMode = undefined;
   }
 

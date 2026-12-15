@@ -268,7 +268,7 @@ When **Play in card** is selected, the first tap starts playback. With controls 
 
 Automatic media starts only while the card is visible. Dashboard audio starts muted by default. The editor previews the dashboard controls over a still image. The startup mode determines the controls shown. With automatic start off, the opening view applies. Live can show Snapshot and Talk. Door controls follow their placement and visibility settings.
 
-Switch Recording and Live in the editor or expand the preview to check fullscreen controls. When camera controls are hidden, **Preview fullscreen** is below the picture. Enabling Snapshot or Talk previews Live on supported dashboards. Changing the preview mode leaves the configured startup view unchanged.
+Switch Recording and Live in the editor or expand the preview to check fullscreen controls. The editor always shows **Simulate doorbell** and **Preview fullscreen** below the picture. Enabling **Show camera controls** also shows the fullscreen icon on the picture. Enabling Snapshot or Talk previews Live on supported dashboards. Changing the preview mode leaves the configured startup view unchanged.
 
 **Simulate doorbell** shows the amber bell for 12 seconds, even without a configured doorbell entity. In Recording, **Open live view** switches the preview to Live. The simulation sends no doorbell event. Playback, microphone, door, snapshot and PiP actions stay inactive. The card picker uses a sample image.
 

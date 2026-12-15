@@ -1783,7 +1783,13 @@ const Bi = N`
   }
 
   ha-card.safe-preview:has(+ .preview-tools) { height: auto; }
-  .preview-tools { display: flex; flex-wrap: wrap; justify-content: center; }
+  .preview-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-block-start: var(--ha-space-3, 12px);
+    gap: var(--ha-space-2, 8px);
+  }
 
   ha-card.safe-preview {
     cursor: default;
@@ -7874,9 +7880,15 @@ let A = class extends V {
   constructor() {
     super(...arguments), this.preview = !1, this.intrinsicGridHeight = !1, this.previewFailed = !1, this.editorExpanded = !1, this.ringAlertVisible = !1, this.previewIntersecting = !1, this.previewVisible = !1, this.previewRequestId = 0, this.lastRingAlertAt = 0, this.previewMarkersInitialized = !1, this.inlinePausedForViewer = !1, this.selectEditorMode = (e) => {
       this.editorMode = e;
-    }, this.toggleEditorViewer = () => {
-      this.editorExpanded = !this.editorExpanded, this.editorExpanded || this.updateComplete.then(() => {
-        (this.renderRoot.querySelector("ring-view-preview-controls")?.shadowRoot?.querySelector(".expand") ?? this.renderRoot.querySelector(".preview-tools ha-button:last-child"))?.focus({ preventScroll: !0 });
+    }, this.toggleEditorViewer = (e) => {
+      if (this.editorExpanded = !this.editorExpanded, this.editorExpanded) {
+        const t = e?.currentTarget;
+        this.editorFullscreenButton = t instanceof HTMLElement && t.localName === "ha-button" ? t : void 0;
+        return;
+      }
+      this.updateComplete.then(() => {
+        const t = this.renderRoot.querySelector("ring-view-preview-controls");
+        (this.editorFullscreenButton ?? t?.shadowRoot?.querySelector(".expand"))?.focus({ preventScroll: !0 }), this.editorFullscreenButton = void 0;
       });
     }, this.simulateRing = () => this.showSimulatedRing(Date.now() + _e), this.refreshActivityLabel = () => {
       this.requestUpdate();
@@ -8094,10 +8106,10 @@ let A = class extends V {
           <ha-icon slot="start" icon="mdi:bell-ring-outline"></ha-icon>
           ${a(this.hass, "editor.simulate_ring")}
         </ha-button>
-        ${this.config.dashboard_controls ? l : p`<ha-button appearance="plain" @click=${this.toggleEditorViewer}>
+        <ha-button appearance="plain" @click=${this.toggleEditorViewer}>
           <ha-icon slot="start" icon="mdi:fullscreen"></ha-icon>
           ${a(this.hass, "editor.preview_fullscreen")}
-        </ha-button>`}
+        </ha-button>
       </div>` : l}
     `;
   }
@@ -8113,7 +8125,7 @@ let A = class extends V {
     }, Math.max(0, e - Date.now()));
   }
   resetEditorPreview() {
-    window.clearTimeout(this.simulationTimer), this.simulationTimer = void 0, this.simulatedRingUntil = void 0, this.editorExpanded = !1, this.editorMode = void 0;
+    window.clearTimeout(this.simulationTimer), this.simulationTimer = void 0, this.simulatedRingUntil = void 0, this.editorExpanded = !1, this.editorFullscreenButton = void 0, this.editorMode = void 0;
   }
   previewEntityId() {
     const e = this.config, t = this.preview ? this.editorMode ?? (e.dashboard_start !== "on_demand" ? e.dashboard_start : void 0) : void 0;

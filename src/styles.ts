@@ -136,7 +136,13 @@ export const cardStyles = css`
   }
 
   ha-card.safe-preview:has(+ .preview-tools) { height: auto; }
-  .preview-tools { display: flex; flex-wrap: wrap; justify-content: center; }
+  .preview-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-block-start: var(--ha-space-3, 12px);
+    gap: var(--ha-space-2, 8px);
+  }
 
   ha-card.safe-preview {
     cursor: default;
