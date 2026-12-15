@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **Beta 23 requires Home Assistant Core 2026.12.2 or later.** If you use an earlier Core version, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core. Manual snapshots remain available in **Live** only. [Doorbell alerts](docs/notifications.md#alerts-inside-the-card) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
+> **Beta 24 requires Home Assistant Core 2026.12.2 or later.** If you use an earlier Core version, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core. Manual snapshots remain available in **Live** only. [Doorbell alerts](docs/notifications.md#alerts-inside-the-card) · [Viewer compatibility](docs/compatibility.md#expanded-live-viewer) · [Viewer plan](docs/expanded-viewer-beta.md). Screenshots below show the stable release.
 
 ## Your Ring camera. One card. Recording, Live, picture-in-picture (PiP), snapshots, talkback, and door access.
 

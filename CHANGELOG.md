@@ -2,9 +2,15 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
-## Unreleased
+## [0.16.0-beta.24] - 2026-12-15
 
-- Show Ring-MQTT when Event Select or a Ring-MQTT snapshot is available. If Live cannot be matched automatically, the editor explains how to select a stream or use Mixed. Incomplete selections leave the card unchanged.
+**Ring-MQTT now appears in the visual editor as soon as Ring View detects Event Select or a Ring-MQTT snapshot.** You can choose it before setting up a separate live stream.
+
+- If Ring View cannot match Live automatically, select the camera’s RTSP stream manually or choose **Mixed** to keep official Ring Live and Talk.
+- The editor explains which sources are missing. Incomplete selections leave your existing card unchanged.
+- Unrelated MQTT devices and stale, unavailable entities no longer appear as new camera choices.
+
+Requires **Home Assistant Core 2026.12.2 or later**. No YAML changes are needed.
 
 ## [0.16.0-beta.23] - 2026-12-15
 
