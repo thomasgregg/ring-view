@@ -1,96 +1,67 @@
 blueprint:
   name: Ring View doorbell notification
   description: >-
-    Sends an immediate Home Assistant Companion notification for a
-    doorbell event or binary sensor. View Live and Watch latest recording actions
-    open the matching Ring View fullscreen mode directly. When the
-    selected preview camera publishes a new recording or snapshot, the same
-    notification is updated with that image. The preview itself does not start
-    an additional Ring live-view session. Notification text supports English,
-    French and German. Tapping opens Live when configured, otherwise the dashboard. Watch latest recording is offered only
-    after a new recording is detected. Each doorbell has its own notification.
+    Receive a phone alert when the doorbell rings. Tap to open Ring View.
+    An optional fresh picture updates the same alert. Requires Ring View
+    0.17.0-beta.10 or later. Choose the same Camera as in your card.
   domain: automation
   author: Thomas Gregg
   source_url: >-
-    https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.9/blueprints/automation/ring_view/doorbell_notification.yaml
+    https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.10/blueprints/automation/ring_view/doorbell_notification.yaml
   homeassistant:
     min_version: 2026.12.2
   input:
     sources:
-      name: Ring View sources
+      name: Doorbell and camera
       icon: mdi:doorbell-video
       input:
+        camera:
+          name: Camera
+          description: >-
+            Match Camera in the Ring View editor. For an older paired card,
+            choose its Live camera. Ring-MQTT Event Select is also supported.
+          selector:
+            entity:
+              filter:
+                - domain: camera
+                - domain: select
+                  integration: mqtt
         doorbell_event:
           name: Doorbell signal
-          description: >-
-            Choose a doorbell event or binary sensor, including Ring Ding and Ring-MQTT Ding.
-            Doorbell events accept ring, press, single_press and ding.
+          description: Choose the doorbell event or Ding binary sensor for this entrance.
           selector:
             entity:
               filter:
                 - domain: event
                   device_class: doorbell
                 - domain: binary_sensor
-        recording_camera:
-          name: Notification preview camera
+        preview_camera:
+          name: Notification preview (optional)
           description: >-
-            Choose a camera with a current image. Ring Last recording supports clip
-            notifications and Ring-MQTT Snapshot uses the image timestamp.
-          selector:
-            entity:
-              filter:
-                - domain: camera
-        recording_timestamp:
-          name: Last recording timestamp (optional)
-          description: >-
-            For an official Ring preview camera, select its enabled Last
-            recording sensor. This checks recording
-            age during the existing preview wait and adds no fixed delay.
-            Leave empty for Ring-MQTT or to check only the recording ID.
+            Choose Last recording for the Watch action, or a timestamped
+            snapshot for an image. Leave empty for the immediate alert only.
           default: ""
           selector:
             entity:
               filter:
-                - domain: sensor
-                  integration: ring
-                  device_class: timestamp
+                - domain: camera
     delivery:
       name: Notification delivery
       icon: mdi:cellphone-message
       input:
         notification_device:
           name: Phone or tablet
-          description: Select a device running the Home Assistant Companion app.
           selector:
             device:
               filter:
                 - integration: mobile_app
         dashboard_path:
-          name: Ring View dashboard path
-          description: Relative Home Assistant path opened when the notification is tapped.
-          default: /lovelace/entrance
+          name: Dashboard view
+          description: Enter the path to the view containing your card, for example /lovelace/entrance.
           selector:
             text: {}
-        viewer_live_camera:
-          name: Ring View Live camera (optional)
-          description: Choose the card's Live entity to include View Live.
-          default: ""
-          selector:
-            entity:
-              filter:
-                - domain: camera
-        viewer_recording_source:
-          name: Ring View recording source (optional)
-          description: Choose the card's recording entity for Watch latest recording.
-          default: ""
-          selector:
-            entity:
-              filter:
-                - domain: camera
-                - domain: select
         notification_language:
           name: Notification language
-          description: Language used for notification messages and action buttons.
           default: en
           selector:
             select:
@@ -107,15 +78,47 @@ blueprint:
           default: ""
           selector:
             text: {}
+    advanced:
+      name: Advanced settings
+      icon: mdi:tune
+      collapsed: true
+      input:
+        playback_actions:
+          name: Playback actions
+          description: >-
+            Automatic offers Live for a streaming camera and Watch for a
+            verified recording preview. Choose an override if your card uses
+            different sources. Dashboard only keeps the picture without video actions.
+          default: auto
+          selector:
+            select:
+              options:
+                - label: Automatic
+                  value: auto
+                - label: Live and recordings
+                  value: both
+                - label: Live only
+                  value: live
+                - label: Recordings only
+                  value: recording
+                - label: Dashboard only
+                  value: dashboard
+        recording_timestamp:
+          name: Last recording timestamp (optional)
+          description: Choose the Ring timestamp sensor for the preview camera to check the age of each clip.
+          default: ""
+          selector:
+            entity:
+              filter:
+                - domain: sensor
+                  integration: ring
+                  device_class: timestamp
         notification_image_base_url:
           name: External image address (optional)
           description: >-
-            Full HTTPS address used to reach Home Assistant from the internet,
-            without a trailing slash. When set, Ring View saves the fresh
-            preview in /config/www and uses an absolute URL so iOS can load the
-            compact notification thumbnail. The snapshot is then publicly
-            accessible to anyone who knows its URL. Leave empty to keep the
-            authenticated camera-proxy method.
+            Leave empty for authenticated images. If iOS cannot show thumbnails,
+            enter your external Home Assistant HTTPS address. This writes the
+            latest picture to /config/www, publicly accessible to anyone who knows its URL.
           default: ""
           selector:
             text:
@@ -138,6 +141,7 @@ conditions:
         {% set after = trigger.to_state %}
         {% set before_state = before.state if before is not none else none %}
         {% set recent_before = before_state in [none, 'unknown', 'unavailable'] %}
+        {% set last_run = as_timestamp(this.attributes.last_triggered | default(none), 0) if this is defined else 0 %}
         {% if after is none or after.state in ['unknown', 'unavailable'] %}
           {{ false }}
         {% elif after.entity_id.startswith('event.') %}
@@ -150,7 +154,7 @@ conditions:
           {{ is_press and current_event is not none
             and now().timestamp() - 12 <= current_event <= now().timestamp() + 5 and (
             (previous_event is not none and current_event > previous_event)
-            or (recent_before
+            or (recent_before and current_event > last_run
               and current_event >= now().timestamp() - 12
               and current_event <= now().timestamp() + 5)
           ) }}
@@ -195,7 +199,7 @@ conditions:
             and now().timestamp() - 12 <= pressed <= now().timestamp() + 5 and (
             (before_state == 'off' and (not current_has_marker
               or previous_ding is none or current_ding > previous_ding))
-            or (recent_before and current_ding is not none
+            or (recent_before and current_ding is not none and current_ding > last_run
               and current_ding >= now().timestamp() - 12
               and current_ding <= now().timestamp() + 5)
             or (before_state == 'on'
@@ -236,65 +240,59 @@ variables:
       {% endfor %}
       {{ press.time or as_timestamp(after.last_updated, now().timestamp()) }}
     {% endif %}
-  preview_camera_id: !input recording_camera
+  camera_id: !input camera
+  playback: !input playback_actions
+  preview_camera_id: !input preview_camera
   dashboard_path_value: !input dashboard_path
-  viewer_live_camera_id: !input viewer_live_camera
-  viewer_recording_source_id: !input viewer_recording_source
   notification_image_base_url_value: !input notification_image_base_url
-  view_path: "{{ dashboard_path_value.split('#', 1)[0] }}"
+  offer_live: >-
+    {% set cam = states[camera_id] %}
+    {{ playback in ['live', 'both'] or (playback == 'auto' and camera_id.startswith('camera.')
+      and cam is not none and (cam.attributes.supported_features | default(0) | int(0) | bitwise_and(2)) != 0) }}
+  # Preserve unrelated dashboard parameters and anchors. Drop copied viewer state.
+  dashboard_url: >-
+    {% set path = dashboard_path_value | trim %}
+    {% set base = path.split('#', 1)[0].split('?', 1) %}
+    {% set safe = base[0].startswith('/') and not base[0].startswith('//') and '\\' not in base[0] %}
+    {% set query = namespace(parts=[]) %}
+    {% for item in (base[1] | default('')).split('&') %}
+      {% set key = item.split('=', 1)[0] %}
+      {% if key and not key.startswith('ring-view-') and '%' not in key %}
+        {% set query.parts = query.parts + [item] %}
+      {% endif %}
+    {% endfor %}
+    {{ (base[0] ~ ('?' ~ query.parts | join('&') if query.parts else '')) if safe else '/lovelace' }}
   view_fragment: "{{ '#' ~ dashboard_path_value.split('#', 1)[1] if '#' in dashboard_path_value else '' }}"
-  viewer_url_separator: >-
-    {{ '&' if '?' in view_path else '?' }}
   viewer_query: >-
-    {% set ids = [] %}
-    {% if viewer_live_camera_id %}
-      {% set ids = ids + ['ring-view-live-entity=' ~ viewer_live_camera_id] %}
-    {% endif %}
-    {% if viewer_recording_source_id %}
-      {% set ids = ids + ['ring-view-recording-entity=' ~ viewer_recording_source_id] %}
-    {% endif %}
-    {{ view_path ~ viewer_url_separator ~ (ids | join('&')) ~ '&ring-view-mode=' }}
+    {{ dashboard_url ~ ('&' if '?' in dashboard_url else '?')
+      ~ 'ring-view-camera=' ~ camera_id ~ '&ring-view-mode=' }}
   live_view_url: >-
-    {{ viewer_query ~ 'live' ~ view_fragment if viewer_live_camera_id else dashboard_path_value }}
-  recording_view_url: >-
-    {{ viewer_query ~ 'last_recording' ~ view_fragment if viewer_recording_source_id else dashboard_path_value }}
+    {{ (viewer_query ~ 'live' if offer_live else dashboard_url) ~ view_fragment }}
+  recording_view_url: "{{ viewer_query ~ 'last_recording' ~ view_fragment }}"
   initial_message: >-
-    {{ live_message if viewer_live_camera_id else
+    {{ live_message if offer_live else
        'Zum Dashboard' if notification_language_value == 'de' else
        'Ouvrir le tableau de bord' if notification_language_value == 'fr' else 'Open dashboard' }}
   notification_image_file_key: >-
     {{ preview_camera_id | replace('.', '-') | replace('_', '-') }}
   notification_image_filename: >-
     /config/www/ring-view-{{ notification_image_file_key }}.jpg
-  preview_kind: >-
-    {% set preview = states[preview_camera_id] %}
-    {% if preview is none or preview.state in ['unknown', 'unavailable'] %}
-      unavailable
-    {% elif 'last_video_id' in preview.attributes or recording_timestamp_id %}
-      recording
-    {% elif preview.attributes.timestamp | default(none) is not none %}
-      snapshot
-    {% else %}
-      camera
-    {% endif %}
-  preview_updated_before: >-
-    {% set preview = states[preview_camera_id] %}
-    {{ as_timestamp(preview.last_updated, 0) if preview is not none else 0 }}
-  recording_time_before: >-
-    {{ as_timestamp(states(recording_timestamp_id), 0) if recording_timestamp_id else 0 }}
-  preview_marker_before: >-
-    {% set preview = states[preview_camera_id] %}
-    {% if preview is none or preview_kind == 'unavailable' %}
-      {{ none }}
-    {% elif preview_kind == 'recording' %}
-      {{ preview.attributes.last_video_id | default(none) }}
-    {% elif preview_kind == 'snapshot' %}
-      {% set raw = preview.attributes.timestamp %}
-      {% set numeric = raw | float(none) %}
-      {{ (numeric / 1000 if numeric >= 1000000000000 else numeric) if numeric is not none else as_timestamp(raw, none) }}
-    {% else %}
-      {{ as_timestamp(preview.last_updated, none) }}
-    {% endif %}
+  # The initial alert can take time to send. Collect a baseline before sending.
+  # Store only a digest of a signed playback URL.
+  preview_before: >-
+    {% set cam = states[preview_camera_id] if preview_camera_id else none %}
+    {% set a = cam.attributes if cam is not none else {} %}
+    {% set url = (a.video_url | default('', true) or a.recordingUrl | default('', true) or a.recording_url | default('', true)) | trim %}
+    {% set marker = a.last_video_id | default(a.eventId | default(a.event_id | default(none))) %}
+    {% set capture = namespace(time=0) %}
+    {% for key in ['timestamp','capture_timestamp','captured_at','recorded_at','last_recording_at','recording_timestamp'] if not capture.time and key in a %}
+      {% set t = a[key] | float(as_timestamp(a[key], 0)) %}
+      {% set capture.time = t / 1000 if t >= 1000000000000 else t %}
+    {% endfor %}
+    {{ dict(online=cam is not none and cam.state not in ['unknown','unavailable'],
+            marker=marker, link=sha256(url) if url else '',
+            capture=capture.time, updated=as_timestamp(cam.last_updated, 0) if cam is not none else 0,
+            recorded=as_timestamp(states(recording_timestamp_id), 0) if recording_timestamp_id else capture.time) }}
 
 actions:
   - alias: Notify immediately
@@ -310,45 +308,61 @@ actions:
       clickAction: "{{ live_view_url }}"
       actions: >-
         {{ [dict(action='URI', title=live_action_title, uri=live_view_url, icon='sfsymbols:video')]
-           if viewer_live_camera_id else [] }}
+           if offer_live else [] }}
+  - alias: Stop after the immediate alert if no preview is configured
+    condition: template
+    value_template: "{{ preview_camera_id != '' }}"
   - alias: Wait for a genuinely new preview
-    # A template wait closes the small race where the camera can update while
-    # the immediate mobile notification is being sent.
-    wait_template: >-
-      {% set preview = states[preview_camera_id] %}
+    # Discover the type on every change, including recovery from unavailable.
+    wait_template: &fresh_preview >-
+      {% set cam = states[preview_camera_id] %}
       {% set press = doorbell_pressed_at | float %}
-      {% if preview_kind == 'unavailable' or preview is none or preview.state in ['unknown', 'unavailable'] %}
+      {% set before = preview_before %}
+      {% if cam is none or cam.state in ['unknown','unavailable'] %}
         {{ false }}
-      {% elif preview_kind == 'recording' %}
-        {% set current = preview.attributes.last_video_id | default(none) %}
-        {% set recorded = as_timestamp(states(recording_timestamp_id), none) if recording_timestamp_id else none %}
-        {{ current is not none and (current ~ '') | trim != ''
-          and preview.attributes.video_url | default('', true) | trim != ''
-          and ((current ~ '') != (preview_marker_before ~ '') or
-            (recorded is not none and recorded >= press
-              and recorded == (recording_time_before | default(0) | float(0))
-              and press <= as_timestamp(preview.last_updated, 0) <= (preview_updated_before | default(0) | float(0))))
-          and (not recording_timestamp_id or (recorded is not none and press - 5 <= recorded <= now().timestamp() + 5)) }}
-      {% elif preview_kind == 'snapshot' %}
-        {% set raw = preview.attributes.timestamp | default(none) %}
-        {% set numeric = raw | float(none) %}
-        {% set current = (numeric / 1000 if numeric >= 1000000000000 else numeric)
-          if numeric is not none else as_timestamp(raw, none) %}
-        {{ current is not none and press - 5 <= current <= now().timestamp() + 5
-          and (current > (preview_marker_before | float(-1)) or current >= press)
-          and (preview.attributes.type | default('ding', true)) == 'ding' }}
       {% else %}
-        {% set current = as_timestamp(preview.last_updated, none) %}
-        {{ current is not none and current >= press and current <= now().timestamp() + 5
-          and current > (preview_marker_before | float(-1)) and preview.attributes.entity_picture | default('', true) != '' }}
+        {% set a = cam.attributes %}
+        {% set marker = a.last_video_id | default(a.eventId | default(a.event_id | default(none))) %}
+        {% set url = (a.video_url | default('', true) or a.recordingUrl | default('', true) or a.recording_url | default('', true)) | trim %}
+        {% set capture = namespace(time=0) %}
+        {% for key in ['timestamp','capture_timestamp','captured_at','recorded_at','last_recording_at','recording_timestamp'] if not capture.time and key in a %}
+          {% set t = a[key] | float(as_timestamp(a[key], 0)) %}
+          {% set capture.time = t / 1000 if t >= 1000000000000 else t %}
+        {% endfor %}
+        {% set latest = now().timestamp() + 5 %}
+        {% if recording_timestamp_id or url or 'last_video_id' in a or 'recordingUrl' in a or 'recording_url' in a or 'video_url' in a %}
+          {% set recorded = as_timestamp(states(recording_timestamp_id), 0) if recording_timestamp_id else capture.time %}
+          {% set valid_time = press - 5 <= recorded <= latest %}
+          {% set known_id = marker is not none and (marker ~ '') | trim != '' %}
+          {% set changed_id = known_id and (marker ~ '') != (before.marker ~ '') %}
+          {% set changed_link = sha256(url) != before.link %}
+          {% set changed_time = valid_time and recorded > before.recorded %}
+          {% set timed = recording_timestamp_id or capture.time or not before.online or not known_id %}
+          {% set already = valid_time and recorded >= press and recorded == before.recorded
+              and before.online and press <= before.updated and before.link == sha256(url)
+              and (marker ~ '') == (before.marker ~ '') %}
+          {{ url.startswith(('https://','http://','/'))
+             and (known_id or ('last_video_id' not in a and not recording_timestamp_id and valid_time))
+             and (already or (changed_link and (changed_id if known_id else changed_time)
+               and (not timed or changed_time or (valid_time and recorded >= press and before.recorded == recorded)))) }}
+        {% else %}
+          {# A rename, a rotated proxy token or a battery change says nothing about capture time. #}
+          {{ press - 5 <= capture.time <= latest
+             and (capture.time >= press or (before.online and capture.time > before.capture))
+             and (a.type | default('ding', true)) == 'ding' }}
+        {% endif %}
       {% endif %}
     timeout: "00:02:00"
     continue_on_timeout: false
   - alias: Prepare fresh preview notification
     variables:
-      recording_ready: "{{ preview_kind == 'recording' and viewer_recording_source_id != '' }}"
+      is_recording: >-
+        {% set cam = states[preview_camera_id] -%}
+        {% set a = cam.attributes if cam is not none else {} -%}
+        {{ (a.video_url | default('', true) or a.recordingUrl | default('', true) or a.recording_url | default('', true)) | trim != '' }}
+      recording_ready: "{{ is_recording and playback in ['auto', 'recording', 'both'] }}"
       preview_message: >-
-        {% if preview_kind == 'recording' %}
+        {% if is_recording %}
           {{ 'Aufnahme verfügbar' if notification_language_value == 'de' else 'Enregistrement disponible' if notification_language_value == 'fr' else 'Recording ready' }}
         {% else %}
           {{ 'Neues Bild verfügbar' if notification_language_value == 'de' else 'Nouvelle image disponible' if notification_language_value == 'fr' else 'New image available' }}
@@ -362,7 +376,7 @@ actions:
     if:
       - condition: template
         value_template: >-
-          {{ notification_image_base_url_value | trim != '' }}
+          {{ (notification_image_base_url_value | trim).startswith('https://') }}
     then:
       - alias: Save a public snapshot for the notification extension
         action: camera.snapshot
@@ -385,14 +399,13 @@ actions:
       group: ring-view
       url: "{{ live_view_url }}"
       clickAction: "{{ live_view_url }}"
-      entity_id: "{{ preview_camera_id }}"
       image: "{{ notification_image_url }}"
       actions: >-
         {% set live = dict(action='URI', title=live_action_title,
           uri=live_view_url, icon='sfsymbols:video') %}
         {% set recording = dict(action='URI', title=recording_action_title,
           uri=recording_view_url, icon='sfsymbols:play.rectangle') %}
-        {{ ([live] if viewer_live_camera_id else []) + ([recording] if recording_ready else []) }}
+        {{ ([live] if offer_live else []) + ([recording] if recording_ready else []) }}
 
 mode: restart
 max_exceeded: silent

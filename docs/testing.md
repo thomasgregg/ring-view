@@ -21,14 +21,14 @@ trace snapshots) can grant simulated user activation. The attached proof records
 no activation at startup, playback, or after the moving frames; other recovery
 tests retain normal failure traces.
 
-## Checks for 0.17.0-beta.9
+## Checks for 0.17.0-beta.10
 
 Use the [release notes](../CHANGELOG.md) and [player support table](compatibility.md#where-controls-are-available) as the expected behavior. The following are manual checks.
 
 - Compare a single stream, a recording-only card, a still and an [older pair](entities.md#existing-cards-with-an-explicit-pair). Check detected, pinned and disabled sources after an editor save. Verify that changing the primary channel clears the old lock and contact.
 - Check the illustrated picker and the editor still in light and dark themes in English, German and French. Simulate a ring and open the fullscreen preview. Confirm no stream, microphone request, door operation or manual snapshot occurs.
 - Exercise PiP in Live and Last recording, then return to the same player. Check pinch, modified scroll, drag and reset on native expanded Live. Repeat with Fill, fullscreen Live muted and the PiP button hidden, one change at a time. Expect fallback controls without zoom.
-- Confirm a Ding attribute update without a new press stays silent. Try a newer Ding timestamp while the sensor remains on. Match [both notification playback IDs](notifications.md#entity-inputs) and check the link on a phone.
+- Confirm a Ding attribute update without a new press stays silent. Try a newer Ding timestamp while the sensor remains on. Choose the [card camera](notifications.md#entity-inputs). Open notification actions from a closed and an already visible dashboard. Repeat with competing cards, stale parameters, a delayed camera and a temporarily offline timestamp sensor.
 - Remove the card during preview refresh, change unrelated sensor states and verify that detached images stop refreshing. Check the active camera still updates.
 
 The numbered viewer checks below trace the earlier 0.16 design work. Use the current support table for shipped features.
@@ -118,7 +118,7 @@ The command above runs all browser projects. The [Validate workflow](../.github/
 runs four jobs concurrently on main and beta branch pushes, pull requests, and
 manual runs. One checks types, unit tests, blueprints, the build and HACS.
 Two split the full desktop suite by test, and the fourth runs the phone tests
-for native talkback, French and picture-in-picture. A failed job leaves the
+for native talkback, French, picture-in-picture and notification navigation. A failed job leaves the
 other jobs running. New runs supersede older ones on the same branch or PR.
 
 To reproduce the browser jobs locally, run each command separately.
@@ -126,7 +126,7 @@ To reproduce the browser jobs locally, run each command separately.
 ```sh
 npm run test:browser -- --project=desktop --fully-parallel --shard=1/2
 npm run test:browser -- --project=desktop --fully-parallel --shard=2/2
-npm run test:browser -- --project=phone --fully-parallel tests/browser/native-talkback.spec.ts tests/browser/french.spec.ts tests/browser/picture-in-picture.spec.ts
+npm run test:browser -- --project=phone --fully-parallel tests/browser/native-talkback.spec.ts tests/browser/french.spec.ts tests/browser/picture-in-picture.spec.ts tests/browser/notification.spec.ts
 ```
 
 [Release](../.github/workflows/release.yml) accepts a successful latest push or
@@ -309,7 +309,7 @@ python -m pip install -r tests/requirements-blueprint.txt
 python tests/notification_timestamp_test.py
 ```
 
-On a phone, verify that a new official recording adds **Watch Recording**.
+On a phone, verify that a new official recording adds **Watch latest recording**.
 A Ring-MQTT Ding snapshot should update the image and keep **View Live** as the
 only Ring View action. If no qualifying update arrives within two minutes, the
 first notification should remain unchanged.

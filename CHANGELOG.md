@@ -2,6 +2,15 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.17.0-beta.10] - 2026-12-16
+
+- Choose a single camera for phone notifications. Open the saved card on a cold or already visible dashboard. Conflicting matches stay on the dashboard. No new card YAML is needed.
+- Keep notifications in English, German or French, make previews optional and group playback overrides, timestamp verification and the external image address under Advanced settings.
+- Filter repeated reconnect events, stale viewer parameters and metadata-only image updates. Wait for a matching playback link and handle cameras recovering during the preview wait.
+- Test notification routing in desktop Chromium and phone WebKit, including browser Back.
+
+**Blueprint migration required when reimporting.** Install this card first. Save existing automation inputs and follow the [migration guide](https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.10/docs/notifications.md#upgrading-an-existing-automation) for the [new blueprint](https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.10/blueprints/automation/ring_view/doorbell_notification.yaml). Existing two-source card links still work. Requires Home Assistant Core 2026.12.2 or later.
+
 ## [0.17.0-beta.9] - 2026-12-15
 
 - Skip repeated registry searches and unnecessary card, fullscreen and editor redraws when unrelated sensors change. Keep camera, activity, door and connection updates responsive.

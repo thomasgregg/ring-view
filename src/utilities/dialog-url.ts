@@ -1,5 +1,6 @@
 import type { CameraMode, NormalizedConfig } from "../types";
 
+const CAMERA_PARAM = "ring-view-camera";
 const LIVE_ENTITY_PARAM = "ring-view-live-entity";
 const RECORDING_ENTITY_PARAM = "ring-view-recording-entity";
 const CARD_PARAM = "ring-view-card";
@@ -49,12 +50,27 @@ export function currentUrl(): string {
   return `${window.location.pathname}${window.location.search}${window.location.hash}`;
 }
 
+// Notification links identify a saved card. Recovery links identify an exact
+// media pair and optionally carry a session binding. Never combine the two.
+export function notificationTarget(params = new URLSearchParams(window.location.search)) {
+  const camera = params.get(CAMERA_PARAM);
+  const mode = params.get(MODE_PARAM);
+  if (!camera || !/^(camera|select)\.[a-z0-9_]+$/.test(camera)
+    || (mode !== "live" && mode !== "last_recording")
+    || params.getAll(CAMERA_PARAM).length !== 1 || params.getAll(MODE_PARAM).length !== 1
+    || [LIVE_ENTITY_PARAM, RECORDING_ENTITY_PARAM, CARD_PARAM, RINGING_UNTIL_PARAM].some(key => params.has(key))) {
+    return undefined;
+  }
+  return { camera, mode: mode as CameraMode };
+}
+
 export function decodeRingViewUrl(
   source: string | URLSearchParams = window.location.search,
 ): RingViewUrlState | undefined {
   const params = source instanceof URLSearchParams
     ? source
     : new URLSearchParams(source);
+  if (params.has(CAMERA_PARAM)) return undefined;
   const liveEntity = params.get(LIVE_ENTITY_PARAM) ?? "";
   const recordingEntity = params.get(RECORDING_ENTITY_PARAM) ?? "";
   const mode = params.get(MODE_PARAM);
@@ -96,6 +112,7 @@ export function createRingViewUrl(
   state: RingViewUrlState,
 ): string {
   const url = new URL(base, window.location.origin);
+  url.searchParams.delete(CAMERA_PARAM);
   if (state.liveEntity) url.searchParams.set(LIVE_ENTITY_PARAM, state.liveEntity);
   else url.searchParams.delete(LIVE_ENTITY_PARAM);
   if (state.recordingEntity) url.searchParams.set(RECORDING_ENTITY_PARAM, state.recordingEntity);
@@ -113,6 +130,7 @@ export function createRingViewUrl(
 
 export function removeRingViewUrl(base: string): string {
   const url = new URL(base, window.location.origin);
+  url.searchParams.delete(CAMERA_PARAM);
   url.searchParams.delete(LIVE_ENTITY_PARAM);
   url.searchParams.delete(RECORDING_ENTITY_PARAM);
   url.searchParams.delete(MODE_PARAM);

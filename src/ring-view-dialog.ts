@@ -33,6 +33,7 @@ import {
   RING_VIEW_DIALOG_TAG,
   registerActiveRingViewDialog,
   conflictingViewer,
+  notificationCards,
   showRingViewDialog,
   type RingViewDialogParams,
   unregisterActiveRingViewDialog,
@@ -138,6 +139,7 @@ export class RingViewDialog extends LitElement {
   private managedPicture = false;
   private cardId?: string;
   private unscopedRestore = false;
+  private notificationCamera?: string;
   @state() private doorRestoreBlocked = false;
 
   @state() private ringing = false;
@@ -254,7 +256,8 @@ export class RingViewDialog extends LitElement {
     if (this.open) this.finishClose(false, false);
     this.inline = false;
     this.config = params.config;
-    this.cardId = params.restored ? params.cardId : rememberViewer(params.config);
+    this.notificationCamera = params.notificationCamera;
+    this.cardId = params.restored && !params.notificationCamera ? params.cardId : rememberViewer(params.config);
     this.unscopedRestore = Boolean(params.restored && params.cardId === undefined);
     this.doorRestoreBlocked = Boolean(params.restored && params.cardId !== undefined
       && rememberedViewer(params.cardId) !== viewerIdentity(params.config));
@@ -308,6 +311,7 @@ export class RingViewDialog extends LitElement {
     }
     if (this.open) this.finishClose(false, false);
     this.inline = true;
+    this.notificationCamera = undefined;
     this.doorRestoreBlocked = this.unscopedRestore = false;
     this.config = params.config;
     this.resetAutoAspectRatio(params.aspectRatio);
@@ -345,6 +349,14 @@ export class RingViewDialog extends LitElement {
   }
 
   public checkRestoreAccess(): void {
+    if (this.notificationCamera && this.config) {
+      const matches = notificationCards(this.notificationCamera);
+      if (matches.length !== 1 || viewerIdentity(matches[0]!) !== viewerIdentity(this.config)) {
+        this.doorRestoreBlocked = true;
+        this.door.cancelHold();
+        if (this.open && matches.length > 1) this.closeDialog();
+      }
+    }
     if (this.unscopedRestore && this.config && conflictingViewer(this.config)) {
       this.doorRestoreBlocked = true;
       this.door.cancelHold();

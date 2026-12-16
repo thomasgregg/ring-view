@@ -3,6 +3,7 @@ import { normalizeConfig } from "../../src/config";
 import {
   createRingViewUrl,
   decodeRingViewUrl,
+  notificationTarget,
   removeRingViewUrl,
   replaceCurrentUrl,
   ringViewUrlMatchesConfig,
@@ -11,6 +12,17 @@ import {
 describe("dialog URL state", () => {
   beforeEach(() => {
     history.replaceState({ root: true }, "", "/dashboard/security?panel=front#camera");
+  });
+
+  it("rejects mixed, duplicate and invalid notification targets", () => {
+    const url = "ring-view-camera=select.events&ring-view-mode=last_recording";
+    expect(notificationTarget(new URLSearchParams(url))).toEqual({camera:"select.events", mode:"last_recording"});
+    for (const extra of ["ring-view-live-entity=camera.live", "ring-view-card=id",
+      "ring-view-camera=select.events", "ring-view-mode=live"]) {
+      expect(notificationTarget(new URLSearchParams(url + "&" + extra))).toBeUndefined();
+      expect(decodeRingViewUrl(url + "&" + extra)).toBeUndefined();
+    }
+    expect(notificationTarget(new URLSearchParams(url.replace("select.events", "lock.front")))).toBeUndefined();
   });
 
   it("round-trips the camera pair, selected mode, and active ring alert", () => {

@@ -27,7 +27,7 @@ without replacing your other sources or creating a second card.
 | Dashboard still | Last recording or Live camera image | Ring-MQTT snapshot `camera.*` | Same passive card. A snapshot camera is also the poster for Event Select recordings. |
 | Live snapshot | Configured snapshot camera, otherwise Live camera | Snapshot camera plus its same-device Take Snapshot button | A Live still may differ from the video. Ring View waits for a new Ring-MQTT timestamp before saving. |
 | Doorbell alert | Ding `event.*` | Ding `binary_sensor.*` | A 12-second bell alert. **Open live view** requires a Live source. |
-| Phone notification blueprint | Ding event, Last recording preview/source, and Live view camera | Ding binary sensor, Snapshot preview, Event Select recording source, and Ring View Live camera | A Live source adds **View Live**. A verified recording and a configured recording source add **Watch latest recording**. A new snapshot adds only an image. The preview camera determines the update, regardless of the Ding source. |
+| Phone notification blueprint | Ding event, Last recording preview/source, and Live view camera | Ding binary sensor, Snapshot preview, Event Select recording source, and Ring View Live camera | Automatic offers **View Live** for a streaming camera and **Watch latest recording** after a verified clip. A new snapshot adds only an image. The preview camera determines the update, regardless of the Ding source. |
 | Recording age | Enabled **Last recording** timestamp sensor on the recording camera’s device | Ding and motion timestamps describe activity | Ring View shows a compact age such as **3 min ago** when it finds the official sensor and no explicit activity source is selected. |
 | Last activity | Ding or motion event, sensor or helper | Ding or motion binary-sensor attributes | Set **Last activity** to override automatic recording age. For Ring-MQTT, the freshest supported activity on the device wins. |
 | Door access | Home Assistant `lock.*` and optional contact sensor | Same | **Unlock** is the default. **Open** requires latch support. Return from PiP to operate the door. |
@@ -36,7 +36,7 @@ For dedicated stills, select the Ring-MQTT Snapshot camera under **Advanced came
 If official doorbell events go missing, try the Ring-MQTT Ding sensor under
 **Advanced camera settings**. You can keep the official Live and recording cameras
 in either case. For [phone notifications](notifications.md#setup), choose the
-trigger and preview in the blueprint and match its playback sources to the card.
+signal and optional preview in the blueprint and set **Camera** to the card’s primary entity.
 
 ### Choosing a recording source
 

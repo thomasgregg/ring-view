@@ -203,7 +203,7 @@ Persistent camera failures keep Retry and alternative playback actions in the ce
 | A snapshot appears older than the recording | Choose **Newest image** and check the [capture times and fallback](configuration.md#freshest-snapshot-preview). Renewing a playback link does not change the age of a clip with the same ID. |
 | Ring-MQTT recording says it is unavailable | In automatic mode, confirm that Last activity reports a supported category and wait while Ring prepares that category's slot 1. In manual mode, open Event Select and choose the intended event. **Recording Not Found** means Ring-MQTT has no clip for that slot. **Transcoding in Progress** can take 10–15 seconds; keep the viewer open while Ring View waits. Ring View tries the direct recording first and automatically requests the matching **(Transcoded)** option if direct playback fails. |
 | Old card behavior after updating | Confirm the installed Marketplace or HACS version and refresh the frontend. In the iOS Companion app, **Clear Web View Cache** may be necessary. |
-| No new phone preview | Check the blueprint’s **Notification preview camera**. Within two minutes it needs a new recording ID (and a valid timestamp if configured) or a newer Ding snapshot. [Check preview settings](notifications.md#setup). |
+| No new phone preview | Check the blueprint’s **Notification preview**. Within two minutes it needs a new recording ID (and a valid timestamp if configured) or a newer Ding snapshot. [Check preview settings](notifications.md#setup). |
 
 A live attempt times out after **20 seconds**. Normal opens can retry once;
 a failed automatic recovery offers Resume, and a failed manual attempt offers

@@ -1,4 +1,7 @@
 """Execute the actual blueprint wait template; requires Jinja2 and PyYAML."""
+import ast
+import hashlib
+import operator
 import json
 import unittest
 from datetime import datetime, timezone
@@ -76,68 +79,121 @@ class DingTests(unittest.TestCase):
                 expected = kind == 'ring' or (device == 'doorbell' and kind in ['press', 'single_press', 'ding'])
                 self.assertEqual(value.strip() == 'True', expected, (device, kind))
 
-    def test_missing_preview_preserves_initial_notification(self):
-        env = jinja2.Environment(undefined=jinja2.StrictUndefined)
-        context = dict(states={'camera.front': None}, preview_camera_id='camera.front',
-                       recording_timestamp_id='', doorbell_pressed_at=100, as_timestamp=timestamp)
-        for key in ['preview_kind', 'preview_updated_before', 'recording_time_before', 'preview_marker_before']:
-            context[key] = env.from_string(BLUEPRINT['variables'][key]).render(context).strip()
-        self.assertEqual(context['preview_kind'], 'unavailable')
-        self.assertEqual(env.from_string(WAIT).render(context).strip(), 'False')
-
-    def test_snapshot_age_and_unavailable_camera(self):
+    def test_retained_press_already_handled_is_ignored(self):
         now = datetime(2026, 10, 1, tzinfo=timezone.utc)
-        for age, state, expected in [(2700, 'idle', False), (1, 'idle', True), (1, 'unavailable', False)]:
-            obj = SimpleNamespace(state=state, attributes={'timestamp': (now.timestamp()-age)*1000})
-            result = jinja2.Environment().from_string(WAIT).render(states={'cam': obj}, preview_camera_id='cam',
-                preview_kind='snapshot', preview_marker_before=now.timestamp()-3600, doorbell_pressed_at=now.timestamp()-4,
-                now=lambda: now, as_timestamp=timestamp)
-            self.assertEqual(result.strip() == 'True', expected)
+        t = now.timestamp()
+        for domain in ['event', 'binary_sensor']:
+            for delta in [-4, -1]:
+                press = t + delta
+                new = SimpleNamespace(entity_id=domain+'.bell',
+                    state='on' if domain=='binary_sensor' else str(press),
+                    attributes={'lastDing': press}, last_updated=t)
+                trigger = SimpleNamespace(platform='state', from_state=SimpleNamespace(
+                    state='unavailable', attributes={}), to_state=new)
+                result = render(BLUEPRINT['conditions'][0]['value_template'], dict(trigger=trigger,
+                    this=SimpleNamespace(attributes={'last_triggered': t-2}), now=lambda:now))
+                self.assertEqual(result, delta == -1)
+
+
+NOW = datetime(2026, 10, 1, 12, 0, 10, tzinfo=timezone.utc)
+PRESS = NOW.timestamp() - 10
+
+def render(template, values):
+    env = jinja2.Environment(undefined=jinja2.StrictUndefined)
+    env.filters['bitwise_and'] = operator.and_
+    env.globals.update(as_timestamp=timestamp, now=lambda: NOW,
+        sha256=lambda s: hashlib.sha256(s.encode()).hexdigest())
+    value = env.from_string(template).render(values).strip()
+    try:
+        return ast.literal_eval(value)
+    except (ValueError, SyntaxError):
+        return value
+
+def camera(t, state='idle', **attrs):
+    return SimpleNamespace(state=state,attributes=attrs,last_updated=PRESS+t)
+
+def build(old, age=None, **options):
+    fields = {k:v.get('default') for section in BLUEPRINT['blueprint']['input'].values()
+              for k,v in section['input'].items()}
+    fields.update(camera='camera.live', doorbell_event='binary_sensor.ding',
+        preview_camera='camera.preview', dashboard_path='/entrance')
+    fields.update(options)
+    states = States(age, '')
+    states.preview = old
+    context = dict(states=states,trigger=SimpleNamespace(platform='state',
+        to_state=SimpleNamespace(entity_id='binary_sensor.ding',attributes={'lastDing':PRESS*1000},
+                                 last_updated=PRESS)))
+    for k,v in BLUEPRINT['variables'].items():
+        context[k] = fields[v] if v in fields else render(v,context)
+    return context
+
+def ready(ctx,new,age=None):
+    ctx['states'].preview = new
+    ctx['states'].age = age
+    return render(WAIT,ctx)
 
 class RecordingFreshnessTests(unittest.TestCase):
-    def render(self, age, event_id='new', sensor='sensor.age'):
-        now = datetime(2026, 10, 1, 12, 0, 10, tzinfo=timezone.utc)
-        return jinja2.Environment().from_string(WAIT).render(
-            states=States(age, event_id), preview_camera_id='camera.recording',
-            preview_kind='recording', preview_marker_before='old',
-            recording_timestamp_id=sensor, doorbell_pressed_at=now.timestamp()-10,
-            as_timestamp=timestamp, now=lambda: now,
-        ).strip() == 'True'
-    def test_unchanged_id_requires_fresh_timestamp_already_present_before_notification(self):
-        now = datetime(2026, 10, 1, 12, 0, 10, tzinfo=timezone.utc)
-        press = now.timestamp()-10
-        for age, expected in [(0, False), (press-50, False), (press, True)]:
-            result = jinja2.Environment().from_string(WAIT).render(
-                states=States(press, 'old'), preview_camera_id='camera.recording', preview_kind='recording',
-                preview_marker_before='old', recording_time_before=age, preview_updated_before=press,
-                recording_timestamp_id='sensor.age', doorbell_pressed_at=press,
-                as_timestamp=timestamp, now=lambda: now)
-            self.assertEqual(result.strip() == 'True', expected)
-
-    def test_recent_recording_passes_without_extra_wait(self):
-        self.assertTrue(self.render('2026-10-01T12:00:00Z'))
-        self.assertTrue(self.render('2026-10-01T11:59:55Z'))
+    def setUp(self):
+        self.old = camera(-120,last_video_id='old',video_url='https://example.test/old')
+        self.new = camera(1,last_video_id='new',video_url='https://example.test/new')
+    def test_missing_preview_preserves_initial_notification(self):
+        ctx = build(None)
+        self.assertFalse(ready(ctx,None))
+        self.assertEqual(BLUEPRINT['actions'][0]['alias'],'Notify immediately')
+        self.assertFalse(any('delay' in action for action in BLUEPRINT['actions']))
+        self.assertFalse(render(BLUEPRINT['actions'][1]['value_template'], build(None,preview_camera='')))
+    def test_camera_recovers_inside_wait(self):
+        for old in [None,camera(0,state='unavailable')]:
+            ctx = build(old, PRESS-20,recording_timestamp='sensor.age')
+            self.assertFalse(ready(ctx,self.new,PRESS-60))
+            self.assertTrue(ready(ctx,self.new,PRESS+1))
+            self.assertTrue(ready(build(old),camera(1,timestamp=PRESS+1,type='ding')))
+            self.assertFalse(ready(build(old),self.old))
     def test_old_future_invalid_and_unchanged_recordings_do_not_pass(self):
-        for age in ['2026-10-01T11:59:54Z', '2026-10-01T12:00:16Z', 'unavailable', 'unknown']:
-            with self.subTest(age=age): self.assertFalse(self.render(age))
-        self.assertFalse(self.render('2026-10-01T12:00:00Z', event_id='old'))
-    def test_optional_sensor_keeps_previous_behavior(self):
-        self.assertTrue(self.render('unavailable', sensor=''))
-        self.assertFalse(self.render('unavailable', event_id='old', sensor=''))
+        ctx = build(self.old,PRESS-120,recording_timestamp='sensor.age')
+        for age in [PRESS-6,PRESS+16,'unknown','unavailable',None]:
+            self.assertFalse(ready(ctx,self.new,age))
+        for age in [PRESS-5,PRESS,PRESS+1]:
+            self.assertTrue(ready(ctx,self.new,age))
+        self.assertFalse(ready(ctx,self.old,PRESS+2))
+        self.assertFalse(ready(build(self.old,PRESS-3,recording_timestamp='sensor.age'),self.new,PRESS-3))
+    def test_unchanged_id_requires_fresh_timestamp_already_present_before_notification(self):
+        for before in [PRESS-100,PRESS-1,PRESS+1]:
+            ctx = build(self.new,before,recording_timestamp='sensor.age')
+            self.assertEqual(ready(ctx,self.new,PRESS+1),before==PRESS+1)
+    def test_clip_id_and_url_must_advance_together(self):
+        ctx=build(self.old)
+        self.assertFalse(ready(ctx,camera(1,last_video_id='new',video_url='https://example.test/old')))
+        self.assertFalse(ready(ctx,camera(1,last_video_id='old',video_url='https://example.test/new')))
+        self.assertFalse(ready(ctx,camera(1,last_video_id='new',video_url='')))
+        self.assertTrue(ready(ctx,self.new))
+    def test_source_attribute_variants(self):
+        for url,marker in [('recording_url','event_id'),('recordingUrl','eventId'),('video_url','last_video_id')]:
+            ctx=build(camera(-60,**{marker:1,url:'https://example.test/a'}))
+            self.assertTrue(ready(ctx,camera(1,**{marker:2,url:'https://example.test/b'})))
+        ctx=build(camera(-30,recorded_at=PRESS-30,recording_url='/a'))
+        self.assertTrue(ready(ctx,camera(1,recorded_at=PRESS+1,recording_url='/b')))
+    def test_snapshot_age_and_unavailable_camera(self):
+        for key in ['timestamp','capture_timestamp','captured_at','recorded_at','last_recording_at','recording_timestamp']:
+            ctx=build(camera(-600,**{key:PRESS-600}))
+            for offset,state,kind,expected in [(-70,'idle','ding',False),(1,'idle','ding',True),
+                    (1,'unavailable','ding',False),(1,'idle','motion',False),(20,'idle','ding',False)]:
+                self.assertEqual(ready(ctx,camera(1,state,type=kind,**{key:(PRESS+offset)*1000})),expected)
+        self.assertFalse(ready(build(camera(-30,entity_picture='/image')),camera(1,entity_picture='/image?new',friendly_name='Renamed')))
+    def test_no_false_preview_for_stale_unavailable_camera(self):
+        self.assertFalse(ready(build(self.old),camera(1,state='unavailable',timestamp=PRESS+1)))
     def test_immediate_notification_precedes_wait_and_no_delay_is_added(self):
-        actions = BLUEPRINT['actions']
-        self.assertEqual(actions[0]['alias'], 'Notify immediately')
-        self.assertIn('live_action_title', actions[0]['data']['actions'])
-        self.assertIn('wait_template', actions[1])
-        self.assertFalse(any('delay' in action for action in actions))
+        self.assertEqual(BLUEPRINT['actions'][0]['alias'],'Notify immediately')
+        self.assertIn('wait_template', BLUEPRINT['actions'][2])
+        self.assertFalse(any('delay' in a for a in BLUEPRINT['actions']))
 
 class NotificationDeliveryTests(unittest.TestCase):
     def context(self, language='en', kind='recording', doorbell='event.front', name=''):
         env = NativeEnvironment(undefined=jinja2.StrictUndefined)
         context = dict(notification_language_value=language,
                        doorbell_name_value=name, doorbell_entity_id=doorbell,
-                       preview_kind=kind, preview_camera_id='camera.front',
-                       viewer_live_camera_id='camera.live', viewer_recording_source_id='camera.clip',
+                       preview_camera_id='camera.front',
+                       offer_live=True, playback='auto', states={'camera.front': camera(1,video_url='/video') if kind=='recording' else camera(1)},
                        live_view_url='/entrance?mode=live',
                        recording_view_url='/entrance?mode=last_recording',
                        now=lambda: datetime(2026, 10, 3, tzinfo=timezone.utc))
@@ -147,8 +203,7 @@ class NotificationDeliveryTests(unittest.TestCase):
         prep = next(a['variables'] for a in BLUEPRINT['actions']
                     if a.get('alias') == 'Prepare fresh preview notification')
         for key, value in prep.items():
-            result = env.from_string(value).render(context)
-            context[key] = result.strip() if isinstance(result, str) else result
+            context[key] = render(value, context)
         return env, context
 
     def test_both_languages_cover_titles_messages_and_buttons(self):
@@ -173,7 +228,7 @@ class NotificationDeliveryTests(unittest.TestCase):
 
     def test_only_verified_recordings_get_recording_action(self):
         template = BLUEPRINT['actions'][-1]['data']['actions']
-        for language in ['en', 'de']:
+        for language in ['en', 'de', 'fr']:
             for kind in ['recording', 'snapshot', 'camera']:
                 with self.subTest(language=language, kind=kind):
                     env, context = self.context(language, kind)
@@ -185,21 +240,29 @@ class NotificationDeliveryTests(unittest.TestCase):
                         self.assertEqual(actions[1]['uri'], context['recording_view_url'])
                         self.assertEqual(actions[1]['title'], context['recording_action_title'])
 
-    def test_optional_sources_and_fragment(self):
-        for live, clip in [('', ''), ('camera.live', ''), ('', 'camera.clip'), ('camera.live', 'camera.clip')]:
-            env, context = self.context()
-            context.update(viewer_live_camera_id=live, viewer_recording_source_id=clip,
-                           dashboard_path_value='/entrance?tab=1#door')
-            for key in ['view_path', 'view_fragment', 'viewer_url_separator', 'viewer_query', 'live_view_url', 'recording_view_url']:
-                context[key] = env.from_string(BLUEPRINT['variables'][key]).render(context).strip()
-            context['recording_ready'] = bool(clip)
-            for i, count in [(0, int(bool(live))), (-1, int(bool(live))+int(bool(clip)))]:
-                actions = env.from_string(BLUEPRINT['actions'][i]['data']['actions']).render(context)
-                self.assertEqual(len(actions), count)
-                for action in actions:
-                    self.assertTrue(action['uri'].endswith('#door'))
-                    self.assertIn('?tab=1&ring-view-', action['uri'])
-                    self.assertNotIn('=&', action['uri'])
+    def test_actions_and_fragment(self):
+        for language in ['en','de','fr']:
+            for playback in ['auto','live','recording','both','dashboard']:
+                for stream in [0,2]:
+                    for recording in [False,True]:
+                        attrs = {'supported_features':stream}
+                        if recording: attrs.update(last_video_id=1,video_url='/video')
+                        ctx=build(camera(1,**attrs),playback_actions=playback,notification_language=language,
+                            dashboard_path='/entrance?tab=1&ring-view-card=bad&ring-view-mode=live&ring-view-live-entity=camera.bad#door')
+                        live=playback in ['live','both'] or (playback=='auto' and stream==2)
+                        watch=recording and playback in ['auto','both','recording']
+                        self.assertEqual(ctx['offer_live'],live)
+                        for k,v in BLUEPRINT['actions'][3]['variables'].items():ctx[k]=render(v,ctx)
+                        for i,count in [(0,int(live)),(-1,int(live)+int(watch))]:
+                            actions=render(BLUEPRINT['actions'][i]['data']['actions'],ctx)
+                            self.assertEqual(len(actions),count)
+                            for a in actions:
+                                self.assertTrue(a['uri'].startswith('/entrance?tab=1&ring-view-camera=camera.live&ring-view-mode='))
+                                self.assertTrue(a['uri'].endswith('#door'))
+                                self.assertEqual(a['uri'].count('ring-view-mode='),1)
+                        if not live:
+                            self.assertEqual(ctx['live_view_url'],'/entrance?tab=1#door')
+                            self.assertEqual(ctx['initial_message'],dict(en='Open dashboard',de='Zum Dashboard',fr='Ouvrir le tableau de bord')[language])
 
     def test_notification_tap_stays_live_and_tags_match_between_stages(self):
         for action in [BLUEPRINT['actions'][0], BLUEPRINT['actions'][-1]]:

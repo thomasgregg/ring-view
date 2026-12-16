@@ -27,8 +27,8 @@ describe("doorbell notification blueprint", () => {
   });
 
   it("adds two-stage Ring View notification actions", () => {
-    expect(blueprint).toContain("viewer_live_camera:");
-    expect(blueprint).toContain("viewer_recording_source:");
+    expect(blueprint).toContain("ring-view-camera=");
+    expect(blueprint).toContain("camera_id: !input camera");
     expect(blueprint).toContain("ring-view-mode=");
     expect(blueprint).toContain("viewer_query ~ 'last_recording'");
     expect(blueprint).toContain("notification_language:");
@@ -36,14 +36,11 @@ describe("doorbell notification blueprint", () => {
     expect(blueprint).toContain("Watch latest recording");
   });
 
-  it("supports separate optional viewer sources", () => {
-    const viewerInputs = blueprint.slice(
-      blueprint.indexOf("viewer_live_camera:"),
-      blueprint.indexOf("notification_language:"),
-    );
-    expect(viewerInputs.match(/default:/g)).toHaveLength(2);
-    expect(blueprint).not.toContain("viewer_actions_enabled");
-    expect(blueprint).not.toContain("Tap to open Ring View");
-    expect(blueprint).not.toContain("dashboard fallback");
+  it("uses one target and keeps optional overrides collapsed", () => {
+    expect(blueprint).not.toContain("viewer_live_camera");
+    expect(blueprint).not.toContain("viewer_recording_source");
+    expect(blueprint).toContain("collapsed: true");
+    expect(blueprint).toContain("playback_actions:");
+    expect(blueprint).toContain("default: auto");
   });
 });

@@ -20,6 +20,7 @@ export interface RingViewDialogParams {
   restored?: boolean;
   cardId?: string;
   resumePicture?: boolean;
+  notificationCamera?: string;
 }
 
 interface PictureOwner {
@@ -42,6 +43,16 @@ export function trackViewerCard(card: HTMLElement, config?: NormalizedConfig): v
   if (config) mounted.set(card, config);
   else mounted.delete(card);
   activeRingViewDialog?.checkRestoreAccess();
+}
+
+export function matchesCamera(config: NormalizedConfig, camera: string): boolean {
+  // Older cards have no primary. Either explicitly paired source can identify them.
+  return config.entity ? config.entity === camera
+    : config.live_entity === camera || config.recording_entity === camera;
+}
+
+export function notificationCards(camera: string): NormalizedConfig[] {
+  return Array.from(mounted.values()).filter(config => matchesCamera(config, camera));
 }
 
 export function conflictingViewer(config: NormalizedConfig): boolean {

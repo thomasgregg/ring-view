@@ -1393,6 +1393,78 @@ describe("card stream lifecycle", () => {
     ).toBeNull();
   });
 
+  describe("single-camera notification links", () => {
+    const link = "/entrance?tab=1&ring-view-camera=camera.live&ring-view-mode=live#door";
+
+    afterEach(async () => {
+      getDialog()?.closeDialog();
+      await flush();
+      history.replaceState(null, "", "/");
+    });
+
+    it("opens from an existing dashboard without waiting for another hass update", async () => {
+      await mount();
+      await flush();
+      history.pushState(null, "", link);
+      window.dispatchEvent(new CustomEvent("location-changed"));
+      await vi.waitFor(() => expect(getDialog()?.open).toBe(true));
+      expect(window.location.search).not.toContain("ring-view-camera=");
+      expect(window.location.search).toContain("ring-view-mode=live");
+      expect(window.location.search).toContain("tab=1");
+      expect(window.location.hash).toBe("#door");
+    });
+
+    it("uses the saved primary even when the playback pair differs", async () => {
+      history.replaceState(null, "", link.replace("camera.live", "camera.primary"));
+      const card = document.createElement("ring-view");
+      card.setConfig({entity: "camera.primary", live_entity: "camera.live", recording_entity: "camera.recording"});
+      card.hass = hass;
+      document.body.append(card);
+      await vi.waitFor(() => expect(getDialog()?.open).toBe(true));
+      expect(location.search).toContain("ring-view-live-entity=camera.live");
+      expect(location.search).toContain("ring-view-recording-entity=camera.recording");
+    });
+
+    it("keeps conflicting cards on the dashboard and consumes the request", async () => {
+      history.replaceState(null, "", link);
+      await mount();
+      const other = await mount();
+      other.setConfig({live_entity: "camera.live", recording_entity: "camera.other", door_entity: "lock.other"});
+      await vi.waitFor(() => expect(location.search).toBe("?tab=1"));
+      expect(getDialog()?.open).not.toBe(true);
+      expect(TestCameraStream.active).toBe(0);
+    });
+
+    it("closes a notification viewer if another match mounts late", async () => {
+      history.replaceState(null, "", link);
+      await mount();
+      await vi.waitFor(() => expect(getDialog()?.open).toBe(true));
+      await mount();
+      await flush();
+      expect(getDialog()?.open).not.toBe(true);
+    });
+
+    it("never substitutes a stream for an unavailable recording", async () => {
+      history.replaceState(null, "", link.replace("mode=live", "mode=last_recording"));
+      const card = document.createElement("ring-view");
+      card.setConfig({entity:"camera.live", recording_entity:false});
+      card.hass = hass;
+      document.body.append(card);
+      await card.updateComplete;
+      await new Promise(resolve => setTimeout(resolve, 180));
+      expect(getDialog()?.open).not.toBe(true);
+      expect(TestCameraStream.active).toBe(0);
+    });
+
+    it("opens an older paired card by its recording camera after popstate", async () => {
+      await mount();
+      history.pushState(null, "", link.replace("camera.live", "camera.recording").replace("mode=live", "mode=last_recording"));
+      window.dispatchEvent(new PopStateEvent("popstate"));
+      await vi.waitFor(() => expect(getDialog()?.open).toBe(true));
+      expect(window.location.search).toContain("ring-view-mode=last_recording");
+    });
+  });
+
   it("does not restore a viewer into a card for another camera pair", async () => {
     history.replaceState(
       null,

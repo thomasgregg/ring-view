@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **[Ring View 0.17.0-beta.9](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.9)** requires Home Assistant Core **2026.12.2 or later**. The screenshots show the stable release. [Beta installation](#get-started) · [Upgrading an existing card](docs/configuration.md#migration-from-older-cards) · [Release history](CHANGELOG.md)
+> **[Ring View 0.17.0-beta.10](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.10)** requires Home Assistant Core **2026.12.2 or later**. The screenshots show the stable release. [Beta installation](#get-started) · [Upgrading an existing card](docs/configuration.md#migration-from-older-cards) · [Release history](CHANGELOG.md)
 
 ## One card for your Home Assistant cameras
 
@@ -39,7 +39,7 @@ Use the entity ID from Home Assistant. For additional streams, recordings, snaps
 | [Visitor actions](#add-talk-or-door-access) | Use native two-way audio when supported. Live-only door actions require a ready picture and cancel an unfinished hold when video drops. |
 | [Doorbell notifications](#make-your-doorbell-do-more) | Open the matching viewer from a phone, including Live-only and recording-only setups. Choose English, German or French in the blueprint. |
 
-**Beta 9** reduces work when unrelated sensors change, stops timers and observers after card removal, and shrinks the bundled porch image at the same resolution. Existing cards need no new YAML. If you already imported the beta 8 notification blueprint, you can keep it.
+**Beta 10** opens the saved card using one camera, even on a dashboard that is already open. No new card YAML is required. If you use notifications, [migrate your automation](docs/notifications.md#upgrading-an-existing-automation) when importing the new blueprint.
 
 ## Contents
 
@@ -92,7 +92,7 @@ or [mix sources](#when-to-add-ring-mqtt) on the same card.
 | **Door access** | Home Assistant lock with optional contact sensor | Home Assistant lock with optional contact sensor |
 
 Use **Ding** for the doorbell alert. The [notification blueprint](docs/notifications.md#setup)
-offers **View Live** immediately when you specify a Live camera. You can mix the trigger and preview sources.
+offers **View Live** automatically for cameras advertising stream support. You can mix the trigger and preview sources.
 A snapshot alone cannot enable **Watch latest recording**.
 
 [Door access](docs/door-access.md) defaults to **Unlock**. Choose **Open door**
@@ -163,7 +163,7 @@ For Ring cameras, use the [Ring integration](https://www.home-assistant.io/integ
 
 [![Open Ring View in the Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=thomasgregg&repository=ring-view&category=plugin)
 
-1. Select **Ring View** under **Settings → Marketplace**. Choose **0.17.0-beta.9** in the version list, or use the [manual installation guide](docs/configuration.md#manual-installation).
+1. Select **Ring View** under **Settings → Marketplace**. Choose **0.17.0-beta.10** in the version list, or use the [manual installation guide](docs/configuration.md#manual-installation).
 2. Refresh Home Assistant.
 3. Edit your dashboard, select **Add card → Ring View**, and choose your camera. Check **Advanced camera settings** if a stream is missing.
 
@@ -304,11 +304,11 @@ is included in the [0.11.1 library update](https://github.com/home-assistant/cor
 
 ## Make your doorbell do more
 
-The **Ring View doorbell notification** blueprint connects a doorbell signal and a preview camera to the Companion app. It works when the dashboard is closed.
+The **Ring View doorbell notification** blueprint connects a doorbell signal and an optional preview camera to the Companion app. It works when the dashboard is closed.
 
 1. A doorbell press sends an immediate notification.
 2. Tap it to open fullscreen Live if configured, or the dashboard otherwise.
-3. The automation waits up to two minutes for a fresh preview. A verified recording adds **Watch latest recording** when the card’s recording source is configured. A new snapshot adds the image. If neither arrives, the original alert stays in place.
+3. The automation waits up to two minutes for a fresh preview. A verified clip adds **Watch latest recording** when the action is enabled. A new snapshot adds the image. If neither arrives, the original alert stays in place.
 
 If iOS can display the expanded camera view but shows an attachment error in
 the compact thumbnail, the blueprint can optionally save the fresh frame in
@@ -316,9 +316,9 @@ the compact thumbnail, the blueprint can optionally save the fresh frame in
 opt-in because files served through `/local` are publicly accessible to anyone
 who knows their URL.
 
-[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.9/blueprints/automation/ring_view/doorbell_notification.yaml)
+[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.10/blueprints/automation/ring_view/doorbell_notification.yaml)
 
-To update a blueprint from before beta 8, reimport it and choose **Overwrite**. Match [both playback inputs](docs/notifications.md#entity-inputs) to **Advanced camera settings** and leave missing sources empty. Choose English, French or German and optionally name the entrance. Each doorbell gets its own alert tag.
+Choose **Camera** once to match the saved card. Pick your doorbell signal, phone, dashboard view and preferred language. An optional preview supplies images. **Advanced settings** lets you override playback actions. [Setup and migration](docs/notifications.md#setup)
 
 Use the same doorbell signal in your own Home Assistant automations for porch
 lights, announcements, or presence-aware alerts. These require separate automations.

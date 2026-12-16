@@ -20,6 +20,8 @@ import {
   minimizedViewer,
   showRingViewDialog,
   trackViewerCard,
+  matchesCamera,
+  notificationCards,
 } from "./dialog-controller";
 import { localize } from "./localize";
 import {
@@ -49,6 +51,10 @@ import {
 } from "./utilities/media-aspect-ratio";
 import {
   decodeRingViewUrl,
+  currentUrl,
+  notificationTarget,
+  replaceCurrentUrl,
+  removeRingViewUrl,
   rememberedViewer,
   viewerIdentity,
   ringViewUrlMatchesConfig,
@@ -214,6 +220,8 @@ export class RingView extends LitElement {
   public connectedCallback(): void {
     super.connectedCallback();
     this.dataset.ringViewVersion = version;
+    window.addEventListener("location-changed", this.onNavigation);
+    window.addEventListener("popstate", this.onNavigation);
     document.addEventListener("viewer-closed", this.handleViewerClosed);
     document.addEventListener("ring-view-picture-changed", this.refreshPicture);
     this.refreshPicture();
@@ -227,6 +235,7 @@ export class RingView extends LitElement {
       if (!this.isConnected || this.isInCardPicker()) return;
       trackViewerCard(this, this.preview ? undefined : this.config);
       this.setupPreviewLifecycle();
+      if (notificationTarget()) this.scheduleViewerRestore();
       // Home Assistant can detach and later reinsert the same card while
       // switching dashboard views. No Lit update is guaranteed on reconnect,
       // so restore the inline viewer here instead of waiting for the camera's
@@ -237,6 +246,8 @@ export class RingView extends LitElement {
 
   public disconnectedCallback(): void {
     trackViewerCard(this);
+    window.removeEventListener("location-changed", this.onNavigation);
+    window.removeEventListener("popstate", this.onNavigation);
     document.removeEventListener("viewer-closed", this.handleViewerClosed);
     document.removeEventListener("ring-view-picture-changed", this.refreshPicture);
     this.teardownPreviewLifecycle();
@@ -708,20 +719,45 @@ export class RingView extends LitElement {
     void this.updateComplete.then(() => this.initializeInlineViewer());
   };
 
-  private scheduleViewerRestore(): void {
-    if (this.preview || this.restoreViewerTimer !== undefined || !this.config || minimizedViewer(this.config)) return;
-    const state = decodeRingViewUrl();
-    if (!ringViewUrlMatchesConfig(state, this.config)) return;
+  // A Companion link can change the route without remounting this card or
+  // changing any HA states. The performance filter deliberately skips those updates.
+  private onNavigation = (): void => {
+    window.clearTimeout(this.restoreViewerTimer);
+    this.restoreViewerTimer = undefined;
+    if (notificationTarget()) this.scheduleViewerRestore();
+  };
 
-    // Let Home Assistant finish cleaning the stale in-memory dialog state
-    // from the previous document before asking its manager to reopen it.
+  private scheduleViewerRestore(): void {
+    if (this.preview || this.restoreViewerTimer !== undefined || !this.config
+      || this.isInCardPicker() || minimizedViewer(this.config)) return;
+    const target = notificationTarget();
+    if (target ? !matchesCamera(this.config, target.camera)
+      : !ringViewUrlMatchesConfig(decodeRingViewUrl(), this.config)) return;
+
+    // Allow sibling cards to mount before consuming an external link. Recheck
+    // both the route and the mounted set after the asynchronous layout pass.
+    const url = currentUrl();
     this.restoreViewerTimer = window.setTimeout(() => {
       this.restoreViewerTimer = undefined;
-      if (this.preview || !this.isConnected || !this.hass || !this.config) return;
+      if (this.preview || !this.isConnected || !this.hass || !this.config || currentUrl() !== url) return;
       const restore = decodeRingViewUrl();
-      if (!ringViewUrlMatchesConfig(restore, this.config)) return;
-      const owner = restore.cardId === undefined ? undefined : rememberedViewer(restore.cardId);
-      if (owner !== undefined && owner !== viewerIdentity(this.config)) return;
+      if (target) {
+        const matches = notificationCards(target.camera);
+        if (!matches.includes(this.config)) return;
+        if (matches.length !== 1) {
+          replaceCurrentUrl(removeRingViewUrl(url), null);
+          return;
+        }
+        // A primary camera may still be waiting for registry data. Never
+        // substitute a live stream for an unavailable recording or a still.
+        if (target.mode === "live" ? !this.config.live_entity : !this.config.recording_entity) return;
+      } else {
+        if (!ringViewUrlMatchesConfig(restore, this.config)) return;
+        const owner = restore.cardId === undefined ? undefined : rememberedViewer(restore.cardId);
+        if (owner !== undefined && owner !== viewerIdentity(this.config)) return;
+      }
+      const mode = target?.mode ?? restore?.mode;
+      if (!mode) return;
       const trigger = this.renderRoot.querySelector<HTMLElement>(".preview") ?? undefined;
       if (needsInlineViewer(this.config)) {
         this.renderRoot
@@ -731,16 +767,17 @@ export class RingView extends LitElement {
       }
       showRingViewDialog(trigger ?? this, {
         config: this.config,
-        mode: restore.mode,
+        mode,
+        notificationCamera: target?.camera,
         opener: trigger,
         restored: true,
-        cardId: restore.cardId,
+        cardId: restore?.cardId,
         ringingUntil:
-          restore.ringingUntil !== undefined && restore.ringingUntil > Date.now()
+          restore?.ringingUntil !== undefined && restore.ringingUntil > Date.now()
             ? restore.ringingUntil
             : undefined,
       });
-    }, 0);
+    }, target ? 120 : 0);
   }
 
   private detectDoorbellEvent(previous?: HomeAssistant): void {

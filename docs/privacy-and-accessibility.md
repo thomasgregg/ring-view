@@ -19,8 +19,7 @@ The card supports keyboard activation, Escape to close, focus trapping and resto
 - Ring View adds no Ring login, external scripts, remote fonts, telemetry or
   analytics. It does not save camera tokens or signed media URLs in the card
   configuration or browser storage, or write them to its logs.
-- The expanded viewer and notification links use the Live and recording entity
-  IDs and view mode in the dashboard URL. Those names can reveal camera
+- Notification links identify the saved camera and requested view. Expanded viewer recovery uses the Live and recording IDs in the URL. Those names can reveal camera
   locations if you share the link. A viewer opened from a card also uses a
   random reference in the URL. The current reference and the matching camera,
   name and door settings stay in the tab’s session storage. The URL contains
