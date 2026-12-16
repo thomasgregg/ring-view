@@ -42,7 +42,7 @@ describe("automatic restored live recovery", () => {
     vi.restoreAllMocks();
   });
 
-  it.each(["toolbar", "overlay"] as const)("keeps Live in both toolbars and times out only the overlay (%s)", async layout => {
+  it.each(["toolbar", "bottom", "overlay"] as const)("keeps Live in both toolbars and times out only the overlay (%s)", async layout => {
     const { dialog: expanded, hass, adapter } = await restore();
     const card = document.createElement("ring-view-dialog");
     card.hass = hass;
@@ -55,7 +55,7 @@ describe("automatic restored live recovery", () => {
     card.setInlineVisible(true);
     await vi.advanceTimersByTimeAsync(0);
     const root = card.shadowRoot!;
-    const status = () => root.querySelector(layout === "toolbar" ? ".viewer-heading .toolbar-status" : ".dashboard-status .media-badge")?.textContent;
+    const status = () => root.querySelector(layout !== "overlay" ? ".viewer-heading .toolbar-status" : ".dashboard-status .media-badge")?.textContent;
     const player = root.querySelector("ring-view-native-camera-adapter")!;
     const title = root.querySelector("h2");
     expect(title).not.toBeNull();
@@ -69,7 +69,7 @@ describe("automatic restored live recovery", () => {
     player.dispatchEvent(new CustomEvent("native-media-ready"));
     await vi.advanceTimersByTimeAsync(551);
     expect(root.querySelector(".dashboard-status")).toBeNull();
-    expect(status()).toBe(layout === "toolbar" ? "Live" : undefined);
+    expect(status()).toBe(layout !== "overlay" ? "Live" : undefined);
     expect(expanded.shadowRoot?.querySelector(".viewer-heading .toolbar-status")?.textContent).toBe("Live");
     expect(expanded.shadowRoot?.querySelector(".media-badge")).toBeNull();
     player.dispatchEvent(new CustomEvent("native-video-restarting", { detail: true }));
@@ -83,7 +83,7 @@ describe("automatic restored live recovery", () => {
     } } };
     await vi.advanceTimersByTimeAsync(2000);
     expect(root.querySelector(".dashboard-status")).toBeNull();
-    expect(status()).toBe(layout === "toolbar" ? "Unavailable" : undefined);
+    expect(status()).toBe(layout !== "overlay" ? "Unavailable" : undefined);
     expect(root.querySelector(".unavailable-state .state-title")?.textContent).toBe(layout === "overlay" ? "Unavailable" : undefined);
     expect(root.querySelector(".unavailable-state button")).not.toBeNull();
     expect(root.querySelector("h2")).toBe(title);

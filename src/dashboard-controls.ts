@@ -37,8 +37,10 @@ export function modeSwitch(
   </div>`;
 }
 
-export function usesTopToolbar(config?: NormalizedConfig): boolean {
-  return !!config?.dashboard_controls && config.dashboard_control_layout === "toolbar";
+export function dashboardToolbarPosition(config?: NormalizedConfig): "top" | "bottom" | undefined {
+  if (!config?.dashboard_controls) return;
+  if (config.dashboard_control_layout === "toolbar") return "top";
+  if (config.dashboard_control_layout === "bottom") return "bottom";
 }
 
 export interface PlaybackStatus {
@@ -186,7 +188,7 @@ export class PreviewControls extends LitElement {
   protected render() {
     const { config, hass, mode, expanded } = this;
     const controls = !stillOnly(config) && (expanded || config.dashboard_controls);
-    const top = !expanded && usesTopToolbar(config);
+    const position = expanded ? undefined : dashboardToolbarPosition(config);
     const live = mode === "live";
     const actions = previewActions(hass, config, expanded);
     const talk = live && actions.talk;
@@ -196,7 +198,7 @@ export class PreviewControls extends LitElement {
     // Allow hover and tooltips, but keep these illustrations out of the
     // tab order and never attach device, media or pointer handlers.
     const action = (name: string, path: string, title: string) => html`<span aria-hidden="true"
-      title=${title} class="icon-button ${expanded || top ? "chrome-action" : "camera-control"} ${name}">${icon(path)}</span>`;
+      title=${title} class="icon-button ${expanded || position ? "chrome-action" : "camera-control"} ${name}">${icon(path)}</span>`;
     const talkLabel = localize(hass, "talkback.talk_short");
     const doorLabel = localize(hass, open ? "door.open_short" : "door.unlock");
     const toolbar = {
@@ -209,7 +211,7 @@ export class PreviewControls extends LitElement {
     } as const;
     const header = expanded || controls || config.show_name || this.activityId || this.ringingUntil
       ? cameraHeader({
-          ...toolbar, overlay: !expanded && !top, title: expanded || config.show_name ? this.cameraName : undefined,
+          ...toolbar, overlay: !expanded && !position, title: expanded || config.show_name ? this.cameraName : undefined,
           activityId: live ? undefined : this.activityId,
           expand: !expanded && controls ? this.toggleViewer ?? (() => {}) : undefined,
           close: expanded ? this.toggleViewer : undefined,
@@ -217,7 +219,7 @@ export class PreviewControls extends LitElement {
         }) : nothing;
     const body = html`<div class="body">
       ${expanded ? html`<img class="poster" src=${this.poster || nothing} alt=${this.cameraName} @error=${this.posterError}>`
-        : top ? nothing : header}
+        : position ? nothing : header}
       ${this.ringingUntil && config.live_entity && !live ? openLivePrompt(hass, talk || door, () => this.select?.("live")) : nothing}
       ${talk || door ? html`<div class="visitor-controls" aria-hidden="true"><div class=${classMap({
         "visitor-action-dock": true, "door-only": !talk, "talk-only": !door, "icon-only": !labels,
@@ -231,7 +233,11 @@ export class PreviewControls extends LitElement {
         </span>` : nothing}
       </div></div>` : nothing}
     </div>`;
-    if (top) return html`<div class="dashboard-toolbar">${header}${body}</div>`;
+    if (position) return html`<div class="dashboard-toolbar">
+      ${position === "top" ? header : nothing}
+      ${body}
+      ${position === "bottom" ? header : nothing}
+    </div>`;
     if (!expanded || !this.toggleViewer) return body;
     return html`<dialog class="dialog" aria-label=${localize(hass, "editor.preview_fullscreen")}
       @cancel=${(e: Event) => { e.preventDefault(); this.toggleViewer?.(); }}

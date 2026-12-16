@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const layout of ["overlay", "toolbar", "expanded"]) {
+for (const layout of ["overlay", "toolbar", "bottom", "expanded"]) {
   const inline = layout !== "expanded";
   const overlay = layout === "overlay";
   test(`camera title stays pixel-identical across mode and status changes (${layout})`, async ({ page }) => {

@@ -34,7 +34,7 @@ function simulateVideo(video: HTMLVideoElement, width = 640) {
   video.dispatchEvent(new Event("loadedmetadata"));
   return request;
 }
-async function mount(mode: CameraMode = "live", inline = false, width = 640, showPip?: boolean, layout?: "overlay" | "toolbar") {
+async function mount(mode: CameraMode = "live", inline = false, width = 640, showPip?: boolean, layout?: "overlay" | "toolbar" | "bottom") {
   const dialog = document.createElement("ring-view-dialog");
   dialog.hass = {
     states: {
@@ -90,8 +90,8 @@ afterEach(() => {
 });
 
 for (const mode of ["live", "last_recording"] as const) {
-  it("uses the top toolbar for " + mode + " PiP without replacing the video", async () => {
-    const { root, video, button } = await mount(mode, true, 640, true, "toolbar");
+  it.each(["toolbar", "bottom"] as const)("uses %s for " + mode + " PiP without replacing the video", async layout => {
+    const { root, video, button } = await mount(mode, true, 640, true, layout);
     expect(root.querySelector(".viewer-header .pip-action.chrome-action")).toBe(button());
     expect(root.querySelector(".body .pip-action")).toBeNull();
     if (mode === "last_recording") expect(video.controls).toBe(true);

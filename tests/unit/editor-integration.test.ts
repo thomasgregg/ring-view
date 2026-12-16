@@ -60,7 +60,7 @@ const mount = async (hass: HomeAssistant, config: CardInput = base) => {
 afterEach(() => document.querySelectorAll("ring-view-editor").forEach(editor => editor.remove()));
 
 describe("native setup and integration detection", () => {
-  it("preserves the layout while controls are hidden and omits the default on save", async () => {
+  it.each(["toolbar", "bottom"] as const)("preserves %s while controls are hidden and omits the default on save", async position => {
     const { hass, ring } = household();
     ring();
     const { section, change, changes, form } = await mount(hass, { entity: "camera.live" });
@@ -69,12 +69,16 @@ describe("native setup and integration detection", () => {
     await change({ dashboard_controls: true });
     expect(form.computeLabel(layout()!)).toBe("Anordnung der Bedienelemente");
     expect(form.data.dashboard_control_layout).toBe("overlay");
-    await change({ dashboard_control_layout: "toolbar" });
+    expect(layout()?.selector).toMatchObject({ select: { options: [
+      { value: "overlay" }, { value: "toolbar", label: "Obere Symbolleiste" },
+      { value: "bottom", label: "Untere Symbolleiste" },
+    ] } });
+    await change({ dashboard_control_layout: position });
     await change({ dashboard_controls: false });
     expect(layout()).toBeUndefined();
-    expect(changes.at(-1)).toMatchObject({ entity: "camera.live", dashboard_control_layout: "toolbar" });
+    expect(changes.at(-1)).toMatchObject({ entity: "camera.live", dashboard_control_layout: position });
     await change({ dashboard_controls: true });
-    expect(form.data.dashboard_control_layout).toBe("toolbar");
+    expect(form.data.dashboard_control_layout).toBe(position);
     await change({ dashboard_control_layout: "overlay" });
     expect(changes.at(-1)).not.toHaveProperty("dashboard_control_layout");
   });

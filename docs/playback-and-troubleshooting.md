@@ -46,7 +46,7 @@ Active talkback stops when the tab is hidden.
 
 ## Reading the status badge
 
-The dashboard **Top toolbar** and expanded viewer show the same status below the camera name. The recording age appears there when available. Other activity sources are labeled **Activity**. The green dot and **Live** stay visible while the stream is ready. Hiding the dashboard name leaves the status visible. With [native expanded Live](compatibility.md#expanded-live-viewer), select the status to open Home Assistant’s stream details. HA’s own video fullscreen has its own badge.
+Both dashboard toolbar positions and the expanded viewer show the same status below the camera name. The recording age appears there when available. Other activity sources are labeled **Activity**. The green dot and **Live** stay visible while the stream is ready. Hiding the dashboard name leaves the status visible. With [native expanded Live](compatibility.md#expanded-live-viewer), select the status to open Home Assistant’s stream details. HA’s own video fullscreen has its own badge.
 
 The default dashboard **Overlay** keeps the age at the top left. Startup, retry and error messages appear in the center. The green **Live** confirmation is brief. While talking, check the Talk button on the card. The expanded viewer also shows **Talking**.
 

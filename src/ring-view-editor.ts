@@ -61,7 +61,7 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
   const dashboard = [
     toggle("dashboard_controls"),
     ...(config.dashboard_controls ? [pick("dashboard_control_layout", {
-      overlay: "editor.layout_overlay", toolbar: "editor.layout_toolbar",
+      overlay: "editor.layout_overlay", toolbar: "editor.layout_toolbar", bottom: "editor.layout_bottom",
     }, true)] : []),
     ...(both ? [pick("opening_view", { ...modes, last_used: "editor.last_used" }, true)] : []),
     toggle("dashboard_autoplay"),

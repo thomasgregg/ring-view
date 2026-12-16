@@ -2,6 +2,13 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.17.0-beta.14] - 2026-12-16
+
+- Choose **Bottom toolbar** in **Card behavior → Show camera controls → Control layout** to put camera controls below the dashboard picture. **Top toolbar** and the default **Overlay** stay available.
+- Preview the layout in the editor. The snapshot menu opens upward and the expanded viewer keeps its toolbar at the top. Talk, door actions and playback controls stay on the video.
+
+No YAML changes or blueprint re-import required when upgrading from beta 13. Requires **Home Assistant Core 2026.12.2 or later**.
+
 ## [0.17.0-beta.13] - 2026-12-16
 
 - Match the recording and Live switcher to the other camera controls in the dashboard toolbar and expanded viewer. Both now use the same 84 × 42 px pill as the overlay.

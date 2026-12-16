@@ -62,10 +62,13 @@ describe("dashboard toolbar", () => {
     expect(expand.mock.calls[0]![0].detail.mode).toBe("live");
   });
 
-  it("keeps the bell and snapshot trigger above a single Live feed and the menu in the body", async () => {
+  it.each(["toolbar", "bottom"] as const)("keeps the bell and snapshot trigger in %s and the menu in the body", async layout => {
     const { dialog, root } = await inline({
-      recording_entity: "", show_snapshot_button: true, show_name: true, name: "Front gate",
+      dashboard_control_layout: layout, recording_entity: "", show_snapshot_button: true, show_name: true, name: "Front gate",
     }, true);
+    const header = root.querySelector(".viewer-header")!;
+    expect(layout === "bottom" ? header.previousElementSibling : header.nextElementSibling).toBe(root.querySelector(".body"));
+    expect(root.querySelectorAll("header")).toHaveLength(1);
     expect(root.querySelector(".viewer-header .ring-indicator")).toBeTruthy();
     expect(root.querySelector(".viewer-header h2")?.textContent).toBe("Front gate");
     expect(root.querySelector(".mode-switch")).toBeNull();
@@ -103,6 +106,7 @@ describe("dashboard toolbar", () => {
   });
 
   it.each([
+    { dashboard_controls: false, dashboard_control_layout: "bottom" as const },
     { dashboard_controls: false }, { dashboard_control_layout: "overlay" as const },
     { dashboard_control_layout: undefined },
   ])("does not reserve header space for %j", async options => {
@@ -112,21 +116,22 @@ describe("dashboard toolbar", () => {
     expect(!!root.querySelector(".expand")).toBe(options.dashboard_controls !== false);
   });
 
-  it("renders a safe toolbar preview, preserves the grid and removes the header when disabled", async () => {
+  it.each(["toolbar", "bottom"] as const)("previews %s safely, preserves the grid and removes it when disabled", async layout => {
     const card = document.createElement("ring-view");
     card.hass = hass;
     card.preview = true;
-    card.setConfig({ ...toolbar, grid_options: { rows: 4 } });
+    card.setConfig({ ...toolbar, dashboard_control_layout: layout, grid_options: { rows: 4 } });
     document.body.append(card);
     await card.updateComplete;
     const root = card.shadowRoot!;
-    expect(root.querySelector(".preview[data-toolbar]")).toBeTruthy();
+    expect(root.querySelector(".preview")?.getAttribute("data-toolbar")).toBe(layout === "bottom" ? "bottom" : "top");
     expect(card.getGridOptions().rows).toBe(4);
     expect(card.getCardSize()).toBe(4);
     const preview = root.querySelector("ring-view-preview-controls")!;
     expect(preview.shadowRoot!.querySelector(".viewer-header .expand")).toBeTruthy();
+    expect(preview.shadowRoot!.querySelector(layout === "bottom" ? ".body + .viewer-header" : ".viewer-header + .body")).toBeTruthy();
     expect(root.querySelector("ring-view-dialog, video")).toBeNull();
-    card.setConfig({ ...toolbar, dashboard_controls: false });
+    card.setConfig({ ...toolbar, dashboard_control_layout: layout, dashboard_controls: false });
     await card.updateComplete;
     expect(root.querySelector("[data-toolbar], ring-view-preview-controls")).toBeNull();
     expect(card.getCardSize()).toBe(3);

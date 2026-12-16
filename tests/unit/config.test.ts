@@ -39,7 +39,9 @@ describe("configuration", () => {
     const base = { recording_entity: "camera.recording", live_entity: "camera.live" };
     expect(() => validateConfig({ ...base, dashboard_controls: "false" } as never))
       .toThrow(/dashboard_controls/);
-    expect(() => validateConfig({ ...base, dashboard_control_layout: "bottom" } as never))
+    expect(normalizeConfig({ ...base, dashboard_controls: true, dashboard_control_layout: "bottom" })
+      .dashboard_control_layout).toBe("bottom");
+    expect(() => validateConfig({ ...base, dashboard_control_layout: "side" } as never))
       .toThrow(/dashboard_control_layout/);
     expect(() => validateConfig({ ...base, dashboard_tap_action: "toggle" } as never))
       .toThrow(/dashboard_tap_action/);

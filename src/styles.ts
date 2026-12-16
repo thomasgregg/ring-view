@@ -198,8 +198,12 @@ export const cardStyles = css`
        toolbar shows through the antialiased edge, including in the editor. */
     background: transparent;
     box-sizing: content-box;
-    padding-top: var(--viewer-header-height);
+    padding-block: var(--toolbar-before, var(--viewer-header-height)) var(--toolbar-after, 0px);
     height: auto;
+  }
+  [data-toolbar="bottom"] {
+    --toolbar-before: 0px;
+    --toolbar-after: var(--viewer-header-height);
   }
   :host([layout="grid"]:not([intrinsic-grid-height])) [data-toolbar] {
     box-sizing: border-box;
@@ -212,7 +216,7 @@ export const cardStyles = css`
   }
   .preview[data-toolbar] > :is(img, .placeholder) {
     position: absolute;
-    inset: var(--viewer-header-height) 0 0;
+    inset: var(--toolbar-before, var(--viewer-header-height)) 0 var(--toolbar-after, 0px);
     height: calc(100% - var(--viewer-header-height));
   }
 
@@ -2097,6 +2101,10 @@ export const dialogStyles = css`
   :host([inline]) .dashboard-toolbar #viewer-menu {
     top: 4px;
     max-height: calc(100cqh - 8px);
+  }
+  :host([inline]) [data-bottom-toolbar] #viewer-menu {
+    top: auto;
+    bottom: 4px;
   }
   :host([inline]) #viewer-menu button { color: inherit; }
   :host([inline]) #viewer-menu button:hover { color: inherit; }

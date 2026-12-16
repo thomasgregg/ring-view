@@ -207,7 +207,7 @@ export function validateConfig(config: RingViewConfig, partial = false, hass?: H
     throw new Error(localize(hass, "config.dashboard_controls"));
   }
   if (config.dashboard_control_layout !== undefined
-    && !["overlay", "toolbar"].includes(config.dashboard_control_layout)) {
+    && !["overlay", "toolbar", "bottom"].includes(config.dashboard_control_layout)) {
     throw new Error(localize(hass, "config.dashboard_control_layout"));
   }
   if (config.dashboard_tap_action !== undefined

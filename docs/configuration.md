@@ -6,7 +6,7 @@
 
 Check that Home Assistant Core is **2026.12.2 or later** before installing this build.
 
-1. Download `ring-view.js` from [0.17.0-beta.13](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.13).
+1. Download `ring-view.js` from [0.17.0-beta.14](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.14).
 2. Copy it to `<config>/www/ring-view.js`.
 3. Add `/local/ring-view.js` as a **JavaScript module** under **Settings → Dashboards → Resources**.
 4. Refresh the browser. After upgrades, a hard refresh may be necessary.
@@ -61,7 +61,7 @@ Open **Card behavior** for controls, opening view, automatic playback, tap behav
 | `recording_selection` | Advanced camera settings → Event | `newest` | `newest`, `selected` | `newest` maps the category from `last_activity_entity` to that category's slot 1 before playback. `selected` preserves the Event Select choice for manual history browsing. Without an activity source, Event Select uses the selected event. The editor omits the default `newest` value. This setting has no effect on camera recording sources. |
 | `live_entity` | Advanced camera settings → Live stream | Automatic | `camera.*` or `false` | Camera entity for live video in Home Assistant. |
 | `dashboard_controls` | Card behavior → Show camera controls | `false` | `true`, `false` | Show the toolbar, player controls and configured visitor actions in the card. |
-| `dashboard_control_layout` | Card behavior → Control layout | `overlay` | `overlay`, `toolbar` | Enable **Show camera controls** to choose **Overlay** or **Top toolbar**. The toolbar places the name, recording age, mode switch and available camera actions above the picture. Talk, door actions and playback controls stay on the video. Automatic height preserves the picture size. With fixed rows the toolbar uses part of the card height. |
+| `dashboard_control_layout` | Card behavior → Control layout | `overlay` | `overlay`, `toolbar`, `bottom` | Enable **Show camera controls** to choose **Overlay**, **Top toolbar** or **Bottom toolbar**. The toolbar places the name, recording age, mode switch and available camera actions above or below the picture. Talk, door actions and playback controls stay on the video. Automatic height preserves the picture size. With fixed rows the toolbar uses part of the card height. |
 | `dashboard_tap_action` | Card behavior → Tap action | `fullscreen` | `fullscreen`, `play` | Open the viewer or start playback in the card. With autoplay and controls, `play` is labeled **Use player controls**. A running player without controls opens fullscreen on tap. |
 | `opening_view` | Card behavior → Opening view | `last_recording` | `last_recording`, `live`, `last_used`, `last_used_or_live` (migration) | Choose the first view for dashboard playback and direct fullscreen opens. |
 | `dashboard_autoplay` | Card behavior → Start video automatically | `false` | `true`, `false` | Start the opening view when the card becomes visible. |
@@ -179,7 +179,7 @@ relative text below the camera name on the dashboard. A Ring recording
 timestamp shows **2 min ago**. Other activity sources show
 **Activity · 2 min ago**. With the name hidden, the timestamp appears alone.
 Missing or invalid timestamps are omitted. Active Live playback hides the timestamp. A passive preview can still show the last activity.
-The dashboard **Top toolbar** and expanded viewer use the same second line.
+Both dashboard toolbar positions and the expanded viewer use the same second line.
 It shows **Loading…** while a recording opens, then the available timestamp.
 In Live mode it shows connection progress and keeps the green **Live**
 indicator visible while the stream is ready.
@@ -264,13 +264,13 @@ Local file camera and would change the meaning of the existing preview setting.
 
 ## Dashboard card behavior
 
-With **Show camera controls** enabled, select **Control layout → Top toolbar** to keep the upper part of the picture clear. The toolbar uses 64 pixels of height. Choose automatic height to keep the same picture size or allow an extra row in a fixed-height Sections card. On narrow cards the camera name shortens to leave room for the buttons.
+With **Show camera controls** enabled, choose **Top toolbar** (`toolbar`) or **Bottom toolbar** (`bottom`) under **Control layout**. The snapshot menu opens upward from the bottom toolbar. The expanded viewer always keeps its toolbar at the top. The toolbar uses 64 pixels of height. Choose automatic height to keep the same picture size or allow an extra row in a fixed-height Sections card. On narrow cards the camera name shortens to leave room for the buttons.
 
 ```yaml
 type: custom:ring-view
 entity: camera.front_door
 dashboard_controls: true
-dashboard_control_layout: toolbar
+dashboard_control_layout: bottom
 grid_options:
   rows: auto
 ```
@@ -329,7 +329,7 @@ These five older inputs are **read and translated**. The editor writes their mod
 
 In **Overlay**, dashboard status messages appear in the center of the image. Live shows a
 brief confirmation when connected, then clears the picture. Talk and door
-feedback use the same space. **Top toolbar** keeps playback status above the image while Talk and door feedback stay on the video. A failed connection leaves Retry available.
+feedback use the same space. Either toolbar position keeps playback status outside the image while Talk and door feedback stay on the video. A failed connection leaves Retry available.
 In native expanded Live, the Talk and door controls follow the player’s visibility. A tap on the picture reveals hidden controls. A separate press is required to use one. The existing location, mode, text label and hold settings still apply. The card adds no new setting.
 
 ### Picture-in-picture

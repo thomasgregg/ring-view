@@ -21,6 +21,11 @@ trace snapshots) can grant simulated user activation. The attached proof records
 no activation at startup, playback, or after the moving frames; other recovery
 tests retain normal failure traces.
 
+## Checks for 0.17.0-beta.14
+
+- Select **Bottom toolbar**. Verify the toolbar is below the picture in the editor and saved card, including a narrow card with a long title and an incoming ring. Check that the snapshot menu opens upward within the picture and closes on Escape.
+- Open the expanded viewer and check that its toolbar stays at the top. Close it and check the dashboard toolbar returns below the picture. Compare both positions with automatic height and a fixed three-row grid.
+
 ## Checks for 0.17.0-beta.13
 
 - Compare **Overlay**, **Top toolbar** and the expanded viewer on desktop and phone. Switch between Last recording and Live. The pill should stay 84 × 42 px with centered icons and a 36 px selection circle including its outline. Check that the entire 44 or 48 px button responds to taps, including outside the visible circle.

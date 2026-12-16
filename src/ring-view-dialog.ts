@@ -60,7 +60,7 @@ import { hasRingTalkbackFallback, resolveTalkbackProvider, type ActiveTalkback }
 import { TapForPicture } from "./media/mjpeg-picture";
 import { PictureInPicture, supportsPictureInPicture } from "./media/picture-in-picture";
 import { posterUrl } from "./media/poster-provider";
-import { cameraHeader, modeSwitch, openLivePrompt, ringIndicator, usesTopToolbar, type PlaybackStatus } from "./dashboard-controls";
+import { cameraHeader, dashboardToolbarPosition, modeSwitch, openLivePrompt, ringIndicator, type PlaybackStatus } from "./dashboard-controls";
 import { dialogStyles } from "./styles";
 import type {
   CameraMode,
@@ -521,7 +521,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private get overlayControls(): boolean {
-    return this.inline && !usesTopToolbar(this.config);
+    return this.inline && !dashboardToolbarPosition(this.config);
   }
 
   private renderSnapshotTrigger() {
@@ -731,7 +731,7 @@ export class RingViewDialog extends LitElement {
     };
     const inlinePicture = this.inline && this.pip.active;
     const showPip = this.shouldShowPictureAction();
-    const top = this.inline && !overlay;
+    const position = this.inline ? dashboardToolbarPosition(this.config) : undefined;
     const header = !overlay || this.showControls || showTitle || showActivity || this.ringing
       ? cameraHeader({
           overlay, hass: this.hass, title: showTitle ? title : undefined,
@@ -751,7 +751,8 @@ export class RingViewDialog extends LitElement {
         ? nothing
         : html`<div class="backdrop" @pointerdown=${this.handleBackdrop}></div>`}
       <section
-        class=${top ? "dialog dashboard-toolbar" : "dialog"}
+        class=${position ? "dialog dashboard-toolbar" : "dialog"}
+        ?data-bottom-toolbar=${position === "bottom"}
         tabindex=${this.inline ? nothing : "-1"}
         ?inert=${this.minimized || inlinePicture}
         aria-hidden=${this.minimized || inlinePicture ? "true" : nothing}
@@ -769,7 +770,7 @@ export class RingViewDialog extends LitElement {
           }
         }}
       >
-        ${overlay ? nothing : header}
+        ${!this.inline || position === "top" ? header : nothing}
         <div class="body">
           ${this.renderMedia(feedback)}
           ${this.inline && (feedback !== nothing || pill !== nothing)
@@ -780,6 +781,7 @@ export class RingViewDialog extends LitElement {
           ${this.inline && this.showSnapshotMenu ? this.renderSnapshotMenu() : nothing}
           ${this.menuOpen ? html`<div class="menu-dismiss" @click=${() => this.dismissMenu()}></div>` : nothing}
         </div>
+        ${position === "bottom" ? header : nothing}
         <div class="sr-only" aria-live="polite" aria-atomic="true">
           ${badge?.announcement ? localize(this.hass, badge.announcement)
             : this.inline && this.talkbackTalking && feedback === nothing

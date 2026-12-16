@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **[Ring View 0.17.0-beta.13](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.13)** requires Home Assistant Core **2026.12.2 or later**. The screenshots show the stable release. [Beta installation](#get-started) · [Upgrading an existing card](docs/configuration.md#migration-from-older-cards) · [Release history](CHANGELOG.md)
+> **[Ring View 0.17.0-beta.14](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.14)** requires Home Assistant Core **2026.12.2 or later**. The screenshots show the stable release. [Beta installation](#get-started) · [Upgrading an existing card](docs/configuration.md#migration-from-older-cards) · [Release history](CHANGELOG.md)
 
 ## One card for your Home Assistant cameras
 
@@ -163,7 +163,7 @@ For Ring cameras, use the [Ring integration](https://www.home-assistant.io/integ
 
 [![Open Ring View in the Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=thomasgregg&repository=ring-view&category=plugin)
 
-1. Select **Ring View** under **Settings → Marketplace**. Choose **0.17.0-beta.13** in the version list, or use the [manual installation guide](docs/configuration.md#manual-installation).
+1. Select **Ring View** under **Settings → Marketplace**. Choose **0.17.0-beta.14** in the version list, or use the [manual installation guide](docs/configuration.md#manual-installation).
 2. Refresh Home Assistant.
 3. Edit your dashboard, select **Add card → Ring View**, and choose your camera. Check **Advanced camera settings** if a stream is missing.
 
@@ -208,7 +208,7 @@ shows **Loading…**.
 
 Under **Card behavior**, choose **Opening view** (Last recording, Live or Last used view). **Start video automatically** plays that view when the card becomes visible. **Playback & audio → Fullscreen → Autoplay recordings** is independent. With automatic playback off, choose a **Preview image**. With both sources, the default is a Last recording still that opens fullscreen. To play directly in the card, choose **Tap action → Play in card**. If controls are hidden, a second tap opens fullscreen.
 
-Enable **Show camera controls** and choose **Control layout → Top toolbar** to move the camera name, recording age, view switch and camera actions above the image. The toolbar and expanded viewer show the same status below the name. A green dot and **Live** stay visible while the stream is ready. **Overlay** is the default and keeps its brief Live confirmation. Talk, door actions and video playback controls stay on the picture in both layouts.
+Enable **Show camera controls** and choose **Top toolbar** or **Bottom toolbar** under **Control layout** to move the camera name, recording age, view switch and camera actions above or below the image. The expanded viewer always keeps its toolbar at the top. The toolbar and expanded viewer show the same status below the name. A green dot and **Live** stay visible while the stream is ready. **Overlay** is the default and keeps its brief Live confirmation. Talk, door actions and video playback controls stay on the picture in all three layouts.
 
 **Playback & audio** has separate sound settings for **Card** and **Fullscreen**. In a Sections dashboard, the card requires at least **12 columns**.
 New cards use automatic height; an explicitly selected row count, including
