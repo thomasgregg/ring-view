@@ -608,6 +608,7 @@ export const dialogStyles = css`
   .mode-switch::before {
     content: "";
     position: absolute;
+    box-sizing: border-box;
     inset: var(--face-inset) calc(2 * var(--face-inset));
     border-radius: inherit;
     background: var(--switch-surface, rgba(0, 0, 0, 0.45));
@@ -1261,6 +1262,10 @@ export const dialogStyles = css`
   }
 
   @media (forced-colors: active) {
+    .mode-switch {
+      forced-color-adjust: none;
+      color: ButtonText;
+    }
     .mode-switch::before,
     .ring-indicator,
     .camera-control,

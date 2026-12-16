@@ -572,7 +572,12 @@ test("keeps controls distinguishable in forced-colour mode", async ({ page }) =>
 
   await page.evaluate(() => window.demoSetEntityState("binary_sensor.front_door_ding", "on"));
   await expect(bell).toBeVisible();
-  for (const rail of [modes, bell, more, close, door]) {
+  // The border belongs to the visible pill, inside the larger touch targets.
+  expect(await modes.evaluate(el => {
+    const pill = getComputedStyle(el, "::before");
+    return [pill.borderTopWidth, pill.borderTopStyle, pill.width, pill.height];
+  })).toEqual(["1px", "solid", "84px", "42px"]);
+  for (const rail of [bell, more, close, door]) {
     await expect(rail).toHaveCSS("border-top-width", "1px");
     await expect(rail).toHaveCSS("border-top-style", "solid");
   }
