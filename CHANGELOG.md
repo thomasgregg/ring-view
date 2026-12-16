@@ -2,6 +2,13 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.17.0-beta.13] - 2026-12-16
+
+- Match the recording and Live switcher to the other camera controls in the dashboard toolbar and expanded viewer. Both now use the same 84 × 42 px pill as the overlay.
+- Keep the 36 px selection circle, including the toolbar outline, centered on each icon. The larger touch targets and the existing overlay and toolbar colors are preserved.
+
+No YAML changes or blueprint re-import required when upgrading from beta 12. Requires **Home Assistant Core 2026.12.2 or later**.
+
 ## [0.17.0-beta.12] - 2026-12-16
 
 - The dashboard **Top toolbar** and expanded viewer now show recording age and connection status in the same place. A green dot and **Live** stay visible while the stream is ready. The default **Overlay** keeps its brief Live confirmation.

@@ -108,3 +108,55 @@ test("shows the top toolbar on the editor still and restores it after fullscreen
   await card.getByRole("dialog").locator(".close").click();
   await expect(bar.locator(".expand")).toBeFocused();
 });
+
+for (const layout of ["overlay", "toolbar", "expanded"]) {
+  test("keeps the same visible switcher inside desktop and phone targets in " + layout, async ({ page }) => {
+    const inline = layout !== "expanded";
+    await page.goto("/demo/?name=1&autoplay=0&mode=last_recording&layout=" + layout
+      + (inline ? "&dashboard=interactive&dashboard_start=on_demand" : ""));
+    if (inline) await page.locator("#card-root").evaluate(el => { el.style.width = "374px"; });
+    else await page.locator("ring-view .preview").click();
+    const tabs = page.locator("ring-view-dialog .mode-switch");
+    await expect(tabs).toBeVisible();
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      const target = width === 390 ? 48 : 44;
+      for (const mode of ["recording", "live"]) {
+        const tab = tabs.locator(".mode-button." + mode);
+        if (await tab.getAttribute("aria-selected") !== "true") await tab.click();
+        await expect(tab).toHaveAttribute("aria-selected", "true");
+        const geometry = await tabs.evaluate(el => {
+          const box = el.getBoundingClientRect();
+          const pill = getComputedStyle(el, "::before");
+          const start = box.left + parseFloat(pill.left);
+          const top = box.top + parseFloat(pill.top);
+          return {
+            pill: [parseFloat(pill.width), parseFloat(pill.height)],
+            tabs: Array.from(el.querySelectorAll("button"), button => {
+              const rect = button.getBoundingClientRect();
+              const face = getComputedStyle(button, "::before");
+              const icon = button.querySelector(".mode-icon")!.getBoundingClientRect();
+              const x = rect.left + parseFloat(face.left);
+              const y = rect.top + parseFloat(face.top);
+              return {
+                target: [rect.width, rect.height],
+                circle: [rect.right - parseFloat(face.right) - x, rect.bottom - parseFloat(face.bottom) - y],
+                offset: [x - start, y - top],
+                iconCenter: [icon.x + icon.width / 2 - x, icon.y + icon.height / 2 - y],
+                iconSize: [icon.width, icon.height],
+              };
+            }),
+          };
+        });
+        expect(geometry.pill).toEqual([84, 42]);
+        expect(geometry.tabs).toEqual([20, 17].map((size, index) => ({
+          target: [target, target], circle: [36, 36], offset: [3 + 42 * index, 3],
+          iconCenter: [18, 18], iconSize: [size, size],
+        })));
+        if (layout !== "overlay") {
+          await expect.poll(() => tab.evaluate(el => getComputedStyle(el, "::before").boxShadow)).toContain("inset");
+        }
+      }
+    }
+  });
+}

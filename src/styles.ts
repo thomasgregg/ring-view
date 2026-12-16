@@ -589,7 +589,10 @@ export const dialogStyles = css`
     background: #000;
   }
 
+  /* The switch's layout box holds two full touch targets. Paint the
+     84 × 42 px pill inside that box in every header, including previews. */
   .mode-switch {
+    position: relative;
     grid-column: 2;
     grid-row: 1;
     display: flex;
@@ -599,8 +602,16 @@ export const dialogStyles = css`
     gap: 0;
     overflow: visible;
     border-radius: 28px;
-    background: var(--ring-view-control-surface);
     pointer-events: auto;
+  }
+
+  .mode-switch::before {
+    content: "";
+    position: absolute;
+    inset: var(--face-inset) calc(2 * var(--face-inset));
+    border-radius: inherit;
+    background: var(--switch-surface, rgba(0, 0, 0, 0.45));
+    pointer-events: none;
   }
 
   .mode-button {
@@ -617,6 +628,24 @@ export const dialogStyles = css`
     background: transparent;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Each 42 px half has a 3 px margin around the 36 px face. Offset
+     the icon by the same amount as its face when the hit target grows. */
+  .mode-button::before {
+    inset: calc(3px + var(--face-inset));
+  }
+  .mode-button.recording::before {
+    inset-inline: calc(3px + 2 * var(--face-inset)) 3px;
+  }
+  .mode-button.live::before {
+    inset-inline: 3px calc(3px + 2 * var(--face-inset));
+  }
+  .mode-button.recording > svg {
+    inset-inline-start: var(--face-inset);
+  }
+  .mode-button.live > .mode-icon-live {
+    inset-inline-end: var(--face-inset);
   }
 
   .mode-button:hover {
@@ -993,7 +1022,6 @@ export const dialogStyles = css`
     background: var(--ring-view-action-surface);
   }
 
-  .mode-switch,
   .action-button {
     background-image: linear-gradient(
       180deg,
@@ -1087,16 +1115,6 @@ export const dialogStyles = css`
         + env(safe-area-inset-right)
       );
       left: calc(16px + env(safe-area-inset-left));
-    }
-
-    .mode-switch {
-      position: absolute;
-      top: calc(10px + env(safe-area-inset-top));
-      right: calc(
-        68px + var(--ring-view-camera-action-offset)
-        + env(safe-area-inset-right)
-      );
-      transform: none;
     }
 
     .header-actions {
@@ -1243,7 +1261,7 @@ export const dialogStyles = css`
   }
 
   @media (forced-colors: active) {
-    .mode-switch,
+    .mode-switch::before,
     .ring-indicator,
     .camera-control,
     .chrome-action,
@@ -1419,36 +1437,6 @@ export const dialogStyles = css`
     display: block;
     flex: none;
     margin: 0;
-  }
-
-  /* Two adjacent 44/48px targets surround the 84 × 42px switch.
-     Move the painted circles and their icons inward by the same amount. */
-  :host([inline]) .header .mode-switch {
-    position: relative;
-    inset: auto;
-    transform: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-
-  :host([inline]) .header .mode-button::before {
-    inset: calc(3px + var(--face-inset));
-  }
-
-  :host([inline]) .header .mode-button.recording::before {
-    inset-inline: calc(3px + 2 * var(--face-inset)) 3px;
-  }
-
-  :host([inline]) .header .mode-button.live::before {
-    inset-inline: 3px calc(3px + 2 * var(--face-inset));
-  }
-
-  :host([inline]) .header .mode-button.recording > svg {
-    inset-inline-start: var(--face-inset);
-  }
-
-  :host([inline]) .header .mode-button.live > .mode-icon-live {
-    inset-inline-end: var(--face-inset);
   }
 
   :host([inline]) .header .header-actions {
@@ -1792,11 +1780,7 @@ export const dialogStyles = css`
   }
 
   .viewer-header .mode-switch {
-    position: static;
-    transform: none;
-    background: color-mix(in srgb, currentColor 8%, transparent);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+    --switch-surface: color-mix(in srgb, currentColor 8%, transparent);
   }
 
   .viewer-header .icon-button, .viewer-header .mode-button {
@@ -1821,7 +1805,7 @@ export const dialogStyles = css`
 
   .viewer-header .mode-button[aria-selected="true"]::before {
     background: var(--toolbar-surface);
-    box-shadow: 0 0 0 2px var(--ring-view-focus-color), 0 1px 5px #0002;
+    box-shadow: inset 0 0 0 2px var(--ring-view-focus-color), 0 1px 5px #0002;
   }
 
   .viewer-header .mode-button:focus-visible { outline: 2px solid currentColor; }
@@ -1967,17 +1951,6 @@ export const dialogStyles = css`
     border-radius: var(--camera-radius);
   }
   @media (forced-colors: none) {
-    :host([inline]) .header .mode-switch {
-      background: transparent;
-    }
-    :host([inline]) .header .mode-switch::before {
-      content: "";
-      position: absolute;
-      inset: var(--face-inset) calc(2 * var(--face-inset));
-      border-radius: inherit;
-      background: rgba(0, 0, 0, 0.45);
-      pointer-events: none;
-    }
     .camera-control:where(:not(:disabled, .active, .working, .success, .error, .contact-open)) {
       color: var(--ha-color-white, #fff);
     }

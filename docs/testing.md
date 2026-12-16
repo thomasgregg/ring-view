@@ -21,6 +21,10 @@ trace snapshots) can grant simulated user activation. The attached proof records
 no activation at startup, playback, or after the moving frames; other recovery
 tests retain normal failure traces.
 
+## Checks for 0.17.0-beta.13
+
+- Compare **Overlay**, **Top toolbar** and the expanded viewer on desktop and phone. Switch between Last recording and Live. The pill should stay 84 × 42 px with centered icons and a 36 px selection circle including its outline. Check that the entire 44 or 48 px button responds to taps, including outside the visible circle.
+
 ## Checks for 0.17.0-beta.12
 
 - Compare **Top toolbar** and the expanded viewer. Verify the same second line for recording age, loading, connecting, reconnecting and Live. Leave the stream idle for several seconds. The green Live indicator should remain visible while the stream is ready. Check that the default **Overlay** confirmation still fades.
