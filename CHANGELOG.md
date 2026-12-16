@@ -2,6 +2,14 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.17.0-beta.12] - 2026-12-16
+
+- The dashboard **Top toolbar** and expanded viewer now show recording age and connection status in the same place. A green dot and **Live** stay visible while the stream is ready. The default **Overlay** keeps its brief Live confirmation.
+- Select the status in supported native expanded Live views to open Home Assistant stream details. Video fullscreen keeps its native badge.
+- Fix the double border at rounded card corners, align actions on single-source cameras and distinguish reconnecting from a disconnected stream.
+
+No YAML changes or blueprint re-import required when upgrading from beta 11. Requires **Home Assistant Core 2026.12.2 or later**.
+
 ## [0.17.0-beta.11] - 2026-12-16
 
 - Under **Card behavior**, enable **Show camera controls** and choose **Control layout → Top toolbar** to move the camera name, recording age, view switch, doorbell indicator and available camera actions above the picture. **Overlay** remains the default.
