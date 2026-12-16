@@ -50,6 +50,8 @@ test("supports a fixed three-row grid, then returns to automatic sizing", async 
   });
   const bar = card.locator(".viewer-header");
   const body = card.locator(".body");
+  await expect(card).not.toHaveAttribute("intrinsic-grid-height", "");
+  await expect(card.locator(".inline-shell")).toHaveCSS("height", "184px");
   await expect(bar).toHaveCSS("height", "64px");
   await expect(body).toHaveCSS("height", "120px");
   await bar.locator(".snapshot-camera").click();

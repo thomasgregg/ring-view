@@ -198,8 +198,9 @@ export const cardStyles = css`
     padding-top: var(--viewer-header-height);
     height: auto;
   }
-  :host([layout="grid"]):not([intrinsic-grid-height]) [data-toolbar] {
+  :host([layout="grid"]:not([intrinsic-grid-height])) [data-toolbar] {
     box-sizing: border-box;
+    aspect-ratio: auto;
     height: 100%;
   }
   [data-toolbar] > ring-view-dialog {

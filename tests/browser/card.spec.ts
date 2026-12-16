@@ -292,7 +292,7 @@ test("places recording sound choices beside the playback behavior they control",
 
   expect(editorFlow).toEqual({
     dashboard: [
-      "dashboard_controls", "opening_view", "dashboard_autoplay", "dashboard_tap_action", "preview_source",
+      "dashboard_controls", "dashboard_control_layout", "opening_view", "dashboard_autoplay", "dashboard_tap_action", "preview_source",
     ],
     viewer: [
       "_audio_dashboard", "dashboard_recording_muted", "dashboard_live_muted",
