@@ -194,6 +194,9 @@ export const cardStyles = css`
      instead includes it in the height allocated by Home Assistant. */
   [data-toolbar] {
     --viewer-header-height: 64px;
+    /* Let ha-card paint the rounded corners once. Black behind a clipped
+       toolbar shows through the antialiased edge, including in the editor. */
+    background: transparent;
     box-sizing: content-box;
     padding-top: var(--viewer-header-height);
     height: auto;
@@ -474,11 +477,9 @@ export const dialogStyles = css`
   }
 
   .camera-title {
-    display: flex;
-    align-items: center;
     min-width: 0;
-    max-width: 100%;
-    gap: 6px;
+    width: 100%;
+    box-sizing: border-box;
   }
   /* A ring is a transient status. Keep it outside the normal layout so
      neither the timestamp nor any interactive target moves on a Ding. */
@@ -1693,11 +1694,13 @@ export const dialogStyles = css`
   }
 
   .viewer-actions {
+    grid-column: 3;
     justify-content: flex-end;
     gap: var(--camera-gap);
   }
 
   :host([inline]) .dashboard-toolbar {
+    background: transparent;
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -1705,22 +1708,51 @@ export const dialogStyles = css`
   }
   :host([inline]) .dashboard-toolbar .body { height: auto; }
   .dashboard-toolbar .viewer-header {
+    background: transparent;
     --toolbar-surface: var(--ha-card-background, var(--card-background-color, #fff));
     --toolbar-inset: var(--target-inset);
     grid-template-columns: minmax(0, 1fr) max-content minmax(max-content, 1fr);
   }
-  .dashboard-toolbar .viewer-actions { grid-column: 3; }
-  .dashboard-toolbar .viewer-header:not(:has(.mode-switch)) {
+  .viewer-header:not([data-doorbell]):not(:has(.mode-switch)) {
     grid-template-columns: minmax(0, 1fr) 0 max-content;
   }
   .dashboard-toolbar .camera-title {
-    display: block;
     padding-inline-start: var(--ha-space-2, 8px);
   }
-  .dashboard-toolbar ring-view-activity-time {
+  .viewer-heading :is(ring-view-activity-time, .toolbar-status) {
+    display: block;
+    font-size: var(--ha-font-size-s, 12px);
+    font-weight: var(--ha-font-weight-medium, 500);
+    line-height: 16px;
     color: var(--secondary-text-color, #757575);
     text-shadow: none;
   }
+  .toolbar-status {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: inherit;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    pointer-events: none;
+  }
+  button.toolbar-status {
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  button.toolbar-status:hover { text-decoration: underline; }
+  .toolbar-status:is([data-status="live"], [data-status="disconnected"])::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-inline-end: 4px;
+    background: var(--ha-color-green-60, #00ac49);
+  }
+  .toolbar-status[data-status="disconnected"]::before { background: var(--ha-color-red-60, #ff6259); }
   .dashboard-toolbar .viewer-heading .ring-indicator {
     position: static;
     flex: none;
@@ -1808,16 +1840,14 @@ export const dialogStyles = css`
     pointer-events: none;
   }
 
-  /* HA owns the clickable Live indicator. Short status belongs beside it.
-     Long messages and crowded zoom controls get the next clear line. */
+  /* Keep transient feedback clear of HA's zoom and minimap controls. */
   .video-status[data-native] {
-    top: var(--badge-next-row, 56px);
+    top: var(--controls-next-row, 56px);
   }
   .video-status[data-native]:has(.status-note[data-speaking]) {
-    left: var(--badge-end, var(--ha-space-2, 8px));
-    top: var(--badge-center, 22px);
+    top: var(--controls-center, 22px);
     transform: translateY(-50%);
-    max-width: var(--badge-room, calc(100% - 16px));
+    max-width: var(--controls-room, calc(100% - 16px));
   }
 
   .status-note {
@@ -2142,15 +2172,17 @@ export const dialogStyles = css`
 
   @container viewer (width < 340px) {
     .viewer-header:has(h2) {
-      height: calc(var(--viewer-header-height) + 26px);
-      padding-bottom: 26px;
+      height: calc(var(--viewer-header-height) + 44px);
+      padding-bottom: 44px;
     }
     .viewer-heading .camera-title {
       position: absolute;
       inset: auto 12px 4px;
-      justify-content: center;
+      width: auto;
+      text-align: center;
     }
     .viewer-heading h2 { font-size: 17px; }
+    .viewer-heading button.toolbar-status { margin-inline: auto; }
   }
 
   /* Reserve the second row even between rings. Never cover HA's zoom
@@ -2162,9 +2194,11 @@ export const dialogStyles = css`
     }
     .viewer-header[data-doorbell] .viewer-heading .camera-title {
       position: absolute;
-      inset: auto 60px 12px;
-      justify-content: center;
+      inset: auto 60px 4px;
+      width: auto;
+      text-align: center;
     }
+    .viewer-header[data-doorbell] button.toolbar-status { margin-inline: auto; }
     .viewer-header[data-doorbell] .ring-indicator {
       right: calc(var(--toolbar-inset) + var(--face-inset));
       bottom: 4px;

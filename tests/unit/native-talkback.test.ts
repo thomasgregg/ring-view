@@ -116,7 +116,7 @@ afterEach(() => {
 
 it("distinguishes a microphone request from a real video restart on first Talk", async () => {
   const { dialog, adapter, player, press, release } = await openNative();
-  const badge = () => dialog.shadowRoot!.querySelector(".media-badge")?.getAttribute("data-status");
+  const badge = () => dialog.shadowRoot!.querySelector(".toolbar-status")?.getAttribute("data-status");
   expect(badge()).toBe("live");
   press();
   await dialog.updateComplete;

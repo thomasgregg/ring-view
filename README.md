@@ -202,13 +202,13 @@ new event, the previous URL is not reused. Ring View tries the direct recording
 first on every browser, including iPhone and iPad. If the browser rejects that
 recording, Ring View requests the matching **(Transcoded)** delivery path.
 Ring-MQTT can take several seconds to prepare that URL, during which Ring View
-shows the **Loading…** badge.
+shows **Loading…**.
 
 ### Choose how the dashboard card works
 
 Under **Card behavior**, choose **Opening view** (Last recording, Live or Last used view). **Start video automatically** plays that view when the card becomes visible. **Playback & audio → Fullscreen → Autoplay recordings** is independent. With automatic playback off, choose a **Preview image**. With both sources, the default is a Last recording still that opens fullscreen. To play directly in the card, choose **Tap action → Play in card**. If controls are hidden, a second tap opens fullscreen.
 
-Enable **Show camera controls** and choose **Control layout → Top toolbar** to move the camera name, recording age, view switch and camera actions above the image. **Overlay** is the default. Talk, door actions and video playback controls stay on the picture in both layouts.
+Enable **Show camera controls** and choose **Control layout → Top toolbar** to move the camera name, recording age, view switch and camera actions above the image. The toolbar and expanded viewer show the same status below the name. A green dot and **Live** stay visible while the stream is ready. **Overlay** is the default and keeps its brief Live confirmation. Talk, door actions and video playback controls stay on the picture in both layouts.
 
 **Playback & audio** has separate sound settings for **Card** and **Fullscreen**. In a Sections dashboard, the card requires at least **12 columns**.
 New cards use automatic height; an explicitly selected row count, including

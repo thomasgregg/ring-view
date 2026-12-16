@@ -1,4 +1,3 @@
-import { mdiHistory, mdiPulse } from "@mdi/js";
 import { css, LitElement, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { localize } from "./localize";
@@ -36,13 +35,6 @@ export class RingViewActivityTime extends LitElement {
       }
     }
 
-    svg {
-      width: 15px;
-      height: 15px;
-      flex: none;
-      fill: currentColor;
-    }
-
     span {
       display: block;
       min-width: 0;
@@ -54,7 +46,6 @@ export class RingViewActivityTime extends LitElement {
 
   @property({ attribute: false }) public hass?: HomeAssistant;
   @property({ attribute: "entity-id" }) public entityId?: string;
-  @property({ type: Boolean }) public dashboard = false;
   private refreshTimer?: number;
 
   public connectedCallback(): void {
@@ -74,20 +65,10 @@ export class RingViewActivityTime extends LitElement {
     if (timestamp === undefined) return nothing;
     const recording = this.hass && this.entityId && isRecordingTimestamp(this.hass, this.entityId);
     const display = formatActivityTime(this.hass, timestamp, Date.now(), Boolean(recording));
-    if (this.dashboard) {
-      const label = recording
-        ? display.relative
-        : localize(this.hass, "activity.relative", { time: display.relative });
-      return html`<span aria-label=${display.accessible} title=${display.title}>${label}</span>`;
-    }
-    return html`
-      <svg viewBox="0 0 24 24" aria-hidden="true" class=${recording ? "history" : "activity"}>
-        <path d=${recording ? mdiHistory : mdiPulse}></path>
-      </svg>
-      <span aria-label=${display.accessible} title=${display.title}>
-        ${display.relative}
-      </span>
-    `;
+    const label = recording
+      ? display.relative
+      : localize(this.hass, "activity.relative", { time: display.relative });
+    return html`<span aria-label=${display.accessible} title=${display.title}>${label}</span>`;
   }
 
   protected updated(): void {

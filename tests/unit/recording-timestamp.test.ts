@@ -57,7 +57,7 @@ describe("official Ring recording age", () => {
     const element = document.createElement("ring-view-activity-time");
     element.hass = hass; element.entityId = "sensor.renamed";
     document.body.append(element); await element.updateComplete;
-    expect(element.shadowRoot?.querySelector("svg")?.getAttribute("class")).toBe("history");
+    expect(element.shadowRoot?.querySelector("svg")).toBeNull();
     const label = element.shadowRoot?.querySelector("span");
     expect(label?.textContent).not.toContain("Recorded");
     expect(label?.getAttribute("aria-label")).toContain("Recorded");

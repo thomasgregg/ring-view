@@ -33,6 +33,12 @@ async function inline(options: Partial<RingViewConfig> = {}, ringing = false) {
 afterEach(() => document.body.replaceChildren());
 
 describe("dashboard toolbar", () => {
+  it("never labels an on-demand poster as live, including with the title hidden", async () => {
+    const { root } = await inline({ recording_entity: "", last_activity_entity: "sensor.age" });
+    expect(root.querySelector(".viewer-header")).toBeTruthy();
+    expect(root.querySelector("h2, ring-view-activity-time, .toolbar-status, .media-badge")).toBeNull();
+  });
+
   it("moves only the header, shows age without a name and expands in the selected mode", async () => {
     const { dialog, root } = await inline({
       last_activity_entity: "sensor.age", show_pip_button: false, show_snapshot_button: true,

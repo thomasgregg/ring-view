@@ -42,19 +42,20 @@ describe("automatic restored live recovery", () => {
     vi.restoreAllMocks();
   });
 
-  it("clears the dashboard confirmation once per connection and leaves the expanded badge alone", async () => {
+  it.each(["toolbar", "overlay"] as const)("keeps Live in both toolbars and times out only the overlay (%s)", async layout => {
     const { dialog: expanded, hass, adapter } = await restore();
     const card = document.createElement("ring-view-dialog");
     card.hass = hass;
     document.body.append(card);
     card.showInline({
       mode: "live", start: "live",
-      config: normalizeConfig({ live_entity: "camera.live", recording_entity: "camera.recording", show_name: true }),
+      config: normalizeConfig({ live_entity: "camera.live", recording_entity: "camera.recording", show_name: true,
+        dashboard_controls: true, dashboard_control_layout: layout }),
     });
     card.setInlineVisible(true);
     await vi.advanceTimersByTimeAsync(0);
     const root = card.shadowRoot!;
-    const status = () => root.querySelector(".dashboard-status .media-badge")?.textContent;
+    const status = () => root.querySelector(layout === "toolbar" ? ".viewer-heading .toolbar-status" : ".dashboard-status .media-badge")?.textContent;
     const player = root.querySelector("ring-view-native-camera-adapter")!;
     const title = root.querySelector("h2");
     expect(title).not.toBeNull();
@@ -68,7 +69,9 @@ describe("automatic restored live recovery", () => {
     player.dispatchEvent(new CustomEvent("native-media-ready"));
     await vi.advanceTimersByTimeAsync(551);
     expect(root.querySelector(".dashboard-status")).toBeNull();
-    expect(expanded.shadowRoot?.querySelector(".video-status .media-badge")?.textContent).toBe("Live");
+    expect(status()).toBe(layout === "toolbar" ? "Live" : undefined);
+    expect(expanded.shadowRoot?.querySelector(".viewer-heading .toolbar-status")?.textContent).toBe("Live");
+    expect(expanded.shadowRoot?.querySelector(".media-badge")).toBeNull();
     player.dispatchEvent(new CustomEvent("native-video-restarting", { detail: true }));
     await card.updateComplete;
     expect(status()).toBe("Reconnecting…");
@@ -80,7 +83,8 @@ describe("automatic restored live recovery", () => {
     } } };
     await vi.advanceTimersByTimeAsync(2000);
     expect(root.querySelector(".dashboard-status")).toBeNull();
-    expect(root.querySelector(".unavailable-state .state-title")?.textContent).toBe("Unavailable");
+    expect(status()).toBe(layout === "toolbar" ? "Unavailable" : undefined);
+    expect(root.querySelector(".unavailable-state .state-title")?.textContent).toBe(layout === "overlay" ? "Unavailable" : undefined);
     expect(root.querySelector(".unavailable-state button")).not.toBeNull();
     expect(root.querySelector("h2")).toBe(title);
   });
@@ -103,16 +107,16 @@ describe("automatic restored live recovery", () => {
     const heading = dialog.shadowRoot?.querySelector("h2");
     expect(heading).not.toBeNull();
     expect(dialog.shadowRoot?.querySelector(".subtitle-slot")).toBeNull();
-    expect(dialog.shadowRoot?.querySelector(".media-badge")?.textContent).toBe("Connecting…");
+    expect(dialog.shadowRoot?.querySelector(".toolbar-status")?.textContent).toBe("Connecting…");
     expect(dialog.shadowRoot?.querySelector(".spinner")).toBeNull();
     expect(dialog.shadowRoot?.querySelector("ring-view-activity-time")).toBeNull();
     adapter()?.dispatchEvent(new CustomEvent("native-media-ready"));
     await dialog.updateComplete;
-    expect(dialog.shadowRoot?.querySelector(".media-badge")?.textContent).toBe("Live");
+    expect(dialog.shadowRoot?.querySelector(".toolbar-status")?.textContent).toBe("Live");
     expect(dialog.shadowRoot?.querySelector("h2")).toBe(heading);
     adapter()?.dispatchEvent(new CustomEvent("native-media-error", { detail: "component-unavailable" }));
     await dialog.updateComplete;
-    expect(dialog.shadowRoot?.querySelector(".media-badge")).toBeNull();
+    expect(dialog.shadowRoot?.querySelector(".toolbar-status")).toBeNull();
     expect(dialog.shadowRoot?.querySelector("h2")).toBe(heading);
   });
 
@@ -122,7 +126,7 @@ describe("automatic restored live recovery", () => {
     const host = player.shadowRoot!.querySelector("ha-camera-stream")!;
     const video = document.createElement("video");
     const background = document.createElement("video");
-    const status = () => dialog.shadowRoot!.querySelector(".media-badge")?.textContent;
+    const status = () => dialog.shadowRoot!.querySelector(".toolbar-status")?.textContent;
     let readyState = 4;
     Object.defineProperties(video, {
       videoWidth: { get: () => readyState ? 640 : 0 }, videoHeight: { value: 360 },
@@ -245,7 +249,7 @@ describe("automatic restored live recovery", () => {
     if (action === "timeout") {
       await vi.advanceTimersByTimeAsync(10_001);
       const error = dialog.shadowRoot!.querySelector(".unavailable-state")!;
-      expect(dialog.shadowRoot!.querySelector(".media-badge")?.textContent).toBe("Unavailable");
+      expect(dialog.shadowRoot!.querySelector(".toolbar-status")?.textContent).toBe("Unavailable");
       expect(error.textContent).not.toContain("camera.live");
       expect(error.querySelectorAll("button")).toHaveLength(2);
     }

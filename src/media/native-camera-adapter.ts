@@ -26,6 +26,7 @@ export interface NativeTalkbackState extends RingTalkbackState {
   reason?: TranslationKey;
 }
 
+export type NativeConnection = "connected" | "reconnecting" | "disconnected" | "unavailable";
 export type NativeAdapterFailure = "component-unavailable";
 export interface NativeMediaCapabilities {
   hasAudio?: boolean;
@@ -135,7 +136,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
   private eventRoot?: ShadowRoot;
   private mediaObserver?: MutationObserver;
   private controlsObserver?: MutationObserver;
-  private releaseBadgeLayout?: () => void;
+  private releaseControls?: () => void;
   private controlsPlayer?: HTMLElement;
   private controlsHidden = false;
   private observedMedia = new Set<HTMLImageElement | HTMLVideoElement>();
@@ -378,7 +379,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
         const display = this.renderRoot.querySelector("video");
         if (display && (event as CustomEvent<boolean>).detail) this.setVideoRestarting(display);
       }, options);
-      for (const name of ["native-live-resume", "native-media-error", "native-media-capabilities", "ring-talkback-state", "native-connection-lost"]) {
+      for (const name of ["native-live-resume", "native-media-error", "native-media-capabilities", "ring-talkback-state", "native-connection"]) {
         player.addEventListener(name, event => {
           this.dispatchEvent(new CustomEvent(name, { detail: (event as CustomEvent).detail }));
         }, options);
@@ -400,7 +401,9 @@ export class RingViewNativeCameraAdapter extends LitElement {
     if (!status) return;
     const lost = Boolean(status.connecting || status.disconnected || status.unavailable);
     if (this.ready && (lost || status.type)) {
-      this.dispatchEvent(new CustomEvent("native-connection-lost", { detail: lost }));
+      const detail: NativeConnection = status.unavailable ? "unavailable" : status.disconnected
+        ? "disconnected" : status.connecting ? "reconnecting" : "connected";
+      this.dispatchEvent(new CustomEvent("native-connection", { detail }));
     }
     if (this.useViewer && status.type && !lost) this.handleReady();
   };
@@ -551,103 +554,73 @@ export class RingViewNativeCameraAdapter extends LitElement {
     this.requestUpdate();
   }
 
-  // A reactive property would reassign stateObj on every pointer crossing.
-  // Some players rebuild the stream on that setter, losing the active mic.
-  private badgePinned = false;
-  public set pinStatusBadge(pinned: boolean) {
-    if (this.badgePinned === pinned) return;
-    this.badgePinned = pinned;
-    this.controlsPlayer?.toggleAttribute("data-ring-view-visitor", pinned);
+  // Keep the HA action and its stream subscription intact. If the player
+  // changes its structure, leave its own badge alone and use plain text.
+  private static readonly badgeSelector = ".overlay > .row:first-child > ha-camera-stream-badge";
+
+  public showStreamInfo(): void {
+    this.controlsPlayer?.shadowRoot?.querySelector<HTMLElement>(`.player > ${RingViewNativeCameraAdapter.badgeSelector}`)?.click();
   }
 
-  // HA owns visibility and timing. Its badge can stay visible while the
-  // controls are idle (connecting, disconnected or unavailable).
   private watchControls(player: HTMLElement): void {
     if (player === this.controlsPlayer) return;
     this.unwatchControls();
     const root = player.shadowRoot;
     if (!root) return;
     this.controlsPlayer = player;
-    player.toggleAttribute("data-ring-view-visitor", this.badgePinned);
-
-    // Frontend 20261125.5 centers the badge in the growing minimap row.
-    // The visitor dock is outside HA's hover region. Keep only the real
-    // badge visible during interactions, leaving all other controls to HA.
-    const alignment = document.createElement("style");
-    alignment.textContent = `
+    const style = document.createElement("style");
+    // Reserve the badge's space so zoom stays on the right. HA's own
+    // fullscreen player has no Ring View toolbar and keeps its badge.
+    style.textContent = `
       :host([data-rv-talk-handover]) .player > ha-icon-button.control.pinned.play {
         display: none;
       }
-      .player > .overlay > .row:first-child > ha-camera-stream-badge {
-        align-self: flex-start;
-      }
-      :host([data-ring-view-visitor]) .player > .overlay > .row:first-child > ha-camera-stream-badge {
-        opacity: 1;
-        pointer-events: auto;
+      .player:not(.fullscreen) > ${RingViewNativeCameraAdapter.badgeSelector} {
+        visibility: hidden;
+        pointer-events: none;
       }
     `;
-    root.append(alignment);
+    root.append(style);
 
-    let badge: Element | null = null;
+    let hasInfo = false;
     let group: Element | null = null;
     const measure = () => {
       if (this.controlsPlayer !== player || !player.isConnected) return;
-      const bounds = badge?.getBoundingClientRect();
-      if (!badge || !bounds?.width || !bounds.height) {
-        this.dispatchEvent(new CustomEvent("native-badge-layout", { detail: null }));
-        return;
-      }
       const frame = this.getBoundingClientRect();
-      // Reserve space as soon as the badge starts appearing and until it
-      // finishes fading. Opacity changes alone never fire ResizeObserver.
-      const visible = this.badgePinned || badge.classList.contains("visible")
-        || getComputedStyle(badge).opacity !== "0";
-      const end = (visible ? bounds.right + 6 : bounds.left) - frame.left;
       const controls = group?.getBoundingClientRect();
-      const limit = !visible && this.controlsHidden ? frame.right : controls?.left ?? frame.right;
-      this.dispatchEvent(new CustomEvent("native-badge-layout", {
-        detail: { end, room: limit - frame.left - end - 8,
-          center: bounds.top - frame.top + bounds.height / 2,
-          next: Math.max(bounds.bottom, controls?.bottom ?? 0) - frame.top + 6 },
+      this.dispatchEvent(new CustomEvent("native-controls-layout", {
+        detail: controls ? {
+          room: controls.left - frame.left - 16,
+          next: controls.bottom - frame.top + 6,
+        } : null,
       }));
     };
     const resize = window.ResizeObserver ? new ResizeObserver(measure) : undefined;
-    const detach = () => {
+    this.releaseControls = () => {
       resize?.disconnect();
-      badge?.removeEventListener("transitionend", measure);
-      badge?.removeEventListener("transitioncancel", measure);
+      style.remove();
+      if (hasInfo) this.dispatchEvent(new CustomEvent("native-info-available", { detail: false }));
+      this.dispatchEvent(new CustomEvent("native-controls-layout", { detail: null }));
     };
-    this.releaseBadgeLayout = () => {
-      detach();
-      player.removeAttribute("data-ring-view-visitor");
-      alignment.remove();
-    };
-    const sync = (records?: MutationRecord[]) => {
+    const sync = () => {
       if (this.controlsPlayer !== player || !player.isConnected) return;
       const surface = root.querySelector(".player");
-      const hidden = Boolean(surface?.classList.contains("idle") && surface.querySelector(".overlay"));
-      this.setControlsHidden(hidden);
-      const current = surface?.querySelector("ha-camera-stream-badge") ?? null;
-      const controls = current?.nextElementSibling ?? null;
-      if (badge !== current || group !== controls) {
-        detach();
-        badge = current;
+      this.setControlsHidden(Boolean(surface?.classList.contains("idle") && surface.querySelector(".overlay")));
+      const badge = surface?.querySelector(`:scope > ${RingViewNativeCameraAdapter.badgeSelector}`);
+      if (hasInfo !== !!badge) {
+        hasInfo = !!badge;
+        this.dispatchEvent(new CustomEvent("native-info-available", { detail: hasInfo }));
+      }
+      const controls = badge?.nextElementSibling ?? null;
+      if (group !== controls) {
+        resize?.disconnect();
         group = controls;
-        if (badge) {
-          badge.addEventListener("transitionend", measure);
-          badge.addEventListener("transitioncancel", measure);
-          resize?.observe(badge);
-        }
         if (group) resize?.observe(group);
         resize?.observe(player);
-        measure();
-      } else if (records?.some(record =>
-        record.target === badge || record.target === surface || record.target === player)) {
         measure();
       }
     };
     this.controlsObserver = new MutationObserver(sync);
-    this.controlsObserver.observe(player, { attributes: true, attributeFilter: ["data-ring-view-visitor"] });
     this.controlsObserver.observe(root, {
       attributes: true, attributeFilter: ["class"], childList: true, subtree: true,
     });
@@ -664,8 +637,8 @@ export class RingViewNativeCameraAdapter extends LitElement {
     this.clearPlayGuard();
     this.controlsObserver?.disconnect();
     this.controlsObserver = undefined;
-    this.releaseBadgeLayout?.();
-    this.releaseBadgeLayout = undefined;
+    this.releaseControls?.();
+    this.releaseControls = undefined;
     this.controlsPlayer = undefined;
     this.setControlsHidden(false);
   }

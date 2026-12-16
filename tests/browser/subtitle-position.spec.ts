@@ -1,20 +1,22 @@
 import { expect, test } from "@playwright/test";
 
-for (const inline of [true, false]) {
-  test(`camera title stays pixel-identical across mode and status changes (${inline ? "inline" : "fullscreen"})`, async ({ page }) => {
-    await page.goto(`/demo/?name=1&activity=1&autoplay=0&delay=60000${inline ? "&dashboard=interactive" : ""}`);
+for (const layout of ["overlay", "toolbar", "expanded"]) {
+  const inline = layout !== "expanded";
+  const overlay = layout === "overlay";
+  test(`camera title stays pixel-identical across mode and status changes (${layout})`, async ({ page }) => {
+    await page.goto(`/demo/?name=1&activity=1&autoplay=0&delay=60000${inline ? "&dashboard=interactive&layout=" + layout : ""}`);
     if (!inline) await page.locator("ring-view .preview").click();
     const dialog = page.locator(inline ? "ring-view ring-view-dialog[inline]" : "ring-view-dialog[open]");
     await expect(dialog.locator("h2")).toBeVisible();
     // Isolate title pixels from changing camera imagery behind the overlay.
     await dialog.locator("h2").evaluate((element) => { (element as HTMLElement).style.background = "#222"; });
-    const age = dialog.locator(inline ? "ring-view-activity-time[dashboard]" : "ring-view-activity-time.media-badge");
+    const age = dialog.locator(overlay ? "ring-view-activity-time[dashboard]" : ".viewer-heading ring-view-activity-time");
     await expect(age).toBeVisible();
     await expect(dialog.locator(".subtitle-slot")).toHaveCount(0);
     const measure = () => dialog.evaluate((element) => {
       const root = element.shadowRoot!;
       const title = root.querySelector("h2")!.getBoundingClientRect();
-      const pill = root.querySelector("ring-view-activity-time, .media-badge")!.getBoundingClientRect();
+      const pill = root.querySelector("ring-view-activity-time, .media-badge, .toolbar-status")!.getBoundingClientRect();
       const tabs = root.querySelector(".mode-switch")!.getBoundingClientRect();
       return {
         x: title.x, y: title.y, height: title.height, gap: pill.top - title.bottom,
@@ -22,17 +24,11 @@ for (const inline of [true, false]) {
       };
     });
     const recording = await measure();
-    if (inline) {
-      expect(recording.gap).toBe(0);
-      expect(recording.height).toBe(20);
-      expect(recording.left).toBe(recording.x);
-    } else {
-      const frame = (await dialog.locator(".media-frame").boundingBox())!;
-      expect(recording.left - frame.x).toBe(8);
-      expect(recording.y + recording.height + recording.gap - frame.y).toBe(8);
-    }
-    expect(recording.badgeHeight).toBe(inline ? 16 : 28);
-    const badge = dialog.locator(".media-badge");
+    expect(recording.gap).toBe(0);
+    if (overlay) expect(recording.height).toBe(20);
+    expect(recording.left).toBe(recording.x);
+    expect(recording.badgeHeight).toBe(16);
+    const badge = dialog.locator(overlay ? ".media-badge" : ".viewer-heading .toolbar-status");
     const titlePixels = async (target = badge) => {
       // Exclude changing badge content from the isolated title raster check.
       await target.evaluate((element) => { (element as HTMLElement).style.visibility = "hidden"; });
@@ -55,10 +51,10 @@ for (const inline of [true, false]) {
     const live = await measure();
     const badgeBox = await badge.boundingBox();
     expect(badgeBox!.y).toBeGreaterThanOrEqual(live.y + live.height);
-    expect(badgeBox!.height).toBe(28);
+    expect(badgeBox!.height).toBe(overlay ? 28 : 16);
     const livePixels = await titlePixels();
     console.log(JSON.stringify({ inline, recording, connecting, live }));
-    if (inline) {
+    if (overlay) {
       const frame = (await dialog.locator(".media-frame").boundingBox())!;
       expect(badgeBox!.x + badgeBox!.width / 2).toBeCloseTo(frame.x + frame.width / 2, 0);
       expect(badgeBox!.y + badgeBox!.height / 2).toBeCloseTo(frame.y + frame.height / 2, 0);
@@ -68,13 +64,14 @@ for (const inline of [true, false]) {
         });
       }
     } else {
+      await expect(dialog.locator(".media-badge, .dashboard-status")).toHaveCount(0);
       expect(connecting).toEqual(recording);
       expect(live).toEqual(recording);
     }
     await expect(badge).toHaveCSS("pointer-events", "none");
     expect(connectingPixels.equals(recordingPixels)).toBe(true);
     expect(livePixels.equals(recordingPixels)).toBe(true);
-    if (inline) {
+    if (overlay) {
       await expect(badge).toHaveCount(0);
       await expect(dialog.locator("h2")).toBeVisible();
     }

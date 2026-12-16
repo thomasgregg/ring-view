@@ -2,11 +2,26 @@ import { expect, test } from "@playwright/test";
 
 const demo = "/demo/?dashboard=interactive&layout=toolbar&name=1&snapshot_button=1";
 
+for (const editor of [false, true]) {
+  test("only the native card paints the top corners in " + (editor ? "the editor" : "the dashboard"), async ({ page }) => {
+    await page.goto(demo + (editor ? "&editor=1" : "&theme=dark"));
+    const card = page.locator("ring-view ha-card");
+    await expect(card).toHaveCSS("background-color", editor ? "rgb(255, 255, 255)" : "rgb(28, 33, 36)");
+    await expect(card.locator(".dashboard-toolbar .viewer-header")).toBeVisible();
+    for (const selector of ["[data-toolbar]", ".dashboard-toolbar", ".viewer-header"]) {
+      const layer = card.locator(selector);
+      await expect(layer).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+      await expect(layer).toHaveCSS("border-top-width", "0px");
+      await expect(layer).toHaveCSS("box-shadow", "none");
+    }
+    if (!editor) await expect(card.locator(".media-frame")).toHaveCSS("background-color", "rgb(0, 0, 0)");
+  });
+}
+
 test("keeps all top actions clear of the picture, long titles and incoming rings", async ({ page }) => {
   await page.goto(demo + "&mode=live&doorbell=1&theme=dark&lang=de&camera_name=Hauseingang%20am%20Gartentor");
   const card = page.locator("ring-view-dialog[inline]");
   const bar = card.locator(".viewer-header");
-  await expect(bar).toHaveCSS("background-color", "rgb(28, 33, 36)");
   await expect(card.locator(".body header, .close")).toHaveCount(0);
   await expect(bar.locator(".snapshot-camera")).toBeVisible();
   await page.evaluate(() => window.demoSetEntityState("binary_sensor.front_door_ding", "on"));

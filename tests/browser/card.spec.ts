@@ -803,7 +803,7 @@ test("shows a compact loading badge without a spinner while a direct recording i
   await expect(recording).toBeAttached();
   await expect(recording).toHaveCSS("opacity", "0");
   await expect(page.locator(".spinner, .loading-state")).toHaveCount(0);
-  await expect(page.locator(".media-badge")).toHaveText("Loading…");
+  await expect(page.locator(".toolbar-status")).toHaveText("Loading…");
 });
 
 test("refreshes a Ring-MQTT Event Select before mounting its recording", async ({ page }) => {
@@ -942,8 +942,8 @@ test("keeps card and viewer geometry identical across provider profiles", async 
     // The central layer no longer signals pending media. Wait for the
     // recording age to replace Loading and the temporary PiP action to leave.
     const viewer = page.locator("ring-view-dialog");
-    await expect(viewer.locator(".media-badge[data-status], .state-layer")).toHaveCount(0);
-    await expect(viewer.locator("ring-view-activity-time.media-badge")).toBeVisible();
+    await expect(viewer.locator(".toolbar-status[data-status], .state-layer")).toHaveCount(0);
+    await expect(viewer.locator(".viewer-header ring-view-activity-time")).toBeVisible();
     await expect(viewer.locator(".pip-action")).toHaveCount(0);
     await expect(viewer.locator(".snapshot-camera")).toHaveCount(0);
     await expect(viewer.locator(".chrome-action")).toHaveCount(1);
@@ -1321,7 +1321,7 @@ test("shows an immediate unavailable state if the active entity changes", async 
     window.demoSetEntityState("camera.live_view", "unavailable"),
   );
   await expect(
-    page.locator(".media-badge[data-status=disconnected]").getByText("Unavailable"),
+    page.locator(".toolbar-status[data-status=disconnected]").filter({ hasText: "Unavailable" }),
   ).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.demoActiveStreams)).toBe(0);
 });
@@ -1397,7 +1397,7 @@ test("keeps the global viewer open when a responsive layout removes the card", a
     window.demoSetEntityState("camera.live_view", "unavailable"),
   );
   await expect(
-    page.locator(".media-badge[data-status=disconnected]").getByText("Unavailable"),
+    page.locator(".toolbar-status[data-status=disconnected]").filter({ hasText: "Unavailable" }),
   ).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.demoActiveStreams)).toBe(0);
   await page.getByRole("button", { name: "Close camera viewer" }).click();
@@ -1431,7 +1431,7 @@ test("does not restart the open viewer when a responsive layout recreates the ca
   await page.waitForTimeout(100);
   expect(await page.evaluate(() => window.demoActiveStreams)).toBe(1);
   await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.locator(".media-badge[data-status=reconnecting]")).toHaveCount(0);
+  await expect(page.locator(".toolbar-status[data-status=reconnecting]")).toHaveCount(0);
   await page.getByRole("button", { name: "Close camera viewer" }).click();
   await expect.poll(() => page.evaluate(() => window.demoActiveStreams)).toBe(0);
 });
@@ -1570,7 +1570,7 @@ test("does not overlap a failed live session with reconnecting controls", async 
     );
   });
 
-  await expect(page.locator(".media-badge[data-status=reconnecting]")).toBeVisible();
+  await expect(page.locator(".toolbar-status[data-status=reconnecting]")).toBeVisible();
   await expect(page.getByText("Connecting video and incoming audio.")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Hold to talk" })).toHaveCount(0);
   await expect(player).toHaveCount(0);
@@ -1786,7 +1786,7 @@ test("shows accessible activity time below the name without overlapping controls
   await preview.click();
   const dialog = page.locator("ring-view-dialog[open]:not([inline])");
   const heading = dialog.getByRole("heading", { name: cameraName });
-  const dialogActivity = dialog.locator("ring-view-activity-time.media-badge");
+  const dialogActivity = dialog.locator(".viewer-header ring-view-activity-time");
   await expect(dialogActivity).toBeVisible();
   const modeSwitch = dialog.getByRole("tablist", { name: "Camera view" });
   const close = dialog.getByRole("button", { name: "Close camera viewer" });
@@ -1837,7 +1837,7 @@ test("uses the top-left activity position when the camera name is hidden", async
 
   await preview.click();
   const dialog = page.locator("ring-view-dialog[open]:not([inline])");
-  const dialogActivity = dialog.locator("ring-view-activity-time.media-badge");
+  const dialogActivity = dialog.locator(".viewer-header ring-view-activity-time");
   await expect(dialogActivity).toBeVisible();
   const modeSwitch = dialog.getByRole("tablist", { name: "Camera view" });
   await expect(dialog.locator(".viewer-heading h2")).toHaveText("Entrance");
@@ -2084,7 +2084,7 @@ test("shows a stable loading shell on a slow connection", async ({ page }) => {
   await page.goto("/demo/?delay=8000");
   await page.getByRole("button", { name: /Open Entrance viewer/ }).click();
   await page.getByRole("tab", { name: "Live" }).click();
-  await expect(page.locator(".media-badge")).toHaveText("Connecting…");
+  await expect(page.locator(".toolbar-status")).toHaveText("Connecting…");
   await expect(page.locator(".spinner, .loading-state")).toHaveCount(0);
   const frame = page.locator(".media-frame");
   expect((await frame.boundingBox())?.height).toBeGreaterThan(150);
@@ -2315,7 +2315,7 @@ test("uses Home Assistant's German locale throughout the card and viewer", async
     page.getByRole("button", { name: "Kameraansicht schließen" }),
   ).toBeVisible();
   await page.getByRole("tab", { name: "Live" }).click();
-  await expect(page.locator(".media-badge")).toHaveText("Verbinden…");
+  await expect(page.locator(".toolbar-status")).toHaveText("Verbinden…");
 });
 
 test("automatically shows official recording age in the card and fullscreen viewer", async ({ page }) => {
@@ -2485,6 +2485,11 @@ for (const kind of ["live", "clip", "still"]) {
     } else {
       await expect(dialog.locator("ring-view-native-camera-adapter")).toHaveCount(1);
       await expect(dialog.locator(".snapshot-camera")).toHaveCount(kind === "live" ? 1 : 0);
+      if (kind === "live") {
+        const bar = (await dialog.locator(".viewer-header").boundingBox())!;
+        const actions = (await dialog.locator(".viewer-actions").boundingBox())!;
+        expect(actions.x + actions.width).toBeGreaterThan(bar.x + bar.width - 32);
+      }
     }
     await dialog.locator(".viewer-heading .close").click();
     await expect.poll(() => page.evaluate(() => window.demoActiveStreams ?? 0)).toBe(0);

@@ -226,18 +226,19 @@ describe("recording player lifecycle", () => {
     const root = dialog.shadowRoot!;
     const title = root.querySelector("h2");
     const video = root.querySelector("video.video-fallback")!;
-    expect(root.querySelectorAll(".media-badge")).toHaveLength(1);
-    expect(root.querySelector(".media-badge")?.textContent).toBe("Loading…");
+    expect(root.querySelectorAll(".media-badge, .toolbar-status")).toHaveLength(1);
+    expect(root.querySelector(inline ? ".media-badge" : ".viewer-heading .toolbar-status")?.textContent).toBe("Loading…");
     const duringLoad = root.querySelector("ring-view-activity-time");
     expect(Boolean(duringLoad)).toBe(inline);
     expect(Boolean(root.querySelector(".dashboard-status .media-badge"))).toBe(inline);
     video.dispatchEvent(new Event("canplay"));
     await flush();
-    expect(root.querySelectorAll(".media-badge")).toHaveLength(inline ? 0 : 1);
+    expect(root.querySelector(".media-badge, .toolbar-status")).toBeNull();
     const age = root.querySelector("ring-view-activity-time");
     if (inline) expect(age).toBe(duringLoad);
-    expect(age?.shadowRoot?.querySelector("span")?.textContent?.trim()).toBe(inline ? "Activity · 3 min ago" : "3 min ago");
-    expect(age?.shadowRoot?.querySelector("svg")?.getAttribute("class")).toBe(inline ? undefined : "activity");
+    expect(age?.shadowRoot?.querySelector("span")?.textContent?.trim()).toBe("Activity · 3 min ago");
+    expect(age?.shadowRoot?.querySelector("svg")).toBeNull();
+    if (!inline) expect(age?.closest(".viewer-heading")).toBeTruthy();
     dialog.hass = { ...hass, states: { ...hass.states, [sensor.entity_id]: { ...sensor, state: "unavailable" } } };
     await flush();
     expect(root.querySelector(".media-badge, .subtitle-slot")).toBeNull();
@@ -279,13 +280,13 @@ describe("recording player lifecycle", () => {
     const { dialog, video } = await mount();
     expect(video().classList.contains("pending")).toBe(true);
     expect(dialog.shadowRoot!.querySelector(".spinner")).toBeNull();
-    expect(dialog.shadowRoot!.querySelector(".media-badge")?.textContent).toBe("Loading…");
+    expect(dialog.shadowRoot!.querySelector(".toolbar-status")?.textContent).toBe("Loading…");
 
     video().dispatchEvent(new Event("canplay"));
     await flush();
 
     expect(video().classList.contains("pending")).toBe(false);
-    expect(dialog.shadowRoot!.querySelector(".media-badge")).toBeNull();
+    expect(dialog.shadowRoot!.querySelector(".toolbar-status")).toBeNull();
     expect(dialog.shadowRoot!.querySelector(".spinner")).toBeNull();
   });
 
@@ -575,7 +576,7 @@ describe("recording player lifecycle", () => {
     );
     expect(dialog.shadowRoot?.querySelector(".video-fallback")).toBeNull();
     expect(dialog.shadowRoot?.querySelector("ring-view-native-camera-adapter")).toBeNull();
-    expect(dialog.shadowRoot?.querySelector(".media-badge")?.textContent).toBe("Loading…");
+    expect(dialog.shadowRoot?.querySelector(".toolbar-status")?.textContent).toBe("Loading…");
     expect(dialog.shadowRoot?.querySelector(".sr-only[aria-live]")?.textContent).toContain("Refreshing");
 
     dialog.hass = {

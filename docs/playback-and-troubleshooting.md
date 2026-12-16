@@ -46,16 +46,17 @@ Active talkback stops when the tab is hidden.
 
 ## Reading the status badge
 
-The card shows the camera name and available age at the top left. Hiding the name leaves the age available. Look in the center for startup, retry and error messages. The green **Live** confirmation is brief. While talking, check the Talk button on the card. The expanded viewer also shows **Talking**.
+The dashboard **Top toolbar** and expanded viewer show the same status below the camera name. The recording age appears there when available. Other activity sources are labeled **Activity**. The green dot and **Live** stay visible while the stream is ready. Hiding the dashboard name leaves the status visible. With [native expanded Live](compatibility.md#expanded-live-viewer), select the status to open Home Assistant’s stream details. HA’s own video fullscreen has its own badge.
 
-The expanded viewer has a themed header and a centered mode switch when both sources are available. [Native expanded Live](compatibility.md#expanded-live-viewer) uses Home Assistant’s status badge and media controls. Other video players put PiP in the header when supported. Escape closes an open menu first.
+The default dashboard **Overlay** keeps the age at the top left. Startup, retry and error messages appear in the center. The green **Live** confirmation is brief. While talking, check the Talk button on the card. The expanded viewer also shows **Talking**.
+
+The expanded viewer centers the mode switch when both sources are available. Native playback keeps PiP with HA’s controls. Other video players put PiP in the header when supported. Escape closes an open menu first.
 
 If Talk says **Talk requires HTTPS**, open the dashboard through the secure Home Assistant Cloud URL or a trusted HTTPS address. A local HTTP page can show video while the browser blocks microphone capture. Allow microphone access for the secure origin when prompted.
 
 If a restored Live camera is unavailable during startup, the viewer shows **Reconnecting…** for up to 30 seconds. When the camera and connection return, the visible viewer tries once with audio muted. Persistent failures retain Retry and the recording option. A genuine outage during normal operation can still show an immediate error.
 
-A history icon shows recording age. A pulse icon shows the age
-of the selected activity. **Loading…** appears while a recording starts. **Connecting…** means Live is starting.
+**Loading…** appears while a recording starts. **Connecting…** means Live is starting.
 **Reconnecting…** indicates an automatic retry or a detected interruption
 of the active native video. The green **Live** badge appears when the player
 reports readiness. The badge does not measure camera latency. A red

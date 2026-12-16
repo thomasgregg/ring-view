@@ -7,7 +7,7 @@ import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
 import { keyed } from "lit/directives/keyed.js";
-import { localize, localizeHaOrFallback } from "./localize";
+import { localize, localizeHaOrFallback, type TranslationKey } from "./localize";
 import { modeLabel, renderModeIcon } from "./mode-icon";
 import { dialogStyles } from "./styles";
 import type { CameraMode, HomeAssistant, NormalizedConfig } from "./types";
@@ -41,20 +41,33 @@ export function usesTopToolbar(config?: NormalizedConfig): boolean {
   return !!config?.dashboard_controls && config.dashboard_control_layout === "toolbar";
 }
 
-export function dashboardHeader({
-  hass, title, activityId, bell = nothing, snapshot, pip, modes, expand, top,
+export interface PlaybackStatus {
+  state: "connecting" | "reconnecting" | "loading" | "live" | "disconnected";
+  label: TranslationKey;
+  announcement?: TranslationKey;
+}
+
+function toolbarStatus(hass: HomeAssistant, status: PlaybackStatus, details?: () => void) {
+  const label = localize(hass, status.label);
+  if (!details) return html`<span class="toolbar-status" data-status=${status.state}>${label}</span>`;
+  const hint = localizeHaOrFallback(hass, "ui.components.camera-player.show_details", "viewer.stream_details");
+  return html`<button type="button" class="toolbar-status" data-status=${status.state}
+    title=${hint} aria-label=${label + ", " + hint} @click=${details}>${label}</button>`;
+}
+
+export function cameraHeader({
+  hass, title, activityId, status, details, bell, snapshot, pip, modes, expand, close, doorbell, overlay,
 }: {
-  hass: HomeAssistant; title?: string; activityId?: string; top: boolean;
-  bell?: Slot; snapshot: Slot; pip: Slot; modes: Slot; expand?: () => void;
+  hass: HomeAssistant; title?: string; activityId?: string; overlay: boolean;
+  status?: PlaybackStatus; details?: () => void;
+  bell: Slot; snapshot: Slot; pip: Slot; modes: Slot;
+  expand?: () => void; close?: () => void; doorbell?: boolean;
 }) {
   const count = Number(snapshot !== nothing) + Number(pip !== nothing);
   const label = localize(hass, "viewer.expand_aria");
-  const expandButton = expand ? html`<button class="icon-button ${top ? "chrome-action" : "camera-control"} expand"
+  const expandButton = expand ? html`<button class="icon-button ${overlay ? "camera-control" : "chrome-action"} expand"
     type="button" aria-label=${label} title=${label} @click=${expand}>${icon(mdiFullscreen)}</button>` : nothing;
-  if (top) return viewerHeader({
-    hass, title, activityId, modes, bell, snapshot, pip, expandButton,
-  });
-  return html`<header class=${classMap({
+  if (overlay) return html`<header class=${classMap({
     header: true, "without-controls": !expand, "has-pip": pip !== nothing,
     "camera-actions-one": count === 1, "camera-actions-two": count === 2,
   })}>
@@ -70,15 +83,7 @@ export function dashboardHeader({
     </div>
     ${modes}
   </header>`;
-}
 
-export function viewerHeader({
-  hass, title, close, doorbell, modes, bell, snapshot, pip, activityId, expandButton,
-}: {
-  hass?: HomeAssistant; title?: string; close?: () => void; doorbell?: boolean;
-  activityId?: string; expandButton?: Slot;
-  modes: Slot; bell: Slot; snapshot: Slot; pip: Slot;
-}) {
   return html`
     <header class="viewer-header" ?data-doorbell=${doorbell}>
       <div class="viewer-heading">
@@ -91,10 +96,11 @@ export function viewerHeader({
               stroke-width="2" stroke-linecap="round"></path>
           </svg>
         </button>` : bell}
-        ${title || activityId ? html`<div class="camera-title">
+        ${title || status || activityId ? html`<div class="camera-title">
           ${title ? html`<h2 id="ring-view-dialog-title" title=${title}>${title}</h2>` : nothing}
-          ${activityId ? html`<ring-view-activity-time dashboard .hass=${hass}
-            .entityId=${activityId}></ring-view-activity-time>` : nothing}
+          ${status ? toolbarStatus(hass, status, details)
+            : activityId ? html`<ring-view-activity-time .hass=${hass}
+                .entityId=${activityId}></ring-view-activity-time>` : nothing}
         </div>` : nothing}
       </div>
       ${modes}
@@ -201,10 +207,13 @@ export class PreviewControls extends LitElement {
       pip: controls && config.show_pip_button
         ? action("pip-action", mdiPictureInPictureBottomRight, localize(hass, "editor.show_pip_button")) : nothing,
     } as const;
-    const header = !expanded && (controls || config.show_name || this.activityId || this.ringingUntil)
-      ? dashboardHeader({
-          ...toolbar, top, title: config.show_name ? this.cameraName : undefined,
-          activityId: this.activityId, expand: controls ? this.toggleViewer ?? (() => {}) : undefined,
+    const header = expanded || controls || config.show_name || this.activityId || this.ringingUntil
+      ? cameraHeader({
+          ...toolbar, overlay: !expanded && !top, title: expanded || config.show_name ? this.cameraName : undefined,
+          activityId: live ? undefined : this.activityId,
+          expand: !expanded && controls ? this.toggleViewer ?? (() => {}) : undefined,
+          close: expanded ? this.toggleViewer : undefined,
+          doorbell: expanded && (!!config.doorbell_entity || !!this.ringingUntil),
         }) : nothing;
     const body = html`<div class="body">
       ${expanded ? html`<img class="poster" src=${this.poster || nothing} alt=${this.cameraName} @error=${this.posterError}>`
@@ -227,8 +236,7 @@ export class PreviewControls extends LitElement {
     return html`<dialog class="dialog" aria-label=${localize(hass, "editor.preview_fullscreen")}
       @cancel=${(e: Event) => { e.preventDefault(); this.toggleViewer?.(); }}
       @keydown=${(e: KeyboardEvent) => e.stopPropagation()}>
-      ${viewerHeader({ ...toolbar, title: this.cameraName, close: this.toggleViewer,
-        doorbell: !!config.doorbell_entity || !!this.ringingUntil })}
+      ${header}
       ${body}
     </dialog>`;
   }

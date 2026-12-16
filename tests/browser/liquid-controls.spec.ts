@@ -349,7 +349,7 @@ test("keeps portrait, landscape, and desktop controls in distinct stable zones",
   );
   await expect(page.getByRole("img", { name: "Synthetic demo camera media" })).toBeVisible();
   // The synthetic image-only player has no video once loading completes.
-  await expect(page.locator(".media-badge[data-status='live']")).toBeAttached();
+  await expect(page.locator(".toolbar-status[data-status='live']")).toBeAttached();
   await expect(page.locator(".pip-action")).toHaveCount(0);
 
   const viewports = [
@@ -520,12 +520,13 @@ test("wraps long transient feedback in one calm left-aligned message surface", a
   await expect(copy).toHaveCSS("text-align", "start");
   const box = await card.boundingBox();
   if (!box) throw new Error("Transient message geometry unavailable");
-  const liveBadge = (await page.locator(".media-badge[data-status=live]").boundingBox())!;
-  expect(box.x).toBe(liveBadge.x);
+  const liveBadge = (await page.locator(".toolbar-status[data-status=live]").boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(374);
   expect(box.height).toBeGreaterThan(28);
   // Portrait centers the video vertically. Anchor feedback to the picture.
   const frame = (await page.getByRole("dialog").locator(".media-frame").boundingBox())!;
+  expect(liveBadge.y + liveBadge.height).toBeLessThanOrEqual(frame.y);
+  expect(box.x).toBe(frame.x + 8);
   expect(box.y - frame.y).toBeGreaterThanOrEqual(8);
   expect(box.y - frame.y).toBeLessThan(50);
   expect(box.y + box.height).toBeLessThan(frame.y + frame.height / 2);

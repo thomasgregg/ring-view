@@ -130,6 +130,7 @@
   "snapshot.downloading": "Download läuft…",
   "snapshot.download_failed": "Das aktuelle Kamerabild konnte nicht heruntergeladen werden.",
   "snapshot.save_ha": "In Home Assistant speichern",
+  "viewer.stream_details": "Streamdetails anzeigen",
   "viewer.badge_connecting": "Verbinden…",
   "viewer.badge_reconnecting": "Neu verbinden…",
   "viewer.badge_unavailable": "Nicht verfügbar",

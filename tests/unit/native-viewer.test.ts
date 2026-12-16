@@ -108,7 +108,37 @@ it.each(["disconnect", "restart", "recover"])("requires a fresh Live hold after 
   }
 });
 
-it("pins the native status without reassigning the camera or disturbing the microphone", async () => {
+it("updates the toolbar through native recovery and follows a replaced stream details badge", async () => {
+  const { dialog, player } = await start();
+  const overlay = player!.shadowRoot!.querySelector(".overlay")!;
+  const root = dialog.shadowRoot!;
+  const status = () => root.querySelector<HTMLElement>(".viewer-heading .toolbar-status");
+  const connection = async (detail: object, text: string) => {
+    signal(player!.stream, "camera-stream-status-changed", { type: "web_rtc", ...detail });
+    await dialog.updateComplete;
+    expect(status()?.textContent).toBe(text);
+  };
+  await connection({}, "Live");
+  expect(status()?.localName).toBe("span");
+  overlay.innerHTML = '<div class="row"><ha-camera-stream-badge></ha-camera-stream-badge></div>';
+  const badge = overlay.querySelector("ha-camera-stream-badge")!;
+  const show = vi.fn();
+  badge.addEventListener("click", show);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  expect(status()?.localName).toBe("button");
+  status()!.click();
+  expect(show).toHaveBeenCalledOnce();
+  await connection({ connecting: true }, "Reconnecting…");
+  await connection({ disconnected: "lost" }, "Disconnected");
+  await connection({ unavailable: true }, "Unavailable");
+  await connection({}, "Live");
+  badge.remove();
+  await new Promise(resolve => setTimeout(resolve, 0));
+  expect(status()?.localName).toBe("span");
+  expect(TestCameraStream.active).toBe(1);
+});
+
+it("handles visitor hover without reassigning the camera or disturbing the microphone", async () => {
   const { dialog, adapter, player } = await start();
   const camera = vi.fn();
   Object.defineProperty(player!, "stateObj", { set: camera });
@@ -117,7 +147,7 @@ it("pins the native status without reassigning the camera or disturbing the micr
     dock.dispatchEvent(Object.assign(new Event(type), { pointerType: "mouse" }));
     await dialog.updateComplete;
     await adapter.updateComplete;
-    expect(player!.hasAttribute("data-ring-view-visitor")).toBe(type === "pointerenter");
+    expect(player!.hasAttribute("data-ring-view-visitor")).toBe(false);
   }
   expect(camera).not.toHaveBeenCalled();
   expect(player!.mic.microphoneState).toBe("off");
@@ -127,7 +157,7 @@ it("pins the native status without reassigning the camera or disturbing the micr
   expect(player!.hasAttribute("data-ring-view-visitor")).toBe(false);
 });
 
-it("limits badge alignment to the embedded player and cleans it up on close", async () => {
+it("limits badge suppression to the embedded player and cleans it up on close", async () => {
   const { dialog, player } = await start();
   const alignment = () => Array.from(player!.shadowRoot!.querySelectorAll("style"))
     .filter(style => style.textContent?.includes("ha-camera-stream-badge"));
@@ -153,6 +183,7 @@ it("uses the HA viewer with one stream, one status, native controls and cancella
   signal(stream, "camera-stream-status-changed", { type: "web_rtc", connecting: false });
   await dialog.updateComplete;
   expect(root.querySelector(".media-badge")).toBeNull();
+  expect(root.querySelector(".toolbar-status")?.textContent).toBe("Live");
   const talk = root.querySelector<HTMLButtonElement>(".talk-action")!;
   expect(talk.disabled).toBe(false);
   talk.dispatchEvent(new KeyboardEvent("keydown", { key: " " }));
@@ -210,7 +241,7 @@ it("mirrors HA idle, pins active Talk and shows actions if native markup disappe
   surface.classList.add("idle");
   expect(await sync()).toBe(false);
   expect(root.querySelector(".status-note")?.textContent).toContain("Talking");
-  expect(player!.hasAttribute("data-ring-view-visitor")).toBe(true);
+  expect(root.querySelector(".viewer-heading .toolbar-status")?.textContent).toBe("Live");
   talk.dispatchEvent(new KeyboardEvent("keyup", { key: " " }));
   expect(await sync()).toBe(true);
   expect(player!.mic.microphoneState).toBe("off");

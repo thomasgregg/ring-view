@@ -21,6 +21,12 @@ trace snapshots) can grant simulated user activation. The attached proof records
 no activation at startup, playback, or after the moving frames; other recovery
 tests retain normal failure traces.
 
+## Shared toolbar checks
+
+- Compare **Top toolbar** and the expanded viewer. Verify the same second line for recording age, loading, connecting, reconnecting and Live. Leave the stream idle for several seconds. The green Live indicator should remain visible while the stream is ready. Check that the default **Overlay** confirmation still fades.
+- Select the status on native expanded Live to open HA stream information. Look for duplicate badges during zoom, Talk and door holds. Switch to HA video fullscreen and back. Its own badge should only appear in video fullscreen.
+- Check dark and light card corners in the editor and dashboard, including with the name hidden.
+
 ## Checks for 0.17.0-beta.11
 
 - Enable **Show camera controls**, switch between **Overlay** and **Top toolbar**, then save. Verify the editor and saved card agree. Check both themes and narrow cards with a long camera name.
@@ -68,7 +74,7 @@ The numbered viewer checks below trace the earlier 0.16 design work. Use the cur
 ## Viewer beta 3
 
 1. Reload two interactive cards with Recording selected. Use automatic playback on one and on-demand on the other. The first should offer PiP once the video is eligible. The second should show dimmed PiP and stay idle until tapped. Check that tapping the disabled button starts no player. Tap the picture directly, without changing tabs, then compare the PiP and Expand positions before loading, during loading and after playback starts. Repeat with Live, blocked PiP and the button setting off.
-2. On each surface, delay startup and verify a single compact loading badge. Verify the dashboard timestamp stays under the name throughout loading. In expanded video, check the age returns on readiness with the history icon for recordings or the pulse for motion or Ding. Test hidden names, unavailable timestamps and narrow columns with PiP. Switching modes should keep the name and tabs still. Confirm the green Live badge disappears on failure, suspension and Resume. Check English, German and French, including reduced motion and a short dashboard card.
+2. Delay startup and verify a single loading message. In Overlay, the timestamp stays under the name while loading. In either toolbar, check that the age replaces Loading when playback is ready. Test hidden names, unavailable timestamps and narrow columns with PiP. Switching modes should keep the name and tabs still. Confirm the green Live badge disappears on failure, suspension and Resume. Check English, German and French, including reduced motion and a short dashboard card.
 3. On a PiP-capable dashboard using HA native talkback, observe first Talk and recovery. Confirm a fresh image, one audible source, no extra session and no green Live during a detected empty-video interval. A permission prompt alone should not change the video status.
 4. Force a real native reconnect. Check for a single Reconnecting badge, a retained poster where available and no central ring. Repeat on first Talk, later holds and a genuine interruption. Record the browser, frontend, provider and whether the same player recovered. Keep camera images and signed URLs private.
 

@@ -482,7 +482,7 @@ describe("Ring WebRTC player", () => {
     player.shadowRoot!.querySelector("video")!.dispatchEvent(new Event("playing"));
     await vi.advanceTimersByTimeAsync(0);
     expect(dialog.shadowRoot!.querySelector(".state-layer")).toBeNull();
-    const badge = () => dialog.shadowRoot!.querySelector(".media-badge")?.textContent;
+    const badge = () => dialog.shadowRoot!.querySelector(".toolbar-status")?.textContent;
     expect(badge()).toBe("Live");
     peer.connectionState = "disconnected";
     peer.onconnectionstatechange?.(new Event("connectionstatechange"));
@@ -549,7 +549,7 @@ describe("Ring WebRTC player", () => {
       }
       await vi.advanceTimersByTimeAsync(0);
       const root = dialog.shadowRoot!;
-      const badge = () => root.querySelector(".media-badge")?.textContent?.trim();
+      const badge = () => root.querySelector(view === "expanded" ? ".toolbar-status" : ".media-badge")?.textContent?.trim();
       const sessionError = () => root.querySelector(".status-note[data-source=session]")?.textContent?.trim();
       const old = root.querySelector("ring-view-ring-webrtc-player")!;
       expect(old).toBeTruthy();

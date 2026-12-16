@@ -179,8 +179,10 @@ relative text below the camera name on the dashboard. A Ring recording
 timestamp shows **2 min ago**. Other activity sources show
 **Activity · 2 min ago**. With the name hidden, the timestamp appears alone.
 Missing or invalid timestamps are omitted. Active Live playback hides the timestamp. A passive preview can still show the last activity.
-The expanded viewer keeps its separate title bar and video badge, with a
-history icon for recordings and a pulse icon for other activity.
+The dashboard **Top toolbar** and expanded viewer use the same second line.
+It shows **Loading…** while a recording opens, then the available timestamp.
+In Live mode it shows connection progress and keeps the green **Live**
+indicator visible while the stream is ready.
 
 For sensor, event, and input-datetime entities, the selected entity's state must
 contain a complete date and time. Ring View accepts ISO 8601 values, Home
@@ -325,9 +327,9 @@ These five older inputs are **read and translated**. The editor writes their mod
 
 ### Control visibility
 
-Dashboard status messages appear in the center of the image. Live shows a
+In **Overlay**, dashboard status messages appear in the center of the image. Live shows a
 brief confirmation when connected, then clears the picture. Talk and door
-feedback use the same space. A failed connection leaves Retry available.
+feedback use the same space. **Top toolbar** keeps playback status above the image while Talk and door feedback stay on the video. A failed connection leaves Retry available.
 In native expanded Live, the Talk and door controls follow the player’s visibility. A tap on the picture reveals hidden controls. A separate press is required to use one. The existing location, mode, text label and hold settings still apply. The card adds no new setting.
 
 ### Picture-in-picture
@@ -422,7 +424,7 @@ To keep a lock off the dashboard, set `door_control_location: viewer_only`. If y
 controls, the action is hidden in both places. The location remains editable.
 On the dashboard, a Live-only action keeps its **Open** or
 **Unlock** label and stays dimmed and disabled until the current Live player
-connects. The center badge shows connection progress. If Live fails, the
+connects. Connection progress appears in the toolbar or the center of the video, depending on the selected layout. If Live fails, the
 action disappears and the Retry control and mode tabs remain available.
 
 On an exceptionally short interactive card, Ring View temporarily prioritizes
