@@ -59,7 +59,7 @@ import { hasRingTalkbackFallback, resolveTalkbackProvider, type ActiveTalkback }
 import { TapForPicture } from "./media/mjpeg-picture";
 import { PictureInPicture, supportsPictureInPicture } from "./media/picture-in-picture";
 import { posterUrl } from "./media/poster-provider";
-import { dashboardHeader, modeSwitch, openLivePrompt, ringIndicator, viewerHeader } from "./dashboard-controls";
+import { dashboardHeader, modeSwitch, openLivePrompt, ringIndicator, usesTopToolbar, viewerHeader } from "./dashboard-controls";
 import { dialogStyles } from "./styles";
 import type {
   CameraMode,
@@ -517,9 +517,13 @@ export class RingViewDialog extends LitElement {
     return this.showControls && this.mode === "live" && !!this.config?.live_entity && !this.config.snapshotDisabled && this.config.show_snapshot_button;
   }
 
+  private get overlayControls(): boolean {
+    return this.inline && !usesTopToolbar(this.config);
+  }
+
   private renderSnapshotTrigger() {
     const label = localize(this.hass, "snapshot.options");
-    return html`<button class="icon-button more snapshot-camera ${this.inline ? "camera-control" : "chrome-action"}"
+    return html`<button class="icon-button more snapshot-camera ${this.overlayControls ? "camera-control" : "chrome-action"}"
       type="button" aria-haspopup="menu" aria-expanded=${String(this.menuOpen)}
       aria-controls="viewer-menu" aria-label=${label} title=${label}
       @click=${this.toggleMenu} @keydown=${this.handleMenuTrigger}>
@@ -633,8 +637,8 @@ export class RingViewDialog extends LitElement {
         class=${classMap({
           "pip-action": true,
           "icon-button": true,
-          "camera-control": this.inline,
-          "chrome-action": !this.inline,
+          "camera-control": this.overlayControls,
+          "chrome-action": !this.overlayControls,
         })}
         title=${label}
         aria-label=${label}
@@ -743,12 +747,24 @@ export class RingViewDialog extends LitElement {
     };
     const inlinePicture = this.inline && this.pip.active;
     const showPip = this.shouldShowPictureAction();
+    const top = this.inline && usesTopToolbar(this.config);
+    const header = this.inline && (this.showControls || showTitle || showActivity || this.ringing)
+      ? dashboardHeader({
+          top,
+          hass: this.hass, title: showTitle ? title : undefined,
+          activityId: showActivity ? activityId : undefined,
+          bell: this.renderRingIndicator(),
+          snapshot: this.showSnapshotMenu ? this.renderSnapshotTrigger() : nothing,
+          pip: showPip ? this.renderPictureAction() : nothing,
+          modes: this.showControls ? this.renderModeSwitch() : nothing,
+          expand: this.showControls ? this.expand : undefined,
+        }) : nothing;
     return html`
       ${this.inline || this.minimized
         ? nothing
         : html`<div class="backdrop" @pointerdown=${this.handleBackdrop}></div>`}
       <section
-        class="dialog"
+        class=${top ? "dialog dashboard-toolbar" : "dialog"}
         tabindex=${this.inline ? nothing : "-1"}
         ?inert=${this.minimized || inlinePicture}
         aria-hidden=${this.minimized || inlinePicture ? "true" : nothing}
@@ -766,22 +782,13 @@ export class RingViewDialog extends LitElement {
           }
         }}
       >
-        ${this.inline ? nothing : this.renderViewerHeader(title, showPip)}
+        ${this.inline ? (top ? header : nothing) : this.renderViewerHeader(title, showPip)}
         <div class="body">
           ${this.renderMedia(pill, feedback)}
           ${this.inline && (feedback !== nothing || pill !== nothing)
             ? html`<div class="dashboard-status">${feedback !== nothing ? feedback : pill}</div>`
             : nothing}
-          ${this.inline && (this.showControls || showTitle || showActivity || this.ringing)
-            ? dashboardHeader({
-                hass: this.hass, title: showTitle ? title : undefined,
-                activityId: showActivity ? activityId : undefined,
-                bell: this.renderRingIndicator(),
-                snapshot: this.showSnapshotMenu ? this.renderSnapshotTrigger() : nothing,
-                pip: showPip ? this.renderPictureAction() : nothing,
-                modes: this.showControls ? this.renderModeSwitch() : nothing,
-                expand: this.showControls ? this.expand : undefined,
-              }) : nothing}
+          ${top ? nothing : header}
           ${this.inline ? this.renderVisitorActions() : nothing}
           ${this.inline && this.showSnapshotMenu ? this.renderSnapshotMenu() : nothing}
           ${this.menuOpen ? html`<div class="menu-dismiss" @click=${() => this.dismissMenu()}></div>` : nothing}

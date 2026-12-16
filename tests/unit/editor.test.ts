@@ -733,7 +733,7 @@ describe("visual editor", () => {
       form?.schema
         ?.find(field => field.name === "dashboard")?.schema?.map((field) => field.name),
     ).toEqual([
-      "dashboard_controls", "opening_view", "dashboard_autoplay", "dashboard_tap_action", "preview_source",
+      "dashboard_controls", "dashboard_control_layout", "opening_view", "dashboard_autoplay", "dashboard_tap_action", "preview_source",
     ]);
     expect(form?.schema?.find(field => field.name === "playback")?.schema?.filter(field => field.name.startsWith("dashboard_"))
       .map(field => field.name)).toEqual([

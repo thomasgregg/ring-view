@@ -190,6 +190,28 @@ export const cardStyles = css`
     height: auto;
   }
 
+  /* Reserve the toolbar outside the picture's aspect ratio. A fixed grid
+     instead includes it in the height allocated by Home Assistant. */
+  [data-toolbar] {
+    --viewer-header-height: 64px;
+    box-sizing: content-box;
+    padding-top: var(--viewer-header-height);
+    height: auto;
+  }
+  :host([layout="grid"]):not([intrinsic-grid-height]) [data-toolbar] {
+    box-sizing: border-box;
+    height: 100%;
+  }
+  [data-toolbar] > ring-view-dialog {
+    position: absolute;
+    inset: 0;
+  }
+  .preview[data-toolbar] > :is(img, .placeholder) {
+    position: absolute;
+    inset: var(--viewer-header-height) 0 0;
+    height: calc(100% - var(--viewer-header-height));
+  }
+
   .preview:has(.camera-identity) .header-copy::before {
     content: "";
     position: absolute;
@@ -1407,23 +1429,23 @@ export const dialogStyles = css`
     -webkit-backdrop-filter: none;
   }
 
-  :host([inline]) .mode-button::before {
+  :host([inline]) .header .mode-button::before {
     inset: calc(3px + var(--face-inset));
   }
 
-  :host([inline]) .mode-button.recording::before {
+  :host([inline]) .header .mode-button.recording::before {
     inset-inline: calc(3px + 2 * var(--face-inset)) 3px;
   }
 
-  :host([inline]) .mode-button.live::before {
+  :host([inline]) .header .mode-button.live::before {
     inset-inline: 3px calc(3px + 2 * var(--face-inset));
   }
 
-  :host([inline]) .mode-button.recording > svg {
+  :host([inline]) .header .mode-button.recording > svg {
     inset-inline-start: var(--face-inset);
   }
 
-  :host([inline]) .mode-button.live > .mode-icon-live {
+  :host([inline]) .header .mode-button.live > .mode-icon-live {
     inset-inline-end: var(--face-inset);
   }
 
@@ -1674,6 +1696,53 @@ export const dialogStyles = css`
     gap: var(--camera-gap);
   }
 
+  :host([inline]) .dashboard-toolbar {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    container: dashboard / inline-size;
+  }
+  :host([inline]) .dashboard-toolbar .body { height: auto; }
+  .dashboard-toolbar .viewer-header {
+    --toolbar-surface: var(--ha-card-background, var(--card-background-color, #fff));
+    --toolbar-inset: var(--target-inset);
+    grid-template-columns: minmax(0, 1fr) max-content minmax(max-content, 1fr);
+  }
+  .dashboard-toolbar .viewer-actions { grid-column: 3; }
+  .dashboard-toolbar .viewer-header:not(:has(.mode-switch)) {
+    grid-template-columns: minmax(0, 1fr) 0 max-content;
+  }
+  .dashboard-toolbar .camera-title {
+    display: block;
+    padding-inline-start: var(--ha-space-2, 8px);
+  }
+  .dashboard-toolbar ring-view-activity-time {
+    color: var(--secondary-text-color, #757575);
+    text-shadow: none;
+  }
+  .dashboard-toolbar .viewer-heading .ring-indicator {
+    position: static;
+    flex: none;
+  }
+  /* Keep the same touch targets on phones. Give the actions priority over
+     the name when all five buttons are present. */
+  @container dashboard (width < 340px) {
+    .dashboard-toolbar .viewer-header {
+      --ring-view-control-size: 44px;
+      gap: 4px;
+    }
+    .dashboard-toolbar .viewer-heading { gap: 0; }
+    .dashboard-toolbar .camera-title { padding-inline-start: 0; }
+    .dashboard-toolbar .viewer-heading .ring-indicator { width: 28px; height: 28px; }
+  }
+  @container dashboard (width < 290px) {
+    .dashboard-toolbar .viewer-header {
+      --ring-view-control-size: min(44px, calc((100cqw - 52px) / 5));
+      --camera-gap: 2px;
+      --toolbar-inset: 4px;
+    }
+  }
+
   .viewer-header .ring-indicator {
     right: calc(var(--toolbar-inset) + var(--face-inset) + 2 * (var(--ring-view-control-size) + var(--camera-gap)));
     background: #45494d;
@@ -1870,7 +1939,7 @@ export const dialogStyles = css`
     :host([inline]) .header .mode-switch {
       background: transparent;
     }
-    :host([inline]) .mode-switch::before {
+    :host([inline]) .header .mode-switch::before {
       content: "";
       position: absolute;
       inset: var(--face-inset) calc(2 * var(--face-inset));
@@ -2016,6 +2085,10 @@ export const dialogStyles = css`
     max-width: calc(100% - 12px);
     z-index: 11;
   }
+  :host([inline]) .dashboard-toolbar #viewer-menu {
+    top: 4px;
+    max-height: calc(100cqh - 8px);
+  }
   :host([inline]) #viewer-menu button { color: inherit; }
   :host([inline]) #viewer-menu button:hover { color: inherit; }
   #viewer-menu button {
@@ -2047,7 +2120,7 @@ export const dialogStyles = css`
     :host(:not([inline])) .dialog {
       --viewer-header-height: calc(64px + env(safe-area-inset-top));
     }
-    .viewer-header { padding-top: env(safe-area-inset-top); }
+    :host(:not([inline])) .viewer-header { padding-top: env(safe-area-inset-top); }
     :host(:not([inline])) .body { height: auto; flex: 1 1 0; }
     :host(:not([inline])) .media-frame { max-height: 100%; }
   }

@@ -1,0 +1,93 @@
+import { expect, test } from "@playwright/test";
+
+const demo = "/demo/?dashboard=interactive&layout=toolbar&name=1&snapshot_button=1";
+
+test("keeps all top actions clear of the picture, long titles and incoming rings", async ({ page }) => {
+  await page.goto(demo + "&mode=live&doorbell=1&theme=dark&lang=de&camera_name=Hauseingang%20am%20Gartentor");
+  const card = page.locator("ring-view-dialog[inline]");
+  const bar = card.locator(".viewer-header");
+  await expect(bar).toHaveCSS("background-color", "rgb(28, 33, 36)");
+  await expect(card.locator(".body header, .close")).toHaveCount(0);
+  await expect(bar.locator(".snapshot-camera")).toBeVisible();
+  await page.evaluate(() => window.demoSetEntityState("binary_sensor.front_door_ding", "on"));
+  await expect(bar.locator(".ring-indicator")).toBeVisible();
+  for (const width of [280, 320, 340, 390, 540, 800]) {
+    await page.locator("#card-root").evaluate((root, w) => { root.style.width = w + "px"; }, width);
+    const header = (await bar.boundingBox())!;
+    const media = (await card.locator(".media-frame").boundingBox())!;
+    expect(header.y + header.height).toBeCloseTo(media.y, 0);
+    expect(media.height).toBeCloseTo(media.width * 9 / 16, 0);
+    const targets = await bar.locator("button, .ring-indicator, h2").evaluateAll(nodes =>
+      nodes.map(n => n.getBoundingClientRect()).sort((a, b) => a.left - b.left)
+        .map(r => ({ left: r.left, right: r.right, top: r.top, bottom: r.bottom })));
+    let last = header.x;
+    for (const target of targets) {
+      expect(target.left).toBeGreaterThanOrEqual(last - 0.1);
+      expect(target.right).toBeLessThanOrEqual(header.x + header.width + 0.1);
+      expect(target.top).toBeGreaterThanOrEqual(header.y);
+      expect(target.bottom).toBeLessThanOrEqual(media.y);
+      last = target.right;
+    }
+    if (width >= 540) {
+      const tabs = (await bar.locator(".mode-switch").boundingBox())!;
+      expect(tabs.x + tabs.width / 2).toBeCloseTo(header.x + header.width / 2, 0);
+    }
+  }
+});
+
+test("supports a fixed three-row grid, then returns to automatic sizing", async ({ page }) => {
+  await page.goto(demo);
+  const card = page.locator("ring-view");
+  await card.evaluate(element => {
+    const view = element as HTMLElementTagNameMap["ring-view"];
+    view.setAttribute("layout", "grid");
+    view.style.height = "184px";
+    view.setConfig({
+      recording_entity: "camera.latest_recording", live_entity: "camera.live_view",
+      dashboard_controls: true, dashboard_control_layout: "toolbar", grid_options: { rows: 3 },
+      opening_view: "live", show_snapshot_button: true,
+    });
+  });
+  const bar = card.locator(".viewer-header");
+  const body = card.locator(".body");
+  await expect(bar).toHaveCSS("height", "64px");
+  await expect(body).toHaveCSS("height", "120px");
+  await bar.locator(".snapshot-camera").click();
+  const menu = card.getByRole("menu");
+  await expect(menu).toBeVisible();
+  const rect = (await menu.boundingBox())!;
+  const frame = (await body.boundingBox())!;
+  expect(rect.y + rect.height).toBeLessThanOrEqual(frame.y + frame.height);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await card.evaluate(element => {
+    const view = element as HTMLElementTagNameMap["ring-view"];
+    view.style.height = "";
+    view.setConfig({
+      recording_entity: "camera.latest_recording", live_entity: "camera.live_view",
+      dashboard_controls: true, dashboard_control_layout: "toolbar", grid_options: { rows: "auto" },
+      aspect_ratio: "4:3",
+    });
+  });
+  await expect(card).toHaveAttribute("intrinsic-grid-height", "");
+  const picture = (await body.boundingBox())!;
+  expect(picture.height).toBeCloseTo(picture.width * 3 / 4, 0);
+});
+
+test("shows the top toolbar on the editor still and restores it after fullscreen", async ({ page }) => {
+  await page.goto(demo + "&editor=1&aspect=1:1");
+  const card = page.locator("hui-dialog-edit-card ring-view");
+  const bar = card.locator(".dashboard-toolbar .viewer-header");
+  await expect(bar.locator(".expand")).toBeVisible();
+  const header = (await bar.boundingBox())!;
+  const still = (await card.locator(".preview > img").boundingBox())!;
+  expect(still.y).toBeCloseTo(header.y + header.height, 0);
+  expect(still.width).toBeCloseTo(still.height, 0);
+  await bar.getByRole("tab", { name: "Last recording" }).click();
+  await expect(bar.locator(".snapshot-camera")).toHaveCount(0);
+  await bar.locator(".expand").click();
+  await expect(card.getByRole("dialog").locator(".viewer-header .close")).toBeVisible();
+  await expect(card.locator("video, ring-view-native-camera-adapter, ring-view-dialog")).toHaveCount(0);
+  await card.getByRole("dialog").locator(".close").click();
+  await expect(bar.locator(".expand")).toBeFocused();
+});

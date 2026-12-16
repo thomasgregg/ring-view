@@ -6,7 +6,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import { version } from "../package.json";
 import samplePoster from "../demo/camera-preview.webp?inline";
 import "./activity-time";
-import { previewActions } from "./dashboard-controls";
+import { previewActions, usesTopToolbar } from "./dashboard-controls";
 import {
   aspectRatioNumber,
   aspectRatioCss,
@@ -180,7 +180,7 @@ export class RingView extends LitElement {
   }
 
   public getCardSize(): number {
-    return 3;
+    return usesTopToolbar(this.config) ? 4 : 3;
   }
 
   public getGridOptions(): GridOptions {
@@ -402,6 +402,7 @@ export class RingView extends LitElement {
       "--ring-view-fit-mode": this.config.fit_mode,
     };
 
+    const top = !pickerPreview && usesTopToolbar(this.config);
     const minimized = !safePreview && this.pictureViewer;
     const returnLabel = localize(this.hass, "viewer.pip_return");
     const returnIcon = html`<svg viewBox="0 0 24 24" aria-hidden="true">
@@ -410,7 +411,7 @@ export class RingView extends LitElement {
     if (interactive && !safePreview) {
       return html`
         <ha-card class="interactive">
-          <div class="inline-shell" style=${styleMap(style)}>
+          <div class="inline-shell" ?data-toolbar=${top} style=${styleMap(style)}>
             <ring-view-dialog
               inline
               .hass=${this.hass}
@@ -454,6 +455,7 @@ export class RingView extends LitElement {
       <ha-card class=${safePreview ? "safe-preview" : nothing}>
         <div
           class="preview"
+          ?data-toolbar=${top && (editor || this.preview)}
           style=${styleMap(style)}
           role=${editor ? "group" : previewInteractive ? "button" : "img"}
           tabindex=${previewInteractive ? "0" : nothing}

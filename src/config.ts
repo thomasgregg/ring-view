@@ -22,6 +22,7 @@ const DEFAULTS = {
   door_control_visibility: "live_only",
   door_control_location: "dashboard_and_viewer",
   door_hold_to_activate: true,
+  dashboard_control_layout: "overlay",
   dashboard_recording_muted: true,
   dashboard_live_muted: true,
   show_name: false,
@@ -205,6 +206,10 @@ export function validateConfig(config: RingViewConfig, partial = false, hass?: H
   if (config.dashboard_controls !== undefined && typeof config.dashboard_controls !== "boolean") {
     throw new Error(localize(hass, "config.dashboard_controls"));
   }
+  if (config.dashboard_control_layout !== undefined
+    && !["overlay", "toolbar"].includes(config.dashboard_control_layout)) {
+    throw new Error(localize(hass, "config.dashboard_control_layout"));
+  }
   if (config.dashboard_tap_action !== undefined
     && !["fullscreen", "play"].includes(config.dashboard_tap_action)) {
     throw new Error(localize(hass, "config.dashboard_tap_action"));
@@ -269,6 +274,7 @@ export function normalizeConfig(config: RingViewConfig, partial = false, hass?: 
     door_hold_to_activate:
       config.door_hold_to_activate ?? DEFAULTS.door_hold_to_activate,
     dashboard_controls: config.dashboard_controls ?? legacyInline,
+    dashboard_control_layout: config.dashboard_control_layout ?? DEFAULTS.dashboard_control_layout,
     dashboard_tap_action: config.dashboard_tap_action ?? (legacyInline ? "play" : "fullscreen"),
     dashboard_recording_muted:
       config.dashboard_recording_muted ?? DEFAULTS.dashboard_recording_muted,

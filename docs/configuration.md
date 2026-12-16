@@ -6,7 +6,7 @@
 
 Check that Home Assistant Core is **2026.12.2 or later** before installing this build.
 
-1. Download `ring-view.js` from [0.17.0-beta.10](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.10).
+1. Download `ring-view.js` from [0.17.0-beta.11](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.11).
 2. Copy it to `<config>/www/ring-view.js`.
 3. Add `/local/ring-view.js` as a **JavaScript module** under **Settings → Dashboards → Resources**.
 4. Refresh the browser. After upgrades, a hard refresh may be necessary.
@@ -61,6 +61,7 @@ Open **Card behavior** for controls, opening view, automatic playback, tap behav
 | `recording_selection` | Advanced camera settings → Event | `newest` | `newest`, `selected` | `newest` maps the category from `last_activity_entity` to that category's slot 1 before playback. `selected` preserves the Event Select choice for manual history browsing. Without an activity source, Event Select uses the selected event. The editor omits the default `newest` value. This setting has no effect on camera recording sources. |
 | `live_entity` | Advanced camera settings → Live stream | Automatic | `camera.*` or `false` | Camera entity for live video in Home Assistant. |
 | `dashboard_controls` | Card behavior → Show camera controls | `false` | `true`, `false` | Show the toolbar, player controls and configured visitor actions in the card. |
+| `dashboard_control_layout` | Card behavior → Control layout | `overlay` | `overlay`, `toolbar` | Enable **Show camera controls** to choose **Overlay** or **Top toolbar**. The toolbar places the name, recording age, mode switch and available camera actions above the picture. Talk, door actions and playback controls stay on the video. Automatic height preserves the picture size. With fixed rows the toolbar uses part of the card height. |
 | `dashboard_tap_action` | Card behavior → Tap action | `fullscreen` | `fullscreen`, `play` | Open the viewer or start playback in the card. With autoplay and controls, `play` is labeled **Use player controls**. A running player without controls opens fullscreen on tap. |
 | `opening_view` | Card behavior → Opening view | `last_recording` | `last_recording`, `live`, `last_used`, `last_used_or_live` (migration) | Choose the first view for dashboard playback and direct fullscreen opens. |
 | `dashboard_autoplay` | Card behavior → Start video automatically | `false` | `true`, `false` | Start the opening view when the card becomes visible. |
@@ -261,6 +262,17 @@ Local file camera and would change the meaning of the existing preview setting.
 
 ## Dashboard card behavior
 
+With **Show camera controls** enabled, select **Control layout → Top toolbar** to keep the upper part of the picture clear. The toolbar uses 64 pixels of height. Choose automatic height to keep the same picture size or allow an extra row in a fixed-height Sections card. On narrow cards the camera name shortens to leave room for the buttons.
+
+```yaml
+type: custom:ring-view
+entity: camera.front_door
+dashboard_controls: true
+dashboard_control_layout: toolbar
+grid_options:
+  rows: auto
+```
+
 | Example | Show camera controls | Opening view | Start video automatically | Tap action |
 | --- | --- | --- | --- | --- |
 | Simple preview (default) | Off | Last recording | Off | Open fullscreen |
@@ -277,7 +289,7 @@ When **Play in card** is selected, the first tap starts playback. With controls 
 
 Automatic media starts only while the card is visible. Dashboard audio starts muted by default. Under **Playback & audio → Fullscreen**, **Autoplay recordings** controls whether a recording starts immediately in fullscreen. It has no effect on dashboard playback. Live can show Snapshot and Talk. Door controls follow their placement and visibility settings.
 
-The editor and its fullscreen preview request a still from Home Assistant while visible and refresh it every 10 seconds. **Live** shows a still, even when automatic playback is enabled. Some cameras, including Ring, may return a frame from the last recording. The card picker always shows a bundled front porch illustration. The editor uses it if the selected source is unavailable or its still cannot load, then switches back when a still becomes available. Switch Recording and Live in the editor or expand the preview to check fullscreen controls. The editor always shows **Simulate doorbell** and **Preview fullscreen** below the picture. Enabling **Show camera controls** also shows the fullscreen icon on the picture. The editor initially shows Live when it can display Talk, Snapshot or a Live-only door action on the dashboard. Select Last recording to check the recording controls. Changing the preview mode leaves the configured startup view unchanged.
+The editor and its fullscreen preview request a still from Home Assistant while visible and refresh it every 10 seconds. **Live** shows a still, even when automatic playback is enabled. Some cameras, including Ring, may return a frame from the last recording. The card picker always shows a bundled front porch illustration. The editor uses it if the selected source is unavailable or its still cannot load, then switches back when a still becomes available. Switch Recording and Live in the editor or expand the preview to check fullscreen controls. The editor always shows **Simulate doorbell** and **Preview fullscreen** below the picture. Enabling **Show camera controls** also shows the fullscreen icon in the selected control layout. The editor initially shows Live when it can display Talk, Snapshot or a Live-only door action on the dashboard. Select Last recording to check the recording controls. Changing the preview mode leaves the configured startup view unchanged.
 
 If you still see the previous illustration after an update, reload the dashboard. The browser keeps the old card code in memory until the page reloads. To check the running version, inspect the `<ring-view>` element in your browser. Its `data-ring-view-version` attribute shows the loaded version starting with 0.17.0-beta.4.
 

@@ -21,6 +21,12 @@ trace snapshots) can grant simulated user activation. The attached proof records
 no activation at startup, playback, or after the moving frames; other recovery
 tests retain normal failure traces.
 
+## Checks for 0.17.0-beta.11
+
+- Enable **Show camera controls**, switch between **Overlay** and **Top toolbar**, then save. Verify the editor and saved card agree. Check both themes and narrow cards with a long camera name.
+- Try automatic height and a three-row Sections card. Check the recording age, Live snapshot menu, PiP, doorbell alert, status badges and fullscreen return. Confirm native playback controls and visitor actions stay on the video.
+- Disable controls and check that no empty toolbar remains.
+
 ## Checks for 0.17.0-beta.10
 
 Use the [release notes](../CHANGELOG.md) and [player support table](compatibility.md#where-controls-are-available) as the expected behavior. The following are manual checks.

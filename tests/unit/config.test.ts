@@ -39,6 +39,8 @@ describe("configuration", () => {
     const base = { recording_entity: "camera.recording", live_entity: "camera.live" };
     expect(() => validateConfig({ ...base, dashboard_controls: "false" } as never))
       .toThrow(/dashboard_controls/);
+    expect(() => validateConfig({ ...base, dashboard_control_layout: "bottom" } as never))
+      .toThrow(/dashboard_control_layout/);
     expect(() => validateConfig({ ...base, dashboard_tap_action: "toggle" } as never))
       .toThrow(/dashboard_tap_action/);
     expect(normalizeConfig({ ...base, dashboard_behavior: "interactive",
@@ -95,6 +97,7 @@ describe("configuration", () => {
       door_control_location: "dashboard_and_viewer",
       door_hold_to_activate: true,
       dashboard_controls: false,
+      dashboard_control_layout: "overlay",
       dashboard_tap_action: "fullscreen",
       dashboard_recording_muted: true,
       dashboard_live_muted: true,

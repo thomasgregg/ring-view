@@ -60,6 +60,9 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
   const idle = !config.dashboard_autoplay;
   const dashboard = [
     toggle("dashboard_controls"),
+    ...(config.dashboard_controls ? [pick("dashboard_control_layout", {
+      overlay: "editor.layout_overlay", toolbar: "editor.layout_toolbar",
+    }, true)] : []),
     ...(both ? [pick("opening_view", { ...modes, last_used: "editor.last_used" }, true)] : []),
     toggle("dashboard_autoplay"),
   ];
@@ -183,6 +186,7 @@ const LABELS: Record<string, TranslationKey> = {
   show_snapshot_button: "editor.show_snapshot_button",
   snapshot_directory: "editor.snapshot_directory",
   dashboard_controls: "editor.dashboard_controls",
+  dashboard_control_layout: "editor.dashboard_control_layout",
   dashboard_tap_action: "editor.dashboard_tap_action",
   features: "editor.features",
   sources: "editor.sources",

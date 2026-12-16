@@ -60,6 +60,25 @@ const mount = async (hass: HomeAssistant, config: CardInput = base) => {
 afterEach(() => document.querySelectorAll("ring-view-editor").forEach(editor => editor.remove()));
 
 describe("native setup and integration detection", () => {
+  it("preserves the layout while controls are hidden and omits the default on save", async () => {
+    const { hass, ring } = household();
+    ring();
+    const { section, change, changes, form } = await mount(hass, { entity: "camera.live" });
+    const layout = () => section("dashboard")?.schema?.find(s => s.name === "dashboard_control_layout");
+    expect(layout()).toBeUndefined();
+    await change({ dashboard_controls: true });
+    expect(form.computeLabel(layout()!)).toBe("Anordnung der Bedienelemente");
+    expect(form.data.dashboard_control_layout).toBe("overlay");
+    await change({ dashboard_control_layout: "toolbar" });
+    await change({ dashboard_controls: false });
+    expect(layout()).toBeUndefined();
+    expect(changes.at(-1)).toMatchObject({ entity: "camera.live", dashboard_control_layout: "toolbar" });
+    await change({ dashboard_controls: true });
+    expect(form.data.dashboard_control_layout).toBe("toolbar");
+    await change({ dashboard_control_layout: "overlay" });
+    expect(changes.at(-1)).not.toHaveProperty("dashboard_control_layout");
+  });
+
   it("shows just the native camera picker despite unrelated MQTT devices and disabled selectors", async () => {
     const { hass, ring, add } = household();
     ring();

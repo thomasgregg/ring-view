@@ -121,6 +121,7 @@ export interface RingViewConfig {
   /** Legacy input. The editor writes independent dashboard settings. */
   dashboard_behavior?: DashboardBehavior;
   dashboard_controls?: boolean;
+  dashboard_control_layout?: "overlay" | "toolbar";
   dashboard_tap_action?: DashboardTapAction;
   /** Legacy input. Active starts map to dashboard_autoplay and opening_view. */
   dashboard_start?: DashboardStart;

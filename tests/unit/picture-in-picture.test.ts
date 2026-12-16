@@ -34,7 +34,7 @@ function simulateVideo(video: HTMLVideoElement, width = 640) {
   video.dispatchEvent(new Event("loadedmetadata"));
   return request;
 }
-async function mount(mode: CameraMode = "live", inline = false, width = 640, showPip?: boolean) {
+async function mount(mode: CameraMode = "live", inline = false, width = 640, showPip?: boolean, layout?: "overlay" | "toolbar") {
   const dialog = document.createElement("ring-view-dialog");
   dialog.hass = {
     states: {
@@ -46,6 +46,7 @@ async function mount(mode: CameraMode = "live", inline = false, width = 640, sho
   document.body.append(dialog);
   const config = normalizeConfig({ dashboard_controls: true, dashboard_tap_action: "play",
     recording_entity: "camera.clip", live_entity: "camera.live", show_pip_button: showPip,
+    dashboard_control_layout: layout,
   });
   if (inline) {
     dialog.showInline({ config, mode, start: mode });
@@ -89,6 +90,22 @@ afterEach(() => {
 });
 
 for (const mode of ["live", "last_recording"] as const) {
+  it("uses the top toolbar for " + mode + " PiP without replacing the video", async () => {
+    const { root, video, button } = await mount(mode, true, 640, true, "toolbar");
+    expect(root.querySelector(".viewer-header .pip-action.chrome-action")).toBe(button());
+    expect(root.querySelector(".body .pip-action")).toBeNull();
+    if (mode === "last_recording") expect(video.controls).toBe(true);
+    else expect(root.querySelector("ring-view-native-camera-adapter")?.expandedLive).toBe(false);
+    button()!.click();
+    await flush();
+    expect(owner).toBe(video);
+    expect(root.querySelector(".dashboard-toolbar")?.hasAttribute("inert")).toBe(true);
+    await exit();
+    await flush();
+    expect(video.isConnected).toBe(true);
+    expect(root.querySelector(".dashboard-toolbar")?.hasAttribute("inert")).toBe(false);
+  });
+
   it.each([true, false])("hides the PiP button for " + mode + " without reserving space, inline %s", async inline => {
     const { button, root, video } = await mount(mode, inline, 0, false);
     expect(button()).toBeNull();

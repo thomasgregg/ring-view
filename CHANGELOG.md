@@ -2,6 +2,14 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.17.0-beta.11] - 2026-12-16
+
+- Under **Card behavior**, enable **Show camera controls** and choose **Control layout → Top toolbar** to move the camera name, recording age, view switch, doorbell indicator and available camera actions above the picture. **Overlay** remains the default.
+- Preview the layout in the editor. Automatic height keeps the full picture size. On fixed-height dashboards the toolbar uses 64 pixels of the card.
+- Status badges, Talk, door actions and playback controls stay on the video. Zoom remains available in supported expanded Live views.
+
+No YAML changes or blueprint re-import required when upgrading from beta 10. Requires **Home Assistant Core 2026.12.2 or later**.
+
 ## [0.17.0-beta.10] - 2026-12-16
 
 - Choose a single camera for phone notifications. Open the saved card on a cold or already visible dashboard. Conflicting matches stay on the dashboard. No new card YAML is needed.

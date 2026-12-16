@@ -37,14 +37,23 @@ export function modeSwitch(
   </div>`;
 }
 
+export function usesTopToolbar(config?: NormalizedConfig): boolean {
+  return !!config?.dashboard_controls && config.dashboard_control_layout === "toolbar";
+}
+
 export function dashboardHeader({
-  hass, title, activityId, bell, snapshot, pip, modes, expand,
+  hass, title, activityId, bell = nothing, snapshot, pip, modes, expand, top,
 }: {
-  hass: HomeAssistant; title?: string; activityId?: string;
+  hass: HomeAssistant; title?: string; activityId?: string; top: boolean;
   bell?: Slot; snapshot: Slot; pip: Slot; modes: Slot; expand?: () => void;
 }) {
   const count = Number(snapshot !== nothing) + Number(pip !== nothing);
   const label = localize(hass, "viewer.expand_aria");
+  const expandButton = expand ? html`<button class="icon-button ${top ? "chrome-action" : "camera-control"} expand"
+    type="button" aria-label=${label} title=${label} @click=${expand}>${icon(mdiFullscreen)}</button>` : nothing;
+  if (top) return viewerHeader({
+    hass, title, activityId, modes, bell, snapshot, pip, expandButton,
+  });
   return html`<header class=${classMap({
     header: true, "without-controls": !expand, "has-pip": pip !== nothing,
     "camera-actions-one": count === 1, "camera-actions-two": count === 2,
@@ -57,23 +66,23 @@ export function dashboardHeader({
     <div class="header-actions">
       ${bell}
       ${count ? html`<div class="camera-actions">${snapshot}${pip}</div>` : nothing}
-      ${expand ? html`<button class="icon-button camera-control expand" type="button"
-        aria-label=${label} title=${label} @click=${expand}>${icon(mdiFullscreen)}</button>` : nothing}
+      ${expandButton}
     </div>
     ${modes}
   </header>`;
 }
 
 export function viewerHeader({
-  hass, title, close, doorbell, modes, bell, snapshot, pip,
+  hass, title, close, doorbell, modes, bell, snapshot, pip, activityId, expandButton,
 }: {
-  hass?: HomeAssistant; title: string; close: () => void; doorbell: boolean;
+  hass?: HomeAssistant; title?: string; close?: () => void; doorbell?: boolean;
+  activityId?: string; expandButton?: Slot;
   modes: Slot; bell: Slot; snapshot: Slot; pip: Slot;
 }) {
   return html`
     <header class="viewer-header" ?data-doorbell=${doorbell}>
       <div class="viewer-heading">
-        <button type="button" class="icon-button chrome-action close"
+        ${close ? html`<button type="button" class="icon-button chrome-action close"
           aria-label=${localize(hass, "viewer.close_aria")}
           title=${localizeHaOrFallback(hass, "ui.common.close", "common.close")}
           @click=${close}>
@@ -81,15 +90,17 @@ export function viewerHeader({
             <path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round"></path>
           </svg>
-        </button>
-        <div class="camera-title">
-          <h2 id="ring-view-dialog-title" title=${title}>${title}</h2>
-        </div>
+        </button>` : bell}
+        ${title || activityId ? html`<div class="camera-title">
+          ${title ? html`<h2 id="ring-view-dialog-title" title=${title}>${title}</h2>` : nothing}
+          ${activityId ? html`<ring-view-activity-time dashboard .hass=${hass}
+            .entityId=${activityId}></ring-view-activity-time>` : nothing}
+        </div>` : nothing}
       </div>
       ${modes}
-      ${bell}
+      ${close ? bell : nothing}
       <div class="viewer-actions">
-        ${snapshot}${pip}
+        ${snapshot}${pip}${expandButton}
       </div>
     </header>
   `;
@@ -169,6 +180,7 @@ export class PreviewControls extends LitElement {
   protected render() {
     const { config, hass, mode, expanded } = this;
     const controls = !stillOnly(config) && (expanded || config.dashboard_controls);
+    const top = !expanded && usesTopToolbar(config);
     const live = mode === "live";
     const actions = previewActions(hass, config, expanded);
     const talk = live && actions.talk;
@@ -178,7 +190,7 @@ export class PreviewControls extends LitElement {
     // Allow hover and tooltips, but keep these illustrations out of the
     // tab order and never attach device, media or pointer handlers.
     const action = (name: string, path: string, title: string) => html`<span aria-hidden="true"
-      title=${title} class="icon-button ${expanded ? "chrome-action" : "camera-control"} ${name}">${icon(path)}</span>`;
+      title=${title} class="icon-button ${expanded || top ? "chrome-action" : "camera-control"} ${name}">${icon(path)}</span>`;
     const talkLabel = localize(hass, "talkback.talk_short");
     const doorLabel = localize(hass, open ? "door.open_short" : "door.unlock");
     const toolbar = {
@@ -189,12 +201,14 @@ export class PreviewControls extends LitElement {
       pip: controls && config.show_pip_button
         ? action("pip-action", mdiPictureInPictureBottomRight, localize(hass, "editor.show_pip_button")) : nothing,
     } as const;
+    const header = !expanded && (controls || config.show_name || this.activityId || this.ringingUntil)
+      ? dashboardHeader({
+          ...toolbar, top, title: config.show_name ? this.cameraName : undefined,
+          activityId: this.activityId, expand: controls ? this.toggleViewer ?? (() => {}) : undefined,
+        }) : nothing;
     const body = html`<div class="body">
       ${expanded ? html`<img class="poster" src=${this.poster || nothing} alt=${this.cameraName} @error=${this.posterError}>`
-        : controls || config.show_name || this.activityId || this.ringingUntil ? dashboardHeader({
-            ...toolbar, title: config.show_name ? this.cameraName : undefined,
-            activityId: this.activityId, expand: controls ? this.toggleViewer ?? (() => {}) : undefined,
-          }) : nothing}
+        : top ? nothing : header}
       ${this.ringingUntil && config.live_entity && !live ? openLivePrompt(hass, talk || door, () => this.select?.("live")) : nothing}
       ${talk || door ? html`<div class="visitor-controls" aria-hidden="true"><div class=${classMap({
         "visitor-action-dock": true, "door-only": !talk, "talk-only": !door, "icon-only": !labels,
@@ -208,6 +222,7 @@ export class PreviewControls extends LitElement {
         </span>` : nothing}
       </div></div>` : nothing}
     </div>`;
+    if (top) return html`<div class="dashboard-toolbar">${header}${body}</div>`;
     if (!expanded || !this.toggleViewer) return body;
     return html`<dialog class="dialog" aria-label=${localize(hass, "editor.preview_fullscreen")}
       @cancel=${(e: Event) => { e.preventDefault(); this.toggleViewer?.(); }}

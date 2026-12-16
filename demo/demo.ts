@@ -402,6 +402,7 @@ card.setConfig({
   door_control_visibility:
     query.get("door_visibility") === "all" ? "all_views" : "live_only",
   door_hold_to_activate: query.get("door_hold") !== "0",
+  dashboard_control_layout: query.get("layout") === "toolbar" ? "toolbar" : "overlay",
   dashboard_controls: interactive || query.get("dashboard_controls") === "1",
   dashboard_tap_action: interactive || query.get("dashboard_tap_action") === "play" ? "play" : "fullscreen",
   dashboard_recording_muted: query.get("dashboard_recording_muted") !== "0",
