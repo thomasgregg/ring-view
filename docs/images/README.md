@@ -14,7 +14,7 @@ configuration. Fields and actions depend on the selected entities.
 
 | File | Purpose |
 | --- | --- |
-| [ring-view-overlay.webp](ring-view-overlay.webp) | Opening illustration with on-image labels for the camera controls and visitor actions |
+| [ring-view-overlay.webp](ring-view-overlay.webp) | Gate camera with Last recording selected, recording age below the name and labeled overlay controls |
 | [dashboard-layouts.webp](dashboard-layouts.webp) | Overlay, Top toolbar and Bottom toolbar with equal outer dimensions and the same gate scene |
 | [ring-view-controls.webp](ring-view-controls.webp) | Annotated Live dashboard with labels outside the picture |
 | [editor-overview.webp](editor-overview.webp) | Camera selection, configuration sections and preview actions |

@@ -12,8 +12,8 @@ Choose a camera from Reolink, UniFi Protect, ONVIF, Frigate, Ring or any other i
 Watch live video or check a still image from your dashboard. [Available features](docs/compatibility.md#other-home-assistant-cameras) depend on your setup and can include recordings, snapshots, picture-in-picture, two-way audio and door access.
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/951f30bcda81977d58cebb28223fa2ec87d14264/docs/images/ring-view-overlay.webp">
-    <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/951f30bcda81977d58cebb28223fa2ec87d14264/docs/images/ring-view-overlay.webp" alt="Entrance camera in Overlay mode. Labels identify the camera name, Last recording, Live, Snapshot, Picture-in-picture and Fullscreen. Hold Talk to speak or hold Open to open the door." width="100%">
+  <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/6de1509df3a7cc8228e02f8f287d56c52856f69d/docs/images/ring-view-overlay.webp">
+    <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/6de1509df3a7cc8228e02f8f287d56c52856f69d/docs/images/ring-view-overlay.webp" alt="Gate camera in Overlay mode with Last recording selected. The recording age, 3 min ago, appears below Gate. Labels point to the recording and Live switch, Picture-in-picture and Fullscreen." width="100%">
   </a>
 </p>
 
