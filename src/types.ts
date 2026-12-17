@@ -177,6 +177,7 @@ export interface NormalizedConfig extends Required<
   >
 > {
   entity?: string;
+  recordingDisabled?: boolean;
   snapshotDisabled?: boolean;
   activityDisabled?: boolean;
   history_camera?: string;

@@ -754,6 +754,7 @@ export const dialogStyles = css`
   .poster,
   ring-view-native-camera-adapter,
   ring-view-ring-webrtc-player,
+  .archive-hls,
   .video-fallback {
     position: absolute;
     inset: 0;

@@ -170,6 +170,7 @@ export function resolveCard(input: CardInput, h?: HomeAssistant, previous?: Norm
   if (raw.recording_entity.startsWith("select.") && !raw.last_activity_entity) raw.recording_selection = "selected";
   const config = normalizeConfig(raw, true, h);
   config.entity = entity;
+  if (input.recording_entity === false) config.recordingDisabled = true;
   config.snapshotDisabled = input.snapshot_entity === false;
   config.activityDisabled = input.last_activity_entity === false;
   if (!bothModes(config)) config.opening_view = config.recording_entity ? "last_recording" : "live";

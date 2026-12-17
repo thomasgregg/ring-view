@@ -352,3 +352,45 @@ test("editor history icon is inert and uses the same tooltip", async ({ page }) 
   await expect(page.locator("ring-view-preview-controls button.history")).toHaveCount(0);
   await expect(page.locator("ring-view-history")).toHaveCount(0);
 });
+
+test("discovers a Reolink clip without starting playback, then switches on the dashboard and in fullscreen", async ({ page }) => {
+  await page.route("**/latest.webm", route => route.fulfill({ contentType: "video/webm", body: clip }));
+  await page.goto("/demo/?mode=live&live_platform=reolink&delay=0");
+  const card = page.locator("ring-view");
+  await card.evaluate(el => {
+    const view = el as HTMLElementTagNameMap["ring-view"];
+    const hass = view.hass!, id = "camera.live_view";
+    hass.entities![id]!.device_id = "gate";
+    hass.entities![id]!.translation_key = "sub";
+    const original = hass.callWS.bind(hass);
+    hass.callWS = async message => {
+      const root = "media-source://reolink";
+      const channel = root + "/CAM|a|1", day = root + "/DAY|a|1|main|2026|12|17";
+      if (message.type === "media_source/browse_media") {
+        const parent = message.media_content_id;
+        return { children: parent === root ? [{ media_content_id: channel, can_expand: true,
+          thumbnail: "/api/camera_proxy/" + id }] : parent === channel ? [{ media_content_id: day, can_expand: true }]
+          : parent === day ? [{ media_content_id: root + "/FILE|a|1|main|x|20261217120000|20261217120100",
+            can_play: true, media_class: "video" }] : [] } as never;
+      }
+      if (message.type === "media_source/resolve_media") {
+        el.setAttribute("data-resolved", "true");
+        return { url: "/latest.webm", mime_type: "video/webm" } as never;
+      }
+      return original(message) as never;
+    };
+    view.setConfig({ entity: id, dashboard_controls: true, dashboard_control_layout: "toolbar",
+      dashboard_recording_muted: true, recording_muted: true, fullscreen_autoplay_recording: true });
+  });
+  const inline = card.locator("ring-view-dialog[inline]");
+  await expect(inline.locator(".mode-button.recording")).toBeVisible();
+  await expect(card).not.toHaveAttribute("data-resolved", "true");
+  await inline.locator(".mode-button.recording").click();
+  await expect(inline.locator("video.video-fallback")).toHaveJSProperty("videoWidth", 32);
+  await inline.locator(".expand").click();
+  const expanded = page.locator("ring-view-dialog:not([inline])");
+  await expect(expanded.locator("video.video-fallback")).toHaveJSProperty("videoWidth", 32);
+  await expanded.locator(".mode-button.live").click();
+  await expect(expanded.locator("video.video-fallback")).toHaveCount(0);
+  await expect(expanded.locator("ring-view-native-camera-adapter")).toHaveCount(1);
+});

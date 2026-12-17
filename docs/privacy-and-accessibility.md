@@ -63,4 +63,6 @@ Camera surveillance is regulated differently around the world. In many countries
 
 ## Recording history
 
+While visible, the viewer and editor can check camera-specific media directories for the latest clip about once a minute using your Home Assistant account. They share metadata on the same connection. Selecting a video requests its playback URL. Set `recording_entity: false` to opt out of discovery while keeping manual history.
+
 Opening Recording history requests the chosen media source using the current Home Assistant session. A source may list multiple cameras. Use Home Assistant permissions to restrict access. Hiding a shortcut only changes the UI. The viewer keeps signed URLs in memory, loads thumbnails on demand and accepts only Home Assistant origin URLs for history. Browsing suspends the live player and removes microphone and door actions. The editor can query camera capability metadata without enabling the microphone. Saving a past Reolink snapshot writes a file through Home Assistant only after a button press.

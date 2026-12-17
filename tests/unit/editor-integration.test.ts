@@ -633,3 +633,23 @@ describe("camera role and channel regressions", () => {
         .toThrow(new RegExp(phrase));
     });
 });
+
+it("keeps explicitly mixed images, dashboard streams and history independent", async () => {
+  const { hass, add } = household();
+  add("camera.clear", "reolink", "gate", true);
+  add("camera.stream", "mqtt", "bridge", true);
+  add("camera.events", "frigate", "archive");
+  add("image.person", "frigate", "archive");
+  add("camera.nvr", "unifiprotect", "nvr", true);
+  const { section, change, changes } = await mount(hass, { entity: "camera.clear" });
+  expect(section("event_image_entity")).toBeTruthy();
+  expect(section("dashboard_stream")?.selector).toMatchObject({
+    entity: { include_entities: ["camera.stream", "camera.nvr"] },
+  });
+  await change({ event_image_entity: "image.person", dashboard_stream: "camera.stream" });
+  await change({ history_camera: "camera.events" });
+  await change({ history_camera: "camera.nvr" });
+  expect(changes.at(-1)).toMatchObject({ entity: "camera.clear", dashboard_stream: "camera.stream",
+    history_camera: "camera.nvr", event_image_entity: "image.person" });
+  expect(section("_reset")).toBeTruthy();
+});

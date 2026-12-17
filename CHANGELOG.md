@@ -2,6 +2,22 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.5] - 2026-12-17
+
+### Last recording from your camera’s history
+
+Switch from **Live** to **Last recording** on the dashboard or in the expanded viewer. Ring View can now find a recent Reolink recording, UniFi Protect event or Frigate clip through Home Assistant Media. The switcher appears once the card finds a video for the selected camera. The clock still opens the full history.
+
+### Combine sources in one card
+
+Keep Reolink for Live, choose Frigate under **Advanced camera settings → History camera** and use an MQTT doorbell sensor. A dedicated recording camera or Ring-MQTT Event Select still takes priority for **Last recording**. You can also choose a separate object image and a dashboard stream from another device. With Talk or door access enabled, the dashboard keeps the main stream.
+
+### What to check in this beta
+
+- The card and editor check available clips while visible. Video playback starts only when requested. A new clip won’t interrupt one you’re watching.
+- Empty or ambiguous archives and custom folders stay accessible through the clock. Playback depends on your Home Assistant permissions and browser codec support.
+- No dashboard migration or additional backend is required. See the [mixed camera examples](https://github.com/thomasgregg/ring-view/blob/v0.18.0-beta.5/docs/configuration.md#combining-camera-sources).
+
 ## [0.18.0-beta.4] - 2026-12-17
 
 ### Open history directly from the dashboard

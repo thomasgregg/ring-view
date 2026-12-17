@@ -6,7 +6,7 @@ import { localize, type TranslationKey } from "./localize";
 import { capabilities } from "./utilities/camera-capabilities";
 import type { HomeAssistant, NormalizedConfig } from "./types";
 import { browse, cameraFolder, frigateFolders, objectImages, pastFrame, protectRing, resolve, type Playback, type Recording } from "./media/history";
-import { ensureNativeCameraAvailable } from "./media/native-camera-adapter";
+import { preparePlayback } from "./media/latest-recording";
 import { buildSnapshotFilename } from "./utilities/snapshot";
 
 const PAGE = 24;
@@ -85,14 +85,7 @@ export class RecordingHistory extends LitElement {
     }, 20000);
     try {
       if (this.selection) {
-        const playback = await resolve(this.hass, this.selection);
-        if (generation !== this.generation) return;
-        if (playback.kind === "hls" && !customElements.get("ha-hls-player")) {
-          await ensureNativeCameraAvailable();
-          if (!customElements.get("ha-hls-player") && !document.createElement("video").canPlayType("application/vnd.apple.mpegurl")) {
-            throw new Error("HLS unavailable");
-          }
-        }
+        const playback = await preparePlayback(this.hass, this.selection);
         if (generation === this.generation) this.playback = playback;
       } else {
         const { history: root, historyId, archive } = capabilities(this.hass, this.config);

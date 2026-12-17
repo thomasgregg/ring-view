@@ -118,10 +118,11 @@ export function capabilities(h: HomeAssistant, config: NormalizedConfig, native?
 // stream after explicit selection, and never move locks or microphones to it.
 export function dashboardConfig(h: HomeAssistant, config: NormalizedConfig) {
   if (!config.dashboard_stream || !config.live_entity || config.door_entity || config.two_way_audio) return config;
-  const info = profile(h, config.live_entity);
-  if (!["reolink", "unifiprotect"].includes(info.platform)) return config;
-  const stream = config.dashboard_stream === "fluent" ? info.fluent : config.dashboard_stream;
-  if (!stream || stream === config.live_entity || !info.streams.includes(stream)
-    || entityIsUnavailable(h.states[stream])) return config;
-  return { ...config, live_entity: stream, snapshot_entity: config.snapshot_entity || config.live_entity };
+  const stream = config.dashboard_stream === "fluent" ? profile(h, config.live_entity).fluent : config.dashboard_stream;
+  if (!stream || !stream.startsWith("camera.") || stream === config.live_entity
+    || !supportsStream(h.states[stream]) || entityIsUnavailable(h.states[stream])) return config;
+  const entry = h.entities?.[stream];
+  if (entry?.disabled_by || (entry?.device_id && h.devices?.[entry.device_id]?.disabled_by)) return config;
+  return { ...config, live_entity: stream, history_camera: config.history_camera || config.live_entity,
+    snapshot_entity: config.snapshot_entity || config.live_entity };
 }

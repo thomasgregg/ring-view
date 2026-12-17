@@ -83,7 +83,7 @@ The comparison uses equal card heights. With automatic height, a toolbar adds 64
 
 ### Camera controls
 
-- Select the **history icon** for **Last recording** or the **red dot** for **Live**. The shaded circle marks the selected mode. The switcher appears when both sources are available.
+- Select the **history icon** for **Last recording** or the **red dot** for **Live**. The shaded circle marks the selected mode. The switcher appears when both sources are available. With a supported Reolink, UniFi Protect or Frigate camera, it can find the latest clip in Home Assistant Media. The separate clock opens the full history. [Combine live video, recordings and MQTT sensors](docs/configuration.md#combining-camera-sources).
 - Use the **camera icon** to [save a snapshot](#save-a-snapshot), the **inset window** for [picture-in-picture](#picture-in-picture) or the **four corners** to expand the viewer.
 - Hold **Talk** to speak. If you configure [door access](#add-talk-or-door-access), the default gesture is to hold **Unlock** or **Open**.
 

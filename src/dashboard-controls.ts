@@ -1,3 +1,4 @@
+import { LatestClip } from "./media/latest-recording";
 import { doorVisible, visitorControls } from "./visitor-controls";
 import { capabilities, TalkProbe } from "./utilities/camera-capabilities";
 import { bothModes, stillOnly } from "./utilities/camera-resolver";
@@ -215,7 +216,14 @@ export class PreviewControls extends LitElement {
 
   private readonly talkProbe = new TalkProbe();
 
+  private readonly latest = new LatestClip(this, () => this.watchLatest());
+  private watchLatest() {
+    this.latest.watch(this.isConnected && (this.expanded || this.config?.dashboard_controls)
+      ? this.hass : undefined, this.config);
+  }
+
   protected updated() {
+    this.watchLatest();
     const modal = this.renderRoot.querySelector("dialog");
     if (modal?.isConnected && !modal.open) modal.showModal();
   }
@@ -239,7 +247,7 @@ export class PreviewControls extends LitElement {
     const door = actions.door && (live || !actions.liveDoor);
     const overlay = !expanded && !position;
     const toolbar = {
-      hass, modes: controls && bothModes(config) ? modeSwitch(hass, mode, this.select, this.keyDown) : nothing,
+      hass, modes: controls && (bothModes(config) || !!this.latest.item) ? modeSwitch(hass, mode, this.select, this.keyDown) : nothing,
       bell: this.ringingUntil ? ringIndicator(hass, this.ringingUntil) : nothing,
       snapshot: live && actions.snapshot
         ? mediaAction(hass, overlay, { preview: true, kind: "snapshot" }) : nothing,

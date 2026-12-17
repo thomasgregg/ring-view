@@ -19,6 +19,7 @@ export interface RingViewDialogParams {
   returnUrl?: string;
   restored?: boolean;
   openHistory?: boolean;
+  archiveClip?: import("./media/history").Recording;
   cardId?: string;
   resumePicture?: boolean;
   notificationCamera?: string;

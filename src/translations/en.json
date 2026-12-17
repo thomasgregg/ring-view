@@ -1,6 +1,7 @@
 {
   "editor.history_camera": "History camera",
-  "editor.history_hint": "Choose the camera that supplies recordings. Leave empty to follow the selected camera.",
+  "editor.recording_hint": "A recording camera or Ring-MQTT Event Select takes priority over history. You can use another camera.",
+  "editor.history_hint": "Choose a camera for history and the latest clip. Leave empty to follow the live camera.",
   "history.clips": "Clips",
   "history.recordings": "Recordings",
   "history.snapshots": "Snapshots",
@@ -11,7 +12,7 @@
   "editor.history_source": "Recording history",
   "editor.event_image_entity": "Object image",
   "editor.event_preview": "Last detected object",
-  "editor.stream_hint": "Choose a stream from the same camera. Talk and door access always use the selected main camera.",
+  "editor.stream_hint": "Use another stream on the dashboard. Talk or door access keeps the main stream active.",
   "editor.detected": "Detected",
   "editor.check_at_playback": "Checked during playback",
   "history.invalid": "Invalid media source or image entity.",

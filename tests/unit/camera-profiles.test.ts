@@ -1,3 +1,4 @@
+import { archiveSource, latestRecording, LatestClip } from "../../src/media/latest-recording";
 import { viewerInputsChanged } from "../../src/utilities/viewer-inputs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { capabilities, dashboardConfig, nativeTalk, profile, TalkProbe } from "../../src/utilities/camera-capabilities";
@@ -60,7 +61,7 @@ describe("device-specific camera sources", () => {
     add("camera.back", "high", 2, "back");
     const c = resolveCard({ entity: id, dashboard_stream: "camera.back" }, h);
     expect(c.doorbell_entity).toBe("event.front");
-    expect(dashboardConfig(h, c)).toBe(c);
+    expect(dashboardConfig(h, c)).toMatchObject({ live_entity: "camera.back", history_camera: id, snapshot_entity: id });
     const folder = { id: media + "unifiprotect/nvr:browse:front", title: "Gate", camera: id };
     expect(protectRing(h, c, [folder], "Ring")?.id).toBe(media + "unifiprotect/nvr:event:abc");
     expect(protectRing(h, c, [{ ...folder, camera: "camera.back" }], "Ring")).toBeUndefined();
@@ -229,5 +230,86 @@ describe("Home Assistant recording history", () => {
     expect(get(".item")).toBeTruthy();
     history.back();
     expect(history.exit).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("latest archive video", () => {
+  const folder = (media_content_id: string, key = "") => ({ media_content_id, can_expand: true,
+    thumbnail: key ? "/api/camera_proxy/" + key : null });
+  const video = (media_content_id: string) => ({ media_content_id, media_class: "video", can_play: true });
+  const root = media + "reolink/";
+  const channel = folder(root + "CAM|hub|1", id);
+
+  it("uses the chosen Fluent channel and the newest valid clip across midnight", async () => {
+    const { h, ws, add } = setup();
+    add("camera.low", "sub", 2);
+    const file = root + "FILE|hub|1|sub|file|20261216230000|20261216230100";
+    ws.mockResolvedValueOnce({ children: [channel] })
+      .mockResolvedValueOnce({ children: [folder(root + "RES|hub|1|main"), folder(root + "RES|hub|1|sub")] })
+      .mockResolvedValueOnce({ children: [16, 17, 9].map(n => folder(root + "DAY|hub|1|sub|2026|12|" + n)) })
+      .mockResolvedValueOnce({ children: [] })
+      .mockResolvedValueOnce({ children: [video(file.replace("230000", "220000")), video(file),
+        video(file.replace("230000", "231000")), video(file.replace("|1|", "|2|").replace("230000", "230030"))] });
+    expect((await latestRecording(h, resolveCard({ entity: "camera.low" }, h)))?.id).toBe(file);
+    expect(ws.mock.calls.map(([m]) => m.media_content_id)).toEqual([media + "reolink", channel.media_content_id,
+      root + "RES|hub|1|sub", root + "DAY|hub|1|sub|2026|12|17", root + "DAY|hub|1|sub|2026|12|16"]);
+    expect(ws.mock.calls.every(([m]) => m.type === "media_source/browse_media")).toBe(true);
+  });
+
+  it("never guesses an ambiguous NVR channel, overrides direct playback or scans arbitrary folders", async () => {
+    const { h, ws } = setup();
+    const c = resolveCard({ entity: id }, h);
+    for (const settings of [{ recording_entity: "camera.clip" }, { recording_entity: false as const },
+      { history_source: false as const }, { history_source: media + "reolink/custom" }]) {
+      expect(archiveSource(h, resolveCard({ entity: id, ...settings }, h))).toBeUndefined();
+    }
+    expect(ws).not.toHaveBeenCalled();
+    ws.mockResolvedValueOnce({ children: [channel, folder(root + "CAM|hub|2", id)] });
+    expect(await latestRecording(h, c)).toBeUndefined();
+    expect(ws).toHaveBeenCalledTimes(1);
+  });
+
+  it("restricts Protect to the scoped recent event directory and excludes thumbnails", async () => {
+    const { h, ws } = setup("unifiprotect");
+    const server = media + "unifiprotect/nvr";
+    const camera = server + ":browse:front";
+    ws.mockResolvedValueOnce({ children: [folder(server + ":browse:all", id), folder(camera, id)] })
+      .mockResolvedValueOnce({ children: [folder(camera + ":all")] })
+      .mockResolvedValueOnce({ children: [folder(camera + ":all:recent:30")] })
+      .mockResolvedValueOnce({ children: [video(server + ":eventthumb:preview"), video(server + ":event:latest")] });
+    expect((await latestRecording(h, resolveCard({ entity: id }, h)))?.id).toBe(server + ":event:latest");
+  });
+
+  it("uses only completed Frigate event clips on the explicitly chosen camera", async () => {
+    const { h, ws, add } = setup();
+    const camera = add("camera.archive", "events", 2, "server");
+    h.entities![camera.entity_id]!.platform = "frigate";
+    camera.attributes = { client_id: "nvr", camera_name: "gate" };
+    const server = media + "frigate/nvr/";
+    const event = server + "event/clips/gate/";
+    ws.mockResolvedValueOnce({ children: [folder(server + "event-search/clips/")] })
+      .mockResolvedValueOnce({ children: [video(event + "1-a"), video(event + "2-b"),
+        video(server + "event/clips/rear/8-b"),
+        { ...video(event + "3-c"), frigate: { event: { start_time: 3, end_time: null } } }] });
+    const c = resolveCard({ entity: id, history_camera: camera.entity_id }, h);
+    expect((await latestRecording(h, c))?.id).toBe(event + "2-b");
+    expect(ws.mock.calls[1]![0].media_content_id).toBe(server + "event-search/clips/.gate///gate//");
+  });
+
+  it("shares discovery and ignores stale results after switching sources", async () => {
+    const { h, ws } = setup();
+    const c = resolveCard({ entity: id }, h);
+    const host = { addController: vi.fn(), requestUpdate: vi.fn() } as never;
+    const a = new LatestClip(host, vi.fn()), b = new LatestClip(host, vi.fn());
+    ws.mockResolvedValueOnce({ children: [channel] })
+      .mockResolvedValueOnce({ children: [folder(root + "DAY|hub|1|main|2026|12|17")] })
+      .mockResolvedValueOnce({ children: [video(root + "FILE|hub|1|main|file|20261217010000|20261217010100")] });
+    a.watch(h,c);
+    b.watch(h,c);
+    a.watch(h,{ ...c, history_source: false });
+    await vi.waitFor(() => expect(b.item?.video).toBe(true));
+    expect(a.item).toBeUndefined();
+    expect(ws).toHaveBeenCalledTimes(3);
+    b.hostDisconnected();
   });
 });

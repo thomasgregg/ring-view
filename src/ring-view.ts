@@ -717,7 +717,7 @@ export class RingView extends LitElement {
   }
 
   private openExpandedViewer = (
-    event: CustomEvent<{ mode: "last_recording" | "live"; ringingUntil?: number; openHistory?: boolean }>,
+    event: CustomEvent<{ mode: "last_recording" | "live"; ringingUntil?: number; openHistory?: boolean; archiveClip?: import("./media/history").Recording }>,
   ): void => {
     if (!this.config) return;
     event.stopPropagation();
@@ -728,6 +728,7 @@ export class RingView extends LitElement {
       config: this.config,
       mode: event.detail.mode,
       openHistory: event.detail.openHistory,
+      archiveClip: event.detail.archiveClip,
       opener: viewer,
       ringingUntil: event.detail.ringingUntil,
     });

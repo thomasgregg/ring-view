@@ -1,3 +1,5 @@
+import { LatestClip, preparePlayback } from "./media/latest-recording";
+import type { Recording, Playback } from "./media/history";
 import { capabilities } from "./utilities/camera-capabilities";
 import "./recording-history";
 import type { RecordingHistory } from "./recording-history";
@@ -229,14 +231,14 @@ export class RingViewDialog extends LitElement {
     this.actions,
     () => this.open && this.isConnected && this.mode === "live"
       && this.mediaStatus === "awaiting-resume" && !this.pageUnloading,
-    () => entityIsUnavailable(this.activeEntity()),
+    () => this.mediaUnavailable(),
     () => {
       this.liveMuted = true;
       this.statusAnnouncement = localize(this.hass, "viewer.connecting_live");
       this.startMedia();
     },
     () => {
-      if (entityIsUnavailable(this.activeEntity())) {
+      if (this.mediaUnavailable()) {
         this.mediaStatus = "error";
         this.statusAnnouncement = localize(this.hass, "viewer.entity_unavailable");
       } else {
@@ -292,7 +294,9 @@ export class RingViewDialog extends LitElement {
     this.resetAutoAspectRatio();
     this.opener = params.opener;
     this.returnUrl = params.returnUrl ?? removeRingViewUrl(currentUrl());
-    this.mode = bothModes(this.config) ? params.mode : this.config.recording_entity ? "last_recording" : "live";
+    this.selectedClip = params.mode === "last_recording" && !this.config.recording_entity
+      ? params.archiveClip : undefined;
+    this.mode = bothModes(this.config) || this.selectedClip ? params.mode : this.config.recording_entity ? "last_recording" : "live";
     // The Companion app's replacement Web View has no fresh user gesture, and
     // its default WebKit policy requires one for audible autoplay. Match the
     // native camera recovery path by restoring the picture muted; a normal
@@ -346,6 +350,7 @@ export class RingViewDialog extends LitElement {
     this.doorRestoreBlocked = this.unscopedRestore = false;
     this.config = params.config;
     this.resetAutoAspectRatio(params.aspectRatio);
+    this.selectedClip = undefined;
     this.mode = params.start === "live"
       ? "live"
       : params.start === "last_recording"
@@ -527,6 +532,7 @@ export class RingViewDialog extends LitElement {
       && this.showControls && this.config?.show_snapshot_button && !this.config.snapshotDisabled
       && this.mediaStatus === "ready" && this.recordingStarted && !this.suspended;
     const video = active ? this.renderRoot.querySelector<HTMLVideoElement>(".video-fallback")
+      ?? this.renderRoot.querySelector<HTMLElement & {videoElement?: HTMLVideoElement}>("ha-hls-player")?.videoElement
       ?? this.renderRoot.querySelector("ring-view-native-camera-adapter")?.pictureSource?.video : undefined;
     this.snapshots.frame.bind(video);
   }
@@ -538,6 +544,7 @@ export class RingViewDialog extends LitElement {
     }
     const native = this.renderRoot.querySelector("ring-view-native-camera-adapter");
     const video = this.renderRoot.querySelector<HTMLVideoElement>(".video-fallback")
+      ?? this.renderRoot.querySelector<HTMLElement & {videoElement?: HTMLVideoElement}>("ha-hls-player")?.videoElement
       ?? this.renderRoot.querySelector("ring-view-ring-webrtc-player")?.videoElement;
     this.pip.bind(
       native?.pictureSource ?? (video ? { video } : undefined),
@@ -613,7 +620,22 @@ export class RingViewDialog extends LitElement {
     </div>`;
   }
 
+  private readonly latest = new LatestClip(this, () => this.watchLatest());
+  @state() private selectedClip?: Recording;
+  @state() private archivePlayback?: Playback;
+
+  private watchLatest() {
+    const visible = this.isConnected && this.open && this.showControls && !this.browsing
+      && (!this.inline || this.inlineActive);
+    this.latest.watch(visible ? this.hass : undefined, this.config);
+  }
+
+  private get hasModes() {
+    return bothModes(this.config!) || !!(this.latest.item || this.selectedClip);
+  }
+
   protected updated(): void {
+    this.watchLatest();
     this.syncRecordingFrame();
     // A provider can remove the last action while its menu is open.
     if (this.menuOpen && !this.renderRoot.querySelector("#viewer-menu")) {
@@ -710,7 +732,7 @@ export class RingViewDialog extends LitElement {
     if (this.door.status === "holding" && this.door.disabled()) this.door.cancelHold();
     if (!changed.has("hass")) return;
     const entity = this.activeEntity();
-    if (entityIsUnavailable(entity) && this.mediaStatus !== "error") {
+    if (!this.selectedClip && entityIsUnavailable(entity) && this.mediaStatus !== "error") {
       if (this.mode === "live" && !this.inline && !this.suspended &&
         (this.recovery.waiting || this.liveDisconnected || this.backendStarting() ||
           this.hass?.connection?.connected === false)) {
@@ -867,14 +889,14 @@ export class RingViewDialog extends LitElement {
   // preparation and recovery announcements in the single polite live region.
   private playbackStatus(): PlaybackStatus | undefined {
     // The blocking layer owns the error message and its recovery action.
-    if (this.overlayControls && !this.recovery.waitingForCamera && (entityIsUnavailable(this.activeEntity())
+    if (this.overlayControls && !this.recovery.waitingForCamera && (this.mediaUnavailable()
       || this.mediaStatus === "error" || this.mediaStatus === "awaiting-resume")) return;
     if (this.recovery.waitingForCamera) return { state: "reconnecting", label: "viewer.badge_reconnecting" };
-    if (entityIsUnavailable(this.activeEntity()) && !this.suspended && (!this.inline || this.inlineStarted)) {
+    if (this.mediaUnavailable() && !this.suspended && (!this.inline || this.inlineStarted)) {
       return { state: "disconnected", label: "viewer.badge_unavailable" };
     }
     if (this.suspended || (this.inline && !this.inlineStarted)
-      || (this.ringing && this.mode !== "live") || entityIsUnavailable(this.activeEntity())) return;
+      || (this.ringing && this.mode !== "live") || this.mediaUnavailable()) return;
     if (this.mode === "last_recording") {
       if (this.mediaStatus !== "pending") return;
       return {
@@ -911,7 +933,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private renderModeSwitch(): TemplateResult | typeof nothing {
-    if (!bothModes(this.config!)) return nothing;
+    if (!this.hasModes) return nothing;
     return modeSwitch(this.hass, this.mode, mode => this.selectMode(mode), this.handleTabKeyDown);
   }
 
@@ -945,7 +967,7 @@ export class RingViewDialog extends LitElement {
   // Preserve the stream's real state and the native badge's information
   // action. Only one secondary message can occupy the status area.
   private renderFeedback(): TemplateResult | typeof nothing {
-    if (this.suspended || this.recovery.waitingForCamera || entityIsUnavailable(this.activeEntity())
+    if (this.suspended || this.recovery.waitingForCamera || this.mediaUnavailable()
       || this.mediaStatus === "error" || this.mediaStatus === "compatibility") return nothing;
     const talk = this.shouldShowTalkControl();
     let note = this.viewerFeedback;
@@ -980,7 +1002,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private renderVisitorActions(): TemplateResult | typeof nothing {
-    if (entityIsUnavailable(this.activeEntity()) || this.recovery.waitingForCamera) return nothing;
+    if (this.mediaUnavailable() || this.recovery.waitingForCamera) return nothing;
     const showDoor = this.shouldShowDoorControl();
     const showTalk = this.shouldShowTalkControl();
     if (!showDoor && !showTalk) return nothing;
@@ -1204,7 +1226,7 @@ export class RingViewDialog extends LitElement {
       </div>`;
     }
     const session = this.session;
-    const unavailable = entityIsUnavailable(entity);
+    const unavailable = this.mediaUnavailable();
     const canRender =
       !unavailable &&
       !this.suspended &&
@@ -1216,13 +1238,15 @@ export class RingViewDialog extends LitElement {
       : posterEntityId === this.config!.snapshot_entity
         ? String(this.hass!.states[posterEntityId]?.attributes.timestamp ?? "")
         : this.mode === "last_recording" ? recordingPosterRevision(entity) : undefined;
-    const poster = posterUrl(
+    const poster = this.selectedClip ? this.selectedClip.thumbnail || "" : posterUrl(
       this.hass!,
       this.hass!.states[posterEntityId],
       posterEntityId,
       posterRevision,
     );
-    const { clipKey, fallbackUrl } = this.mode === "last_recording"
+    const { clipKey, fallbackUrl } = this.selectedClip
+      ? { clipKey: "archive:" + session, fallbackUrl: this.archivePlayback?.url }
+      : this.mode === "last_recording"
       ? this.playback.source(entityId, session, entity,
         this.renderRoot.querySelector<HTMLVideoElement>(".video-fallback"),
         !this.recordingPreparationActive && canRender)
@@ -1231,15 +1255,16 @@ export class RingViewDialog extends LitElement {
       && entityId.startsWith("select.");
     const renderActiveMedia =
       canRender && !this.playback.waitingForClipUrl && ["pending", "ready", "playback-blocked"].includes(this.mediaStatus);
+    const useHls = renderActiveMedia && this.archivePlayback?.kind === "hls" && customElements.get("ha-hls-player");
     const useRecordingVideo = Boolean(
-      renderActiveMedia
+      renderActiveMedia && !useHls
       && fallbackUrl
       && !this.recordingVideoFailed
       && !this.recordingPreparationActive,
     );
     const requestCors = useRecordingVideo && this.showControls && this.config!.show_snapshot_button
       && !this.config!.snapshotDisabled && this.opaqueClip !== clipKey && needsRecordingCors(fallbackUrl);
-    const useNativeMedia = renderActiveMedia
+    const useNativeMedia = renderActiveMedia && !this.selectedClip
       && !useRecordingVideo
       && !recordingSelect
       && this.activeTalkback !== "detecting";
@@ -1259,10 +1284,10 @@ export class RingViewDialog extends LitElement {
     return html`
       <div
         class="media-frame"
-        role=${this.showControls && bothModes(this.config!) ? "tabpanel" : "group"}
+        role=${this.showControls && this.hasModes ? "tabpanel" : "group"}
         @ring-view-media-aspect-ratio=${(event: CustomEvent<MediaAspectRatioDetail>) =>
           this.handlePlayerAspectRatio(event, session)}
-        aria-labelledby=${!this.showControls || !bothModes(this.config!) ? nothing :
+        aria-labelledby=${!this.showControls || !this.hasModes ? nothing :
           this.mode === "live" ? "ring-view-tab-live" : "ring-view-tab-recording"
         }
       >
@@ -1359,6 +1384,9 @@ export class RingViewDialog extends LitElement {
               `,
             )
           : nothing}
+        ${useHls ? keyed(session, html`<ha-hls-player class="archive-hls" .url=${fallbackUrl}
+          .muted=${this.recordingMuted} controls playsinline autoplay fit-mode="contain"
+          @load=${this.handleMediaReady}></ha-hls-player>`) : nothing}
         ${useRecordingVideo
           ? keyed(
               `${clipKey}:recording-video:${requestCors}`,
@@ -1538,7 +1566,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private renderAlternateModeButton(): TemplateResult | typeof nothing {
-    if (!bothModes(this.config!)) return nothing;
+    if (!this.hasModes) return nothing;
     const alternate = this.mode === "live" ? "last_recording" : "live";
     return html`
       <button class="action-button" type="button" @click=${() => this.selectMode(alternate)}>
@@ -1551,7 +1579,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private selectMode(mode: CameraMode): void {
-    if (!this.config || !(mode === "live" ? this.config.live_entity : this.config.recording_entity)) return;
+    if (!this.config || !(mode === "live" ? this.config.live_entity : this.config.recording_entity || this.latest.item || this.selectedClip)) return;
     this.dismissMenu(false);
     if (mode === this.mode) {
       if (this.inline && !this.inlineStarted) {
@@ -1571,8 +1599,9 @@ export class RingViewDialog extends LitElement {
     // Keep the expanded frame fixed through the rest of this opening.
     // A different video shape fits inside it using the configured fit mode.
     this.resetAutoAspectRatio(this.autoAspectRatio ?? (this.inline ? undefined : 16 / 9));
+    this.selectedClip = mode === "last_recording" && !this.config.recording_entity ? this.latest.item : undefined;
     this.mode = mode;
-    saveMode(this.config, mode);
+    if (!this.selectedClip) saveMode(this.config, mode);
     this.liveMuted = this.inline
       ? this.config.dashboard_live_muted
       : this.config.live_muted;
@@ -1589,6 +1618,18 @@ export class RingViewDialog extends LitElement {
     );
     this.syncUrl();
     this.startMedia();
+  }
+
+  private async playArchive(clip: Recording, session: number) {
+    const current = () => this.selectedClip === clip && this.lifecycle.current() === session
+      && this.acceptsMediaEvent() && !this.suspended && !this.browsing;
+    try {
+      const media = await preparePlayback(this.hass!, clip);
+      if (media.kind === "image") throw new Error("Expected video");
+      if (current()) this.archivePlayback = media;
+    } catch {
+      if (current()) this.failMedia();
+    }
   }
 
   private startMedia(): void {
@@ -1618,7 +1659,7 @@ export class RingViewDialog extends LitElement {
       this.mediaStatus = "idle";
       return;
     }
-    if (entityIsUnavailable(this.activeEntity())) {
+    if (this.mediaUnavailable()) {
       if (!this.inline && this.mode === "live" && this.backendStarting()) {
         this.waitForCamera();
         this.recovery.tryResume();
@@ -1632,7 +1673,7 @@ export class RingViewDialog extends LitElement {
       && this.hass
       && isRingMqttEventSelect(this.hass, this.activeEntityId());
     if (ringMqttRecording && this.prepareNewestRingMqttRecording()) return;
-    if (this.mode === "last_recording" && this.playback.stale(this.activeEntity())) {
+    if (this.mode === "last_recording" && !this.selectedClip && this.playback.stale(this.activeEntity())) {
       this.waitForClipUrl();
       return;
     }
@@ -1668,6 +1709,8 @@ export class RingViewDialog extends LitElement {
     this.recordingFailureDetail = undefined;
     this.mediaStatus = "pending";
     this.session = this.lifecycle.next();
+    this.archivePlayback = undefined;
+    if (this.selectedClip) void this.playArchive(this.selectedClip, this.session);
     this.talkbackReason = undefined;
     this.talkbackReady = false;
     this.talkbackTalking = false;
@@ -1697,6 +1740,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private resetMediaAttempt(): void {
+    this.archivePlayback = undefined;
     this.cancelRecordingPreparation(true);
     this.newestRecordingMarker = undefined;
     this.cancelTalkPress();
@@ -1719,6 +1763,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private observeClipTransition(): void {
+    if (this.selectedClip) return;
     if (this.mode !== "last_recording" || this.recordingPreparationActive || this.suspended
       || !this.acceptsMediaEvent()) return;
     const transition = this.playback.transition(this.activeEntityId());
@@ -2062,6 +2107,7 @@ export class RingViewDialog extends LitElement {
 
   private handleRecordingVideoError = (event?: Event): void => {
     if (this.mode !== "last_recording" || !this.acceptsMediaEvent(event)) return;
+    if (this.selectedClip) return this.failMedia();
     const mqtt = this.hass && isRingMqttEventSelect(this.hass, this.activeEntityId());
     const video = event?.currentTarget;
     // A transient startup failure otherwise loses the timeline and makes PiP
@@ -2296,7 +2342,7 @@ export class RingViewDialog extends LitElement {
   private prepareAutomaticLiveResume(): void {
     this.waitForLiveResume();
     this.recovery.wait();
-    if (entityIsUnavailable(this.activeEntity())) this.waitForCamera();
+    if (this.mediaUnavailable()) this.waitForCamera();
     this.recovery.tryResume();
   }
 
@@ -2387,13 +2433,19 @@ export class RingViewDialog extends LitElement {
     );
   };
 
+  private mediaUnavailable() {
+    return !this.selectedClip && entityIsUnavailable(this.activeEntity());
+  }
+
   private activeEntityId(): string {
+    if (this.selectedClip) return this.config!.history_camera || this.config!.live_entity;
     return this.mode === "live"
       ? this.config!.live_entity || this.config!.snapshot_entity || ""
       : this.config!.recording_entity;
   }
 
   private activePosterEntityId(): string {
+    if (this.selectedClip) return this.activeEntityId();
     if (this.inline && !this.inlineStarted && this.dashboardPoster) return this.dashboardPoster;
     return this.mode === "last_recording"
       ? recordingPosterEntityId(this.hass!, this.config!)
@@ -2423,7 +2475,7 @@ export class RingViewDialog extends LitElement {
     if (!this.inline || !this.config) return;
     this.dispatchEvent(
       new CustomEvent("ring-view-expand", {
-        detail: { mode: this.mode, ringingUntil: this.ringingUntil, ...(openHistory ? { openHistory } : {}) },
+        detail: { mode: this.mode, ...(this.selectedClip ? { archiveClip: this.selectedClip } : {}), ringingUntil: this.ringingUntil, ...(openHistory ? { openHistory } : {}) },
         bubbles: true,
         composed: true,
       }),
@@ -2592,6 +2644,7 @@ export class RingViewDialog extends LitElement {
     const active = (visible || this.pip.active) && !this.pageUnloading;
     if (active === this.inlineActive) return;
     this.inlineActive = active;
+    this.watchLatest();
     if (!this.inline || !this.open) return;
     if (!active) {
       this.suspendInline();
@@ -2649,6 +2702,7 @@ export class RingViewDialog extends LitElement {
   private finishClose(restoreFocus = true, notifyManager = true): void {
     if (!this.open) return;
     const wasInline = this.inline;
+    this.selectedClip = undefined;
     this.clearLiveConfirmation();
     if (this.minimized) notifyManager = false;
     this.open = false;

@@ -12,11 +12,15 @@ export interface MediaItem {
   can_expand?: boolean;
   thumbnail?: string | null;
   children?: MediaItem[] | null;
+  frigate?: { event?: { start_time?: number; end_time?: number | null } };
 }
 export interface Recording {
   id: string;
   title: string;
   folder?: boolean;
+  video?: boolean;
+  started?: number;
+  ongoing?: boolean;
   thumbnail?: string;
   image?: string;
   date?: string;
@@ -42,7 +46,10 @@ export function asRecording(h: HomeAssistant, item: MediaItem, domain: string): 
     || /^(video\/|image\/|application\/(x-mpegurl|vnd.apple.mpegurl))/i.test(item.media_content_type ?? "")))) return [];
   const thumbnail = mediaUrl(h, item.thumbnail);
   const camera = thumbnail && new URL(thumbnail).pathname.match(/^\/api\/camera_proxy\/(camera\.[a-z0-9_]+)$/)?.[1];
-  return [{ id, title: item.title || "…", folder, thumbnail, camera: camera || undefined }];
+  const event = item.frigate?.event;
+  const video = !folder && (item.media_class === "video" || /^video\//i.test(item.media_content_type ?? ""))
+    && !/^image\//i.test(item.media_content_type ?? "");
+  return [{ id, ...(video ? { video } : {}), ...(event ? { started: event.start_time, ongoing: event.end_time === null } : {}), title: item.title || "…", folder, thumbnail, camera: camera || undefined }];
 }
 
 export async function browse(h: HomeAssistant, id: string): Promise<Recording[]> {
@@ -140,6 +147,13 @@ export function cameraFolder(h: HomeAssistant, config: NormalizedConfig, items: 
   return matches.length === 1 ? matches[0] : undefined;
 }
 
+export function fileTime(s: string) {
+  if (!/^\d{14}$/.test(s)) return NaN;
+  const iso = s.replace(/(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)/, "$1-$2-$3T$4:$5:$6");
+  const ms = Date.parse(iso + "Z");
+  return Number.isFinite(ms) && new Date(ms).toISOString().startsWith(iso) ? ms : NaN;
+}
+
 // Only a FILE reached via the exact Reolink channel advertised by HA has
 // a trustworthy camera and start time. Never use motion time as clip start.
 export function pastFrame(h: HomeAssistant, item: Recording, path: Recording[], position: number) {
@@ -149,15 +163,9 @@ export function pastFrame(h: HomeAssistant, item: Recording, path: Recording[], 
     || h.entities?.[channel.camera]?.platform !== "reolink"
     || channel.id !== "media-source://reolink/CAM|" + file[1] + "|" + file[2]
     || !Number.isFinite(position) || position < 0) return;
-  const parse = (s: string) => {
-    if (!/^\d{14}$/.test(s)) return NaN;
-    const iso = s.replace(/(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)/, "$1-$2-$3T$4:$5:$6");
-    const ms = Date.parse(iso + "Z");
-    return Number.isFinite(ms) && new Date(ms).toISOString().startsWith(iso) ? ms : NaN;
-  };
   // Do arithmetic in camera wall time. Pass a naive datetime to HA. This
   // assumes camera and HA share a time zone. Cross-DST clips need care.
-  const instant = parse(file[5]!) + Math.floor(position) * 1000;
-  if (!(instant < parse(file[6]!))) return;
+  const instant = fileTime(file[5]!) + Math.floor(position) * 1000;
+  if (!(instant < fileTime(file[6]!))) return;
   return { camera: channel.camera, timestamp: new Date(instant).toISOString().slice(0,19) };
 }
