@@ -2,6 +2,26 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.7] - 2026-12-17
+
+### Dashboard controls
+
+The Live / Last recording switcher stays centered in the overlay. On narrow cards, History and Expand stay at the top right, with Snapshot and Picture-in-Picture underneath as needed. Long camera names end in an ellipsis. Hover over the name to read it in full.
+
+The clock selects **Last recording**. The filmstrip opens **Recording history**.
+
+### Recording history
+
+Small folders open in a more compact dialog on desktop. Playback gets a larger view. Back moves up one level at a time, then returns to the dashboard or expanded viewer where you started. × closes the viewer.
+
+On a matched Reolink camera, history opens the recording dates directly. You can still change resolution or browse all cameras.
+
+### Playback and recovery
+
+**Recording unavailable** keeps its red dot. **Retry** is a separate button with a refresh icon. The player stays hidden while an archived HLS stream starts, keeping its error banner clear of the camera name and its playback controls out of the loading screen.
+
+If the latest Reolink clip fails to start, Ring View retries once. It switches quality only when the other stream has the same camera channel and exact start and end times. Otherwise it retries the original clip. A camera that rejects both requests can still report the recording as unavailable.
+
 ## [0.18.0-beta.6] - 2026-12-17
 
 ### Borderless camera controls

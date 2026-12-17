@@ -6,7 +6,7 @@ import { localize, type TranslationKey } from "./localize";
 import { capabilities } from "./utilities/camera-capabilities";
 import type { HomeAssistant, NormalizedConfig } from "./types";
 import { browse, cameraFolder, frigateFolders, objectImages, pastFrame, protectRing, resolve, type Playback, type Recording } from "./media/history";
-import { preparePlayback } from "./media/latest-recording";
+import { archiveHls, preparePlayback, resolutions } from "./media/latest-recording";
 import { buildSnapshotFilename } from "./utilities/snapshot";
 
 const PAGE = 24;
@@ -18,6 +18,12 @@ export class RecordingHistory extends LitElement {
   @property({ attribute: false }) hass!: HomeAssistant;
   @property({ attribute: false }) config!: NormalizedConfig;
   @property({ attribute: false }) exit!: () => void;
+  @property({ attribute: false }) fromDashboard = false;
+  @state() private quality?: Recording;
+  @state() private qualities: Recording[] = [];
+  @state() private ready = false;
+  private retried = false;
+  private requestedQuality?: string;
   @state() private path: Recording[] = [];
   @state() private list: Recording[] = [];
   @state() private selection?: Recording;
@@ -29,12 +35,12 @@ export class RecordingHistory extends LitElement {
   @state() private saving?: TranslationKey;
   private generation = 0;
   // Keep the automatically selected channel separate from user navigation.
-  // Back from the starting view always returns to the camera.
+  // The host knows whether Back should restore the dashboard or the viewer.
   private channel?: Recording;
   @state() private scoped = false;
   @state() private all = false;
   private route() {
-    return this.channel ? [this.channel, ...this.path] : this.path;
+    return this.channel ? [this.channel, ...(this.quality ? [this.quality] : []), ...this.path] : this.path;
   }
   private timer?: number;
   private scrollPosition = 0;
@@ -72,6 +78,19 @@ export class RecordingHistory extends LitElement {
     this.renderRoot.querySelector<HTMLElement>(".back")?.focus({ preventScroll: true });
   }
 
+  private playbackError(generation: number) {
+    if (generation !== this.generation || !this.selection || !this.isConnected) return;
+    this.cancel();
+    this.playback = undefined;
+    if (!this.retried && !this.ready && this.selection.video) {
+      this.retried = true;
+      this.loading = true;
+      this.timer = window.setTimeout(() => void this.load(), 600);
+    } else {
+      this.failed = true;
+    }
+  }
+
   private async load() {
     this.cancel();
     const generation = this.generation;
@@ -79,7 +98,9 @@ export class RecordingHistory extends LitElement {
     this.loading = true;
     this.saving = undefined;
     this.playback = undefined;
+    this.ready = false;
     this.timer = window.setTimeout(() => {
+      if (this.selection) return this.playbackError(generation);
       this.cancel();
       this.failed = true;
     }, 20000);
@@ -95,7 +116,8 @@ export class RecordingHistory extends LitElement {
         if (generation !== this.generation) return;
         const home = !this.path.length;
         if (home) {
-          this.channel = undefined;
+          this.channel = this.quality = undefined;
+          this.qualities = [];
           this.scoped = false;
         }
         const automatic = home && !this.all && !this.config.history_source;
@@ -115,6 +137,20 @@ export class RecordingHistory extends LitElement {
             this.channel = channel;
             this.scoped = true;
             items = children;
+            const options = resolutions(channel, children, this.hass.entities?.[historyId]?.translation_key);
+            if (options) {
+              const quality = options.choices.find(i => i.id === this.requestedQuality) ?? options.preferred;
+              try {
+                const days = await browse(this.hass, quality.id);
+                if (generation !== this.generation) return;
+                this.qualities = options.choices;
+                this.quality = quality;
+                items = days;
+              } catch {
+                if (generation !== this.generation) return;
+                // Keep the advertised folders usable if the default cannot load.
+              }
+            }
           } catch {
             if (generation !== this.generation) return;
             // Keep the original folder chooser available for a manual retry.
@@ -131,11 +167,15 @@ export class RecordingHistory extends LitElement {
         }
       }
     } catch {
-      if (generation === this.generation) this.failed = true;
+      if (this.selection) this.playbackError(generation);
+      else if (generation === this.generation) this.failed = true;
     } finally {
       if (generation === this.generation) {
         window.clearTimeout(this.timer);
         this.loading = false;
+        if (this.playback?.kind === "hls") {
+          this.timer = window.setTimeout(() => this.playbackError(generation), 20000);
+        }
       }
     }
   }
@@ -148,6 +188,7 @@ export class RecordingHistory extends LitElement {
       this.query = "";
     } else {
       this.scrollPosition = this.renderRoot.querySelector(".library")?.scrollTop ?? 0;
+      this.retried = false;
       this.selection = item;
     }
     void this.load();
@@ -169,6 +210,9 @@ export class RecordingHistory extends LitElement {
       this.query = "";
       this.count = PAGE;
       void this.load();
+    } else if (this.all) {
+      this.switchScope();
+      return;
     } else {
       this.exit();
       return;
@@ -199,15 +243,24 @@ export class RecordingHistory extends LitElement {
   };
 
   private player(media: Playback) {
-    const error = () => { if (media === this.playback) this.failed = true; };
+    const generation = this.generation;
+    const error = () => this.playbackError(generation);
+    const loaded = () => {
+      if (generation !== this.generation) return;
+      this.ready = true;
+      window.clearTimeout(this.timer);
+    };
     const muted = this.config.recording_muted;
     const save = this.config.show_snapshot_button && !this.config.snapshotDisabled && this.hass.callService
       && this.selection && pastFrame(this.hass, this.selection, this.route(), 0);
     return html`<div class="playback">${keyed(media, media.kind === "image"
       ? html`<img src=${media.url} alt=${this.selection?.title || ""} @error=${error}>`
       : media.kind === "hls" && customElements.get("ha-hls-player")
-        ? html`<ha-hls-player .url=${media.url} .muted=${muted} fit-mode="contain" controls playsinline autoplay></ha-hls-player>`
-        : html`<video .muted=${muted} controls playsinline autoplay src=${media.url} @error=${error}></video>`)}
+        ? archiveHls(media.url, muted, this.ready, loaded, error)
+        : html`<video .muted=${muted} ?controls=${this.ready} playsinline autoplay src=${media.url}
+            @loadeddata=${loaded} @error=${error}></video>`)}
+      ${!this.ready && media.kind !== "image" ? html`<div class="waiting" role="status">
+        <ha-spinner></ha-spinner>${this.t("history.loading")}</div>` : nothing}
       ${save ? html`<div class="save"><ha-button appearance="plain" @click=${this.save}
         ?disabled=${this.saving === "snapshot.saving"}>${this.t("snapshot.save_ha")}</ha-button>
         <span role="status">${this.saving ? this.t(this.saving) : nothing}</span></div>` : nothing}</div>`;
@@ -243,6 +296,18 @@ export class RecordingHistory extends LitElement {
         <ha-button appearance="plain" @click=${this.switchScope}>
           ${this.t(this.all ? "history.folders" : "history.all")}</ha-button>
       </div>` : nothing}
+      ${!this.path.length && this.quality && this.qualities.length > 1 ? html`<div class="quality">
+        ${this.qualities.map(item => html`<ha-button
+          appearance=${item === this.quality ? "filled" : "plain"} aria-pressed=${String(item === this.quality)}
+          @click=${() => {
+            if (item === this.quality) return;
+            this.requestedQuality = item.id;
+            this.query = "";
+            this.count = PAGE;
+            this.list = [];
+            void this.load();
+          }}>${item.title}</ha-button>`)}
+      </div>` : nothing}
       ${images.length ? html`<h3>${this.t("history.latest")}</h3><div class="grid">${images.map(this.tile)}</div>` : nothing}
       ${this.loading ? html`<div class="message" role="status"><ha-spinner></ha-spinner>${this.t("history.loading")}</div>`
         : this.failed ? this.failure() : html`
@@ -260,7 +325,7 @@ export class RecordingHistory extends LitElement {
 
   private failure() {
     return html`<div class="message" role="alert">${this.t("history.failed")}
-      <ha-button @click=${() => this.load()}>${this.t("history.retry")}</ha-button></div>`;
+      <ha-button @click=${() => { this.retried = false; void this.load(); }}>${this.t("history.retry")}</ha-button></div>`;
   }
 
   private control(path: string, label: string, click: () => void, back = false) {
@@ -271,10 +336,16 @@ export class RecordingHistory extends LitElement {
       : html`<button type="button" class=${cls} slot=${slot} aria-label=${label} @click=${click}>${glyph(path)}</button>`;
   }
 
+  protected updated() {
+    this.toggleAttribute("playing", !!this.selection);
+    this.toggleAttribute("compact", !this.selection && this.list.length <= 3
+      && (this.path.length > 0 || this.all || objectImages(this.hass, this.config).length <= 3));
+  }
+
   protected render() {
     const title = this.selection?.title || this.path.at(-1)?.title || this.t("history.title");
     return html`<ha-dialog-header>
-      ${this.control(mdiArrowLeft, this.t(this.selection || this.path.length ? "history.back" : "history.exit"), this.back, true)}
+      ${this.control(mdiArrowLeft, this.t(this.selection || this.path.length || this.all ? "history.back" : this.fromDashboard ? "history.dashboard" : "history.exit"), this.back, true)}
       <span slot="title" title=${title}>${title}</span>
       ${this.control(mdiClose, this.t("viewer.close_aria"), () => this.dispatchEvent(new Event("history-close")))}
     </ha-dialog-header>
@@ -283,15 +354,22 @@ export class RecordingHistory extends LitElement {
   }
 
   static styles = css`
-    :host { display:flex; flex-direction:column; height:min(76dvh,720px); min-height:0;
+    :host { display:flex; flex-direction:column; max-height:min(80dvh,800px); min-height:0;
       background:var(--ha-dialog-surface-background,var(--card-background-color,#fff)); color:var(--primary-text-color); }
+    :host([playing]) { height:min(86dvh,900px); max-height:calc(100dvh - 34px); }
+    @media (max-width:600px), (max-height:500px) and (orientation:landscape) {
+      :host, :host([playing]) { height:100%; max-height:100%; }
+    }
+    ha-dialog-header { flex:none; }
     ha-dialog-header:not(:defined) {display:flex; align-items:center; gap:var(--ha-space-3,12px)}
     [slot=title] { display:block; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .scope {display:flex;align-items:center;justify-content:space-between;gap:var(--ha-space-2,8px);flex-wrap:wrap}
-    .library { overflow:auto; overscroll-behavior:contain; padding:var(--ha-space-4,16px); }
+    .quality {display:flex;flex-wrap:wrap;gap:var(--ha-space-2,8px);margin-block-end:var(--ha-space-3,12px);}
+    .library { min-height:0; overflow:auto; overscroll-behavior:contain; padding:var(--ha-space-4,16px); }
     h3 { font:var(--ha-font-body-m,inherit); margin:0 0 var(--ha-space-3,12px); }
     .grid { display:grid; gap:var(--ha-space-3,12px); grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr)); margin-block-end:var(--ha-space-4,16px); }
     button, input {font:inherit; color:inherit; background:none; border:none; cursor:pointer;}
+    .grid:last-child {margin-block-end:0}
     input {box-sizing:border-box; width:100%; cursor:text; border-bottom:1px solid var(--divider-color);
       margin-block-end:var(--ha-space-4,16px); padding:var(--ha-space-2,8px); }
     .item {text-align:start; display:flex; flex-direction:column; min-width:0; gap:var(--ha-space-1,4px); padding:0;}
@@ -303,7 +381,9 @@ export class RecordingHistory extends LitElement {
     time {color:var(--secondary-text-color);font-size:var(--ha-font-size-s)}
     svg {width:24px; height:24px;fill:currentColor;}
     .message,.save {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:var(--ha-space-3,12px);padding:var(--ha-space-3,12px);}
-    .playback {min-height:0; flex:1; display:flex; flex-direction:column}
-    .playback > :is(img,video,ha-hls-player) {min-height:0; width:100%; object-fit:contain; background:black; flex:1;}
+    .waiting {position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:white;pointer-events:none}
+    .playback {position:relative;background:black;min-height:0; flex:1; display:flex; flex-direction:column}
+    .playback .save {background:var(--card-background-color,#fff);flex:none}
+    .playback > :is(img,video,ha-hls-player) {min-height:0;overflow:hidden; width:100%; object-fit:contain; background:black; flex:1;}
   `;
 }

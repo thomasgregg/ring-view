@@ -473,7 +473,11 @@ test("keeps a short-card recording error readable and uses the shared Retry styl
   const retry = dialog.getByRole("button", { name: "Retry", exact: true });
   await expect(dialog.getByText("Recording unavailable", { exact: true })).toBeVisible();
   await expect(detail).toHaveCSS("display", "none");
-  await expect(retry).toHaveCSS("background-color", "rgba(0, 0, 0, 0.48)");
+  await expect(retry.locator("svg")).toHaveCSS("width", "22px");
+  expect(await retry.evaluate(el => getComputedStyle(el, "::before").backgroundColor))
+    .toBe("rgba(0, 0, 0, 0.45)");
+  await expect(dialog.locator(".state-title button")).toHaveCount(0);
+  await expect(dialog.locator(".pip-action")).toHaveCount(0);
   await expect(retry).toHaveCSS("border-top-width", "0px");
   const [cardBox, headerBox, stateBox] = await Promise.all([
     card.boundingBox(),

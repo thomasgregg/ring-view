@@ -1,4 +1,4 @@
-import { LatestClip, preparePlayback } from "./media/latest-recording";
+import { LatestClip, archiveHls, latestRecording, preparePlayback, retryRecording } from "./media/latest-recording";
 import type { Recording, Playback } from "./media/history";
 import { capabilities } from "./utilities/camera-capabilities";
 import "./recording-history";
@@ -23,7 +23,7 @@ import {
   mdiLoading,
   mdiMicrophone,
   mdiPictureInPictureBottomRightOutline,
-  mdiPlay,
+  mdiPlay, mdiRefresh, mdiVideoOutline, mdiHistory, mdiOpenInNew,
 } from "@mdi/js";
 import { LitElement, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { classMap } from "lit/directives/class-map.js";
@@ -163,6 +163,8 @@ export class RingViewDialog extends LitElement {
   @state() private browsing = false;
   @state() private streamProtocol?: string;
 
+  private historyFromDashboard = false;
+
   private openHistory = (): void => {
     if (!this.open || this.browsing || this.pip.active || this.pip.busy) return;
     if (this.inline) return this.requestExpanded(true);
@@ -179,6 +181,7 @@ export class RingViewDialog extends LitElement {
 
   private exitHistory = (): void => {
     if (!this.open || !this.browsing) return;
+    if (this.historyFromDashboard) return this.close();
     this.browsing = false;
     this.suspended = document.hidden;
     this.startMedia();
@@ -320,6 +323,7 @@ export class RingViewDialog extends LitElement {
     registerActiveRingViewDialog(this);
     this.syncUrl();
     this.attachGlobalListeners();
+    this.historyFromDashboard = !!params.openHistory;
     if (params.openHistory && capabilities(this.hass, this.config).history) {
       this.openHistory();
       return;
@@ -556,7 +560,7 @@ export class RingViewDialog extends LitElement {
     if (!this.showControls || this.nativeViewer || !this.config?.show_pip_button) return false;
     // HA can report ready before attaching its video. Reserve the dashboard
     // slot from the still image onward. Only an eligible video enables it.
-    if (this.inline) return this.pip.visible || supportsPictureInPicture();
+    if (this.inline) return this.pip.visible || (this.mediaStatus !== "error" && supportsPictureInPicture());
     if (this.mediaStatus === "ready") return this.pip.visible || this.pip.waitingForVideo;
     return (this.mediaStatus === "pending" || this.mediaStatus === "retrying"
       || this.mediaStatus === "playback-blocked" || this.recordingPreparationActive)
@@ -756,9 +760,9 @@ export class RingViewDialog extends LitElement {
     if (!this.open || !this.hass || !this.config) return nothing;
     if (this.browsing) return html`
       <div class="backdrop" @pointerdown=${this.handleBackdrop}></div>
-      <section role="dialog" aria-modal="true" class="dialog" tabindex="-1"
+      <section role="dialog" aria-modal="true" class="dialog history-dialog" tabindex="-1"
         aria-label=${localize(this.hass, "history.title")} @keydown=${this.handleKeyDown}>
-        <ring-view-history .hass=${this.hass} .config=${this.config} .exit=${this.exitHistory}
+        <ring-view-history .hass=${this.hass} .config=${this.config} .exit=${this.exitHistory} .fromDashboard=${this.historyFromDashboard}
           @history-close=${() => this.close()}></ring-view-history>
       </section>`;
     const title = this.dialogTitle();
@@ -1384,9 +1388,9 @@ export class RingViewDialog extends LitElement {
               `,
             )
           : nothing}
-        ${useHls ? keyed(session, html`<ha-hls-player class="archive-hls" .url=${fallbackUrl}
-          .muted=${this.recordingMuted} controls playsinline autoplay fit-mode="contain"
-          @load=${this.handleMediaReady}></ha-hls-player>`) : nothing}
+        ${useHls ? keyed(session, archiveHls(fallbackUrl!, this.recordingMuted, this.mediaStatus === "ready",
+          () => { if (session === this.lifecycle.current()) this.handleMediaReady(); },
+          () => { if (session === this.lifecycle.current()) this.failMedia(); })) : nothing}
         ${useRecordingVideo
           ? keyed(
               `${clipKey}:recording-video:${requestCors}`,
@@ -1406,7 +1410,7 @@ export class RingViewDialog extends LitElement {
                 playsinline
                 autoplay
                 preload="auto"
-                .controls=${this.showControls}
+                .controls=${this.showControls && (!this.selectedClip || this.mediaStatus !== "pending")}
                 tabindex=${this.showControls ? "0" : "-1"}
                 @canplay=${this.handleRecordingCanPlay}
                 @loadedmetadata=${(event: Event) => this.handleRecordingDimensions(event, session)}
@@ -1456,11 +1460,11 @@ export class RingViewDialog extends LitElement {
     }
 
     if (this.mediaStatus === "playback-blocked" && hasRecordingFallback && !this.showControls) {
-      return html`<div class="state-layer blocking-state"><button class="action-button primary"
+      return html`<div class="state-layer blocking-state"><button class="action-button camera-control primary"
         type="button" @click=${() => {
           const video = this.renderRoot.querySelector<HTMLVideoElement>(".video-fallback");
           if (video) void this.playRecording(video, this.session);
-        }}>${localize(this.hass, "viewer.play_recording")}</button></div>`;
+        }}>${this.icon(mdiPlay)}<span>${localize(this.hass, "viewer.play_recording")}</span></button></div>`;
     }
     if (this.recovery.waitingForCamera) return nothing;
     if (unavailable) {
@@ -1471,8 +1475,8 @@ export class RingViewDialog extends LitElement {
               ? html`<div class="state-title" data-status="unavailable">${localize(this.hass, "viewer.badge_unavailable")}</div>`
               : nothing}
             <div class="state-actions">
-              <button class="action-button primary" type="button" @click=${this.retry}>
-                ${localize(this.hass, "common.retry")}
+              <button class="action-button camera-control primary" type="button" @click=${this.retry}>
+                ${this.icon(mdiRefresh)}<span>${localize(this.hass, "common.retry")}</span>
               </button>
               ${this.inline ? nothing : this.renderAlternateModeButton()}
             </div>
@@ -1498,7 +1502,7 @@ export class RingViewDialog extends LitElement {
     if (this.mode === "live" && this.mediaStatus === "awaiting-resume") {
       return html`
         <div class="state-layer play-layer resume-state">
-          <button class="action-button primary play-recording resume-live" type="button"
+          <button class="action-button camera-control primary play-recording resume-live" type="button"
             @click=${this.resumeLive}>
             ${this.icon(mdiPlay)}
             <span>${localize(this.hass, "viewer.resume_live")}</span>
@@ -1518,8 +1522,8 @@ export class RingViewDialog extends LitElement {
               ${localize(this.hass, "viewer.native_unavailable_detail")}
             </div>
             <div class="state-actions">
-              <button class="action-button primary" type="button" @click=${this.openMoreInfo}>
-                ${localize(this.hass, "viewer.open_ha_camera")}
+              <button class="action-button camera-control primary" type="button" @click=${this.openMoreInfo}>
+                ${this.icon(mdiOpenInNew)}<span>${localize(this.hass, "viewer.open_ha_camera")}</span>
               </button>
               ${this.inline ? nothing : this.renderAlternateModeButton()}
             </div>
@@ -1552,8 +1556,8 @@ export class RingViewDialog extends LitElement {
                 </div>`
               : nothing}
             <div class="state-actions">
-              <button class="action-button primary" type="button" @click=${this.retry}>
-                ${localize(this.hass, "common.retry")}
+              <button class="action-button camera-control primary" type="button" @click=${this.retry}>
+                ${this.icon(mdiRefresh)}<span>${localize(this.hass, "common.retry")}</span>
               </button>
               ${this.inline ? nothing : this.renderAlternateModeButton()}
             </div>
@@ -1569,7 +1573,8 @@ export class RingViewDialog extends LitElement {
     if (!this.hasModes) return nothing;
     const alternate = this.mode === "live" ? "last_recording" : "live";
     return html`
-      <button class="action-button" type="button" @click=${() => this.selectMode(alternate)}>
+      <button class="action-button camera-control" type="button" @click=${() => this.selectMode(alternate)}>
+        ${this.icon(alternate === "live" ? mdiVideoOutline : mdiHistory)}
         ${localize(
           this.hass,
           alternate === "live" ? "viewer.switch_live" : "viewer.switch_recording",
@@ -1620,10 +1625,18 @@ export class RingViewDialog extends LitElement {
     this.startMedia();
   }
 
-  private async playArchive(clip: Recording, session: number) {
-    const current = () => this.selectedClip === clip && this.lifecycle.current() === session
-      && this.acceptsMediaEvent() && !this.suspended && !this.browsing;
+  private async playArchive(clip: Recording, session: number, refresh: boolean) {
+    const current = () => this.lifecycle.current() === session && this.mode === "last_recording"
+      && this.acceptsMediaEvent() && !this.suspended && !this.browsing && !!this.selectedClip;
     try {
+      if (refresh) {
+        // A manual Retry from Last recording can pick up a newly finished clip.
+        clip = await latestRecording(this.hass!, this.config!).catch(() => undefined) ?? clip;
+      } else if (this.retryCount) {
+        clip = await retryRecording(this.hass!, clip, current);
+      }
+      if (!current()) return;
+      this.selectedClip = clip;
       const media = await preparePlayback(this.hass!, clip);
       if (media.kind === "image") throw new Error("Expected video");
       if (current()) this.archivePlayback = media;
@@ -1632,7 +1645,7 @@ export class RingViewDialog extends LitElement {
     }
   }
 
-  private startMedia(): void {
+  private startMedia(refreshArchive = false): void {
     if (this.browsing) return;
     this.streamProtocol = undefined;
     this.playback.resetClip();
@@ -1710,7 +1723,7 @@ export class RingViewDialog extends LitElement {
     this.mediaStatus = "pending";
     this.session = this.lifecycle.next();
     this.archivePlayback = undefined;
-    if (this.selectedClip) void this.playArchive(this.selectedClip, this.session);
+    if (this.selectedClip) void this.playArchive(this.selectedClip, this.session, refreshArchive);
     this.talkbackReason = undefined;
     this.talkbackReady = false;
     this.talkbackTalking = false;
@@ -2365,6 +2378,14 @@ export class RingViewDialog extends LitElement {
   };
 
   private failMedia(): void {
+    if (this.selectedClip && this.mode === "last_recording" && this.mediaStatus === "pending"
+      && this.retryCount === 0 && this.open && !this.suspended && !this.browsing) {
+      this.retryCount++;
+      this.archivePlayback = undefined;
+      this.session = this.lifecycle.next();
+      this.lifecycle.scheduleTimeout(() => this.startMedia(), 600);
+      return;
+    }
     this.door.cancelHold();
     this.cancelTalkPress();
     // The failed player is being removed, including its message expiry
@@ -2407,7 +2428,7 @@ export class RingViewDialog extends LitElement {
   private retry = (): void => {
     this.recovery.clear();
     this.resetMediaAttempt();
-    this.startMedia();
+    this.startMedia(!!this.selectedClip);
   };
 
   private startRecording = (): void => {

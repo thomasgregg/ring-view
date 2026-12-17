@@ -3,7 +3,7 @@ import { doorVisible, visitorControls } from "./visitor-controls";
 import { capabilities, TalkProbe } from "./utilities/camera-capabilities";
 import { bothModes, stillOnly } from "./utilities/camera-resolver";
 import {
-  mdiBellRingOutline, mdiHistory, mdiCameraOutline, mdiFullscreen,
+  mdiBellRingOutline, mdiFilmstrip, mdiVideoOutline, mdiCameraOutline, mdiFullscreen,
   mdiPictureInPictureBottomRight, mdiPictureInPictureBottomRightOutline,
 } from "@mdi/js";
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
@@ -93,9 +93,9 @@ export function historyAction(hass: HomeAssistant, overlay: boolean, history?: (
   const classes = "icon-button history " + (overlay ? "camera-control" : "chrome-action");
   const historyTitle = localize(hass, "history.title");
   return !history ? nothing : history === "preview"
-    ? html`<span aria-hidden="true" class=${classes} title=${historyTitle}>${icon(mdiHistory)}</span>`
+    ? html`<span aria-hidden="true" class=${classes} title=${historyTitle}>${icon(mdiFilmstrip)}</span>`
     : html`<button type="button" class=${classes} title=${historyTitle}
-        aria-label=${historyTitle} @click=${history}>${icon(mdiHistory)}</button>`;
+        aria-label=${historyTitle} @click=${history}>${icon(mdiFilmstrip)}</button>`;
 }
 
 export function cameraHeader({
@@ -117,7 +117,7 @@ export function cameraHeader({
     "camera-actions-one": count === 1, "camera-actions-two": count === 2, "camera-actions-three": count === 3,
   })}>
     ${title || activityId ? html`<div class="header-copy"><div class="camera-identity">
-      ${title ? html`<h2 id="ring-view-dialog-title">${title}</h2>` : nothing}
+      ${title ? html`<h2 id="ring-view-dialog-title" title=${title}>${title}</h2>` : nothing}
       ${activityId ? html`<ring-view-activity-time dashboard .hass=${hass}
         .entityId=${activityId}></ring-view-activity-time>` : nothing}
     </div></div>` : nothing}
@@ -170,8 +170,8 @@ export function openLivePrompt(hass: HomeAssistant | undefined, visitors: boolea
     "state-layer": true, "doorbell-alert-layer": true, "with-visitor-controls": visitors,
   })} role="status" aria-live="polite">
     <div class="state-card"><div class="state-actions">
-      <button class="action-button primary" type="button" @click=${select}>
-        ${localize(hass, "ring.open_live")}
+      <button class="action-button camera-control primary" type="button" @click=${select}>
+        ${icon(mdiVideoOutline)}<span>${localize(hass, "ring.open_live")}</span>
       </button>
     </div></div>
   </div>`;

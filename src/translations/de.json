@@ -23,6 +23,7 @@
   "history.empty": "Keine Aufnahmen in diesem Ordner.",
   "history.failed": "Medien nicht verfügbar. Zugriff in Home Assistant unter Medien prüfen.",
   "history.loading": "Medien werden geladen",
+  "history.dashboard": "Zurück zum Dashboard",
   "history.exit": "Zurück zur Kamera",
   "history.ring": "Letztes Klingeln",
   "history.search": "In diesem Ordner filtern",

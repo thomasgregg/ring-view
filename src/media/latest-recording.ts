@@ -1,4 +1,5 @@
-import type { ReactiveControllerHost } from "lit";
+import { html, type ReactiveControllerHost } from "lit";
+import { ref } from "lit/directives/ref.js";
 import type { HomeAssistant, NormalizedConfig } from "../types";
 import { capabilities } from "../utilities/camera-capabilities";
 import { browse, cameraFolder, fileTime, frigateFolders, resolve, type Recording } from "./history";
@@ -15,6 +16,68 @@ export async function preparePlayback(h: HomeAssistant, item: Recording) {
   return media;
 }
 
+// The HA player can report empty streams for playlists without codec metadata.
+// Wait for its render before treating this as a failure. Never display the
+// native retry banner above a full-height video underneath our own controls.
+export function archiveHls(url: string, muted: boolean, ready: boolean, loaded: () => void, failed: () => void) {
+  let abort: AbortController | undefined;
+  const bind = (node?: Element) => {
+    abort?.abort();
+    if (!node) return;
+    abort = new AbortController();
+    node.shadowRoot?.addEventListener("error", event => {
+      if (node.isConnected && event.target instanceof HTMLVideoElement) failed();
+    }, { capture: true, signal: abort.signal });
+  };
+  const streams = async (event: CustomEvent<{ hasAudio: boolean; hasVideo: boolean }>) => {
+    const player = event.currentTarget as HTMLElement & { updateComplete?: Promise<unknown> };
+    if (event.detail?.hasVideo || event.detail?.hasAudio) return;
+    await player.updateComplete;
+    if (player.isConnected && player.shadowRoot?.querySelector("ha-alert")) failed();
+  };
+  return html`<ha-hls-player ${ref(bind)} class="archive-hls" .url=${url} .muted=${muted}
+    style=${ready ? "" : "visibility:hidden"} ?controls=${ready} fit-mode="contain" playsinline autoplay
+    @streams=${streams} @load=${loaded} @error=${failed}></ha-hls-player>`;
+}
+
+const reolink = "media-source://reolink/";
+
+// A default is safe only within a channel already matched by HA. Keep every
+// other advertised lens available for manual browsing.
+export function resolutions(channel: Recording, items: Recording[], tag?: string) {
+  const match = channel.id.match(/^media-source:\/\/reolink\/CAM\|([^|]+)\|(\d+)$/);
+  if (!match) return;
+  const prefix = reolink + "RES|" + match[1] + "|" + match[2] + "|";
+  const choices = items.filter(i => i.folder && i.id.startsWith(prefix));
+  const order = tag === "sub" || tag === "snapshots_sub" || !tag ? ["sub", "main"] : ["main", "sub"];
+  const preferred = order.map(name => choices.find(item => item.id === prefix + name)).find(Boolean);
+  return preferred ? { choices, preferred } : undefined;
+}
+
+// Only change quality for the same recorder, channel, lens and exact time
+// interval. Never use a similar file name, the next event or another day.
+export async function retryRecording(h: HomeAssistant, item: Recording, current: () => boolean) {
+  const [type, entry, channel, stream, , start, end] = item.id.split("|");
+  if (type !== reolink + "FILE" || !entry || !channel || (stream !== "sub" && stream !== "main")
+    || !start || !end || !(fileTime(start) < fileTime(end))) return item;
+  const camera = reolink + "CAM|" + entry + "|" + channel;
+  const other = stream === "sub" ? "main" : "sub";
+  const key = entry + "|" + channel + "|" + other + "|";
+  try {
+    const folders = await browse(h, camera);
+    const res = folders.find(i => i.folder && i.id === reolink + "RES|" + key.slice(0, -1));
+    if (!res || !current()) return item;
+    const days = await browse(h, res.id);
+    const day = days.find(i => i.folder && i.id.startsWith(reolink + "DAY|" + key)
+      && i.id.split("|").slice(4).map(n => n.padStart(2, "0")).join("") === start.slice(0, 8));
+    if (!day || !current()) return item;
+    const matches = (await browse(h, day.id)).filter(i => i.video && i.id.startsWith(reolink + "FILE|" + key)
+      && i.id.split("|").length === 7 && i.id.endsWith("|" + start + "|" + end));
+    if (matches.length === 1) return matches[0]!;
+  } catch { /* Retry the original recording with a fresh playback URL. */ }
+  return item;
+}
+
 // A direct clip or an explicit opt-out takes precedence. An arbitrary media
 // folder may mix cameras, so it is only for browsing.
 export function archiveSource(h: HomeAssistant, c: NormalizedConfig) {
@@ -25,13 +88,12 @@ export function archiveSource(h: HomeAssistant, c: NormalizedConfig) {
 }
 
 type Browse = (id: string) => Promise<Recording[]>;
-async function reolinkLatest(list: Browse, channel: Recording, preferSub: boolean) {
+async function reolinkLatest(list: Browse, channel: Recording, tag?: string) {
   const [, entry, number] = channel.id.split("|");
   const prefix = "media-source://reolink/";
   const matches = (kind: string) => prefix + kind + "|" + entry + "|" + number + "|";
   let folders = await list(channel.id);
-  const preferred = preferSub ? ["sub", "main"] : ["main", "sub"];
-  const resolution = preferred.map(s => folders.find(f => f.folder && f.id === matches("RES") + s)).find(Boolean);
+  const resolution = resolutions(channel, folders, tag)?.preferred;
   if (resolution) folders = await list(resolution.id);
   const stream = resolution?.id.split("|")[3] ?? "main";
   const days = folders.flatMap(folder => {
@@ -85,7 +147,7 @@ export async function latestRecording(h: HomeAssistant, c: NormalizedConfig, sig
   const channel = cameraFolder(h, c, roots);
   if (!channel) return;
   if (archive.platform === "reolink") {
-    return reolinkLatest(list, channel, h.entities?.[historyId]?.translation_key === "sub");
+    return reolinkLatest(list, channel, h.entities?.[historyId]?.translation_key);
   }
   const groups = await list(channel.id);
   const group = ["all", "motion"].map(type => groups.find(i => i.folder && i.id === channel.id + ":" + type)).find(Boolean);

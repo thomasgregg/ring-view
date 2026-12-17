@@ -280,7 +280,9 @@ The snapshot menu opens upward from the bottom toolbar. The expanded viewer alwa
 
 A toolbar takes 64 px of height. Use automatic height to preserve the picture size, or allow an extra row in a fixed-height Sections card.
 
-To match the example above, replace `camera.front_door` with your camera’s entity ID. This card starts Live automatically when visible, with sound muted. The history icon appears if a recording source is available.
+To match the example above, replace `camera.front_door` with your camera’s entity ID. This card starts Live automatically when visible, with sound muted. The clock in the centered switcher selects **Last recording** when a recording is available. The filmstrip opens **Recording history**.
+
+In the dashboard overlay, the switcher stays centered. On narrow cards, Snapshot and Picture-in-Picture can move below the top-right controls to keep History and Expand within reach. Long names end in an ellipsis (…). Hover over a shortened name to see it in full.
 
 ```yaml
 type: custom:ring-view
@@ -591,7 +593,7 @@ talkback_provider: auto
 
 ## Combining camera sources
 
-For a Reolink camera such as **Carport Fluent**, start with just the streaming camera and enable dashboard controls. When Home Assistant Media lists a video for that channel, the card adds **Last recording** next to **Live**. If the switcher is missing, open the clock and check whether your account can play a clip there. A second live stream such as Clear belongs in **Dashboard stream** or **Live stream**. It cannot provide a recorded clip by itself.
+For a Reolink camera such as **Carport Fluent**, start with just the streaming camera and enable dashboard controls. When Home Assistant Media lists a video for that channel, the card adds **Last recording** next to **Live**. If the switcher is missing, select the filmstrip and check whether your account can play a clip there. A second live stream such as Clear belongs in **Dashboard stream** or **Live stream**. It cannot provide a recorded clip by itself.
 
 Each source can come from a different integration. For example, use the Reolink Clear stream in fullscreen, Fluent on the dashboard, Frigate for the latest clip and history, a specific object image and a doorbell sensor provided by MQTT. Substitute your own Home Assistant entity IDs.
 
@@ -605,7 +607,7 @@ event_image_entity: image.gate_person
 doorbell_entity: binary_sensor.gate_ding
 ```
 
-To use Ring-MQTT for **Last recording** while keeping the Frigate clock, add these lines to the same card. Use the Event Select for the intended camera. The selected event remains under your control.
+To use Ring-MQTT for **Last recording** while keeping the Frigate history button, add these lines to the same card. Use the Event Select for the intended camera. The selected event remains under your control.
 
 ```yaml
 recording_entity: select.front_door_event_select
@@ -624,13 +626,13 @@ recording_selection: selected
 | UniFi Protect | First video in the camera’s recent events, up to 30 days. |
 | Frigate | Latest completed event clip for the exact recorder and camera. Object images and continuous recording folders remain separate. |
 
-If there is no unique match or your account cannot browse the source, use the clock to browse manually. Playback requires a supported browser codec and a URL served through Home Assistant. A custom `history_source` folder is for manual browsing only. Set `recording_entity: false` to keep the clock without the switcher. Set `history_source: false` to disable history and automatic clip discovery while keeping any direct recording entity.
+If there is no unique match or your account cannot browse the source, use the filmstrip to browse manually. Playback requires a supported browser codec and a URL served through Home Assistant. A custom `history_source` folder is for manual browsing only. Set `recording_entity: false` to keep the filmstrip without the switcher. Set `history_source: false` to disable history and automatic clip discovery while keeping any direct recording entity.
 
 Advanced selectors show compatible entities across devices. Clearing a detected recording entity disables that role. Use **Reset to automatic** to remove source overrides and restore detection. Changing the primary camera resets overrides. Review the selected channel before enabling Talk or door access.
 
 ## Recording history
 
-Choose the **Recording history** clock on the dashboard or in the expanded viewer. The dashboard shortcut opens the library directly, including on still-image cards. The editor shows an inactive preview of the same icon.
+Choose the **Recording history** filmstrip on the dashboard or in the expanded viewer. The dashboard shortcut opens the library directly, including on still-image cards. The editor shows an inactive preview of the same icon.
 
 Ring View uses the live camera’s integration by default. Under **Advanced camera settings → History camera**, choose another camera to supply recordings and object images. For example, use a Reolink stream with Frigate detections.
 
@@ -644,7 +646,11 @@ The example assumes that the second entity belongs to Frigate. The two cameras a
 
 For Reolink and UniFi Protect the card opens a uniquely matched camera folder. For Frigate it uses the recorder ID and camera name to scope Clips, Recordings and Snapshots. Choose **All cameras** to return to the integration browser. If the camera cannot be identified, choose a recorder or camera manually.
 
-The folder can contain other cameras that your account can access. The card preserves the provider’s folder order. Filter folders with more than eight entries, then choose **Show more** to go beyond the first 24 results. **Back** or Escape returns one level at a time. Closing the viewer ends playback.
+The folder can contain other cameras that your account can access. The card preserves the provider’s folder order. Filter folders with more than eight entries, then choose **Show more** to go beyond the first 24 results. **Back** or Escape returns one level at a time. At the top level, Back returns to the dashboard if you opened history there, or to the expanded viewer if you started there. The × button closes the viewer and ends playback.
+
+When Home Assistant lists standard Reolink resolution folders for a matched channel, history opens the dates directly. Fluent uses low resolution and Clear uses high resolution when available. If Home Assistant omits the stream hint, Ring View prefers low resolution. Choose another available quality above the dates to browse it manually.
+
+If **Last recording** fails to start, Ring View makes one automatic retry for an archive clip. For Reolink it checks the other resolution for the same channel, lens and exact recording interval. Without an exact match it retries the original clip. Playback from a manually selected history entry keeps your chosen quality. If playback still fails, use **Retry** or choose another clip from the filmstrip.
 
 With another camera, or to start at a specific folder, set a Home Assistant media source ID in YAML. This example assumes that Home Assistant Media already contains a local folder named Gate.
 

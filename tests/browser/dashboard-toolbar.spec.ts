@@ -354,7 +354,15 @@ for (const layout of ["overlay", "toolbar", "bottom", "still"]) {
     await expect(page.locator("ha-camera-stream")).toHaveCount(0);
     await library.locator(".scope ha-button").click();
     await expect(library.locator(".item")).toHaveText("Gate");
-    await library.locator(".exit").click();
+    await library.locator(".back").click();
+    await expect(library.locator(".item")).toHaveText("Today");
+    if (test.info().project.name === "desktop") {
+      const dialog = (await page.locator(".history-dialog").boundingBox())!;
+      expect(dialog.width).toBeLessThanOrEqual(545);
+      expect(dialog.height).toBeLessThan(430);
+    }
+    await library.locator(".back").click();
+    await expect(page.locator("ring-view-dialog:not([inline]) .dialog")).toHaveCount(0);
     await expect(library).toHaveCount(0);
     await expect(shortcut).toBeVisible();
   });
@@ -408,4 +416,110 @@ test("discovers a Reolink clip without starting playback, then switches on the d
   await expanded.locator(".mode-button.live").click();
   await expect(expanded.locator("video.video-fallback")).toHaveCount(0);
   await expect(expanded.locator("ring-view-native-camera-adapter")).toHaveCount(1);
+});
+
+test("keeps the switch centered, wrapping only secondary actions on a narrow overlay", async ({ page }) => {
+  await page.goto("/demo/?dashboard=interactive&layout=overlay&live_platform=reolink&mode=live&snapshot_button=1&name=1&camera_name=Carport%20Fluent");
+  const bar = page.locator("ring-view-dialog[inline] .header");
+  await expect(bar.locator(".history")).toBeVisible();
+  for (const width of [280, 320, 360, 375, 390, 430, 480, 520, 600]) {
+    await page.locator("#card-root").evaluate((root, w) => { root.style.width = w + "px"; }, width);
+    const layout = await bar.evaluate(el => {
+      const pos = (s: string) => {
+        const rect = el.querySelector(s)?.getBoundingClientRect();
+        return rect ? { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 } : undefined;
+      };
+      const box = el.getBoundingClientRect();
+      const title = el.querySelector("h2")!;
+      return { w: box.width, center: box.x + box.width / 2, modes: pos(".mode-switch")!,
+        expand: pos(".expand")!, history: pos(".history")!, snapshot: pos(".snapshot-camera")!,
+        pip: pos(".pip-action"), titleWidth: title.clientWidth, fullWidth: title.scrollWidth };
+    });
+    expect(layout.modes.x).toBeCloseTo(layout.center, 0);
+    expect(layout.history.y).toBeCloseTo(layout.expand.y, 0);
+    if (layout.w >= 375) expect(layout.titleWidth).toBeGreaterThanOrEqual(layout.fullWidth);
+    if (layout.w < 430) {
+      expect(layout.snapshot.x).toBeCloseTo(layout.history.x, 0);
+      expect(layout.snapshot.y).toBeGreaterThan(layout.history.y + 40);
+    } else {
+      expect(layout.snapshot.y).toBeCloseTo(layout.expand.y, 0);
+    }
+    if (layout.pip) {
+      if (layout.w < 520) {
+        expect(layout.pip.x).toBeCloseTo(layout.expand.x, 0);
+        expect(layout.pip.y).toBeGreaterThan(layout.expand.y + 40);
+      } else expect(layout.pip.y).toBeCloseTo(layout.expand.y, 0);
+    }
+  }
+});
+
+test("retries a failed HLS archive once at the matching resolution, then offers a separate Retry", async ({ page }) => {
+  await page.goto("/demo/?mode=live&live_platform=reolink&delay=0");
+  const card = page.locator("ring-view");
+  await card.evaluate(el => {
+    const view = el as HTMLElementTagNameMap["ring-view"];
+    const hass = view.hass!, id = "camera.live_view";
+    hass.entities![id]!.device_id = "gate";
+    hass.entities![id]!.translation_key = "sub";
+    const original = hass.callWS.bind(hass);
+    const root = "media-source://reolink", channel = root + "/CAM|a|1";
+    const res = (quality: string) => root + "/RES|a|1|" + quality;
+    const day = (quality: string) => root + "/DAY|a|1|" + quality + "|2026|12|17";
+    const folder = (media_content_id: string, title: string) => ({ media_content_id, title, can_expand: true });
+    const attempts: string[] = [];
+    hass.callWS = async message => {
+      const parent = String(message.media_content_id);
+      const quality = parent.includes("|sub") ? "sub" : "main";
+      if (message.type === "media_source/browse_media") {
+        return { children: parent === root ? [{ ...folder(channel, "Gate"), thumbnail: "/api/camera_proxy/" + id }]
+          : parent === channel ? [folder(res("main"), "High resolution"), folder(res("sub"), "Low resolution")]
+          : parent === res(quality) ? [folder(day(quality), "Today " + quality)]
+          : parent === day(quality) ? [{ media_content_id: root + "/FILE|a|1|" + quality + "|file|20261217120000|20261217120100",
+            title: "Video", can_play: true, media_class: "video" }] : [] } as never;
+      }
+      if (message.type === "media_source/resolve_media") {
+        attempts.push(quality);
+        el.setAttribute("data-attempts", attempts.join(","));
+        return { url: "/event.m3u8", mime_type: "application/vnd.apple.mpegurl" } as never;
+      }
+      return original(message) as never;
+    };
+    customElements.define("ha-hls-player", class extends HTMLElement {
+      connectedCallback() {
+        const root = this.attachShadow({ mode: "open" });
+        root.append(document.createElement("video"));
+        queueMicrotask(() => {
+          const report = () => this.dispatchEvent(new CustomEvent("streams", { detail: { hasVideo: false, hasAudio: false } }));
+          report(); // A playlist without codecs is not an error.
+          setTimeout(() => {
+            if (attempts.length >= 3) { this.dispatchEvent(new Event("load")); return; }
+            root.append(document.createElement("ha-alert"));
+            report();
+          }, 120);
+        });
+      }
+    });
+    view.setConfig({ entity: id, dashboard_controls: true, dashboard_recording_muted: true });
+  });
+  const inline = card.locator("ring-view-dialog[inline]");
+  await inline.locator(".mode-button.recording").click();
+  await expect(inline.locator("ha-hls-player")).toBeHidden();
+  await expect(inline.locator(".error-state .state-title")).toHaveText("Recording unavailable");
+  await expect(card).toHaveAttribute("data-attempts", "sub,main");
+  await expect(inline.locator("ha-hls-player,ha-alert,.pip-action")).toHaveCount(0);
+  await inline.getByRole("button", { name: "Retry", exact: true }).click();
+  await expect(inline.locator("ha-hls-player[controls]")).toBeVisible();
+  await expect(card).toHaveAttribute("data-attempts", "sub,main,sub");
+  await inline.locator(".history").click();
+  const library = page.locator("ring-view-history");
+  await expect(library.locator(".item")).toHaveText("Today sub");
+  await library.getByText("High resolution", { exact: true }).click();
+  await expect(library.locator(".item")).toHaveText("Today main");
+  await library.locator(".item").click();
+  await expect(library.locator(".item")).toHaveText("Video");
+  await library.locator(".back").click();
+  await expect(library.locator(".item")).toHaveText("Today main");
+  await library.locator(".back").click();
+  await expect(library).toHaveCount(0);
+  await expect(inline.locator(".history")).toBeVisible();
 });

@@ -23,6 +23,7 @@
   "history.empty": "No recordings in this folder.",
   "history.failed": "Media unavailable. Check access to this source in Home Assistant Media.",
   "history.loading": "Loading media",
+  "history.dashboard": "Return to dashboard",
   "history.exit": "Return to camera",
   "history.ring": "Last doorbell event",
   "history.search": "Filter this folder",

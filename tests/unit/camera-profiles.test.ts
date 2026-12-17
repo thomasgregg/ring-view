@@ -1,4 +1,4 @@
-import { archiveSource, latestRecording, LatestClip } from "../../src/media/latest-recording";
+import { archiveSource, latestRecording, LatestClip, retryRecording, resolutions } from "../../src/media/latest-recording";
 import { viewerInputsChanged } from "../../src/utilities/viewer-inputs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { capabilities, dashboardConfig, nativeTalk, profile, TalkProbe } from "../../src/utilities/camera-capabilities";
@@ -239,6 +239,28 @@ describe("latest archive video", () => {
   const video = (media_content_id: string) => ({ media_content_id, media_class: "video", can_play: true });
   const root = media + "reolink/";
   const channel = folder(root + "CAM|hub|1", id);
+
+  it("only retries an exact recording on the same channel and lens", async () => {
+    const { h, ws } = setup();
+    const original = { id: root + "FILE|hub|1|sub|x|20261216230000|20261216230100", title: "Clip" };
+    const alt = original.id.replace("|sub|", "|main|");
+    const options = [folder(root + "RES|hub|1|main"), folder(root + "RES|hub|1|sub")];
+    const items = options.map(f => ({ id: f.media_content_id, folder: true, title: "Quality" }));
+    expect(resolutions({ id: channel.media_content_id, title: "Camera" }, items, "sub")?.preferred).toBe(items[1]);
+    expect(resolutions({ id: channel.media_content_id, title: "Camera" }, items, "main")?.preferred).toBe(items[0]);
+    for (const [ids, expected] of [
+      [[alt], alt], [[alt, alt], original.id], [[alt.replace("|1|", "|2|")], original.id],
+      [[alt.replace("230100", "230200")], original.id], [[alt.replace("|main|", "|autotrack_main|")], original.id],
+    ] as const) {
+      ws.mockResolvedValueOnce({ children: options })
+        .mockResolvedValueOnce({ children: [folder(root + "DAY|hub|1|main|2026|12|16")] })
+        .mockResolvedValueOnce({ children: ids.map(video) });
+      expect((await retryRecording(h, original, () => true)).id).toBe(expected);
+    }
+    ws.mockResolvedValueOnce({ children: options });
+    expect(await retryRecording(h, original, () => false)).toBe(original);
+    expect(ws).toHaveBeenCalledTimes(16);
+  });
 
   it("uses the chosen Fluent channel and the newest valid clip across midnight", async () => {
     const { h, ws, add } = setup();

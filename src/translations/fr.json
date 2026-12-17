@@ -23,6 +23,7 @@
   "history.empty": "Aucun enregistrement dans ce dossier.",
   "history.failed": "Média indisponible. Vérifiez les droits dans la section Médias de Home Assistant.",
   "history.loading": "Chargement des médias",
+  "history.dashboard": "Retour au tableau de bord",
   "history.exit": "Retour à la caméra",
   "history.ring": "Dernière sonnerie",
   "history.search": "Filtrer ce dossier",
