@@ -21,6 +21,11 @@ trace snapshots) can grant simulated user activation. The attached proof records
 no activation at startup, playback, or after the moving frames; other recovery
 tests retain normal failure traces.
 
+## Checks for 0.17.0-beta.15
+
+- Switch between **Last recording** and **Live** with a pointer in both dashboard toolbars and the expanded viewer. Check that the selected circle has a neutral fill without a colored ring in light and dark themes. The overlay should stay translucent.
+- Navigate with the arrow keys and check for a visible focus ring. Tab away and check that the ring disappears while the selected circle remains. Verify the switcher and touch targets keep their size.
+
 ## Checks for 0.17.0-beta.14
 
 - Select **Bottom toolbar**. Verify the toolbar is below the picture in the editor and saved card, including a narrow card with a long title and an incoming ring. Check that the snapshot menu opens upward within the picture and closes on Escape.

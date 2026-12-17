@@ -1,6 +1,6 @@
 # Ring View 0.16 viewer design and acceptance plan
 
-> **Historical 0.16 design proposal.** For 0.17.0-beta.14, see the [current feature table](compatibility.md#where-controls-are-available) and [supported gestures](playback-and-troubleshooting.md#zoom-and-pan). Recording zoom, zoom on fallback players and custom keyboard zoom controls below were proposals. They did not ship in this beta.
+> **Historical 0.16 design proposal.** For 0.17.0-beta.15, see the [current feature table](compatibility.md#where-controls-are-available) and [supported gestures](playback-and-troubleshooting.md#zoom-and-pan). Recording zoom, zoom on fallback players and custom keyboard zoom controls below were proposals. They did not ship in this beta.
 
 ## What should change
 

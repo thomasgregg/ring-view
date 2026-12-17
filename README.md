@@ -5,7 +5,7 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **[Ring View 0.17.0-beta.14](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.14)** requires Home Assistant Core **2026.12.2 or later**. The screenshots show the stable release. [Beta installation](#get-started) · [Upgrading an existing card](docs/configuration.md#migration-from-older-cards) · [Release history](CHANGELOG.md)
+> **[Ring View 0.17.0-beta.15](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.15)** requires Home Assistant Core **2026.12.2 or later**. The screenshots show the stable release. [Beta installation](#get-started) · [Upgrading an existing card](docs/configuration.md#migration-from-older-cards) · [Release history](CHANGELOG.md)
 
 ## One card for your Home Assistant cameras
 
@@ -163,7 +163,7 @@ For Ring cameras, use the [Ring integration](https://www.home-assistant.io/integ
 
 [![Open Ring View in the Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=thomasgregg&repository=ring-view&category=plugin)
 
-1. Select **Ring View** under **Settings → Marketplace**. Choose **0.17.0-beta.14** in the version list, or use the [manual installation guide](docs/configuration.md#manual-installation).
+1. Select **Ring View** under **Settings → Marketplace**. Choose **0.17.0-beta.15** in the version list, or use the [manual installation guide](docs/configuration.md#manual-installation).
 2. Refresh Home Assistant.
 3. Edit your dashboard, select **Add card → Ring View**, and choose your camera. Check **Advanced camera settings** if a stream is missing.
 

@@ -2,6 +2,13 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.17.0-beta.15] - 2026-12-17
+
+- The **Last recording / Live** switcher now uses a softly shaded circle to show the selected mode in both dashboard toolbars and the expanded viewer. The translucent overlay keeps its existing look.
+- The toolbar ring now appears only for keyboard focus. The switcher size, touch targets and red Live dot stay the same.
+
+No configuration changes or blueprint re-import required when upgrading from beta 14. Requires **Home Assistant Core 2026.12.2 or later**.
+
 ## [0.17.0-beta.14] - 2026-12-16
 
 - Choose **Bottom toolbar** in **Card behavior → Show camera controls → Control layout** to put camera controls below the dashboard picture. **Top toolbar** and the default **Overlay** stay available.
