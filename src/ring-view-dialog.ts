@@ -1,3 +1,7 @@
+import { capabilities } from "./utilities/camera-capabilities";
+import "./recording-history";
+import type { RecordingHistory } from "./recording-history";
+import { doorVisible, idleDoorIcon, visitorControls } from "./visitor-controls";
 import { LiveRecoveryController } from "./controllers/live-recovery";
 import { PlaybackController, RECORDING_REFRESH_TIMEOUT_MS } from "./controllers/playback";
 import type { ActionHost } from "./controllers/action-host";
@@ -15,9 +19,7 @@ import {
   mdiDoorClosed,
   mdiDoorOpen,
   mdiLoading,
-  mdiLockOpenVariantOutline,
   mdiMicrophone,
-  mdiMicrophoneOff,
   mdiPictureInPictureBottomRightOutline,
   mdiPlay,
 } from "@mdi/js";
@@ -29,7 +31,6 @@ import { customElement, property, state } from "lit/decorators.js";
 import "./activity-time";
 import { aspectRatioCss, aspectRatioNumber } from "./config";
 import {
-  RING_ALERT_DURATION_MS,
   RING_VIEW_DIALOG_TAG,
   registerActiveRingViewDialog,
   conflictingViewer,
@@ -39,7 +40,6 @@ import {
   unregisterActiveRingViewDialog,
 } from "./dialog-controller";
 import {
-  actionLabels,
   localize,
   type TranslationKey,
 } from "./localize";
@@ -70,7 +70,7 @@ import type {
   NormalizedConfig,
 } from "./types";
 import { activityEntityId, resolveActivityTimestamp } from "./utilities/activity-time";
-import { doorbellPressedAt, isDoorbellRingTransition } from "./utilities/doorbell";
+import { RingAlert, ringExpiry } from "./utilities/doorbell";
 import {
   aspectRatioFromMedia,
   aspectRatiosMatch,
@@ -158,6 +158,29 @@ export class RingViewDialog extends LitElement {
   @state() private mediaStatus: MediaStatus = "idle";
   @state() private session = 0;
   @state() private suspended = false;
+  @state() private browsing = false;
+  @state() private streamProtocol?: string;
+
+  private openHistory = (): void => {
+    if (!this.open || this.inline || this.browsing || this.pip.active || this.pip.busy) return;
+    this.browsing = true;
+    this.dismissMenu(false);
+    this.snapshots.reset();
+    this.resetVisitorActions();
+    this.recovery.clear();
+    this.pip.reset();
+    this.suspendViewer();
+    this.releaseInlineLive();
+    this.statusAnnouncement = "";
+  };
+
+  private exitHistory = (): void => {
+    if (!this.open || !this.browsing) return;
+    this.browsing = false;
+    this.suspended = document.hidden;
+    this.startMedia();
+    void this.updateComplete.then(() => this.renderRoot.querySelector<HTMLElement>(".history")?.focus());
+  };
   @state() private recordingMuted = false;
   @state() private recordingStarted = true;
   @state() private liveMuted = true;
@@ -225,7 +248,7 @@ export class RingViewDialog extends LitElement {
   private autoAspectRatioSource?: "poster" | "media" | "held";
   private opener?: HTMLElement;
   private returnUrl?: string;
-  private ringAlertTimer?: number;
+  private readonly ringAlert = new RingAlert(() => this.setRingingUntil());
   private ringingUntil?: number;
   private lastDoorbellEntity?: HassEntity;
   private recordingPlaybackRetriedSource?: string;
@@ -663,6 +686,10 @@ export class RingViewDialog extends LitElement {
 
   protected willUpdate(changed: PropertyValues<this>): void {
     this.connectedToHa = this.hass?.connection?.connected;
+    if (this.browsing) {
+      if (changed.has("hass")) this.detectDoorbellEvent(changed.get("hass") as HomeAssistant | undefined);
+      return;
+    }
     if (this.mediaStatus !== "ready") this.pip.reset();
     else this.syncPictureSource();
     if (!this.open || !this.config) return;
@@ -700,6 +727,13 @@ export class RingViewDialog extends LitElement {
 
   protected render() {
     if (!this.open || !this.hass || !this.config) return nothing;
+    if (this.browsing) return html`
+      <div class="backdrop" @pointerdown=${this.handleBackdrop}></div>
+      <section role="dialog" aria-modal="true" class="dialog" tabindex="-1"
+        aria-label=${localize(this.hass, "history.title")} @keydown=${this.handleKeyDown}>
+        <ring-view-history .hass=${this.hass} .config=${this.config} .exit=${this.exitHistory}
+          @history-close=${() => this.close()}></ring-view-history>
+      </section>`;
     const title = this.dialogTitle();
     const showTitle = !this.inline || this.config.show_name;
     const activityId = this.mode === "last_recording" ? activityEntityId(this.hass, this.config) : undefined;
@@ -714,8 +748,13 @@ export class RingViewDialog extends LitElement {
     const resolvedAspectRatio = aspectRatioNumber(this.config.aspect_ratio)
       ?? this.autoAspectRatio
       ?? 16 / 9;
+    const nativeStatus = this.mode === "live" && customElements.get("ha-camera-stream-badge")
+      && badge && (badge.state !== "live" || this.streamProtocol) && ["live", "connecting", "disconnected"].includes(badge.state) && badge.label !== "viewer.badge_unavailable";
     const pill = overlay && badge
-      ? html`<span class="media-badge" data-status=${badge.state} aria-hidden="true"
+      ? nativeStatus ? html`<ha-camera-stream-badge inert aria-hidden="true" .status=${{
+            type: badge.state === "live" ? this.streamProtocol : undefined,
+            connecting: badge.state === "connecting", disconnected: badge.state === "disconnected",
+          }}></ha-camera-stream-badge>` : html`<span class="media-badge" data-status=${badge.state} aria-hidden="true"
           ><span>${localize(this.hass, badge.label)}</span></span>`
       : nothing;
     const style = {
@@ -743,6 +782,8 @@ export class RingViewDialog extends LitElement {
           modes: this.showControls ? this.renderModeSwitch() : nothing,
           expand: this.inline && this.showControls ? this.expand : undefined,
           close: this.inline ? undefined : this.close,
+          history: !this.inline && !this.pip.active && !this.pip.busy && capabilities(this.hass, this.config).history
+            ? this.openHistory : undefined,
         }) : nothing;
     return html`
       ${this.inline || this.minimized
@@ -939,129 +980,35 @@ export class RingViewDialog extends LitElement {
     const showTalk = this.shouldShowTalkControl();
     if (!showDoor && !showTalk) return nothing;
 
-    const doorDisabled = showDoor ? this.door.disabled() : true;
-    const door = actionLabels(this.hass, this.door.labelKey());
-    const doorIcon = this.doorActionIcon();
-    const doorContactState = showDoor ? this.door.contactState() : undefined;
-    const contactOpen = doorContactState === "open";
-    const contactUnknown = doorContactState === "unknown";
-    const contactUnknownLabel = localize(this.hass, "door.contact_unknown");
-    const showActionButtonLabels = this.config?.show_action_button_labels ?? true;
-    const talk = actionLabels(this.hass, this.talkbackReason ?? (
-      this.talkbackRequesting ? "talkback.requesting_microphone"
-        : this.talkbackTalking ? "talkback.release_to_stop"
-        : this.talkbackReady ? "talkback.hold_to_talk"
-        : "talkback.connecting_short"
-    ));
-    const doorAccessibleLabel = contactUnknown
-      ? `${door.full}. ${contactUnknownLabel}`
-      : door.full;
-
-    return html`
-      <div class="visitor-controls" ?data-native=${this.nativeLayout}
-        @pointerenter=${this.handleVisitorHover}
-        @pointerleave=${this.handleVisitorHover}
-        ?data-resume=${this.mediaStatus === "playback-blocked" || this.mediaStatus === "awaiting-resume"}
-        ?data-idle=${this.visitorIdle}>
-        <div
-          class=${classMap({
-            "visitor-action-dock": true,
-            "door-only": showDoor && !showTalk,
-            "talk-only": showTalk && !showDoor,
-            "icon-only": !showActionButtonLabels,
-          })}
-          role="group"
-          aria-label=${localize(this.hass, "door.actions")}
-        >
-          ${showTalk
-            ? html`
-                <button
-                  class=${classMap({
-                    "visitor-action": true,
-                    "camera-control": true,
-                    "talk-action": true,
-                    active: this.talkbackTalking,
-                    holding: this.talkPointerId !== undefined || this.talkKey !== undefined || this.talkbackRequesting,
-                  })}
-                  type="button"
-                  aria-label=${talk.full}
-                  title=${talk.full}
-                  aria-pressed=${String(this.talkbackTalking)}
-                  ?disabled=${!this.talkbackReady}
-                  @contextmenu=${(event: Event) => event.preventDefault()}
-                  @pointerdown=${this.handleTalkPointerDown}
-                  @pointerup=${this.handleTalkPointerEnd}
-                  @pointercancel=${this.handleTalkPointerEnd}
-                  @lostpointercapture=${this.handleTalkPointerEnd}
-                  @keydown=${this.handleTalkKeyDown}
-                  @keyup=${this.handleTalkKeyUp}
-                  @blur=${this.handleTalkButtonBlur}
-                >
-                  ${this.icon(this.talkbackTalking ? mdiMicrophone : mdiMicrophoneOff)}
-                  ${showActionButtonLabels ? html`<span>${localize(this.hass, "talkback.talk_short")}</span>` : nothing}
-                </button>
-              `
-            : nothing}
-          ${showDoor
-            ? html`
-                <button
-                  class=${classMap({
-                    "visitor-action": true,
-                    "camera-control": true,
-                    "door-action": true,
-                    "contact-open": contactOpen,
-                    "contact-unknown": contactUnknown,
-                    holding: !contactOpen && this.door.status === "holding",
-                    working: !contactOpen && this.door.status === "working",
-                    success: !contactOpen && this.door.status === "success",
-                    error: !contactOpen && this.door.status === "error",
-                  })}
-                  type="button"
-                  aria-label=${doorAccessibleLabel}
-                  title=${doorAccessibleLabel}
-                  aria-busy=${String(this.door.status === "working")}
-                  aria-describedby=${this.viewerFeedback?.source === "door"
-                    ? "ring-view-door-feedback"
-                    : nothing}
-                  ?disabled=${doorDisabled}
-                  @contextmenu=${(event: Event) => event.preventDefault()}
-                  @click=${this.door.click}
-                  @pointerdown=${this.door.pointerDown}
-                  @pointerup=${this.door.pointerEnd}
-                  @pointercancel=${this.door.pointerEnd}
-                  @lostpointercapture=${this.door.pointerEnd}
-                  @keydown=${this.door.keyDown}
-                  @keyup=${this.door.keyUp}
-                  @blur=${this.door.blur}
-                >
-                  ${this.icon(doorIcon)}
-                  ${showActionButtonLabels
-                    ? html`
-                        <span class="door-action-copy">
-                          <span>${door.visible}</span>
-                          ${contactUnknown
-                            ? html`<span class="door-contact-state"
-                                >${contactUnknownLabel}</span
-                              >`
-                            : nothing}
-                        </span>
-                      `
-                    : nothing}
-                </button>
-              `
-            : nothing}
-        </div>
-      </div>
-    `;
+    const contact = this.door.contactState();
+    const status = this.door.status;
+    return visitorControls(this.hass, this.config!, {
+      native: this.nativeLayout, idle: this.visitorIdle, hover: this.handleVisitorHover,
+      resume: this.mediaStatus === "playback-blocked" || this.mediaStatus === "awaiting-resume",
+      talk: showTalk ? {
+        label: this.talkbackReason ?? (this.talkbackRequesting ? "talkback.requesting_microphone"
+          : this.talkbackTalking ? "talkback.release_to_stop"
+          : this.talkbackReady ? "talkback.hold_to_talk" : "talkback.connecting_short"),
+        disabled: !this.talkbackReady, active: this.talkbackTalking,
+        holding: this.talkPointerId !== undefined || this.talkKey !== undefined || this.talkbackRequesting,
+        handlers: { down: this.handleTalkPointerDown, end: this.handleTalkPointerEnd,
+          keyDown: this.handleTalkKeyDown, keyUp: this.handleTalkKeyUp, blur: this.handleTalkButtonBlur },
+      } : undefined,
+      door: showDoor ? {
+        label: this.door.labelKey(), path: this.doorActionIcon(), disabled: this.door.disabled(),
+        contact, holding: contact !== "open" && status === "holding", working: status === "working",
+        success: contact !== "open" && status === "success", error: contact !== "open" && status === "error",
+        feedback: this.viewerFeedback?.source === "door",
+        handlers: { down: this.door.pointerDown, end: this.door.pointerEnd, keyDown: this.door.keyDown,
+          keyUp: this.door.keyUp, blur: this.door.blur, click: this.door.click },
+      } : undefined,
+    });
   }
 
   private shouldShowDoorControl(): boolean {
     return Boolean(
       this.showControls && !this.doorRestoreBlocked && this.config?.door_entity && !stillOnly(this.config)
-      && (
-        this.config.door_control_location === "dashboard_and_viewer"
-        || this.config.door_control_location === (this.inline ? "dashboard_only" : "viewer_only")
-      )
+      && doorVisible(this.config, this.inline, this.mode === "live")
       && (
         !this.inline
         || this.config.door_control_visibility === "all_views"
@@ -1120,9 +1067,7 @@ export class RingViewDialog extends LitElement {
     }
     if (this.door.status === "working") return mdiLoading;
     if (this.door.status === "success") return mdiCheckCircleOutline;
-    return this.config?.door_action === "open"
-      ? mdiDoorOpen
-      : mdiLockOpenVariantOutline;
+    return idleDoorIcon(this.config!);
   }
 
   private handleTalkbackState = (
@@ -1397,6 +1342,7 @@ export class RingViewDialog extends LitElement {
                         .aspectRatio=${ratio}
                         .fitMode=${this.config!.fit_mode}
                         .passiveSurface=${this.mode === "live"}
+                        @native-stream-type=${(e: CustomEvent) => { this.streamProtocol = e.detail?.type; }}
                         @native-connection=${this.handleNativeConnection}
                         @native-video-restarting=${this.handleNativeRestart}
                         @native-video-changed=${() => { this.syncPictureSource(); this.syncRecordingFrame(); }}
@@ -1641,6 +1587,8 @@ export class RingViewDialog extends LitElement {
   }
 
   private startMedia(): void {
+    if (this.browsing) return;
+    this.streamProtocol = undefined;
     this.playback.resetClip();
     if (this.config && stillOnly(this.config)) {
       this.mediaStatus = "idle";
@@ -2476,6 +2424,15 @@ export class RingViewDialog extends LitElement {
   };
 
   private handleKeyDown = (event: KeyboardEvent): void => {
+    if (this.browsing) {
+      if (event.key === "Tab") this.renderRoot.querySelector<RecordingHistory>("ring-view-history")?.cycleFocus(event);
+      if (event.key === "Escape" && !document.fullscreenElement) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.renderRoot.querySelector<RecordingHistory>("ring-view-history")?.back();
+      }
+      return;
+    }
     if (this.menuOpen && (event.key === "Escape" || event.key === "Tab")) {
       event.preventDefault();
       event.stopPropagation();
@@ -2656,29 +2613,15 @@ export class RingViewDialog extends LitElement {
     const after = this.hass.states[entityId];
     const before = previous?.states[entityId] ?? this.lastDoorbellEntity;
     this.lastDoorbellEntity = after;
-    if (!isDoorbellRingTransition(entityId, before, after)) return;
-    this.setRingingUntil(doorbellPressedAt(after) + RING_ALERT_DURATION_MS);
+    const until = ringExpiry(entityId, before, after);
+    if (until) this.setRingingUntil(until);
   }
 
   private setRingingUntil(until?: number): void {
-    if (this.ringAlertTimer !== undefined) {
-      window.clearTimeout(this.ringAlertTimer);
-      this.ringAlertTimer = undefined;
-    }
-    const remaining = until === undefined ? 0 : until - Date.now();
-    this.ringingUntil = remaining > 0 ? until : undefined;
-    if (this.ringing && remaining > 0) this.invalidateView();
-    this.ringing = remaining > 0;
-    if (!this.ringing) {
-      this.syncUrl();
-      return;
-    }
-    this.ringAlertTimer = window.setTimeout(() => {
-      this.ringing = false;
-      this.ringingUntil = undefined;
-      this.ringAlertTimer = undefined;
-      this.syncUrl();
-    }, remaining);
+    this.ringingUntil = this.ringAlert.schedule(until);
+    if (this.ringing && this.ringingUntil) this.invalidateView();
+    this.ringing = !!this.ringingUntil;
+    if (!this.ringing) this.syncUrl();
   }
 
   private syncUrl(): void {
@@ -2702,6 +2645,7 @@ export class RingViewDialog extends LitElement {
     this.clearLiveConfirmation();
     if (this.minimized) notifyManager = false;
     this.open = false;
+    this.browsing = false;
     this.setMinimized(false);
     this.pip.reset();
     this.recovery.clear();

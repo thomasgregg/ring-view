@@ -2,6 +2,29 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.3] - 2026-12-17
+
+### Browse recordings without leaving the camera
+
+Open the expanded viewer and choose **Recording history**. Pick a camera or folder, filter the current list and open a clip or event image. Back takes you to the same list. Return to the camera to resume viewing. Ring View releases the live player while you browse.
+
+### What changes for your camera
+
+- **Reolink** can match a visitor sensor and a dedicated snapshot camera. Select a lighter dashboard stream under Advanced camera settings. On supported recordings, save a past snapshot from the current playback position.
+- **UniFi Protect** can match doorbell events, show event thumbnails and link the latest ring when Home Assistant identifies the matching camera on the console.
+- **Frigate** can show the latest detected object as the preview. Open history for individual object images, event clips and recording folders exposed by your integration.
+- **Ring, Ring-MQTT and other cameras** keep their existing playback options. Point `history_source` at a Home Assistant media folder to browse saved clips. Last recording alone gives access to one clip.
+
+### Shared controls and simpler setup
+
+Select one camera and review the detected features in the editor. Talk uses Home Assistant's reported audio capabilities on compatible cameras. Locks always require explicit setup. The preview and player share Talk and door controls, ringing logic and timestamps. Native Home Assistant components handle relative time, stream status and history navigation where available.
+
+### Testing this beta
+
+Try the same camera in Home Assistant Media first. Folder contents, permissions, two-way audio and playback formats depend on your integration, device and browser. The browser tests use simulated cameras. Feedback from real recorders is welcome.
+
+Existing YAML remains supported. No new backend patch is needed. Set `history_source: false` to hide history.
+
 ## [0.18.0-beta.2] - 2026-12-17
 
 ### Matching controls in the editor and player

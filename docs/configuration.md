@@ -26,7 +26,7 @@ type: custom:ring-view
 entity: camera.garden
 ```
 
-Ring View uses the selected stream, playable recording or still image. It shows a mode switch only when both Live and Last recording are configured. Still-only cards open an enlarged image. Choose a specific channel on multi-stream devices. Ring View does not search an NVR archive, infer a recording from a thumbnail or start a stream during setup.
+Ring View uses the selected stream, playable recording or still image. It shows a mode switch only when both Live and Last recording are configured. Still-only cards open an enlarged image. Choose a specific channel on multi-stream devices. Archive browsing starts only when you open Recording history. Setup never starts a stream.
 
 **Advanced camera settings** contains native entity pickers for Live, recordings, snapshots, activity and the doorbell. The displayed values include detected sources. Replace one to pin it, clear it to disable that source, or choose **Reset to automatic** to remove source overrides. Choosing another primary camera clears the old name and door access. Switching between unverified streams on one recorder also requires confirmation and clears door access. Always check the chosen channel before enabling door access. Locks and contacts are manual.
 
@@ -60,6 +60,9 @@ Open **Card behavior** for controls, opening view, automatic playback, tap behav
 | `recording_entity` | Advanced camera settings → Recording entity | Automatic | `camera.*`, Ring-MQTT Event Select or `false` | A camera with a recording URL, Ring Last recording or Ring-MQTT Event Select. |
 | `recording_selection` | Advanced camera settings → Event | `newest` | `newest`, `selected` | `newest` maps the category from `last_activity_entity` to that category's slot 1 before playback. `selected` preserves the Event Select choice for manual history browsing. Without an activity source, Event Select uses the selected event. The editor omits the default `newest` value. This setting has no effect on camera recording sources. |
 | `live_entity` | Advanced camera settings → Live stream | Automatic | `camera.*` or `false` | Camera entity for live video in Home Assistant. |
+| `dashboard_stream` | Advanced camera settings → Dashboard stream | Not set | `camera.*` or `fluent` | Optional second stream on the same Reolink or Protect device. Inactive with Talk or door access. |
+| `event_image_entity` | Advanced camera settings → Object image | Not set | `image.*` or `false` | Frigate event preview, separate from camera snapshots. |
+| `history_source` | Features → Recording history | Not set | `media-source://…` or `false` | Use a Home Assistant media folder or disable history. |
 | `dashboard_controls` | Card behavior → Show camera controls | `false` | `true`, `false` | Show the toolbar, player controls and configured visitor actions in the card. |
 | `dashboard_control_layout` | Card behavior → Control layout | `overlay` | `overlay`, `toolbar`, `bottom` | Enable **Show camera controls** to choose **Overlay**, **Top toolbar** or **Bottom toolbar**. The toolbar places the name, recording age, mode switch and available camera actions above or below the picture. Talk, door actions and playback controls stay on the video. Automatic height preserves the picture size. With fixed rows the toolbar uses part of the card height. |
 | `dashboard_tap_action` | Card behavior → Tap action | `fullscreen` | `fullscreen`, `play` | Open the viewer or start playback in the card. With autoplay and controls, `play` is labeled **Use player controls**. A running player without controls opens fullscreen on tap. |
@@ -67,16 +70,16 @@ Open **Card behavior** for controls, opening view, automatic playback, tap behav
 | `dashboard_autoplay` | Card behavior → Start video automatically | `false` | `true`, `false` | Start the opening view when the card becomes visible. |
 | `dashboard_recording_muted` | Playback & audio → Card → Mute recordings | `true` | `true`, `false` | Starts recordings muted on the dashboard. |
 | `dashboard_live_muted` | Playback & audio → Card → Mute Live | `true` | `true`, `false` | Starts Live muted on the dashboard. |
-| `preview_source` | Card behavior → Preview image | `last_recording` | `last_recording`, `live`, `default`, `snapshot`, `newest` | With automatic start off. Choose the still image. `default` follows the opening view. `newest` compares the snapshot and recording. |
+| `preview_source` | Card behavior → Preview image | `last_recording` | `last_recording`, `live`, `default`, `snapshot`, `newest`, `event` | With automatic start off. Choose the still image. `default` follows the opening view. `newest` compares the snapshot and recording. |
 | `preview_fallback` | YAML only · If capture times cannot be compared | `last_recording` | `last_recording`, `snapshot` | Used with `preview_source: newest`. Select the still to show if Ring View cannot determine which image is newer. |
 | `fullscreen_autoplay_recording` | Playback & audio → Fullscreen → Autoplay recordings | `true` | `true`, `false` | Starts the recording immediately in fullscreen. Turn off to wait for a tap. |
 | `recording_muted` | Playback & audio → Fullscreen → Mute recordings | `false` | `true`, `false` | Starts fullscreen recordings muted. When disabled, a browser that refuses audible autoplay leaves the recording ready for a manual Play instead of changing this preference. |
 | `live_muted` | Playback & audio → Fullscreen → Mute Live | `false` | `true`, `false` | Starts Live muted. Browser autoplay rules can still require muted playback. |
 | `two_way_audio` | Features → Talk | `false` | `true`, `false` | Enables push-to-talk in Live when a supported provider is available. |
-| `talkback_provider` | Features → Audio connection | `auto` | `auto`, `home_assistant`, `ring_view` | The provider picker appears with Talk enabled on an official Ring Live source. Automatic also checks other cameras for native talkback. |
+| `talkback_provider` | Advanced camera settings → Audio connection | `auto` | `auto`, `home_assistant`, `ring_view` | The provider picker appears with Talk enabled on an official Ring Live source. Automatic also checks other cameras for native talkback. |
 | `snapshot_entity` | Advanced camera settings → Device snapshot | Automatic | `camera.*` entity ID or `false` | Still for previews and Event Select posters, preferred for manual snapshots. Explicit `false` also disables manual capture. **Newest image** compares a recording camera with a snapshot camera. |
 | `show_snapshot_button` | Features → Snapshot | `false` | `true`, `false` | Shows the camera menu in Live and on readable recording frames in either view. |
-| `snapshot_directory` | Features → Save folder | `/media/ring-view` | Absolute directory path | Appears when **Snapshot** is on. Choose a directory Home Assistant can write to. |
+| `snapshot_directory` | Advanced camera settings → Save folder | `/media/ring-view` | Absolute directory path | Appears when **Snapshot** is on. Choose a directory Home Assistant can write to. |
 | `doorbell_entity` | Advanced camera settings → Doorbell | Automatic | `event.*` or `binary_sensor.*` entity ID or `false` | Shows a 12-second alert for a supported doorbell event or binary sensor, including repeated Ring-MQTT presses with a newer Ding timestamp. |
 | `door_entity` | Door access → Door lock | Not set | `lock.*` entity ID | Enables door access for the selected Home Assistant lock. |
 | `door_contact_entity` | Door access → Door contact | Not set | `binary_sensor.*` entity ID | Appears after selecting a lock. Optionally makes the icon reflect the physical door state. An open contact replaces and disables the door action until the door closes. |
@@ -557,7 +560,7 @@ Ring View already starts the stream on demand.
 
 ### Talkback provider
 
-For an official Ring Live camera, turn on **Features → Talk** to reveal **Audio connection**. Other cameras can use compatible native Talk automatically and do not show the provider picker. **Automatic** is the default, including for existing YAML with `two_way_audio: true` and no provider specified. With two-way audio switched off, Live skips provider detection.
+For an official Ring Live camera, turn on **Features → Talk** to reveal **Audio connection** under **Advanced camera settings**. Other cameras can use compatible native Talk automatically and do not show the provider picker. **Automatic** is the default, including for existing YAML with `two_way_audio: true` and no provider specified. With two-way audio switched off, Live skips provider detection.
 
 For official Ring native audio, turn on **Settings → System → Labs → Two-way audio**. Choose the official Ring **Live view** entity as the card’s **Live stream**. Reopen Live after changing Labs so the card checks the camera again. [Open Labs](https://my.home-assistant.io/redirect/labs/) · [Home Assistant’s Ring requirements](https://www.home-assistant.io/integrations/ring/#two-way-audio)
 
@@ -584,3 +587,24 @@ talkback_provider: auto
 ```
 
 [Playback and troubleshooting](playback-and-troubleshooting.md) · [Doorbell notifications](notifications.md)
+
+## Recording history
+
+Open the expanded viewer and choose **Recording history**. Reolink, UniFi Protect and Frigate start at the integration’s media source. Choose a recorder and camera there. The folder can contain other cameras that your account can access. The card preserves the provider’s folder order. Filter folders with more than eight entries, then choose **Show more** to go beyond the first 24 results. **Back** or Escape returns one level at a time. Closing the viewer ends playback.
+
+With another camera, or to start at a specific folder, set a Home Assistant media source ID in YAML. This example assumes that Home Assistant Media already contains a local folder named Gate.
+
+```yaml
+type: custom:ring-view
+entity: camera.gate
+history_source: media-source://media_source/local/Gate
+```
+
+Use **Features → Recording history** to hide an automatic shortcut, or set `history_source: false`. Remove a custom YAML path to return to automatic detection. The card does not create recordings or change retention.
+
+### Camera options
+
+- For Reolink or Protect, select **Advanced camera settings → Dashboard stream** for inline playback. The expanded viewer keeps the primary stream. Reolink also supports `dashboard_stream: fluent` for a uniquely matched substream. An unavailable stream, configured door access or enabled Talk keeps the primary camera.
+- On supported Reolink recordings, enable **Snapshot** and navigate from the camera folder to the clip. Pause and choose **Save to Home Assistant**. The card calls `reolink.snapshot_past` with the recording start plus whole seconds of playback. This assumes matching HA and camera time zones. Clock changes and keyframe timing can affect the result. The configured snapshot directory must be writable and allowed in Home Assistant.
+- Frigate users can choose **Last detected object** as the preview or set `preview_source: event`. Pin an `image.*` with `event_image_entity`, or set it to `false` to disable automatic object images. Object images can predate the current live view. A manual Live snapshot continues to use the camera.
+- If a folder is unavailable, check the same source under Home Assistant Media and retry. A media library, the Last recording button and the Live camera are independent features.

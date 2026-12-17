@@ -4,6 +4,7 @@ export type PreviewSource =
   | "live"
   | "default"
   | "snapshot"
+  | "event"
   | "newest";
 export type PreviewFallback = "last_recording" | "snapshot";
 export type AspectRatio = "auto" | "16:9" | "4:3" | "1:1";
@@ -101,6 +102,9 @@ export interface RingViewConfig {
   live_entity: string;
   snapshot_entity?: string;
   last_activity_entity?: string;
+  history_source?: string | false;
+  event_image_entity?: string | false;
+  dashboard_stream?: string;
   name?: string;
   opening_view?: CameraMode | "last_used" | "last_used_or_live";
   dashboard_autoplay?: boolean;
@@ -153,6 +157,9 @@ export type CardInput = CameraConfig | RingViewConfig;
 export interface NormalizedConfig extends Required<
   Omit<
     RingViewConfig,
+    | "dashboard_stream"
+    | "history_source"
+    | "event_image_entity"
     | "dashboard_behavior"
     | "default_mode"
     | "remember_last_mode"
@@ -170,6 +177,10 @@ export interface NormalizedConfig extends Required<
   entity?: string;
   snapshotDisabled?: boolean;
   activityDisabled?: boolean;
+  history_source?: string | false;
+  event_image_entity?: string | false;
+  dashboard_stream?: string;
+
   name?: string;
   doorbell_entity?: string;
   door_entity?: string;

@@ -1,7 +1,9 @@
+import { doorVisible, visitorControls } from "./visitor-controls";
+import { capabilities, TalkProbe } from "./utilities/camera-capabilities";
 import { bothModes, stillOnly } from "./utilities/camera-resolver";
 import {
-  mdiBellRingOutline, mdiCameraOutline, mdiDoorOpen, mdiFullscreen, mdiLockOpenVariantOutline,
-  mdiMicrophoneOff, mdiPictureInPictureBottomRight, mdiPictureInPictureBottomRightOutline,
+  mdiBellRingOutline, mdiHistory, mdiCameraOutline, mdiFullscreen,
+  mdiPictureInPictureBottomRight, mdiPictureInPictureBottomRightOutline,
 } from "@mdi/js";
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
@@ -11,7 +13,6 @@ import { localize, localizeHaOrFallback, type TranslationKey } from "./localize"
 import { modeLabel, renderModeIcon } from "./mode-icon";
 import { dialogStyles } from "./styles";
 import type { CameraMode, HomeAssistant, NormalizedConfig } from "./types";
-import { supportsRingTalkback } from "./utilities/entity-validation";
 
 type Slot = TemplateResult | typeof nothing;
 
@@ -88,13 +89,19 @@ function toolbarStatus(hass: HomeAssistant, status: PlaybackStatus, details?: ()
 }
 
 export function cameraHeader({
-  hass, title, activityId, status, details, bell, snapshot, pip, modes, expand, close, doorbell, overlay,
+  hass, title, activityId, status, details, bell, snapshot, pip, modes, expand, close, doorbell, overlay, history,
 }: {
   hass: HomeAssistant; title?: string; activityId?: string; overlay: boolean;
   status?: PlaybackStatus; details?: () => void;
   bell: Slot; snapshot: Slot; pip: Slot; modes: Slot;
+  history?: (() => void) | "preview";
   expand?: () => void; close?: () => void; doorbell?: boolean;
 }) {
+  const historyTitle = localize(hass, "history.title");
+  const historyButton = !history ? nothing : history === "preview"
+    ? html`<span aria-hidden="true" class="icon-button chrome-action history" title=${historyTitle}>${icon(mdiHistory)}</span>`
+    : html`<button type="button" class="icon-button chrome-action history" title=${historyTitle}
+        aria-label=${historyTitle} @click=${history}>${icon(mdiHistory)}</button>`;
   const count = Number(snapshot !== nothing) + Number(pip !== nothing);
   const label = localize(hass, "viewer.expand_aria");
   const expandButton = expand ? html`<button class="icon-button ${overlay ? "camera-control" : "chrome-action"} expand"
@@ -138,7 +145,7 @@ export function cameraHeader({
       ${modes}
       ${close ? bell : nothing}
       <div class="viewer-actions">
-        ${snapshot}${pip}${expandButton}
+        ${historyButton}${snapshot}${pip}${expandButton}
       </div>
     </header>
   `;
@@ -165,12 +172,12 @@ export function openLivePrompt(hass: HomeAssistant | undefined, visitors: boolea
 }
 
 // Keep the initial preview tab in sync with the actions the mock viewer can show.
-export function previewActions(hass: HomeAssistant, config: NormalizedConfig, expanded: boolean) {
+export function previewActions(hass: HomeAssistant, config: NormalizedConfig, expanded: boolean, native?: boolean) {
   const controls = !stillOnly(config) && (expanded || config.dashboard_controls);
-  const talk = controls && !!config.live_entity && config.two_way_audio && supportsRingTalkback(hass, config.live_entity);
-  const door = controls && !!config.door_entity
-    && config.door_control_location !== (expanded ? "dashboard_only" : "viewer_only");
-  const snapshot = controls && !!config.live_entity && !config.snapshotDisabled && config.show_snapshot_button;
+  const camera = capabilities(hass, config, native);
+  const talk = controls && config.two_way_audio && camera.talk !== "no" && camera.talk !== "offline";
+  const door = controls && doorVisible(config, !expanded, true);
+  const snapshot = controls && !!config.live_entity && camera.snapshot !== "no" && config.show_snapshot_button;
   return { talk, snapshot, door, liveDoor: door && config.door_control_visibility === "live_only" };
 }
 
@@ -201,6 +208,8 @@ export class PreviewControls extends LitElement {
   @property({ attribute: false }) select?: (mode: CameraMode) => void;
   @property({ attribute: false }) toggleViewer?: () => void;
 
+  private readonly talkProbe = new TalkProbe();
+
   protected updated() {
     const modal = this.renderRoot.querySelector("dialog");
     if (modal?.isConnected && !modal.open) modal.showModal();
@@ -220,14 +229,10 @@ export class PreviewControls extends LitElement {
     const controls = !stillOnly(config) && (expanded || config.dashboard_controls);
     const position = expanded ? undefined : dashboardToolbarPosition(config);
     const live = mode === "live";
-    const actions = previewActions(hass, config, expanded);
+    const actions = previewActions(hass, config, expanded, this.talkProbe.read(hass, config, this));
     const talk = live && actions.talk;
     const door = actions.door && (live || !actions.liveDoor);
-    const labels = config.show_action_button_labels;
-    const open = config.door_action === "open";
     const overlay = !expanded && !position;
-    const talkLabel = localize(hass, "talkback.talk_short");
-    const doorLabel = localize(hass, open ? "door.open_short" : "door.unlock");
     const toolbar = {
       hass, modes: controls && bothModes(config) ? modeSwitch(hass, mode, this.select, this.keyDown) : nothing,
       bell: this.ringingUntil ? ringIndicator(hass, this.ringingUntil) : nothing,
@@ -238,7 +243,7 @@ export class PreviewControls extends LitElement {
     } as const;
     const header = expanded || controls || config.show_name || this.activityId || this.ringingUntil
       ? cameraHeader({
-          ...toolbar, overlay, title: expanded || config.show_name ? this.cameraName : undefined,
+          ...toolbar, overlay, history: expanded && capabilities(hass, config).history ? "preview" : undefined, title: expanded || config.show_name ? this.cameraName : undefined,
           activityId: live ? undefined : this.activityId,
           expand: !expanded && controls ? this.toggleViewer ?? (() => {}) : undefined,
           close: expanded ? this.toggleViewer : undefined,
@@ -248,17 +253,7 @@ export class PreviewControls extends LitElement {
       ${expanded ? html`<img class="poster" src=${this.poster || nothing} alt=${this.cameraName} @error=${this.posterError}>`
         : position ? nothing : header}
       ${this.ringingUntil && config.live_entity && !live ? openLivePrompt(hass, talk || door, () => this.select?.("live")) : nothing}
-      ${talk || door ? html`<div class="visitor-controls" aria-hidden="true"><div class=${classMap({
-        "visitor-action-dock": true, "door-only": !talk, "talk-only": !door, "icon-only": !labels,
-      })}>
-        ${talk ? html`<span class="visitor-action camera-control talk-action" title=${talkLabel}>
-          ${icon(mdiMicrophoneOff)}${labels ? html`<span>${talkLabel}</span>` : nothing}
-        </span>` : nothing}
-        ${door ? html`<span class="visitor-action camera-control door-action" title=${doorLabel}>
-          ${icon(open ? mdiDoorOpen : mdiLockOpenVariantOutline)}
-          ${labels ? html`<span class="door-action-copy">${doorLabel}</span>` : nothing}
-        </span>` : nothing}
-      </div></div>` : nothing}
+      ${visitorControls(hass, config, { preview: true, talk, door })}
     </div>`;
     if (position) return html`<div class="dashboard-toolbar">
       ${position === "top" ? header : nothing}

@@ -10,6 +10,17 @@ Start with `entity: camera.example`. The selected stream uses Home Assistant’s
 
 Native Talk depends on the active WebRTC player and camera capabilities. The Ring View fallback requires official Ring. PiP depends on browser and player support. No compatibility guarantee is implied for a particular model, codec or recorder.
 
+## Recording history
+
+The expanded viewer can [browse media](configuration.md#recording-history) separately from Last recording. It uses the media source exposed by Reolink, UniFi Protect or Frigate, or a Home Assistant media folder you choose. Check that the signed-in user can open the same folder and play the clip in Home Assistant Media. The card accepts same-origin HTTP(S) playback and image URLs. Browser codec support still applies.
+
+| Camera | Automatic matches | Limits |
+| --- | --- | --- |
+| Reolink | Main, sub and snapshot camera roles and the visitor sensor on an unambiguous device | Multiple lenses may need manual sources. Past snapshots require a supported camera, a matching channel folder and a writable path. |
+| UniFi Protect | Doorbell event and available streams on the same device | A direct ring shortcut needs an event ID and a unique camera match in the console folder. Privacy mode or disabled cameras can prevent a match. |
+| Frigate | Object image entities on a device with a single camera | Each image represents the last detection of its class. Recording availability depends on Frigate retention. |
+| Ring and Ring-MQTT | Existing Live and Last recording sources | The card cannot turn one recording URL into a cloud archive. A separate media folder can hold saved clips. |
+
 ## Official Ring and Ring-MQTT sources
 
 Start with the official Ring integration. Select **Live view** for Live and

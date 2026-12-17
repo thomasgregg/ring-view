@@ -44,6 +44,7 @@ const PREVIEW_SOURCES = new Set([
   "default",
   "snapshot",
   "newest",
+  "event",
 ]);
 const PREVIEW_FALLBACKS = new Set(["last_recording", "snapshot"]);
 const ASPECT_RATIOS = new Set(["auto", "16:9", "4:3", "1:1"]);
@@ -87,6 +88,14 @@ export function validateConfig(config: RingViewConfig, partial = false, hass?: H
     throw new Error(localize(hass, "config.invalid"));
   }
   if (!partial || config.recording_entity !== "") assertRecordingSource(config.recording_entity, hass);
+  if (config.history_source !== undefined && config.history_source !== false
+    && (typeof config.history_source !== "string" || !/^media-source:\/\/[a-z0-9_]+(?:\/[^\r\n]*)?$/.test(config.history_source))) {
+    throw new Error(localize(hass, "history.invalid"));
+  }
+  if (config.event_image_entity !== undefined && config.event_image_entity !== false
+    && !/^image\.[a-z0-9_]+$/.test(config.event_image_entity)) throw new Error(localize(hass, "history.invalid"));
+  if (config.dashboard_stream !== undefined && config.dashboard_stream !== "fluent")
+    assertCameraEntity(config.dashboard_stream, "config.live_entity", hass);
   if (!partial || config.live_entity !== "") assertCameraEntity(config.live_entity, "config.live_entity", hass);
   if (config.name !== undefined && typeof config.name !== "string") throw new Error(localize(hass, "config.invalid"));
   for (const key of ["two_way_audio", "show_name", "show_snapshot_button", "show_pip_button",
@@ -252,6 +261,9 @@ export function normalizeConfig(config: RingViewConfig, partial = false, hass?: 
     recording_selection:
       config.recording_selection ?? DEFAULTS.recording_selection,
     live_entity: config.live_entity,
+    dashboard_stream: config.dashboard_stream,
+    history_source: config.history_source,
+    event_image_entity: config.event_image_entity,
     snapshot_entity: config.snapshot_entity || undefined,
     last_activity_entity: config.last_activity_entity || undefined,
     name: config.name,

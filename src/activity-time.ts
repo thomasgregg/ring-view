@@ -68,7 +68,8 @@ export class RingViewActivityTime extends LitElement {
     const label = recording
       ? display.relative
       : localize(this.hass, "activity.relative", { time: display.relative });
-    return html`<span aria-label=${display.accessible} title=${display.title}>${label}</span>`;
+    return html`<span aria-label=${display.accessible} title=${display.title}>${recording && customElements.get("ha-relative-time")
+      ? html`<ha-relative-time .datetime=${new Date(timestamp)} format="short"></ha-relative-time>` : label}</span>`;
   }
 
   protected updated(): void {

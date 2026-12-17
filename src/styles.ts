@@ -2131,6 +2131,24 @@ export const dialogStyles = css`
     }
   }
 
+  /* Make room for a third action without shrinking touch targets. */
+  @container viewer (width < 454px) {
+    .viewer-header:has(.history):has(.mode-switch) {
+      grid-template-columns: minmax(var(--ring-view-control-size), 1fr) max-content max-content;
+      gap: var(--ha-space-1,4px);
+    }
+  }
+  @container viewer (width < 340px) {
+    .viewer-header:has(.history):has(.mode-switch):has(.snapshot-camera):has(.pip-action) .history {
+      position:absolute;
+      bottom: 4px;
+      left:var(--toolbar-inset);
+    }
+    .viewer-header:has(.history):has(.mode-switch):has(.snapshot-camera):has(.pip-action) .camera-title {
+      inset-inline:60px;
+    }
+  }
+
   @container viewer (width < 340px) {
     /* Five separate touch targets can fit without mixing PiP into snapshots. */
     .viewer-header:has(.pip-action):has(.snapshot-camera) {

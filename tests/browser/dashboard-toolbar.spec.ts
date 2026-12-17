@@ -198,19 +198,19 @@ for (const layout of ["overlay", "toolbar", "bottom", "expanded"]) {
 }
 
 // Synthetic 32 × 24 red clip. Use actual browser canvas/CORS enforcement.
+const clip = Buffer.from(
+  "GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAJoEU2bdLpNu4tTq4QVSalmU6yBoU27"
+  + "i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggElTbuMU6uEHFO7a1OsggJS7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAA"
+  + "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  + "AAAVSalmsirXsYMPQkBNgI1MYXZmNjIuMTIuMTAwV0GNTGF2ZjYyLjEyLjEwMESJiECncAAAAAAAFlSua8iuAQAAAAAA"
+  + "AD/XgQFzxYhcyin6MS4ARJyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhDuaygDgkLCBILqBGJqBAlWwhFW5gQESVMNn"
+  + "/HNzoGPAgGfImkWjh0VOQ09ERVJEh41MYXZmNjIuMTIuMTAwc3PWY8CLY8WIXMop+jEuAERnyKFFo4dFTkNPREVSRIeU"
+  + "TGF2YzYyLjI4LjEwMCBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAzLjAwMDAwMDAwMAAfQ7Z1QKbngQCjvoEA"
+  + "AIAQAwCdASogABgAAEcIhYWImYSIAgICdaoD+AP6AghZLpBw/v1u8//kb+PnRv/I4//8Sp7jieP//EaAo7CBA+gA8QEA"
+  + "BRCsABgMUU+Q25RwQ3sA/u1N3/GmPPwPQDvf/1v5L+38l/cB/MPWoACjr4EH0ADRAQAFEKwAGAAqV/QMALXMAP7tTd/x"
+  + "pjz8D0A73/9b+S/t/Jf3AfzD1qAAHFO7a5G7j7OBALeK94EB8YIBpvCBAw==", "base64");
 for (const allow of [false, true]) {
   test("recording toolbar with cross-origin frame export " + (allow ? "allowed" : "denied"), async ({ page }) => {
-    const clip = Buffer.from(
-      "GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAJoEU2bdLpNu4tTq4QVSalmU6yBoU27"
-      + "i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggElTbuMU6uEHFO7a1OsggJS7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAA"
-      + "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-      + "AAAVSalmsirXsYMPQkBNgI1MYXZmNjIuMTIuMTAwV0GNTGF2ZjYyLjEyLjEwMESJiECncAAAAAAAFlSua8iuAQAAAAAA"
-      + "AD/XgQFzxYhcyin6MS4ARJyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhDuaygDgkLCBILqBGJqBAlWwhFW5gQESVMNn"
-      + "/HNzoGPAgGfImkWjh0VOQ09ERVJEh41MYXZmNjIuMTIuMTAwc3PWY8CLY8WIXMop+jEuAERnyKFFo4dFTkNPREVSRIeU"
-      + "TGF2YzYyLjI4LjEwMCBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAzLjAwMDAwMDAwMAAfQ7Z1QKbngQCjvoEA"
-      + "AIAQAwCdASogABgAAEcIhYWImYSIAgICdaoD+AP6AghZLpBw/v1u8//kb+PnRv/I4//8Sp7jieP//EaAo7CBA+gA8QEA"
-      + "BRCsABgMUU+Q25RwQ3sA/u1N3/GmPPwPQDvf/1v5L+38l/cB/MPWoACjr4EH0ADRAQAFEKwAGAAqV/QMALXMAP7tTd/x"
-      + "pjz8D0A73/9b+S/t/Jf3AfzD1qAAHFO7a5G7j7OBALeK94EB8YIBpvCBAw==", "base64");
     const url = "https://media.example.test/clip.webm";
     const requests: string[] = [];
     await page.route(url, route => {
@@ -251,3 +251,44 @@ for (const allow of [false, true]) {
     await expect(video).toHaveJSProperty("paused", true);
   });
 }
+
+test("browse HA events, play a clip, and restore the camera", async ({ page }) => {
+  await page.route("**/history.webm", route => route.fulfill({ contentType: "video/webm", body: clip }));
+  await page.goto("/demo/?mode=live&delay=0&live_platform=unifiprotect&snapshot_button=1&name=1&lang=de");
+  await page.locator("ring-view").evaluate(el => {
+    const hass = (el as HTMLElementTagNameMap["ring-view"]).hass!;
+    const original = hass.callWS.bind(hass);
+    const root = "media-source://unifiprotect";
+    hass.callWS = async message => {
+      if (message.type === "media_source/browse_media") {
+        return { children: message.media_content_id === root
+          ? [{ media_content_id: root + "/gate", title: "Gate", can_expand: true }]
+          : Array.from({ length: 28 }, (_, i) => ({
+            title: "Clip " + i, can_play: true, media_class: "video", media_content_id: root + "/event/" + i,
+          })) } as never;
+      }
+      if (message.type === "media_source/resolve_media") return { url: "/history.webm", mime_type: "video/webm" } as never;
+      return original(message) as never;
+    };
+  });
+  await page.locator(".preview").click();
+  const viewer = page.locator("ring-view-dialog:not([inline])");
+  await expect(viewer.locator("ha-camera-stream")).toHaveCount(1);
+  await viewer.locator(".history").click();
+  await expect(viewer.locator("ha-camera-stream, .door-action, .talk-action")).toHaveCount(0);
+  const library = viewer.locator("ring-view-history");
+  await library.locator(".item").click();
+  await expect(library.locator(".item")).toHaveCount(24);
+  await library.locator(".library ha-button").click();
+  await expect(library.locator(".item")).toHaveCount(28);
+  await library.locator("input").fill("clip 26");
+  await library.locator(".item").click();
+  await expect(library.locator("video")).toHaveJSProperty("videoWidth", 32);
+  await page.keyboard.press("Escape");
+  await expect(library.locator(".item")).toHaveCount(1);
+  await library.locator(".back").click();
+  await expect(library.locator(".item")).toContainText("Gate");
+  await library.locator(".back").click();
+  await expect(viewer.locator("ha-camera-stream")).toHaveCount(1);
+  await expect(library).toHaveCount(0);
+});

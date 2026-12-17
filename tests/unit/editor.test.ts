@@ -440,11 +440,9 @@ describe("visual editor", () => {
       }),
     );
     await editor.updateComplete;
-    expect(snapshotFields()).toEqual([
-      "two_way_audio",
-      "show_snapshot_button",
-      "snapshot_directory",
-    ]);
+    expect(snapshotFields()).toEqual(["two_way_audio", "show_snapshot_button"]);
+    expect(form?.schema?.find(field => field.name === "sources")?.schema?.map(field => field.name))
+      .toContain("snapshot_directory");
     expect(form?.computeHelper?.({ name: "snapshot_directory" })).toBeUndefined();
 
     editor.setConfig({

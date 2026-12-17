@@ -25,6 +25,9 @@ export function posterUrl(
 ): string {
   if (!entityId) return "";
   const picture = entity?.attributes.entity_picture;
+  if (entityId.startsWith("image.")) {
+    return typeof picture === "string" && picture.startsWith("/api/image_proxy/") ? hass.hassUrl(picture) : "";
+  }
   const url = typeof picture === "string" && picture.length > 0
     ? hass.hassUrl(picture)
     : hass.hassUrl(`/api/camera_proxy/${encodeURIComponent(entityId)}`);

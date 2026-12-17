@@ -16,6 +16,7 @@ import type { RingTalkbackState } from "./ring-webrtc-player";
 type MicrophoneState = "off" | "connecting" | "on" | "denied";
 interface NativeStream extends HTMLElement {
   readonly videoElement?: HTMLVideoElement;
+  readonly pictureSize?: { width: number; height: number };
   requestPictureInPicture?(): Promise<void>;
 }
 interface NativeMicrophone extends HTMLElement {
@@ -370,7 +371,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
       const player = this.live.player;
       this.liveListeners = new AbortController();
       const options = { signal: this.liveListeners.signal };
-      for (const name of ["native-video-changed", "native-media-ready", "ring-view-media-aspect-ratio", "native-stream-type"]) {
+      for (const name of ["native-video-changed", "native-media-ready", "ring-view-media-aspect-ratio"]) {
         player.addEventListener(name, this.syncDisplay, options);
       }
       // The hidden source can decode before the visible copy. Only a
@@ -379,7 +380,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
         const display = this.renderRoot.querySelector("video");
         if (display && (event as CustomEvent<boolean>).detail) this.setVideoRestarting(display);
       }, options);
-      for (const name of ["native-live-resume", "native-media-error", "native-media-capabilities", "ring-talkback-state", "native-connection"]) {
+      for (const name of ["native-stream-type", "native-live-resume", "native-media-error", "native-media-capabilities", "ring-talkback-state", "native-connection"]) {
         player.addEventListener(name, event => {
           this.dispatchEvent(new CustomEvent(name, { detail: (event as CustomEvent).detail }));
         }, options);
@@ -417,7 +418,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
 
   private handleStreamType = (event: CustomEvent): void => {
     this.streamType = event.detail?.type;
-    this.dispatchEvent(new Event("native-stream-type"));
+    this.dispatchEvent(new CustomEvent("native-stream-type", { detail: { type: this.streamType } }));
     this.notifyVideoChange();
     if (!this.nativeTalkback) return;
     if (this.streamType !== "web_rtc") this.stopTalking();
@@ -912,8 +913,15 @@ export class RingViewNativeCameraAdapter extends LitElement {
     // video metadata exists it is authoritative; a later poster load must not
     // pull Automatic back to the poster's shape. The newest candidate wins
     // during Home Assistant's renderer replacement/fallback transitions.
-    const preferred = videos[videos.length - 1] ?? images[images.length - 1];
-    if (preferred) this.reportMediaAspectRatio(preferred);
+    const host = this.eventHost as NativeStream | undefined;
+    const native = host?.videoElement;
+    const size = host?.pictureSize;
+    if (size && size.width > 0 && size.height > 0 && Number.isFinite(size.width / size.height)) {
+      this.reportRatio(size.width / size.height, native ? "video" : "image");
+    } else {
+      const preferred = native && videos.includes(native) ? native : videos.at(-1) ?? images.at(-1);
+      if (preferred) this.reportMediaAspectRatio(preferred);
+    }
     if (this.useViewer && (this.pictureSource?.video.readyState ?? 0) >= 2) {
       this.handleReady();
     }
@@ -933,7 +941,10 @@ export class RingViewNativeCameraAdapter extends LitElement {
     media: HTMLImageElement | HTMLVideoElement,
   ): void {
     const aspectRatio = aspectRatioFromMedia(media);
-    const kind = media instanceof HTMLVideoElement ? "video" : "image";
+    this.reportRatio(aspectRatio, media instanceof HTMLVideoElement ? "video" : "image");
+  }
+
+  private reportRatio(aspectRatio: number | undefined, kind: "video" | "image"): void {
     if (
       aspectRatio === undefined
       || (this.lastAspectRatio?.kind === kind

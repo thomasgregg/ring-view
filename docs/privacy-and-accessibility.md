@@ -60,3 +60,7 @@ The card supports keyboard activation, Escape to close, focus trapping and resto
 ## A note on privacy & legality
 
 Camera surveillance is regulated differently around the world. In many countries (including Germany and much of the EU), **recording public streets, sidewalks, or your neighbor's property may be restricted or unlawful**—home-camera use that extends even partially into a public space or neighboring property can fall outside the GDPR's household exemption. Before positioning a camera, check your local laws, use privacy zones or masking where your camera or platform supports them, and be transparent with visitors where required. Consider what the camera captures before saving snapshots or sharing notification previews. See the [European Data Protection Board's video-device guidelines](https://www.edpb.europa.eu/documents/guideline/guidelines-32019-on-processing-of-personal-data-through-video-devices_en) for further guidance.
+
+## Recording history
+
+Opening Recording history requests the chosen media source using the current Home Assistant session. A source may list multiple cameras. Use Home Assistant permissions to restrict access. Hiding a shortcut only changes the UI. The viewer keeps signed URLs in memory, loads thumbnails on demand and accepts only Home Assistant origin URLs for history. Browsing suspends the live player and removes microphone and door actions. The editor can query camera capability metadata without enabling the microphone. Saving a past Reolink snapshot writes a file through Home Assistant only after a button press.

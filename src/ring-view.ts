@@ -1,3 +1,4 @@
+import { dashboardConfig } from "./utilities/camera-capabilities";
 import { viewerInputsChanged } from "./utilities/viewer-inputs";
 import { mdiBellRingOutline, mdiPictureInPictureBottomRightOutline } from "@mdi/js";
 import { LitElement, html, nothing, type PropertyValues } from "lit";
@@ -43,7 +44,7 @@ import {
   formatActivityTime,
   resolveActivityTimestamp,
 } from "./utilities/activity-time";
-import { doorbellPressedAt, isDoorbellRingTransition } from "./utilities/doorbell";
+import { RingAlert, ringExpiry } from "./utilities/doorbell";
 import {
   aspectRatioFromMedia,
   aspectRatiosMatch,
@@ -118,9 +119,9 @@ export class RingView extends LitElement {
   private previewResizeFrame?: number;
   private previewIntersectionObserver?: IntersectionObserver;
   private previewResizeObserver?: ResizeObserver;
-  private ringAlertTimer?: number;
+  private readonly ringAlert = new RingAlert(() => this.updateRingAlert());
   private restoreViewerTimer?: number;
-  private lastRingAlertAt = 0;
+  private ringUntil?: number;
   private previewMarkersInitialized = false;
   private recordingMarker?: string;
   private recordingTime?: RecordingTime;
@@ -174,6 +175,10 @@ export class RingView extends LitElement {
       this.recordingTime = undefined;
       this.snapshotTimestamp = undefined;
       this.latestObservedPreviewSource = undefined;
+    }
+    if (next.doorbell_entity !== this.config?.doorbell_entity) {
+      this.ringUntil = undefined;
+      this.updateRingAlert();
     }
     this.config = next;
     this.refreshPicture();
@@ -252,7 +257,7 @@ export class RingView extends LitElement {
     document.removeEventListener("ring-view-picture-changed", this.refreshPicture);
     this.teardownPreviewLifecycle();
     this.resetEditorPreview();
-    this.clearRingAlertTimer();
+    this.ringAlert.cancel();
     if (this.restoreViewerTimer !== undefined) {
       window.clearTimeout(this.restoreViewerTimer);
       this.restoreViewerTimer = undefined;
@@ -306,7 +311,8 @@ export class RingView extends LitElement {
     // In the editor only request HA's still endpoint. Never use a stream
     // URL or keep the previous camera visible while the next URL is signed.
     const entity = this.hass.states[entityId];
-    const fallbackPoster = editor
+    const fallbackPoster = entityId.startsWith("image.") ? posterUrl(this.hass, entity, entityId)
+      : editor
       ? (entityId.startsWith("camera.") && !entityIsUnavailable(entity) ? undefined : samplePoster)
       : posterUrl(this.hass, entity, entityId);
     const entityChanged = entityId !== this.activePreviewEntityId;
@@ -674,7 +680,7 @@ export class RingView extends LitElement {
       mode: (minimized || this.ringAlertVisible) && this.config?.live_entity ? "live" : loadMode(this.config!),
       opener: trigger,
       ringingUntil: this.ringAlertVisible
-        ? this.lastRingAlertAt + RING_ALERT_DURATION_MS
+        ? this.ringUntil
         : undefined,
     });
   };
@@ -688,12 +694,12 @@ export class RingView extends LitElement {
     viewer.hass = this.hass;
     const mode = start ?? loadMode(this.config);
     viewer.showInline({
-      config: this.config,
+      config: dashboardConfig(this.hass, this.config),
       mode,
       start: start ?? (this.config.dashboard_autoplay ? mode : "on_demand"),
       aspectRatio: this.inlineAspectRatio,
       ringingUntil: this.ringAlertVisible
-        ? this.lastRingAlertAt + RING_ALERT_DURATION_MS
+        ? this.ringUntil
         : undefined,
     });
     viewer.setInlineVisible(this.previewVisible);
@@ -787,27 +793,15 @@ export class RingView extends LitElement {
     if (!entityId || !this.hass) return;
     const before = previous?.states[entityId];
     const after = this.hass.states[entityId];
-    if (!isDoorbellRingTransition(entityId, before, after)) return;
-
-    this.lastRingAlertAt = doorbellPressedAt(after);
+    const until = ringExpiry(entityId, before, after);
+    if (!until) return;
+    this.ringUntil = until;
     this.updateRingAlert();
   }
 
   private updateRingAlert(): void {
-    this.clearRingAlertTimer();
-    const remaining = this.lastRingAlertAt + RING_ALERT_DURATION_MS - Date.now();
-    this.ringAlertVisible = this.lastRingAlertAt > 0 && remaining > 0;
-    if (this.ringAlertVisible && this.isConnected) {
-      // Preserve the original expiry across detach/reinsert, without starting
-      // a new twelve-second alert on each responsive layout change.
-      this.ringAlertTimer = window.setTimeout(() => this.updateRingAlert(), remaining);
-    }
-  }
-
-  private clearRingAlertTimer(): void {
-    if (this.ringAlertTimer === undefined) return;
-    window.clearTimeout(this.ringAlertTimer);
-    this.ringAlertTimer = undefined;
+    this.ringUntil = this.ringAlert.schedule(this.ringUntil, this.isConnected);
+    this.ringAlertVisible = !!this.ringUntil;
   }
 
   private handleKeyDown = (event: KeyboardEvent): void => {

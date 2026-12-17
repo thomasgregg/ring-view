@@ -4,7 +4,7 @@ import type { HomeAssistant, NormalizedConfig } from "../types";
 // availability, credentials or service targets. Explicit selection stays fresh.
 const dependencies = new WeakMap<object, Map<string, string[]>>();
 
-function deviceInputs(hass: HomeAssistant, device: string): readonly string[] {
+export function deviceInputs(hass: HomeAssistant, device: string): readonly string[] {
   const registry = hass.entities;
   if (!registry) return [];
   let index = dependencies.get(registry);
@@ -31,9 +31,12 @@ function environmentChanged(before: HomeAssistant, after: HomeAssistant): boolea
 export function viewerInputsChanged(before: HomeAssistant, after: HomeAssistant, config: NormalizedConfig): boolean {
   if (environmentChanged(before, after)) return true;
   const changed = (id: string) => before.states[id] !== after.states[id];
-  const ids = [config.entity, config.recording_entity, config.live_entity, config.snapshot_entity,
+  const ids = [config.entity, config.dashboard_stream, config.event_image_entity, config.recording_entity, config.live_entity, config.snapshot_entity,
     config.last_activity_entity, config.doorbell_entity, config.door_entity, config.door_contact_entity];
   if (ids.some(id => id && changed(id))) return true;
+  const live = after.entities?.[config.live_entity];
+  if (live?.platform === "frigate" && live.device_id && config.event_image_entity === undefined
+    && deviceInputs(after, live.device_id).some(key => key.startsWith("image.") && changed(key))) return true;
   // Include late arrivals, recording age, Event Select motion/ding siblings,
   // and the snapshot source, including when a custom activity sensor is used.
   let previousDevice: string | undefined;
