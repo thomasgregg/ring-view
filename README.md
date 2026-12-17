@@ -17,28 +17,17 @@ Watch live video or check a still image from your dashboard. [Available features
   </a>
 </p>
 
-[Get started](#get-started) · [Compare layouts](#dashboard-layouts) · [Explore the controls](#camera-controls) · [Configure visually](#configure-visually)
-
-> **[Ring View 0.17.0-beta.15](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.15)** requires Home Assistant Core **2026.12.2 or later**. The card and editor illustrations use sample scenes. [Upgrade an existing card](docs/configuration.md#migration-from-older-cards) · [Release history](CHANGELOG.md)
-
-```yaml
-type: custom:ring-view
-entity: camera.front_door
-```
-
-Replace `camera.front_door` with your camera’s entity ID. Ring View detects available sources. Use **Advanced camera settings** to choose a different stream, recording, snapshot or doorbell signal.
-
-## What’s new in this beta series
+## What’s new since version 0.15.0
 
 | Feature | How to use it |
 | --- | --- |
 | [Automatic camera setup](docs/entities.md) | Choose **Camera** once. Check inferred roles in **Advanced camera settings**. Keep an existing Live and recording pair or override individual sources. |
 | [Dashboard layouts](#dashboard-layouts) | Put the controls on the picture or move them to a toolbar above or below it. |
-| [Picture-in-picture](#picture-in-picture) | Float Live or Last recording over other dashboards on supported players. **Return to viewer** brings it back. |
+| [Picture-in-picture](#picture-in-picture) | On supported browsers, the button now appears on the dashboard’s still image and activates when video is ready. |
 | [Zoom and pan](#zoom-and-pan) | Enlarge a detail in native expanded Live, drag to move around and use the overview to reset. |
 | [Playback controls and status](docs/playback-and-troubleshooting.md#reading-the-status-badge) | Check connection status, use native audio and fullscreen controls, and see recording age when available. Native Live hides idle controls and keeps active holds reachable. |
 | [Still preview in the editor](#configure-visually) | Check the selected camera, simulate a ring or preview fullscreen without starting playback. |
-| [Live snapshots](#save-a-snapshot) | Download an image to this device or save it in Home Assistant. |
+| [Live snapshots](#save-a-snapshot) | **Show snapshot button** now controls both the dashboard and expanded viewer. The snapshot menu is available only in Live. |
 | [Visitor actions](#add-talk-or-door-access) | Use native two-way audio when supported. Live-only door actions require a ready picture and cancel an unfinished hold when video drops. |
 | [Doorbell notifications](#make-your-doorbell-do-more) | Open the matching viewer from a phone, including Live-only and recording-only setups. Choose English, German or French in the blueprint. |
 
