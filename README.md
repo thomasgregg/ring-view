@@ -7,7 +7,7 @@
 
 ## One card for any Home Assistant camera
 
-Choose a camera from Reolink, UniFi Protect, ONVIF, Frigate, Ring or any other integration that provides a `camera.*` entity. **You don’t need a Ring camera or a Ring account.**
+Choose a camera from Reolink, UniFi Protect, ONVIF, Frigate, Ring or any other integration that provides a `camera.*` entity.
 
 Watch live video or check a still image from your dashboard. [Available features](docs/compatibility.md#other-home-assistant-cameras) depend on your setup and can include recordings, snapshots, picture-in-picture, two-way audio and door access.
 
