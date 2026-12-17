@@ -31,8 +31,6 @@ Watch live video or check a still image from your dashboard. [Available features
 | [Visitor actions](#add-talk-or-door-access) | Use native two-way audio when supported. Live-only door actions require a ready picture and cancel an unfinished hold when video drops. |
 | [Doorbell notifications](#make-your-doorbell-do-more) | Open the matching viewer from a phone, including Live-only and recording-only setups. Choose English, German or French in the blueprint. |
 
-Since beta 10, doorbell notifications can open the saved card using a single camera, even if the dashboard is already open. No new card YAML is required. If you use notifications, [migrate your automation](docs/notifications.md#upgrading-an-existing-automation) when importing the new blueprint.
-
 ## Contents
 
 - [Everyday uses](#what-you-can-do)
