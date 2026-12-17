@@ -314,6 +314,21 @@ for (const layout of ["overlay", "toolbar", "bottom", "still"]) {
     });
     const shortcut = page.locator("ring-view .history");
     await expect(shortcut).toBeVisible();
+    if (layout === "overlay" || still) {
+      const controls = page.locator("ring-view .icon-button.camera-control");
+      await expect(shortcut).toHaveClass(/camera-control/);
+      const faces = await controls.evaluateAll(buttons => buttons.map(button => {
+        const face = getComputedStyle(button, "::before");
+        return [face.borderTopWidth, face.backgroundColor];
+      }));
+      for (const face of faces) expect(face).toEqual(["0px", "rgba(0, 0, 0, 0.45)"]);
+      if (test.info().project.name === "desktop") {
+        await page.keyboard.press("Tab");
+        await shortcut.focus();
+        await expect(shortcut).toBeFocused();
+        expect(await shortcut.evaluate(el => getComputedStyle(el, "::before").outlineStyle)).toBe("solid");
+      }
+    }
     if (!still) {
       await page.evaluate(() => window.demoSetEntityState("binary_sensor.front_door_ding", "on"));
       const bar = page.locator("ring-view-dialog[inline] header");

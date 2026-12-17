@@ -28,7 +28,6 @@ const pictureStyles = css`
   .picture-badge {
     inset: var(--ha-space-2, 8px) var(--ha-space-2, 8px) auto auto;
     box-sizing: border-box;
-    border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: var(--ha-border-radius-circle, 50%);
     background-color: rgba(0, 0, 0, 0.45);
     width: 42px;
@@ -139,10 +138,7 @@ const cameraFaceStyles = css`
     }
     .camera-control::before {
       background-color: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      /* HA paints hover immediately inside the rim. */
-      background-image: linear-gradient(var(--camera-highlight), var(--camera-highlight)), none;
-      background-clip: padding-box, border-box;
+      background-image: linear-gradient(var(--camera-highlight), var(--camera-highlight));
     }
     @media (hover: hover) {
       .camera-control:hover:not(:disabled, .active, .working, .success, .error, .contact-open, .holding, :active) {
@@ -2067,7 +2063,6 @@ export const dialogStyles = css`
     z-index: -1;
     inset: max(0px, 50% - 21px) 0;
     border-radius: inherit;
-    border: 1px solid rgba(255,255,255,.15);
     background-color: rgba(0,0,0,.45);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);

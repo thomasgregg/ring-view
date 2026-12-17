@@ -2,6 +2,14 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.6] - 2026-12-17
+
+### Borderless camera controls
+
+Removed the faint white outlines around Ring View’s overlay buttons so they match the **Live / Last recording** switcher, especially on dark video. The editor preview uses the same styling.
+
+The translucent backgrounds, button sizes, hover feedback, keyboard focus rings and high-contrast controls are unchanged. No configuration changes are needed.
+
 ## [0.18.0-beta.5] - 2026-12-17
 
 ### Last recording from your camera’s history

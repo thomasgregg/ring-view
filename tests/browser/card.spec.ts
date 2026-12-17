@@ -1177,8 +1177,8 @@ test("uses the shared centered viewer message for a Ding", async ({ page }) => {
   await expect(openLive).toBeVisible();
   expect(await openLive.evaluate(el => {
     const css = getComputedStyle(el, "::before");
-    return [css.backgroundColor, css.borderTopColor, el.getBoundingClientRect().height - 2 * parseFloat(css.top)];
-  })).toEqual(["rgba(0, 0, 0, 0.45)", "rgba(255, 255, 255, 0.15)", 42]);
+    return [css.backgroundColor, css.borderTopWidth, el.getBoundingClientRect().height - 2 * parseFloat(css.top)];
+  })).toEqual(["rgba(0, 0, 0, 0.45)", "0px", 42]);
   await expect(
     page.locator('ring-view-dialog[inline] .ring-indicator[aria-label="Someone is at the door"]'),
   ).toBeVisible();

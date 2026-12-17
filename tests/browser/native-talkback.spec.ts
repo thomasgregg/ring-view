@@ -594,7 +594,7 @@ test("camera controls share HA's inner hover layer, hit geometry and flash-free 
     const css = getComputedStyle(el, "::before");
     return {
       diameter: el.getBoundingClientRect().height - parseFloat(css.top) - parseFloat(css.bottom),
-      rim: css.borderTopColor, fill: css.backgroundColor, transform: css.transform,
+      borderWidth: css.borderTopWidth, fill: css.backgroundColor, transform: css.transform,
       blur: css.backdropFilter || "none",
       highlighted: css.backgroundImage.includes("0.1"), press: css.boxShadow,
     };
@@ -612,7 +612,7 @@ test("camera controls share HA's inner hover layer, hit geometry and flash-free 
     await expect.poll(() => surface(button), {
       message: `Hover surface for ${button}`, timeout: 1000, intervals: [16, 32, 50],
     }).toMatchObject({
-      diameter: 42, rim: "rgba(255, 255, 255, 0.15)", fill: "rgba(0, 0, 0, 0.45)",
+      diameter: 42, borderWidth: "0px", fill: "rgba(0, 0, 0, 0.45)",
       highlighted: canHover, transform: "none", blur: "none",
     });
     expect(await button.boundingBox()).toEqual(before);
