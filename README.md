@@ -7,11 +7,11 @@
 
 ## One card for your Home Assistant cameras
 
-Switch between **Live** and **Last recording**, check a delivery or answer the door from your dashboard. Start with one camera from Home Assistant’s Ring integration, Ring-MQTT or [another supported source](docs/compatibility.md#other-home-assistant-cameras).
+Switch between **Live** and **Last recording**, save a snapshot or keep an eye on a delivery with **Picture-in-picture**. With two-way audio and door access configured, you can talk to a visitor and open the door from your dashboard.
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/8d39894881b637c6a9a942de63a765de0e162891/docs/images/ring-view-overview.webp">
-    <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/8d39894881b637c6a9a942de63a765de0e162891/docs/images/ring-view-overview.webp" alt="Live entrance view with Talk and Open on the picture, a gate recording with a top toolbar and a porch camera with a dark bottom toolbar." width="100%">
+  <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/951f30bcda81977d58cebb28223fa2ec87d14264/docs/images/ring-view-overlay.webp">
+    <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/951f30bcda81977d58cebb28223fa2ec87d14264/docs/images/ring-view-overlay.webp" alt="Entrance camera in Overlay mode. Labels identify the camera name, Last recording, Live, Snapshot, Picture-in-picture and Fullscreen. Hold Talk to speak or hold Open to open the door." width="100%">
   </a>
 </p>
 
@@ -24,7 +24,7 @@ type: custom:ring-view
 entity: camera.front_door
 ```
 
-Replace `camera.front_door` with your camera’s entity ID. Ring View detects available sources. Use **Advanced camera settings** to choose a different stream, recording, snapshot or doorbell signal.
+Start with one camera from Home Assistant’s Ring integration, Ring-MQTT or [another supported source](docs/compatibility.md#other-home-assistant-cameras). Replace `camera.front_door` with your camera’s entity ID. Ring View detects available sources. Use **Advanced camera settings** to choose a different stream, recording, snapshot or doorbell signal.
 
 ## What’s new in this beta series
 
@@ -92,17 +92,11 @@ The comparison uses equal card heights. With automatic height, a toolbar adds 64
 
 ### Camera controls
 
-<p align="center">
-  <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/8d39894881b637c6a9a942de63a765de0e162891/docs/images/ring-view-controls.webp">
-    <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/8d39894881b637c6a9a942de63a765de0e162891/docs/images/ring-view-controls.webp" alt="Live dashboard guide showing camera status, Last recording, Live, Snapshot, Picture-in-picture and Fullscreen across the top, with Talk and Open on the video." width="100%">
-  </a>
-</p>
-
 - Select the **history icon** for **Last recording** or the **red dot** for **Live**. The shaded circle marks the selected mode. The switcher appears when both sources are available.
 - Use the **camera icon** to [save a Live snapshot](#save-a-snapshot), the **inset window** for [picture-in-picture](#picture-in-picture) or the **four corners** to expand the viewer.
 - Hold **Talk** to speak. If you configure [door access](#add-talk-or-door-access), the default gesture is to hold **Unlock** or **Open**.
 
-Available controls depend on your camera, browser and card settings.
+Available controls depend on your camera, browser and card settings. [See the annotated Top toolbar layout](https://raw.githubusercontent.com/thomasgregg/ring-view/8d39894881b637c6a9a942de63a765de0e162891/docs/images/ring-view-controls.webp).
 
 ## Using Ring and Ring-MQTT
 

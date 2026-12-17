@@ -14,7 +14,7 @@ configuration. Fields and actions depend on the selected entities.
 
 | File | Purpose |
 | --- | --- |
-| [ring-view-overview.webp](ring-view-overview.webp) | Opening collage with three cameras and light and dark toolbars |
+| [ring-view-overlay.webp](ring-view-overlay.webp) | Opening illustration with on-image labels for the camera controls and visitor actions |
 | [dashboard-layouts.webp](dashboard-layouts.webp) | Overlay, Top toolbar and Bottom toolbar with equal outer dimensions and the same gate scene |
 | [ring-view-controls.webp](ring-view-controls.webp) | Annotated Live dashboard with labels outside the picture |
 | [editor-overview.webp](editor-overview.webp) | Camera selection, configuration sections and preview actions |
@@ -25,6 +25,8 @@ images also work outside GitHub. When replacing an image, update its link
 and source together. The configuration guide uses a relative path.
 
 ## Earlier images
+
+The [original collage](ring-view-overview.webp) shows three different cameras. The current layout comparison uses one camera throughout.
 
 The previous README used `ring-view-modes-rounded.png`. It combines a Home
 Assistant camera capture from 14 September 2026 with six labels, curved
