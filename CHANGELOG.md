@@ -109,7 +109,6 @@ We’ve reduced background work on busy dashboards, especially for wall tablets 
 
 - **Existing cards** — Your current YAML and saved camera assignments remain supported. No manual card migration is required.
 - **Notification blueprint** — Updating the card alone leaves existing automations in place. Before overwriting the blueprint, save your automation inputs. After importing, select **Camera** and review each automation before saving. [Read the migration guide](https://github.com/thomasgregg/ring-view/blob/v0.17.0/docs/notifications.md#upgrading-an-existing-automation).
-- **Snapshots** — Manual snapshots are now available only in Live because some browsers block frame capture from recordings.
 
 After updating, refresh Home Assistant in your browser and Companion app to load the latest version.
 
