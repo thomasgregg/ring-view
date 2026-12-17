@@ -5,9 +5,11 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-## One card for your Home Assistant cameras
+## One card for any Home Assistant camera
 
-Switch between **Live** and **Last recording**, save a snapshot or keep an eye on a delivery with **Picture-in-picture**. With two-way audio and door access configured, you can talk to a visitor and open the door from your dashboard.
+Choose a camera from Reolink, UniFi Protect, ONVIF, Frigate, Ring or any other integration that provides a `camera.*` entity. **You don’t need a Ring camera or a Ring account.**
+
+Watch live video or check a still image from your dashboard. [Available features](docs/compatibility.md#other-home-assistant-cameras) depend on your setup and can include recordings, snapshots, picture-in-picture, two-way audio and door access.
 
 <p align="center">
   <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/951f30bcda81977d58cebb28223fa2ec87d14264/docs/images/ring-view-overlay.webp">
@@ -24,7 +26,7 @@ type: custom:ring-view
 entity: camera.front_door
 ```
 
-Start with one camera from Home Assistant’s Ring integration, Ring-MQTT or [another supported source](docs/compatibility.md#other-home-assistant-cameras). Replace `camera.front_door` with your camera’s entity ID. Ring View detects available sources. Use **Advanced camera settings** to choose a different stream, recording, snapshot or doorbell signal.
+Replace `camera.front_door` with your camera’s entity ID. Ring View detects available sources. Use **Advanced camera settings** to choose a different stream, recording, snapshot or doorbell signal.
 
 ## What’s new in this beta series
 
@@ -100,7 +102,9 @@ Available controls depend on your camera, browser and card settings. [See the an
 
 ## Using Ring and Ring-MQTT
 
-**Start with Home Assistant’s [official Ring integration](https://www.home-assistant.io/integrations/ring/).**
+If you use another camera integration, [skip to setup](#get-started).
+
+**For Ring cameras, start with Home Assistant’s [official Ring integration](https://www.home-assistant.io/integrations/ring/).**
 Choose **Live view** for Live and Talk. For playback, enable the **Last recording**
 camera and select it as the recording source. A Ring plan that includes recording
 is required for saved clips with either integration.
