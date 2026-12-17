@@ -264,13 +264,28 @@ Local file camera and would change the meaning of the existing preview setting.
 
 ## Dashboard card behavior
 
-With **Show camera controls** enabled, choose **Top toolbar** (`toolbar`) or **Bottom toolbar** (`bottom`) under **Control layout**. The snapshot menu opens upward from the bottom toolbar. The expanded viewer always keeps its toolbar at the top. The toolbar uses 64 pixels of height. Choose automatic height to keep the same picture size or allow an extra row in a fixed-height Sections card. On narrow cards the camera name shortens to leave room for the buttons.
+Open **Card behavior** and turn on **Show camera controls** to reveal **Control layout**. Choose **Overlay** (`overlay`, the default), **Top toolbar** (`toolbar`) or **Bottom toolbar** (`bottom`). [Compare all three layouts](../README.md#dashboard-layouts).
+
+[![Card behavior example with Show camera controls enabled, Bottom toolbar selected and the controls below the gate preview.](images/editor-card-behavior.webp)](images/editor-card-behavior.webp)
+
+The snapshot menu opens upward from the bottom toolbar. The expanded viewer always keeps its toolbar at the top. On narrow cards the camera name shortens to leave room for the buttons.
+
+A toolbar takes 64 px of height. Use automatic height to preserve the picture size, or allow an extra row in a fixed-height Sections card.
+
+To match the example above, replace `camera.front_door` with your camera’s entity ID. This card starts Live automatically when visible, with sound muted. The history icon appears if a recording source is available.
 
 ```yaml
 type: custom:ring-view
 entity: camera.front_door
 dashboard_controls: true
 dashboard_control_layout: bottom
+opening_view: live
+dashboard_autoplay: true
+dashboard_live_muted: true
+dashboard_tap_action: play
+show_name: true
+name: Entrance
+show_snapshot_button: true
 grid_options:
   rows: auto
 ```

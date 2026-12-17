@@ -5,26 +5,33 @@
 512 px exports for repository and web use. The palette is blue `#1C90CB`,
 charcoal `#3F3F3F`, and white.
 
-The first README image, `ring-view-modes-rounded.png`, uses a real Ring View
-camera capture obtained through Home Assistant on **14 September 2026** as its
-base. An AI-assisted compositing pass adds the six documentation labels, curved
-arrows, and rounded viewer framing around the current combined control rails.
+## Current illustrations
 
-The labels identify the actual controls in the captured viewer: camera name and
-activity, recording and Live switching, snapshots, talkback, and door access.
-The viewer is tightly cropped to its rounded boundary, with transparent pixels
-outside the four curved corners.
+The README and configuration guide use high-resolution WebP illustrations of
+Ring View 0.17.0-beta.15. The mockups use sample scenes and contain no private
+camera footage. The editor examples show one possible
+configuration. Fields and actions depend on the selected entities.
 
-`ring-view-modes.png` and `ring-view-annotations.png` are retained as source
-assets for the earlier documentation image and are not used by the current
-README hero.
+| File | Purpose |
+| --- | --- |
+| [ring-view-overview.webp](ring-view-overview.webp) | Opening collage with three cameras and light and dark toolbars |
+| [dashboard-layouts.webp](dashboard-layouts.webp) | Overlay, Top toolbar and Bottom toolbar with equal outer dimensions and the same gate scene |
+| [ring-view-controls.webp](ring-view-controls.webp) | Annotated Live dashboard with labels outside the picture |
+| [editor-overview.webp](editor-overview.webp) | Camera selection, configuration sections and preview actions |
+| [editor-card-behavior.webp](editor-card-behavior.webp) | Bottom toolbar selection and the resulting preview |
 
-`configuration-editor.png` and `configuration-editor-wide.png` were recaptured
-from the current Home Assistant visual editor on **12 September 2026**. The
-first shows every current editor section, including Snapshots and Fullscreen
-viewer; the second expands the Card behavior settings. Both are
-single real captures rather than stitched or reconstructed images. They are
-tightly framed around the dialog, with the surrounding dashboard removed to
-transparent pixels so the rounded corners render cleanly on light and dark
-pages. The browser zoom was reset after capture and no dashboard configuration
-was changed.
+The README uses absolute image URLs pinned to the artwork commit so the
+images also work outside GitHub. When replacing an image, update its link
+and source together. The configuration guide uses a relative path.
+
+## Earlier images
+
+The previous README used `ring-view-modes-rounded.png`. It combines a Home
+Assistant camera capture from 14 September 2026 with six labels, curved
+arrows and rounded framing. The earlier sources are `ring-view-modes.png`
+and `ring-view-annotations.png`.
+
+The original `configuration-editor.png` and `configuration-editor-wide.png`
+show the Home Assistant editor on 12 September 2026. Each is a single
+capture with transparent corners. The wide version shows Card behavior
+expanded. These images document the older editor.

@@ -5,32 +5,33 @@
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-> **[Ring View 0.17.0-beta.15](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.15)** requires Home Assistant Core **2026.12.2 or later**. The screenshots show the stable release. [Beta installation](#get-started) · [Upgrading an existing card](docs/configuration.md#migration-from-older-cards) · [Release history](CHANGELOG.md)
-
 ## One card for your Home Assistant cameras
 
-Choose one Home Assistant camera. Ring View shows the Live stream, last recording or still image it can provide. If both video sources are available, switch between them in the same viewer. You can combine official Ring, Ring-MQTT and other Home Assistant cameras. [Check camera support](docs/compatibility.md#other-home-assistant-cameras)
+Switch between **Live** and **Last recording**, check a delivery or answer the door from your dashboard. Start with one camera from Home Assistant’s Ring integration, Ring-MQTT or [another supported source](docs/compatibility.md#other-home-assistant-cameras).
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/8d39894881b637c6a9a942de63a765de0e162891/docs/images/ring-view-overview.webp">
+    <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/8d39894881b637c6a9a942de63a765de0e162891/docs/images/ring-view-overview.webp" alt="Live entrance view with Talk and Open on the picture, a gate recording with a top toolbar and a porch camera with a dark bottom toolbar." width="100%">
+  </a>
+</p>
+
+[Get started](#get-started) · [Compare layouts](#dashboard-layouts) · [Explore the controls](#camera-controls) · [Configure visually](#configure-visually)
+
+> **[Ring View 0.17.0-beta.15](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0-beta.15)** requires Home Assistant Core **2026.12.2 or later**. The card and editor illustrations use sample scenes. [Upgrade an existing card](docs/configuration.md#migration-from-older-cards) · [Release history](CHANGELOG.md)
 
 ```yaml
 type: custom:ring-view
 entity: camera.front_door
 ```
 
-Use the entity ID from Home Assistant. For additional streams, recordings, snapshots or doorbell signals, open **Advanced camera settings**. [Camera configuration and migration](docs/configuration.md#configuration-reference)
-
-<p align="center">
-  <a href="https://github.com/thomasgregg/ring-view/blob/main/docs/images/ring-view-modes-rounded.png">
-    <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/ring-view-modes-rounded.png" alt="Ring View viewer annotated with camera name, last activity, Recording, Live, snapshot, Hold to talk, and Hold to open controls" width="100%">
-  </a>
-  <br>
-  <sub>The current buttons read Talk and Open (or Unlock). Press and hold to talk or to operate the door with the default settings.</sub>
-</p>
+Replace `camera.front_door` with your camera’s entity ID. Ring View detects available sources. Use **Advanced camera settings** to choose a different stream, recording, snapshot or doorbell signal.
 
 ## What’s new in this beta series
 
 | Feature | How to use it |
 | --- | --- |
 | [Automatic camera setup](docs/entities.md) | Choose **Camera** once. Check inferred roles in **Advanced camera settings**. Keep an existing Live and recording pair or override individual sources. |
+| [Dashboard layouts](#dashboard-layouts) | Put the controls on the picture or move them to a toolbar above or below it. |
 | [Picture-in-picture](#picture-in-picture) | Float Live or Last recording over other dashboards on supported players. **Return to viewer** brings it back. |
 | [Zoom and pan](#zoom-and-pan) | Enlarge a detail in native expanded Live, drag to move around and use the overview to reset. |
 | [Playback controls and status](docs/playback-and-troubleshooting.md#reading-the-status-badge) | Check connection status, use native audio and fullscreen controls, and see recording age when available. Native Live hides idle controls and keeps active holds reachable. |
@@ -39,11 +40,13 @@ Use the entity ID from Home Assistant. For additional streams, recordings, snaps
 | [Visitor actions](#add-talk-or-door-access) | Use native two-way audio when supported. Live-only door actions require a ready picture and cancel an unfinished hold when video drops. |
 | [Doorbell notifications](#make-your-doorbell-do-more) | Open the matching viewer from a phone, including Live-only and recording-only setups. Choose English, German or French in the blueprint. |
 
-**Beta 10** opens the saved card using one camera, even on a dashboard that is already open. No new card YAML is required. If you use notifications, [migrate your automation](docs/notifications.md#upgrading-an-existing-automation) when importing the new blueprint.
+Since beta 10, doorbell notifications can open the saved card using a single camera, even if the dashboard is already open. No new card YAML is required. If you use notifications, [migrate your automation](docs/notifications.md#upgrading-an-existing-automation) when importing the new blueprint.
 
 ## Contents
 
 - [Everyday uses](#what-you-can-do)
+  - [Dashboard layouts](#dashboard-layouts)
+  - [Camera controls](#camera-controls)
 - [Using Ring and Ring-MQTT](#using-ring-and-ring-mqtt)
   - [When to add Ring-MQTT](#when-to-add-ring-mqtt)
 - [Install and get started](#get-started)
@@ -66,6 +69,40 @@ Use the entity ID from Home Assistant. For additional streams, recordings, snaps
 - **On a wall tablet**, keep a lightweight still or start video when the card becomes visible. Use separate sound settings for in-card playback and the expanded viewer. [Compare setups](docs/configuration.md#dashboard-card-behavior)
 - **When checking a delivery**, compare the [recording age](#recording-age) with the latest device snapshot. Choose [Newest image](docs/configuration.md#freshest-snapshot-preview) when both sources supply capture times.
 - **On a shared dashboard**, the card follows each user’s Home Assistant language and theme. English, French and German are included, with English as the fallback. See [keyboard, screen reader and privacy details](docs/privacy-and-accessibility.md).
+
+### Dashboard layouts
+
+In **Card behavior**, turn on **Show camera controls** and choose a **Control layout**.
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/8d39894881b637c6a9a942de63a765de0e162891/docs/images/dashboard-layouts.webp">
+    <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/8d39894881b637c6a9a942de63a765de0e162891/docs/images/dashboard-layouts.webp" alt="The same gate camera in three equal-height cards. Overlay puts controls on the picture. Top toolbar and Bottom toolbar place them above and below it." width="100%">
+  </a>
+</p>
+
+| Layout | When to use it |
+| --- | --- |
+| **Overlay** (default) | Keep the full card available for video. The controls sit on the image and the Live confirmation fades. |
+| **Top toolbar** | Keep the top of the picture clear and read the camera name and status above it. |
+| **Bottom toolbar** | Keep the controls within reach at the bottom of the card. The snapshot menu opens upward. |
+
+Both toolbars show the recording age when available or a green **Live** indicator while the stream is ready. The expanded viewer always uses a top toolbar. Talk, door actions and playback controls stay on the video.
+
+The comparison uses equal card heights. With automatic height, a toolbar adds 64 px and preserves the picture size. [See the editor settings and YAML](docs/configuration.md#dashboard-card-behavior).
+
+### Camera controls
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/8d39894881b637c6a9a942de63a765de0e162891/docs/images/ring-view-controls.webp">
+    <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/8d39894881b637c6a9a942de63a765de0e162891/docs/images/ring-view-controls.webp" alt="Live dashboard guide showing camera status, Last recording, Live, Snapshot, Picture-in-picture and Fullscreen across the top, with Talk and Open on the video." width="100%">
+  </a>
+</p>
+
+- Select the **history icon** for **Last recording** or the **red dot** for **Live**. The shaded circle marks the selected mode. The switcher appears when both sources are available.
+- Use the **camera icon** to [save a Live snapshot](#save-a-snapshot), the **inset window** for [picture-in-picture](#picture-in-picture) or the **four corners** to expand the viewer.
+- Hold **Talk** to speak. If you configure [door access](#add-talk-or-door-access), the default gesture is to hold **Unlock** or **Open**.
+
+Available controls depend on your camera, browser and card settings.
 
 ## Using Ring and Ring-MQTT
 
@@ -178,10 +215,19 @@ entity: camera.front_door_live_view
 
 ### Configure visually
 
-1. Choose **Camera** and verify the channel. Under **Advanced camera settings**, check Live, recording, snapshot, activity and doorbell sources. A single-mode camera has no mode switch.
-2. Open **Card behavior** to set how the card starts. Use **Playback & audio** for separate **Card** and **Fullscreen** sound preferences. Options appear as the selected sources support them.
-3. Choose **Simulate doorbell** or **Preview fullscreen** to check the layout. The editor refreshes a still from the selected camera while visible, even on the Live tab. It never streams, activates the microphone, saves a snapshot or operates a lock. The card picker uses the porch illustration, which also serves as the editor fallback.
-4. Save the card and open it to test playback. The history icon selects Last recording and the red dot selects Live when both are available.
+Choose **Camera** and check the channel in the preview. If a source is missing, open **Advanced camera settings** to check the detected entities.
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/8d39894881b637c6a9a942de63a765de0e162891/docs/images/editor-overview.webp">
+    <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/8d39894881b637c6a9a942de63a765de0e162891/docs/images/editor-overview.webp" alt="Ring View editor with a camera selector, six settings sections, a still preview and the Simulate doorbell and Preview fullscreen buttons." width="88%">
+  </a>
+</p>
+
+1. Open **Card behavior** to choose the opening view and [control layout](#dashboard-layouts). [See the Bottom toolbar example](docs/configuration.md#dashboard-card-behavior).
+2. Choose **Playback & audio** to set separate sound preferences for **Card** and **Fullscreen**.
+3. Try **Simulate doorbell** or **Preview fullscreen**, then save the card and open it to test playback.
+
+The editor refreshes a still from the selected camera, even on the Live tab. It never streams, activates the microphone, saves a snapshot or operates a lock. The card picker uses the porch illustration, which also serves as the editor fallback.
 
 [Entity reference and examples](docs/entities.md) · [Editor labels and YAML defaults](docs/configuration.md#configuration-reference)
 
@@ -208,7 +254,7 @@ shows **Loading…**.
 
 Under **Card behavior**, choose **Opening view** (Last recording, Live or Last used view). **Start video automatically** plays that view when the card becomes visible. **Playback & audio → Fullscreen → Autoplay recordings** is independent. With automatic playback off, choose a **Preview image**. With both sources, the default is a Last recording still that opens fullscreen. To play directly in the card, choose **Tap action → Play in card**. If controls are hidden, a second tap opens fullscreen.
 
-Enable **Show camera controls** and choose **Top toolbar** or **Bottom toolbar** under **Control layout** to move the camera name, recording age, view switch and camera actions above or below the image. The expanded viewer always keeps its toolbar at the top. The toolbar and expanded viewer show the same status below the name. A green dot and **Live** stay visible while the stream is ready. **Overlay** is the default and keeps its brief Live confirmation. Talk, door actions and video playback controls stay on the picture in all three layouts.
+Turn on **Show camera controls** to choose between [Overlay, Top toolbar and Bottom toolbar](#dashboard-layouts). To display a title like the ones shown above, enable **Show camera name** under **Appearance**.
 
 **Playback & audio** has separate sound settings for **Card** and **Fullscreen**. In a Sections dashboard, the card requires at least **12 columns**.
 New cards use automatic height; an explicitly selected row count, including
