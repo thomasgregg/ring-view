@@ -1,9 +1,63 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+async function resizeCard(page: Page, width: number) {
+  await page.locator("#card-root").evaluate(async (root, w) => {
+    root.style.width = w + "px";
+    // Let the toolbar's ResizeObserver and Lit render before measuring.
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  }, width);
+}
 
 for (const layout of ["toolbar", "bottom"] as const) {
   test.describe(layout, () => {
     const bottom = layout === "bottom";
     const demo = "/demo/?dashboard=interactive&layout=" + layout + "&name=1&snapshot_button=1";
+
+    test("moves actions into More and aligns both menus with their buttons", async ({ page }) => {
+      await page.addInitScript(() => {
+        Object.defineProperties(document, {
+          pictureInPictureEnabled: { configurable: true, value: true },
+          exitPictureInPicture: { configurable: true, value: async () => {} },
+        });
+        Object.defineProperty(HTMLVideoElement.prototype, "requestPictureInPicture",
+          { configurable: true, value: async () => ({}) });
+      });
+      await page.goto(demo + "&mode=live&live_platform=reolink&dashboard_start=on_demand");
+      const card = page.locator("ring-view-dialog[inline]");
+      const bar = card.locator(".viewer-header");
+      const more = bar.getByRole("button", { name: "More actions" });
+      const snapshot = bar.locator(".snapshot-camera");
+      const menu = card.getByRole("menu");
+      await resizeCard(page, 376);
+      await expect(more).toBeVisible();
+      await expect(bar.locator(".expand")).toBeVisible();
+      await expect(bar.locator(".history, .pip-action, .snapshot-camera")).toHaveCount(0);
+      await more.press("ArrowDown");
+      await expect(menu.getByRole("menuitem", { name: "Recording history" })).toBeFocused();
+      await expect(menu.getByRole("menuitem", { name: /Picture-in-picture/i })).toBeVisible();
+      await menu.getByRole("menuitem", { name: "Snapshot options" }).click();
+      for (const width of [376, 460, 560]) {
+        await resizeCard(page, width);
+        const trigger = width === 376 ? more : snapshot;
+        await expect(trigger).toBeVisible();
+        await expect(more).toHaveCount(width === 560 ? 0 : 1);
+        await expect(bar.locator(".history, .pip-action")).toHaveCount(width === 560 ? 2 : 0);
+        if (width !== 376) await trigger.click();
+        await expect(menu).toHaveAccessibleName("Snapshot options");
+        const rect = (await menu.boundingBox())!;
+        const anchor = (await trigger.boundingBox())!;
+        expect(Math.abs(rect.x + rect.width - anchor.x - anchor.width)).toBeLessThan(1.1);
+        if (bottom) expect(rect.y + rect.height).toBeLessThanOrEqual(anchor.y);
+        else expect(rect.y).toBeGreaterThanOrEqual(anchor.y + anchor.height);
+        await page.keyboard.press("Escape");
+        await expect(trigger).toBeFocused();
+      }
+      await resizeCard(page, 460);
+      await more.click();
+      await expect(menu.getByRole("menuitem", { name: "Snapshot options" })).toHaveCount(0);
+      await menu.getByRole("menuitem", { name: "Recording history" }).click();
+      await expect(page.locator("ring-view-history")).toBeVisible();
+    });
 
     for (const editor of [false, true]) {
       test("only the native card paints the toolbar corners in " + (editor ? "the editor" : "the dashboard"), async ({ page }) => {
@@ -25,12 +79,13 @@ for (const layout of ["toolbar", "bottom"] as const) {
       await page.goto(demo + "&mode=live&doorbell=1&theme=dark&lang=de&camera_name=Hauseingang%20am%20Gartentor");
       const card = page.locator("ring-view-dialog[inline]");
       const bar = card.locator(".viewer-header");
+      await resizeCard(page, 560);
       await expect(card.locator(".body header, .close")).toHaveCount(0);
       await expect(bar.locator(".snapshot-camera")).toBeVisible();
       await page.evaluate(() => window.demoSetEntityState("binary_sensor.front_door_ding", "on"));
       await expect(bar.locator(".ring-indicator")).toBeVisible();
       for (const width of [280, 320, 340, 390, 540, 800]) {
-        await page.locator("#card-root").evaluate((root, w) => { root.style.width = w + "px"; }, width);
+        await resizeCard(page, width);
         const header = (await bar.boundingBox())!;
         const media = (await card.locator(".media-frame").boundingBox())!;
         if (bottom) expect(media.y + media.height).toBeCloseTo(header.y, 0);
@@ -47,15 +102,14 @@ for (const layout of ["toolbar", "bottom"] as const) {
           expect(target.bottom).toBeLessThanOrEqual(header.y + header.height);
           last = target.right;
         }
-        if (width >= 540) {
-          const tabs = (await bar.locator(".mode-switch").boundingBox())!;
-          expect(tabs.x + tabs.width / 2).toBeCloseTo(header.x + header.width / 2, 0);
-        }
+        const tabs = (await bar.locator(".mode-switch").boundingBox())!;
+        expect(tabs.x + tabs.width / 2).toBeCloseTo(header.x + header.width / 2, 0);
       }
     });
 
     test("supports a fixed three-row grid, then returns to automatic sizing", async ({ page }) => {
       await page.goto(demo);
+      await resizeCard(page, 560);
       const card = page.locator("ring-view");
       await card.evaluate((element, position) => {
         const view = element as HTMLElementTagNameMap["ring-view"];
@@ -312,6 +366,7 @@ for (const layout of ["overlay", "toolbar", "bottom", "still"]) {
         }] : [{ media_content_id: root + "/day", title: "Today", can_expand: true }] } as never;
       };
     });
+    if (layout === "toolbar" || layout === "bottom") await resizeCard(page, 560);
     const shortcut = page.locator("ring-view .history");
     await expect(shortcut).toBeVisible();
     if (layout === "overlay" || still) {
@@ -334,12 +389,12 @@ for (const layout of ["overlay", "toolbar", "bottom", "still"]) {
       const bar = page.locator("ring-view-dialog[inline] header");
       await expect(bar.locator(".ring-indicator")).toBeVisible();
       for (const width of [280, 320, 340, 390, 540]) {
-        await page.locator("#card-root").evaluate((root, w) => { root.style.width = w + "px"; }, width);
-        const box = (await shortcut.boundingBox())!;
+        await resizeCard(page, width);
+        const box = (await bar.locator(".history, .overflow").boundingBox())!;
         const card = (await page.locator("ring-view").boundingBox())!;
         expect(box.x).toBeGreaterThanOrEqual(card.x - 1);
         expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width + 1);
-        const overlaps = await bar.locator("button:not(.history), .ring-indicator").evaluateAll((buttons, b) =>
+        const overlaps = await bar.locator("button:not(.history):not(.overflow), .ring-indicator").evaluateAll((buttons, b) =>
           buttons.filter(button => {
             const r = button.getBoundingClientRect();
             return r.width && r.height && r.left < b.x + b.width - 1 && r.right > b.x + 1
@@ -370,6 +425,7 @@ for (const layout of ["overlay", "toolbar", "bottom", "still"]) {
 
 test("editor history icon is inert and uses the same tooltip", async ({ page }) => {
   await page.goto("/demo/?editor=1&dashboard=interactive&layout=toolbar&live_platform=frigate");
+  await resizeCard(page, 560);
   const history = page.locator("ring-view-preview-controls .history");
   await expect(history).toHaveAttribute("title", "Recording history");
   await expect(page.locator("ring-view-preview-controls button.history")).toHaveCount(0);
@@ -406,6 +462,7 @@ for (const hideHistory of [true, false]) {
       view.setConfig({ entity: id, dashboard_controls: true, dashboard_control_layout: "toolbar", history_source: hidden ? false : undefined,
         dashboard_recording_muted: true, recording_muted: true, fullscreen_autoplay_recording: true });
     }, hideHistory);
+    await resizeCard(page, 560);
     const inline = card.locator("ring-view-dialog[inline]");
     await expect(inline.locator(".mode-button.recording")).toBeVisible();
     await expect(inline.locator(".history")).toHaveCount(hideHistory ? 0 : 1);
@@ -427,7 +484,7 @@ test("keeps the switch centered, wrapping only secondary actions on a narrow ove
   const bar = page.locator("ring-view-dialog[inline] .header");
   await expect(bar.locator(".history")).toBeVisible();
   for (const width of [280, 320, 360, 375, 390, 430, 480, 520, 600]) {
-    await page.locator("#card-root").evaluate((root, w) => { root.style.width = w + "px"; }, width);
+    await resizeCard(page, width);
     const layout = await bar.evaluate(el => {
       const pos = (s: string) => {
         const rect = el.querySelector(s)?.getBoundingClientRect();
@@ -550,6 +607,9 @@ test("keeps the snapshot menu inside the overlay and clear of wrapped actions du
         && m.top >= b.top && m.bottom <= b.bottom
         && Array.from(body.querySelectorAll(".snapshot-camera, .pip-action")).every(action => {
           const a = action.getBoundingClientRect();
+          if (action.matches(".snapshot-camera") && m.top >= a.bottom && m.width + 6 <= a.right - b.left) {
+            return Math.abs(m.right - a.right) < 1;
+          }
           return m.top >= a.bottom || m.right <= a.left;
         });
     })).toBe(true);

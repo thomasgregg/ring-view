@@ -2,6 +2,16 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.9] - 2026-12-17
+
+### Centered dashboard controls
+
+The Live / Last recording switcher stays in the middle of both the top and bottom toolbars, even with a long camera name or an incoming doorbell alert. Expand stays visible. On narrow cards, open **⋮ More actions** for Recording history, Snapshot options and Picture-in-picture. Snapshot returns to the toolbar first as space becomes available. The editor preview follows the same layout.
+
+### Snapshot menu placement
+
+The menu lines up with the right edge of the button you pressed, including when Snapshot moves to a second row in the overlay. It opens upward from the bottom toolbar and shifts or scrolls when space is tight. No configuration changes are required.
+
 ## [0.18.0-beta.8] - 2026-12-17
 
 ### Last recording works with history hidden

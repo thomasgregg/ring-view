@@ -31,6 +31,7 @@
   "history.browse": "Choose a camera or folder",
   "history.library": "Media library",
   "history.latest": "Latest object images",
+  "viewer.more_actions": "More actions",
   "viewer.pip_waiting": "Picture-in-picture available when video is ready",
   "viewer.pip_return": "Return to viewer",
   "viewer.pip_enter": "Enter picture-in-picture",

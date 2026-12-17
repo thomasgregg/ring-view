@@ -22,7 +22,7 @@ import {
   mdiDoorOpen,
   mdiLoading,
   mdiMicrophone,
-  mdiPictureInPictureBottomRightOutline,
+  mdiPictureInPictureBottomRight, mdiPictureInPictureBottomRightOutline, mdiPlayBoxMultipleOutline,
   mdiPlay, mdiRefresh, mdiVideoOutline, mdiHistory, mdiOpenInNew,
 } from "@mdi/js";
 import { LitElement, html, nothing, type PropertyValues, type TemplateResult } from "lit";
@@ -62,7 +62,7 @@ import { hasRingTalkbackFallback, resolveTalkbackProvider, type ActiveTalkback }
 import { TapForPicture } from "./media/mjpeg-picture";
 import { PictureInPicture, supportsPictureInPicture } from "./media/picture-in-picture";
 import { posterUrl } from "./media/poster-provider";
-import { cameraHeader, dashboardToolbarPosition, mediaAction, modeSwitch, openLivePrompt, ringIndicator, type PlaybackStatus } from "./dashboard-controls";
+import { cameraHeader, dashboardToolbarPosition, ToolbarSize, toolbarOverflow, type Overflow, mediaAction, modeSwitch, openLivePrompt, ringIndicator, type PlaybackStatus } from "./dashboard-controls";
 import { dialogStyles } from "./styles";
 import type {
   CameraMode,
@@ -205,7 +205,9 @@ export class RingViewDialog extends LitElement {
   @state() private inlineStarted = true;
   @state() private autoAspectRatio?: number;
 
-  @state() private menuOpen = false;
+  private readonly toolbarSize = new ToolbarSize(this);
+  @state() private menuKind?: "snapshot" | "more";
+  private get menuOpen() { return !!this.menuKind; }
   private menuResize?: ResizeObserver;
   // Explicit redraws can be batched with a hass-only update by Lit.
   @state() private viewRevision = 0;
@@ -580,11 +582,40 @@ export class RingViewDialog extends LitElement {
 
   private renderSnapshotTrigger() {
     return mediaAction(this.hass, this.overlayControls, {
-      kind: "snapshot", open: this.menuOpen, toggle: this.toggleMenu, keyDown: this.handleMenuTrigger,
+      kind: "snapshot", open: this.menuKind === "snapshot", toggle: this.toggleMenu, keyDown: this.handleMenuTrigger,
     });
   }
 
-  private renderSnapshotMenu() {
+  private renderOverflow(overflow: Overflow, history: boolean, pip: boolean) {
+    const waiting = this.mediaStatus !== "ready" || !this.pip.visible;
+    return html`
+      ${history ? html`<button role="menuitem" type="button" @click=${() => {
+        this.dismissMenu();
+        this.openHistory();
+      }}>${this.icon(mdiPlayBoxMultipleOutline)}<span>${localize(this.hass, "history.title")}</span></button>` : nothing}
+      ${overflow === "all" && this.showSnapshotMenu ? html`<button role="menuitem" type="button" aria-haspopup="menu"
+        @click=${this.toggleMenu}>${this.icon(mdiCameraOutline)}<span>${localize(this.hass, "snapshot.options")}</span></button>` : nothing}
+      ${pip ? html`<button role="menuitem" type="button" ?disabled=${waiting || this.pip.busy}
+        @pointerdown=${(event: PointerEvent) => { if (!waiting && event.button === 0) this.pip.prepareRecording(); }}
+        @click=${this.togglePicture}>
+        ${this.icon(mdiPictureInPictureBottomRight)}
+        <span>${localize(this.hass, waiting ? "viewer.pip_waiting" : "viewer.pip_enter")}</span>
+      </button>` : nothing}`;
+  }
+
+  private renderActionMenu(overflow?: Overflow, history = false, pip = false) {
+    const more = this.menuKind === "more";
+    if (more ? !overflow : !this.showSnapshotMenu) return nothing;
+    const items = more ? { content: this.renderOverflow(overflow, history, pip), hint: undefined } : this.renderSnapshotItems();
+    return html`<div role="menu" id="viewer-menu"
+      aria-label=${localize(this.hass, more ? "viewer.more_actions" : "snapshot.options")}
+      aria-describedby=${!more && items.hint ? "snapshot-hint" : nothing}
+      ?hidden=${!this.menuOpen} @keydown=${this.handleMenuKeys}>
+      ${items.content}
+    </div>`;
+  }
+
+  private renderSnapshotItems() {
     const frame = this.mode === "last_recording";
     const entityId = frame ? undefined : this.snapshots.entityId();
     const connected = this.hass?.connection?.connected !== false;
@@ -599,10 +630,7 @@ export class RingViewDialog extends LitElement {
       ? posterUrl(this.hass!, this.hass!.states[entityId], entityId) : undefined;
     const saveLabel = this.snapshots.message ?? localize(this.hass,
       working ? "snapshot.saving" : problem ?? saveProblem ?? "snapshot.save_ha");
-    return html`<div role="menu" id="viewer-menu"
-      aria-label=${localize(this.hass, "snapshot.options")}
-      aria-describedby=${hint ? "snapshot-hint" : nothing}
-      ?hidden=${!this.menuOpen} @keydown=${this.handleMenuKeys}>
+    return { hint, content: html`
       <div class="snapshot-preview" role="presentation">
         ${frame ? this.framePreview ?? nothing : preview ? keyed(preview, html`<img alt="" src=${preview} @error=${(e: Event) => {
           (e.currentTarget as HTMLImageElement).hidden = true;
@@ -622,7 +650,7 @@ export class RingViewDialog extends LitElement {
         <span>${localize(this.hass, working ? "snapshot.saving" : "snapshot.save_ha")}</span>
       </button>
       ${hint ? html`<div class="snapshot-hint" id="snapshot-hint">${localize(this.hass, hint)}</div>` : nothing}
-    </div>`;
+    ` };
   }
 
   private readonly latest = new LatestClip(this, () => this.watchLatest());
@@ -648,39 +676,47 @@ export class RingViewDialog extends LitElement {
     if (!menu) {
       this.dismissMenu(false);
       this.focusInitialControl();
-    } else if (this.overlayControls) {
-      this.placeSnapshotMenu();
+    } else {
+      this.placeMenu();
       if (!this.menuResize && typeof ResizeObserver !== "undefined") {
-        this.menuResize = new ResizeObserver(this.placeSnapshotMenu);
-        this.menuResize.observe(menu.parentElement!);
+        this.menuResize = new ResizeObserver(this.placeMenu);
+        this.menuResize.observe(menu.parentElement!.closest<HTMLElement>(".body, .viewer-header")!);
       }
     }
   }
 
-  // Read the rendered row so wrapping, PiP availability and the doorbell
-  // indicator never need a second set of breakpoints for the menu.
-  private placeSnapshotMenu = (): void => {
-    if (!this.menuOpen || !this.overlayControls) return;
-    const menu = this.renderRoot.querySelector<HTMLElement>("#viewer-menu");
-    const body = menu?.parentElement;
-    const button = body?.querySelector<HTMLElement>(".snapshot-camera");
-    if (!menu || !body || !button || !body.clientWidth || !body.clientHeight) return;
-    const bounds = body.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
-    const controls = [button, ...body.querySelectorAll(".pip-action, .ring-indicator")];
-    const rects = controls.map(control => control.getBoundingClientRect()).filter(rect => rect.width);
-    if (!rects.length) return;
-    const below = Math.ceil((Math.max(...rects.map(r => r.bottom)) - bounds.top) * body.clientHeight / bounds.height) + 4;
-    const left = Math.floor((Math.min(...rects.map(r => r.left)) - bounds.left) * body.clientWidth / bounds.width);
+  private menuTrigger() {
+    return this.renderRoot.querySelector<HTMLButtonElement>(this.menuKind === "more" ? ".overflow" : ".snapshot-camera")
+      ?? this.renderRoot.querySelector<HTMLButtonElement>(".overflow");
+  }
 
-    // Measure at normal width even after resizing out of a side placement.
+  // Align the menu's end with its trigger. Move it toward the card edge
+  // only as far as necessary to fit, including in scaled editor previews.
+  private placeMenu = (): void => {
+    if (!this.menuOpen) return;
+    const menu = this.renderRoot.querySelector<HTMLElement>("#viewer-menu");
+    const box = menu?.closest<HTMLElement>(".body, .viewer-header");
+    const button = this.menuTrigger();
+    if (!menu || !box || !button || !box.clientWidth || !box.clientHeight) return;
+    const bounds = box.getBoundingClientRect();
+    const anchor = button.getBoundingClientRect();
+    if (!bounds.width || !bounds.height || !anchor.width) return;
+    const scale = box.clientWidth / bounds.width;
     menu.style.removeProperty("--menu-right");
-    const beside = body.clientHeight - below - 4 < menu.scrollHeight;
-    if (beside) {
-      menu.style.setProperty("--menu-right", (body.clientWidth - left + 4) + "px");
+    const right = Math.round((bounds.right - anchor.right) * scale);
+    const available = box.clientWidth - menu.offsetWidth - 6;
+    let inset = Math.max(6, Math.min(right, available));
+    let beside = false;
+    if (this.overlayControls) {
+      const row = [button, ...box.querySelectorAll(".pip-action, .ring-indicator")];
+      const rects = row.map(control => control.getBoundingClientRect()).filter(rect => rect.width);
+      const below = Math.ceil((Math.max(...rects.map(r => r.bottom)) - bounds.top) * box.clientHeight / bounds.height) + 4;
+      beside = box.clientHeight - below - 4 < menu.scrollHeight;
+      if (beside) inset = Math.ceil((bounds.right - Math.min(...rects.map(r => r.left))) * scale) + 4;
+      menu.style.setProperty("--menu-top", below + "px");
     }
     menu.toggleAttribute("data-beside", beside);
-    menu.style.setProperty("--menu-top", below + "px");
+    menu.style.setProperty("--menu-right", inset + "px");
   };
 
   private menuItems(): HTMLButtonElement[] {
@@ -690,30 +726,38 @@ export class RingViewDialog extends LitElement {
   private dismissMenu(restore = true): void {
     this.framePreview = undefined;
     if (!this.menuOpen) return;
-    this.menuOpen = false;
+    const trigger = this.menuTrigger();
+    this.menuKind = undefined;
     this.menuResize?.disconnect();
     this.menuResize = undefined;
-    if (restore) this.renderRoot.querySelector<HTMLButtonElement>(".more")?.focus({ preventScroll: true });
+    if (restore) trigger?.focus({ preventScroll: true });
   }
 
-  private toggleMenu = (): void => {
-    if (this.menuOpen) return this.dismissMenu();
-    if (this.mode === "last_recording") {
+  private toggleMenu = (): void => this.openMenu("snapshot");
+  private toggleOverflow = (): void => this.openMenu("more");
+
+  private openMenu(kind: "snapshot" | "more") {
+    if (this.menuKind === kind) return this.dismissMenu();
+    if (kind === "snapshot" && this.mode === "last_recording") {
       this.framePreview = this.snapshots.frame.preview();
       if (!this.framePreview) return;
     }
     this.door.cancelHold();
     this.cancelTalkPress();
-    this.menuOpen = true;
+    this.menuKind = kind;
     void this.updateComplete.then(() => {
-      if (this.menuOpen) this.menuItems()[0]?.focus({ preventScroll: true });
+      if (this.menuOpen) {
+        this.renderRoot.querySelector("#viewer-menu")?.scrollTo?.(0, 0);
+        this.menuItems()[0]?.focus({ preventScroll: true });
+      }
     });
   };
 
   private handleMenuTrigger = (event: KeyboardEvent): void => {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     event.preventDefault();
-    if (!this.menuOpen) this.toggleMenu();
+    const kind = (event.currentTarget as Element).matches(".overflow") ? "more" : "snapshot";
+    if (this.menuKind !== kind) this.openMenu(kind);
     void this.updateComplete.then(() => this.menuItems().at(event.key === "ArrowUp" ? -1 : 0)?.focus());
   };
 
@@ -728,16 +772,18 @@ export class RingViewDialog extends LitElement {
     items.at(next)?.focus();
   };
 
+  private togglePicture = () => {
+    this.dismissMenu();
+    this.syncPictureSource();
+    void this.pip.toggle(this.inline && this.mode === "live");
+  };
+
   private renderPictureAction(): TemplateResult {
     return mediaAction(this.hass, this.overlayControls, {
       kind: "pip", waiting: this.mediaStatus !== "ready" || !this.pip.visible,
       active: this.pip.active, busy: this.pip.busy,
       prepare: () => this.pip.prepareRecording(),
-      toggle: () => {
-        this.dismissMenu();
-        this.syncPictureSource();
-        void this.pip.toggle(this.inline && this.mode === "live");
-      },
+      toggle: this.togglePicture,
     });
   }
 
@@ -838,15 +884,19 @@ export class RingViewDialog extends LitElement {
     const showPip = this.shouldShowPictureAction();
     const position = this.inline ? dashboardToolbarPosition(this.config) : undefined;
     const history = !this.pip.active && !this.pip.busy && capabilities(this.hass, this.config).history;
+    const overflow = position ? toolbarOverflow(this.toolbarSize.width, this.showControls && this.hasModes,
+      Number(!!history) + Number(this.showSnapshotMenu) + Number(showPip)) : undefined;
     const header = history || !overlay || this.showControls || showTitle || showActivity || this.ringing
       ? cameraHeader({
+          overflow, more: { open: this.menuKind === "more" || (overflow === "all" && this.menuOpen),
+            toggle: this.toggleOverflow, keyDown: this.handleMenuTrigger },
           overlay, hass: this.hass, title: showTitle ? title : undefined,
           activityId: showActivity ? activityId : undefined, status: badge,
           details: this.nativeViewer && this.nativeInfoAvailable ? this.showStreamInfo : undefined,
           bell: this.renderRingIndicator(),
           doorbell: !this.inline && (!!this.config.doorbell_entity || this.ringing),
           snapshot: !this.showSnapshotMenu ? nothing : this.inline ? this.renderSnapshotTrigger()
-            : html`${this.renderSnapshotTrigger()}${this.renderSnapshotMenu()}`,
+            : html`${this.renderSnapshotTrigger()}${this.renderActionMenu()}`,
           pip: showPip ? this.renderPictureAction() : nothing,
           modes: this.showControls ? this.renderModeSwitch() : nothing,
           expand: this.inline && this.showControls ? this.expand : undefined,
@@ -872,7 +922,7 @@ export class RingViewDialog extends LitElement {
           : localize(this.hass, "viewer.camera_view")}
         @keydown=${this.handleKeyDown}
         @pointerdown=${(event: PointerEvent) => {
-          if (this.menuOpen && !(event.target as Element).closest("#viewer-menu, .more, .menu-dismiss")) {
+          if (this.menuOpen && !(event.target as Element).closest("#viewer-menu, .more, .overflow, .menu-dismiss")) {
             this.dismissMenu(false);
           }
         }}
@@ -885,7 +935,7 @@ export class RingViewDialog extends LitElement {
             : nothing}
           ${overlay ? header : nothing}
           ${this.inline ? this.renderVisitorActions() : nothing}
-          ${this.inline && this.showSnapshotMenu ? this.renderSnapshotMenu() : nothing}
+          ${this.inline ? this.renderActionMenu(overflow, !!history, showPip) : nothing}
           ${this.menuOpen ? html`<div class="menu-dismiss" @click=${() => this.dismissMenu()}></div>` : nothing}
         </div>
         ${position === "bottom" ? header : nothing}

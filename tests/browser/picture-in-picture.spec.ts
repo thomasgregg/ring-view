@@ -577,6 +577,9 @@ for (const layout of ["overlay", "toolbar", "bottom", "expanded"]) {
     const url = base + "&snapshot_button=1&lang=de" + (expanded ? "" : inline + "&layout=" + layout);
     const measure = async (preview: boolean) => {
       await page.goto(url + (preview ? "&editor=1" + (expanded ? inline : "") : ""));
+      if (layout === "toolbar" || layout === "bottom") {
+        await page.locator("#card-root").evaluate(root => { root.style.width = "560px"; });
+      }
       const card = page.locator(preview ? "ring-view-preview-controls" : "ring-view-dialog");
       if (expanded) await page.locator(preview ? "ring-view-preview-controls .expand" : "ring-view .preview").click();
       if (preview) {

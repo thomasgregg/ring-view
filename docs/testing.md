@@ -26,6 +26,12 @@ tests retain normal failure traces.
 - Switch between **Last recording** and **Live** with a pointer in both dashboard toolbars and the expanded viewer. Check that the selected circle has a neutral fill without a colored ring in light and dark themes. The overlay should stay translucent.
 - Navigate with the arrow keys and check for a visible focus ring. Tab away and check that the ring disappears while the selected circle remains. Verify the switcher and touch targets keep their size.
 
+## Adaptive dashboard actions
+
+- Check both toolbars at 376, 460 and 560 px with a long title, a switcher, History, Snapshot and Picture-in-picture. The switcher should stay centered even during a ring. Expand remains visible at every width.
+- Open **More actions** with a click and with Arrow Down. Choose Snapshot options. Check the right edges, scroll on short cards and press Escape to return focus to the trigger. Reopen the menu and select Recording history. Check that Back returns to the dashboard.
+- Resize the card with the menu open. Check that actions move back into the toolbar, the editor matches and no menu is left behind when its trigger disappears.
+
 ## Bottom toolbar
 
 - Select **Bottom toolbar**. Verify the toolbar is below the picture in the editor and saved card, including a narrow card with a long title and an incoming ring. Check that the snapshot menu opens upward within the picture and closes on Escape.

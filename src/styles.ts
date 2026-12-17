@@ -1766,7 +1766,7 @@ export const dialogStyles = css`
     background: transparent;
     --toolbar-surface: var(--ha-card-background, var(--card-background-color, #fff));
     --toolbar-inset: var(--target-inset);
-    grid-template-columns: minmax(0, 1fr) max-content minmax(max-content, 1fr);
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
   }
   .viewer-header:not([data-doorbell]):not(:has(.mode-switch)) {
     grid-template-columns: minmax(0, 1fr) 0 max-content;
@@ -1812,8 +1812,7 @@ export const dialogStyles = css`
     position: static;
     flex: none;
   }
-  /* Keep the same touch targets on phones. Give the actions priority over
-     the name when all five buttons are present. */
+  /* Compact the gaps around the two remaining actions on the smallest cards. */
   @container dashboard (width < 340px) {
     .dashboard-toolbar .viewer-header {
       --ring-view-control-size: 44px;
@@ -1823,17 +1822,9 @@ export const dialogStyles = css`
     .dashboard-toolbar .camera-title { padding-inline-start: 0; }
     .dashboard-toolbar .viewer-heading .ring-indicator { width: 28px; height: 28px; }
   }
-  @container dashboard (width < 290px) {
+  @container dashboard (width < 320px) {
     .dashboard-toolbar .viewer-header {
-      --ring-view-control-size: min(44px, calc((100cqw - 52px) / 5));
-      --camera-gap: 2px;
-      --toolbar-inset: 4px;
-    }
-  }
-
-  @container dashboard (width < 384px) {
-    .dashboard-toolbar .viewer-header:has(.mode-switch):has(.history):has(.pip-action):has(.snapshot-camera) {
-      --ring-view-control-size: min(44px, calc((100cqw - 62px) / 6));
+      --ring-view-control-size: min(44px, calc((100cqw - 20px) / 6));
       --toolbar-inset: 4px;
       --camera-gap: 2px;
       gap: 4px;
@@ -1876,7 +1867,7 @@ export const dialogStyles = css`
       background: color-mix(in srgb, currentColor 10%, transparent);
     }
   }
-  .viewer-header .more[aria-expanded="true"]::before {
+  .viewer-header :is(.more, .overflow)[aria-expanded="true"]::before {
     background: color-mix(in srgb, currentColor 9%, transparent);
   }
 
@@ -2061,7 +2052,7 @@ export const dialogStyles = css`
 
   #viewer-menu {
     position: absolute;
-    right: var(--toolbar-inset);
+    right: var(--menu-right, var(--toolbar-inset));
     top: calc(100% - 4px);
     width: max-content;
     min-width: min(224px, 84cqw);

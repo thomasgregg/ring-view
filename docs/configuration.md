@@ -276,7 +276,15 @@ Open **Card behavior** and turn on **Show camera controls** to reveal **Control 
 
 [![Card behavior example with Show camera controls enabled, Bottom toolbar selected and the controls below the gate preview.](images/editor-card-behavior.webp)](images/editor-card-behavior.webp)
 
-The overlay snapshot menu opens below the camera controls. If space is tight it opens beside them and scrolls inside the card. The bottom toolbar opens the menu upward. The expanded viewer always keeps its toolbar at the top. On narrow cards the camera name shortens to leave room for the buttons.
+The top and bottom toolbars keep the switcher centered. Expand stays visible. With all three optional actions available, the toolbar adapts to the width of the card. Only supported, enabled actions appear.
+
+| Space available | Toolbar actions | ⋮ More actions |
+| --- | --- | --- |
+| Narrow | Expand and ⋮ | Recording history, Snapshot options, Picture-in-picture |
+| Medium | Snapshot, Expand and ⋮ | Recording history, Picture-in-picture |
+| Wide | Recording history, Snapshot, Picture-in-picture and Expand | Hidden |
+
+The snapshot menu aligns with the right edge of the button that opened it, including **⋮**. It shifts when necessary to stay inside the card. The overlay snapshot menu opens below the camera controls. If space is tight it opens beside them and scrolls inside the card. The bottom toolbar opens the menu upward. The expanded viewer always keeps its toolbar at the top. On narrow cards the camera name shortens to leave room for the buttons.
 
 A toolbar takes 64 px of height. Use automatic height to preserve the picture size, or allow an extra row in a fixed-height Sections card.
 

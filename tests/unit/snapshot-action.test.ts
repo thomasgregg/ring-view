@@ -109,7 +109,7 @@ describe("snapshot action", () => {
     const menu = root.querySelector<HTMLElement>("#viewer-menu")!;
     let height = 280;
     Object.defineProperties(body, { clientWidth: { value: 374 }, clientHeight: { get: () => height } });
-    Object.defineProperty(menu, "scrollHeight", { value: 149 });
+    Object.defineProperties(menu, { scrollHeight: { value: 149 }, offsetWidth: { value: 230 } });
     // The editor can scale the entire preview, including its containing block.
     vi.spyOn(body, "getBoundingClientRect").mockImplementation(() => new DOMRect(80, 90, 187, height / 2));
     vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue(new DOMRect(215, 117.5, 24, 24));
@@ -125,7 +125,11 @@ describe("snapshot action", () => {
     height = 280;
     dialog.requestUpdate();
     await dialog.updateComplete;
-    expect(menu.style.getPropertyValue("--menu-right")).toBe("");
+    expect(menu.style.getPropertyValue("--menu-right")).toBe("56px");
+    vi.mocked(trigger.getBoundingClientRect).mockReturnValue(new DOMRect(155, 117.5, 24, 24));
+    dialog.requestUpdate();
+    await dialog.updateComplete;
+    expect(menu.style.getPropertyValue("--menu-right")).toBe("138px");
     expect(menu.hasAttribute("data-beside")).toBe(false);
   });
 

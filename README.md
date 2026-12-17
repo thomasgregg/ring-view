@@ -77,6 +77,8 @@ In **Card behavior**, turn on **Show camera controls** and choose a **Control la
 | **Top toolbar** | Keep the top of the picture clear and read the camera name and status above it. |
 | **Bottom toolbar** | Keep the controls within reach at the bottom of the card. The snapshot menu opens upward. |
 
+Both dashboard toolbars keep the Live / Last recording switcher centered. On narrow cards, tap **⋮ More actions** next to Expand to find Recording history, Snapshot options and Picture-in-picture. These actions move back onto the toolbar as space allows.
+
 Both toolbars show the recording age when available or a green **Live** indicator while the stream is ready. The expanded viewer always uses a top toolbar. Talk, door actions and playback controls stay on the video.
 
 The comparison uses equal card heights. With automatic height, a toolbar adds 64 px and preserves the picture size. [See the editor settings and YAML](docs/configuration.md#dashboard-card-behavior).

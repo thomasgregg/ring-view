@@ -3,7 +3,7 @@ import { doorVisible, visitorControls } from "./visitor-controls";
 import { capabilities, TalkProbe } from "./utilities/camera-capabilities";
 import { bothModes, stillOnly } from "./utilities/camera-resolver";
 import {
-  mdiBellRingOutline, mdiPlayBoxMultipleOutline, mdiVideoOutline, mdiCameraOutline, mdiFullscreen,
+  mdiBellRingOutline, mdiDotsVertical, mdiPlayBoxMultipleOutline, mdiVideoOutline, mdiCameraOutline, mdiFullscreen,
   mdiPictureInPictureBottomRight, mdiPictureInPictureBottomRightOutline,
 } from "@mdi/js";
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
@@ -75,6 +75,49 @@ export function dashboardToolbarPosition(config?: NormalizedConfig): "top" | "bo
   if (config.dashboard_control_layout === "bottom") return "bottom";
 }
 
+// Reserve equal columns on both sides of the mode switch. Each additional
+// action needs 50px on the right and the same amount of space on the left.
+export type Overflow = "all" | "extras" | undefined;
+export function toolbarOverflow(width: number, modes: boolean, count: number): Overflow {
+  if (!width || count < 2) return;
+  if (width < (modes ? 430 : 290)) return "all";
+  if (count === 3 && width < (modes ? 530 : 340)) return "extras";
+  return;
+}
+
+// Observe the card itself, including editor and grid resizes without window events.
+export class ToolbarSize {
+  width = 0;
+  private observer?: ResizeObserver;
+  private toolbar?: HTMLElement;
+
+  constructor(private host: LitElement) {
+    host.addController(this);
+  }
+
+  hostUpdated() {
+    const toolbar = this.host.shadowRoot?.querySelector<HTMLElement>(".dashboard-toolbar") ?? undefined;
+    if (this.toolbar === toolbar || typeof ResizeObserver === "undefined") return;
+    this.hostDisconnected();
+    if (!toolbar) return;
+    this.toolbar = toolbar;
+    this.observer = new ResizeObserver(([entry]) => {
+      if (!entry || entry.target !== this.toolbar || !entry.contentRect.width) return;
+      const width = Math.floor(entry.contentRect.width);
+      if (width === this.width) return;
+      this.width = width;
+      this.host.requestUpdate();
+    });
+    this.observer.observe(toolbar);
+  }
+
+  hostDisconnected() {
+    this.observer?.disconnect();
+    this.toolbar = undefined;
+    this.width = 0;
+  }
+}
+
 export interface PlaybackStatus {
   state: "connecting" | "reconnecting" | "loading" | "live" | "disconnected";
   label: TranslationKey;
@@ -99,13 +142,15 @@ export function historyAction(hass: HomeAssistant, overlay: boolean, history?: (
 }
 
 export function cameraHeader({
-  hass, title, activityId, status, details, bell, snapshot, pip, modes, expand, close, doorbell, overlay, history,
+  hass, title, activityId, status, details, bell, snapshot, pip, modes, expand, close, doorbell, overlay, history, overflow, more,
 }: {
   hass: HomeAssistant; title?: string; activityId?: string; overlay: boolean;
   status?: PlaybackStatus; details?: () => void;
   bell: Slot; snapshot: Slot; pip: Slot; modes: Slot;
   history?: (() => void) | "preview";
   expand?: () => void; close?: () => void; doorbell?: boolean;
+  overflow?: Overflow;
+  more?: { open: boolean; toggle: () => void; keyDown: (event: KeyboardEvent) => void };
 }) {
   const historyButton = historyAction(hass, overlay, history);
   const count = Number(snapshot !== nothing) + Number(pip !== nothing) + Number(!!history);
@@ -129,6 +174,12 @@ export function cameraHeader({
     ${modes}
   </header>`;
 
+  const moreLabel = localize(hass, "viewer.more_actions");
+  const moreButton = !overflow ? nothing : !more
+    ? html`<span aria-hidden="true" class="icon-button chrome-action overflow" title=${moreLabel}>${icon(mdiDotsVertical)}</span>`
+    : html`<button type="button" class="icon-button chrome-action overflow" title=${moreLabel}
+        aria-label=${moreLabel} aria-haspopup="menu" aria-expanded=${String(more.open)} aria-controls="viewer-menu"
+        @click=${more.toggle} @keydown=${more.keyDown}>${icon(mdiDotsVertical)}</button>`;
   return html`
     <header class="viewer-header" ?data-doorbell=${doorbell}>
       <div class="viewer-heading">
@@ -151,7 +202,7 @@ export function cameraHeader({
       ${modes}
       ${close ? bell : nothing}
       <div class="viewer-actions">
-        ${historyButton}${snapshot}${pip}${expandButton}
+        ${overflow ? nothing : historyButton}${overflow === "all" ? nothing : snapshot}${overflow ? nothing : pip}${expandButton}${moreButton}
       </div>
     </header>
   `;
@@ -214,6 +265,7 @@ export class PreviewControls extends LitElement {
   @property({ attribute: false }) select?: (mode: CameraMode) => void;
   @property({ attribute: false }) toggleViewer?: () => void;
 
+  private readonly toolbarSize = new ToolbarSize(this);
   private readonly talkProbe = new TalkProbe();
 
   private readonly latest = new LatestClip(this, () => this.watchLatest());
@@ -257,6 +309,8 @@ export class PreviewControls extends LitElement {
     const history = capabilities(hass, config).history;
     const header = history || expanded || controls || config.show_name || this.activityId || this.ringingUntil
       ? cameraHeader({
+          overflow: position ? toolbarOverflow(this.toolbarSize.width, toolbar.modes !== nothing,
+            Number(!!history) + Number(toolbar.snapshot !== nothing) + Number(toolbar.pip !== nothing)) : undefined,
           ...toolbar, overlay, history: history ? "preview" : undefined, title: expanded || config.show_name ? this.cameraName : undefined,
           activityId: live ? undefined : this.activityId,
           expand: !expanded && controls ? this.toggleViewer ?? (() => {}) : undefined,
