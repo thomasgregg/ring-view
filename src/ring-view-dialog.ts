@@ -705,11 +705,14 @@ export class RingViewDialog extends LitElement {
     menu.style.removeProperty("--menu-right");
     const right = Math.round((bounds.right - anchor.right) * scale);
     const available = box.clientWidth - menu.offsetWidth - 6;
-    let inset = Math.max(6, Math.min(right, available));
+    let inset = Math.max(4, Math.min(right, available));
     let beside = false;
     if (this.overlayControls) {
-      const row = [button, ...box.querySelectorAll(".pip-action, .ring-indicator")];
-      const rects = row.map(control => control.getBoundingClientRect()).filter(rect => rect.width);
+      // PiP can wrap below Expand, entirely to the right of the menu.
+      // Only clear controls in the horizontal path of the popup.
+      const edge = bounds.right - inset / scale;
+      const rects = [anchor, ...Array.from(box.querySelectorAll(".pip-action, .ring-indicator"),
+        control => control.getBoundingClientRect()).filter(rect => rect.width && rect.left < edge)];
       const below = Math.ceil((Math.max(...rects.map(r => r.bottom)) - bounds.top) * box.clientHeight / bounds.height) + 4;
       beside = box.clientHeight - below - 4 < menu.scrollHeight;
       if (beside) inset = Math.ceil((bounds.right - Math.min(...rects.map(r => r.left))) * scale) + 4;

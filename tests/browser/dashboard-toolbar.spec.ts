@@ -597,22 +597,22 @@ test("keeps the snapshot menu inside the overlay and clear of wrapped actions du
   await resize(376, 282);
   await trigger.click();
   await expect(menu).toBeVisible();
-  for (const [width, height] of [[376,282], [376,160], [320,180], [520,300], [430,225], [280,145], [376,282]] as const) {
+  for (const [width, height] of [[376,282], [376,160], [320,180], [520,300], [460,225], [430,225], [280,145], [376,282]] as const) {
     await resize(width, height);
     await expect.poll(() => menu.evaluate(el => {
       const m = el.getBoundingClientRect();
       const body = el.parentElement!;
       const b = body.getBoundingClientRect();
-      return m.width > 0 && m.height > 0 && m.left >= b.left && m.right <= b.right
-        && m.top >= b.top && m.bottom <= b.bottom
-        && Array.from(body.querySelectorAll(".snapshot-camera, .pip-action")).every(action => {
-          const a = action.getBoundingClientRect();
-          if (action.matches(".snapshot-camera") && m.top >= a.bottom && m.width + 6 <= a.right - b.left) {
-            return Math.abs(m.right - a.right) < 1;
-          }
-          return m.top >= a.bottom || m.right <= a.left;
-        });
-    })).toBe(true);
+      const snapshot = body.querySelector(".snapshot-camera")!.getBoundingClientRect();
+      const pip = body.querySelector(".pip-action")?.getBoundingClientRect();
+      const clear = (a: DOMRect) => m.top >= a.bottom || m.right <= a.left;
+      const inside = m.width > 0 && m.height > 0 && m.left >= b.left && m.right <= b.right
+        && m.top >= b.top && m.bottom <= b.bottom;
+      const fitsBelow = snapshot.bottom + 8 + el.scrollHeight <= b.bottom && m.width + 6 <= snapshot.right - b.left;
+      const aligned = Math.abs(m.right - snapshot.right) < 1;
+      return inside && clear(snapshot) && (!pip || clear(pip)) && (!fitsBelow || aligned)
+        ? "ok" : JSON.stringify({ b, m, snapshot, pip, fitsBelow, aligned, inside });
+    }), { message: "Overlay dimensions " + width + "x" + height }).toBe("ok");
   }
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();

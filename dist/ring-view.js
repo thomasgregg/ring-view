@@ -8059,9 +8059,12 @@ let A = class extends G {
       const n = t.clientWidth / s.width;
       e.style.removeProperty("--menu-right");
       const o = Math.round((s.right - r.right) * n), a = t.clientWidth - e.offsetWidth - 6;
-      let d = Math.max(6, Math.min(o, a)), l = !1;
+      let d = Math.max(4, Math.min(o, a)), l = !1;
       if (this.overlayControls) {
-        const u = [i, ...t.querySelectorAll(".pip-action, .ring-indicator")].map((g) => g.getBoundingClientRect()).filter((g) => g.width), m = Math.ceil((Math.max(...u.map((g) => g.bottom)) - s.top) * t.clientHeight / s.height) + 4;
+        const p = s.right - d / n, u = [r, ...Array.from(
+          t.querySelectorAll(".pip-action, .ring-indicator"),
+          (g) => g.getBoundingClientRect()
+        ).filter((g) => g.width && g.left < p)], m = Math.ceil((Math.max(...u.map((g) => g.bottom)) - s.top) * t.clientHeight / s.height) + 4;
         l = t.clientHeight - m - 4 < e.scrollHeight, l && (d = Math.ceil((s.right - Math.min(...u.map((g) => g.left))) * n) + 4), e.style.setProperty("--menu-top", m + "px");
       }
       e.toggleAttribute("data-beside", l), e.style.setProperty("--menu-right", d + "px");
