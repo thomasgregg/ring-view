@@ -3060,11 +3060,6 @@ const Tn = ee`
     outline: none;
   }
 
-  .icon-button:focus-visible::before,
-  .mode-button:focus-visible::before {
-    box-shadow: 0 0 0 3px var(--ring-view-focus-color);
-  }
-
   svg {
     width: 24px;
     height: 24px;
@@ -3140,23 +3135,15 @@ const Tn = ee`
     inset-inline-end: var(--face-inset);
   }
 
-  .mode-button:hover {
-    color: #fff;
-    background: transparent;
-  }
-
-  .mode-button[aria-selected="true"] {
-    color: #fff;
-    background: transparent;
-  }
-
+  /* Selection changes the fill. Only keyboard focus draws a ring. */
   .mode-button[aria-selected="true"]::before {
-    background: rgba(255, 255, 255, 0.17);
+    background: var(--switch-selected-surface, rgba(255, 255, 255, 0.17));
+    box-shadow: var(--switch-selected-shadow, none);
   }
 
-  .mode-button.live[aria-selected="true"] {
-    color: #fff;
-    background: transparent;
+  .icon-button:focus-visible::before,
+  .mode-button:focus-visible::before {
+    box-shadow: 0 0 0 3px var(--ring-view-focus-color);
   }
 
   .mode-button svg {
@@ -3783,8 +3770,9 @@ const Tn = ee`
       forced-color-adjust: none;
     }
 
-    .mode-button[aria-selected="true"] {
+    .mode-switch .mode-button[aria-selected="true"] {
       color: HighlightText;
+      --switch-selected-shadow: none;
     }
 
     .visitor-action.talk-action.active,
@@ -4277,6 +4265,8 @@ const Tn = ee`
 
   .viewer-header .mode-switch {
     --switch-surface: color-mix(in srgb, currentColor 8%, transparent);
+    --switch-selected-surface: color-mix(in srgb, var(--toolbar-surface) 75%, white);
+    --switch-selected-shadow: 0 1px 5px #0002;
   }
 
   .viewer-header .icon-button, .viewer-header .mode-button {
@@ -4290,8 +4280,7 @@ const Tn = ee`
   @media (hover: hover) {
     /* Preview icons are non-interactive spans. Exclude disabled player
        buttons while keeping the same hover surface in the editor. */
-    .viewer-header .icon-button:not(:disabled):hover::before,
-    .viewer-header .mode-button:hover::before {
+    .viewer-header .icon-button:not(:disabled):hover::before {
       background: color-mix(in srgb, currentColor 10%, transparent);
     }
   }
@@ -4299,12 +4288,6 @@ const Tn = ee`
     background: color-mix(in srgb, currentColor 9%, transparent);
   }
 
-  .viewer-header .mode-button[aria-selected="true"]::before {
-    background: var(--toolbar-surface);
-    box-shadow: inset 0 0 0 2px var(--ring-view-focus-color), 0 1px 5px #0002;
-  }
-
-  .viewer-header .mode-button:focus-visible { outline: 2px solid currentColor; }
   .viewer-header ha-svg-icon { --mdc-icon-size: 24px; pointer-events: none; }
 
   .video-status {
@@ -4694,8 +4677,6 @@ const Tn = ee`
 
   @media (forced-colors: active) {
     #viewer-menu { border: 1px solid CanvasText; }
-    .viewer-header .mode-button:focus-visible { outline: 3px solid Highlight; }
-    .viewer-header .mode-button[aria-selected="true"]::before { background: Highlight; }
   }
 `;
 var jo = Object.defineProperty, Bo = Object.getOwnPropertyDescriptor, K = (e, t, i, n) => {

@@ -163,10 +163,36 @@ for (const layout of ["overlay", "toolbar", "bottom", "expanded"]) {
           target: [target, target], circle: [36, 36], offset: [3 + 42 * index, 3],
           iconCenter: [18, 18], iconSize: [size, size],
         })));
-        if (layout !== "overlay") {
-          await expect.poll(() => tab.evaluate(el => getComputedStyle(el, "::before").boxShadow)).toContain("inset");
-        }
+        await expect(tab).toHaveCSS("outline-style", "none");
+        await expect.poll(() => tab.evaluate(el => {
+          const face = getComputedStyle(el, "::before");
+          return face.backgroundColor !== "rgba(0, 0, 0, 0)"
+            && !face.boxShadow.includes("inset") && !face.boxShadow.includes("3px")
+            && face.outlineStyle === "none";
+        })).toBe(true);
       }
     }
+  });
+
+  test("distinguishes keyboard focus from selection in " + layout, async ({ page }) => {
+    const inline = layout !== "expanded";
+    await page.goto("/demo/?theme=dark&name=1&autoplay=0&mode=last_recording&layout=" + layout
+      + (inline ? "&dashboard=interactive&dashboard_start=on_demand" : ""));
+    if (!inline) await page.locator("ring-view .preview").click();
+    await page.evaluate(() => document.documentElement.style.setProperty("--primary-color", "#7042bb"));
+    const tabs = page.locator("ring-view-dialog .mode-switch");
+    const recording = tabs.getByRole("tab", { name: "Last recording" });
+    const live = tabs.getByRole("tab", { name: "Live" });
+    const shadow = () => live.evaluate(el => getComputedStyle(el, "::before").boxShadow);
+    const focusColor = layout === "overlay" ? "rgba(255, 255, 255, 0.92)" : "rgb(112, 66, 187)";
+    await recording.press("ArrowRight");
+    await expect(live).toHaveAttribute("aria-selected", "true");
+    await expect(live).toBeFocused();
+    await expect.poll(shadow).toContain(focusColor);
+    await page.keyboard.press("Tab");
+    await expect(live).not.toBeFocused();
+    await expect(live).toHaveAttribute("aria-selected", "true");
+    await expect.poll(shadow).not.toContain(focusColor);
+    await expect.poll(shadow).not.toContain("inset");
   });
 }
