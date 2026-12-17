@@ -35,6 +35,17 @@ export class RingViewActivityTime extends LitElement {
       }
     }
 
+    :host(:not([dashboard])) span.recording::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-inline-end: 4px;
+      border-radius: 50%;
+      background: currentColor;
+      vertical-align: middle;
+    }
+
     span {
       display: block;
       min-width: 0;
@@ -46,7 +57,14 @@ export class RingViewActivityTime extends LitElement {
 
   @property({ attribute: false }) public hass?: HomeAssistant;
   @property({ attribute: "entity-id" }) public entityId?: string;
+  @property({ attribute: false }) public recordingTime?: number;
   private refreshTimer?: number;
+
+  private get timestamp() {
+    return this.hass && this.entityId
+      ? resolveActivityTimestamp(this.hass, this.entityId)
+      : this.recordingTime;
+  }
 
   public connectedCallback(): void {
     super.connectedCallback();
@@ -59,25 +77,22 @@ export class RingViewActivityTime extends LitElement {
   }
 
   protected render() {
-    const timestamp = this.hass && this.entityId
-      ? resolveActivityTimestamp(this.hass, this.entityId)
-      : undefined;
+    const timestamp = this.timestamp;
     if (timestamp === undefined) return nothing;
-    const recording = this.hass && this.entityId && isRecordingTimestamp(this.hass, this.entityId);
+    const recording = this.entityId ? this.hass && isRecordingTimestamp(this.hass, this.entityId)
+      : this.recordingTime !== undefined;
     const display = formatActivityTime(this.hass, timestamp, Date.now(), Boolean(recording));
     const label = recording
       ? display.relative
       : localize(this.hass, "activity.relative", { time: display.relative });
-    return html`<span aria-label=${display.accessible} title=${display.title}>${recording && customElements.get("ha-relative-time")
+    return html`<span class=${recording ? "recording" : nothing} aria-label=${display.accessible} title=${display.title}>${recording && customElements.get("ha-relative-time")
       ? html`<ha-relative-time .datetime=${new Date(timestamp)} format="short"></ha-relative-time>` : label}</span>`;
   }
 
   protected updated(): void {
     this.clearRefreshTimer();
     if (!this.isConnected) return;
-    const timestamp = this.hass && this.entityId
-      ? resolveActivityTimestamp(this.hass, this.entityId)
-      : undefined;
+    const timestamp = this.timestamp;
     if (timestamp === undefined) return;
     this.refreshTimer = window.setTimeout(() => {
       this.refreshTimer = undefined;

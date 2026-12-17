@@ -154,6 +154,48 @@ export function fileTime(s: string) {
   return Number.isFinite(ms) && new Date(ms).toISOString().startsWith(iso) ? ms : NaN;
 }
 
+// Reolink identifiers contain the camera's local wall clock, without an
+// offset. Test the offsets on both sides of a clock change and accept only
+// an unambiguous round trip in the HA installation's time zone.
+function reolinkStart(wall: number, zone: string): number | undefined {
+  try {
+    const formatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+    });
+    const localClock = (ms: number) => {
+      const parts = Object.fromEntries(formatter.formatToParts(ms).map(p => [p.type, Number(p.value)]));
+      return Date.UTC(parts.year!, parts.month! - 1, parts.day!, parts.hour!, parts.minute!, parts.second!);
+    };
+    const candidates = new Set<number>();
+    for (const sample of [wall - 86400000, wall + 86400000]) {
+      const instant = wall - (localClock(sample) - sample);
+      if (localClock(instant) === wall) candidates.add(instant);
+    }
+    if (candidates.size === 1) return candidates.values().next().value;
+  } catch { /* Missing or unsupported installation time zone. */ }
+}
+
+const clipTimes = new WeakMap<Recording, { zone: string; time?: number }>();
+
+export function archiveStart(clip: Recording, zone?: string): number | undefined {
+  if (clip.id.startsWith("media-source://frigate/")) {
+    const seconds = clip.started;
+    if (seconds && seconds > 0 && Number.isFinite(new Date(seconds * 1000).getTime())) return seconds * 1000;
+    return;
+  }
+  if (!zone || !clip.id.startsWith("media-source://reolink/FILE|")) return;
+  const cached = clipTimes.get(clip);
+  if (cached?.zone === zone) return cached.time;
+  const file = clip.id.split("|");
+  if (file.length !== 7) return;
+  const start = fileTime(file[5]!);
+  if (!(start < fileTime(file[6]!))) return;
+  const time = reolinkStart(start, zone);
+  clipTimes.set(clip, { zone, time });
+  return time;
+}
+
 // Only a FILE reached via the exact Reolink channel advertised by HA has
 // a trustworthy camera and start time. Never use motion time as clip start.
 export function pastFrame(h: HomeAssistant, item: Recording, path: Recording[], position: number) {

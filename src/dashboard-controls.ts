@@ -142,9 +142,9 @@ export function historyAction(hass: HomeAssistant, overlay: boolean, history?: (
 }
 
 export function cameraHeader({
-  hass, title, activityId, status, details, bell, snapshot, pip, modes, expand, close, doorbell, overlay, history, overflow, more,
+  hass, title, activityId, recordingTime, status, details, bell, snapshot, pip, modes, expand, close, doorbell, overlay, history, overflow, more,
 }: {
-  hass: HomeAssistant; title?: string; activityId?: string; overlay: boolean;
+  hass: HomeAssistant; title?: string; activityId?: string; recordingTime?: number; overlay: boolean;
   status?: PlaybackStatus; details?: () => void;
   bell: Slot; snapshot: Slot; pip: Slot; modes: Slot;
   history?: (() => void) | "preview";
@@ -152,6 +152,7 @@ export function cameraHeader({
   overflow?: Overflow;
   more?: { open: boolean; toggle: () => void; keyDown: (event: KeyboardEvent) => void };
 }) {
+  const hasAge = !!activityId || recordingTime !== undefined;
   const historyButton = historyAction(hass, overlay, history);
   const count = Number(snapshot !== nothing) + Number(pip !== nothing) + Number(!!history);
   const label = localize(hass, "viewer.expand_aria");
@@ -161,10 +162,10 @@ export function cameraHeader({
     header: true, "without-controls": !expand, "has-pip": pip !== nothing,
     "camera-actions-one": count === 1, "camera-actions-two": count === 2, "camera-actions-three": count === 3,
   })}>
-    ${title || activityId ? html`<div class="header-copy"><div class="camera-identity">
+    ${title || hasAge ? html`<div class="header-copy"><div class="camera-identity">
       ${title ? html`<h2 id="ring-view-dialog-title" title=${title}>${title}</h2>` : nothing}
-      ${activityId ? html`<ring-view-activity-time dashboard .hass=${hass}
-        .entityId=${activityId}></ring-view-activity-time>` : nothing}
+      ${hasAge ? html`<ring-view-activity-time dashboard .hass=${hass}
+        .entityId=${activityId} .recordingTime=${recordingTime}></ring-view-activity-time>` : nothing}
     </div></div>` : nothing}
     <div class="header-actions">
       ${bell}
@@ -192,11 +193,11 @@ export function cameraHeader({
               stroke-width="2" stroke-linecap="round"></path>
           </svg>
         </button>` : bell}
-        ${title || status || activityId ? html`<div class="camera-title">
+        ${title || status || hasAge ? html`<div class="camera-title">
           ${title ? html`<h2 id="ring-view-dialog-title" title=${title}>${title}</h2>` : nothing}
           ${status ? toolbarStatus(hass, status, details)
-            : activityId ? html`<ring-view-activity-time .hass=${hass}
-                .entityId=${activityId}></ring-view-activity-time>` : nothing}
+            : hasAge ? html`<ring-view-activity-time .hass=${hass}
+                .entityId=${activityId} .recordingTime=${recordingTime}></ring-view-activity-time>` : nothing}
         </div>` : nothing}
       </div>
       ${modes}

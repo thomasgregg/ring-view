@@ -56,6 +56,14 @@ export class PictureInPicture {
     return this.available || this.active;
   }
 
+  // Native menu items are not exposed to page scripts. Limit this heuristic
+  // to a real, PiP-capable desktop Chromium video with its own controls.
+  get nativeMenu(): boolean {
+    const source = this.source;
+    return !!(this.available && source?.video.controls && !source.mjpeg && !source.request
+      && /(?:Chrome|Chromium)\//.test(navigator.userAgent) && !/Android|Mobile/.test(navigator.userAgent));
+  }
+
   get waitingForVideo(): boolean {
     return this.waiting;
   }

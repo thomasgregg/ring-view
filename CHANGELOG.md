@@ -2,6 +2,20 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.10] - 2026-12-18
+
+### Recording age for archive clips
+
+Last recording now shows when a Reolink clip or a timestamped Frigate event started. A neutral dot marks the recording age in the toolbar. Hover over the age for the full date and time. An explicit Last activity source still takes priority.
+
+### Snapshot actions in one menu
+
+Choose **Download snapshot** or **Save snapshot to Home Assistant** directly from **⋮ More actions**. The dedicated camera button still opens the snapshot preview when it fits on the toolbar.
+
+### Picture-in-picture
+
+During recording playback with native desktop Chrome controls, use the video player’s Picture-in-picture option. Ring View omits the duplicate entry from **⋮ More actions**. Live controls and players without native controls keep the card action.
+
 ## [0.18.0-beta.9] - 2026-12-17
 
 ### Centered dashboard controls

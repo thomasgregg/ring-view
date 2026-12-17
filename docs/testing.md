@@ -29,7 +29,7 @@ tests retain normal failure traces.
 ## Adaptive dashboard actions
 
 - Check both toolbars at 376, 460 and 560 px with a long title, a switcher, History, Snapshot and Picture-in-picture. The switcher should stay centered even during a ring. Expand remains visible at every width.
-- Open **More actions** with a click and with Arrow Down. Choose Snapshot options. Check the right edges, scroll on short cards and press Escape to return focus to the trigger. Reopen the menu and select Recording history. Check that Back returns to the dashboard.
+- Open **More actions** with a click and with Arrow Down. Verify both snapshot actions are directly available on narrow cards. Check that the native desktop Chromium recording menu is the only menu offering PiP during native video playback. Check the right edges, scroll on short cards and press Escape to return focus to the trigger. Reopen the menu and select Recording history. Check that Back returns to the dashboard.
 - Resize the card with the menu open. Check that actions move back into the toolbar, the editor matches and no menu is left behind when its trigger disappears.
 
 ## Bottom toolbar

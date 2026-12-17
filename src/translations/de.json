@@ -166,6 +166,7 @@
   "snapshot.download": "Schnappschuss herunterladen",
   "snapshot.downloading": "Download läuft…",
   "snapshot.download_failed": "Das aktuelle Kamerabild konnte nicht heruntergeladen werden.",
+  "snapshot.save_named": "Schnappschuss in Home Assistant speichern",
   "snapshot.save_ha": "In Home Assistant speichern",
   "viewer.stream_details": "Streamdetails anzeigen",
   "viewer.badge_connecting": "Verbinden…",

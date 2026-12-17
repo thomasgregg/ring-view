@@ -35,7 +35,11 @@ for (const layout of ["toolbar", "bottom"] as const) {
       await more.press("ArrowDown");
       await expect(menu.getByRole("menuitem", { name: "Recording history" })).toBeFocused();
       await expect(menu.getByRole("menuitem", { name: /Picture-in-picture/i })).toBeVisible();
-      await menu.getByRole("menuitem", { name: "Snapshot options" }).click();
+      await expect(menu.getByRole("menuitem", { name: "Snapshot options" })).toHaveCount(0);
+      await expect(menu.getByRole("menuitem", { name: "Download snapshot" })).toBeVisible();
+      await expect(menu.locator(".snapshot-action")).toHaveText("Save snapshot to Home Assistant");
+      await page.keyboard.press("ArrowDown");
+      await expect(menu.getByRole("menuitem", { name: "Download snapshot" })).toBeFocused();
       for (const width of [376, 460, 560]) {
         await resizeCard(page, width);
         const trigger = width === 376 ? more : snapshot;
@@ -43,7 +47,7 @@ for (const layout of ["toolbar", "bottom"] as const) {
         await expect(more).toHaveCount(width === 560 ? 0 : 1);
         await expect(bar.locator(".history, .pip-action")).toHaveCount(width === 560 ? 2 : 0);
         if (width !== 376) await trigger.click();
-        await expect(menu).toHaveAccessibleName("Snapshot options");
+        await expect(menu).toHaveAccessibleName(width === 376 ? "More actions" : "Snapshot options");
         const rect = (await menu.boundingBox())!;
         const anchor = (await trigger.boundingBox())!;
         expect(Math.abs(rect.x + rect.width - anchor.x - anchor.width)).toBeLessThan(1.1);
@@ -54,7 +58,7 @@ for (const layout of ["toolbar", "bottom"] as const) {
       }
       await resizeCard(page, 460);
       await more.click();
-      await expect(menu.getByRole("menuitem", { name: "Snapshot options" })).toHaveCount(0);
+      await expect(menu.locator(".snapshot-action, .download-action")).toHaveCount(0);
       await menu.getByRole("menuitem", { name: "Recording history" }).click();
       await expect(page.locator("ring-view-history")).toBeVisible();
     });
@@ -442,6 +446,7 @@ for (const hideHistory of [true, false]) {
       const hass = view.hass!, id = "camera.live_view";
       hass.entities![id]!.device_id = "gate";
       hass.entities![id]!.translation_key = "sub";
+      hass.config = { ...hass.config, time_zone: "Europe/Berlin" };
       const original = hass.callWS.bind(hass);
       hass.callWS = async message => {
         const root = "media-source://reolink";
@@ -459,7 +464,7 @@ for (const hideHistory of [true, false]) {
         }
         return original(message) as never;
       };
-      view.setConfig({ entity: id, dashboard_controls: true, dashboard_control_layout: "toolbar", history_source: hidden ? false : undefined,
+      view.setConfig({ entity: id, dashboard_controls: true, dashboard_control_layout: "toolbar", history_source: hidden ? false : undefined, show_snapshot_button: true,
         dashboard_recording_muted: true, recording_muted: true, fullscreen_autoplay_recording: true });
     }, hideHistory);
     await resizeCard(page, 560);
@@ -468,12 +473,30 @@ for (const hideHistory of [true, false]) {
     await expect(inline.locator(".history")).toHaveCount(hideHistory ? 0 : 1);
     await expect(card).not.toHaveAttribute("data-resolved", "true");
     await inline.locator(".mode-button.recording").click();
-    await expect(inline.locator("video.video-fallback")).toHaveJSProperty("videoWidth", 32);
+    const video = inline.locator("video.video-fallback");
+    await expect(video).toHaveJSProperty("videoWidth", 32);
+    await expect(video).toHaveJSProperty("controls", true);
+    const age = inline.locator("ring-view-activity-time");
+    await expect(age).toHaveJSProperty("recordingTime", Date.parse("2026-12-17T11:00:00Z"));
+    await expect(age.locator("span.recording")).toHaveAttribute("aria-label", /Recorded/);
+    await expect(inline.locator(".snapshot-camera")).toBeVisible();
+    if (!hideHistory && test.info().project.name === "desktop") {
+      await resizeCard(page, 376);
+      await inline.getByRole("button", { name: "More actions" }).click();
+      const menu = inline.getByRole("menu");
+      await expect(menu.getByRole("menuitem", { name: /picture-in-picture/i })).toHaveCount(0);
+      await expect(menu.getByRole("menuitem", { name: "Download snapshot" })).toBeEnabled();
+      await expect(menu.locator(".snapshot-action")).toHaveText("Save snapshot to Home Assistant");
+      await expect(menu.getByRole("menuitem", { name: "Recording history" })).toBeVisible();
+      await page.keyboard.press("Escape");
+    }
     await inline.locator(".expand").click();
     const expanded = page.locator("ring-view-dialog:not([inline])");
     await expect(expanded.locator("video.video-fallback")).toHaveJSProperty("videoWidth", 32);
     await expect(expanded.locator(".history")).toHaveCount(hideHistory ? 0 : 1);
+    await expect(expanded.locator("ring-view-activity-time")).toHaveJSProperty("recordingTime", Date.parse("2026-12-17T11:00:00Z"));
     await expanded.locator(".mode-button.live").click();
+    await expect(expanded.locator("ring-view-activity-time")).toHaveCount(0);
     await expect(expanded.locator("video.video-fallback")).toHaveCount(0);
     await expect(expanded.locator("ring-view-native-camera-adapter")).toHaveCount(1);
   });

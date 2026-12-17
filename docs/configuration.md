@@ -169,6 +169,8 @@ remaining time on a recent alert. [Set up phone notifications](notifications.md#
 
 ### Last activity timestamp
 
+When playing an archive clip in **Last recording**, Ring View uses the Reolink file start time or the Frigate event start time if provided. Set Reolink and Home Assistant to the same time zone. Ring View omits ambiguous times during a daylight saving transition. An explicit activity source or `last_activity_entity: false` overrides this behavior.
+
 Ring View automatically uses the enabled official
 Ring **Last recording** timestamp sensor on the selected recording camera's
 device when `last_activity_entity` is unset. Enable that sensor in Home
@@ -280,11 +282,11 @@ The top and bottom toolbars keep the switcher centered. Expand stays visible. Wi
 
 | Space available | Toolbar actions | ⋮ More actions |
 | --- | --- | --- |
-| Narrow | Expand and ⋮ | Recording history, Snapshot options, Picture-in-picture |
+| Narrow | Expand and ⋮ | Recording history, Download snapshot, Save snapshot to Home Assistant, Picture-in-picture |
 | Medium | Snapshot, Expand and ⋮ | Recording history, Picture-in-picture |
 | Wide | Recording history, Snapshot, Picture-in-picture and Expand | Hidden |
 
-The snapshot menu aligns with the right edge of the button that opened it, including **⋮**. It shifts when necessary to stay inside the card. The overlay snapshot menu opens below the camera controls. If space is tight it opens beside them and scrolls inside the card. The bottom toolbar opens the menu upward. The expanded viewer always keeps its toolbar at the top. On narrow cards the camera name shortens to leave room for the buttons.
+The **⋮** menu offers the two snapshot actions directly when the camera button is hidden. In desktop Chromium, Ring View relies on the native video menu for Picture-in-picture during playback of recordings with native video controls. The dedicated snapshot button includes a preview. Both menus align with the right edge of the button that opened them. It shifts when necessary to stay inside the card. The overlay snapshot menu opens below the camera controls. If space is tight it opens beside them and scrolls inside the card. The bottom toolbar opens the menu upward. The expanded viewer always keeps its toolbar at the top. On narrow cards the camera name shortens to leave room for the buttons.
 
 A toolbar takes 64 px of height. Use automatic height to preserve the picture size, or allow an extra row in a fixed-height Sections card.
 

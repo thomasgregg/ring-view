@@ -77,7 +77,7 @@ In **Card behavior**, turn on **Show camera controls** and choose a **Control la
 | **Top toolbar** | Keep the top of the picture clear and read the camera name and status above it. |
 | **Bottom toolbar** | Keep the controls within reach at the bottom of the card. The snapshot menu opens upward. |
 
-Both dashboard toolbars keep the Live / Last recording switcher centered. On narrow cards, tap **⋮ More actions** next to Expand to find Recording history, Snapshot options and Picture-in-picture. These actions move back onto the toolbar as space allows.
+Both dashboard toolbars keep the Live / Last recording switcher centered. On narrow cards, tap **⋮ More actions** next to Expand to find Recording history, direct snapshot actions and Picture-in-picture when available. These actions move back onto the toolbar as space allows.
 
 Both toolbars show the recording age when available or a green **Live** indicator while the stream is ready. The expanded viewer always uses a top toolbar. Talk, door actions and playback controls stay on the video.
 
@@ -125,6 +125,8 @@ A snapshot alone cannot enable **Watch latest recording**.
 only if your lock supports releasing the latch.
 
 ### Recording age
+
+For Reolink archive clips, Ring View reads the clip start time using the Home Assistant time zone. The camera and Home Assistant should use the same time zone. Frigate events use their start timestamp when available. A gray dot marks the age in the toolbar.
 
 With the official Ring integration, open **Settings → Devices & services → Entities**
 and enable the **Last recording** timestamp sensor for your camera. This sensor

@@ -166,6 +166,7 @@
   "snapshot.download": "Télécharger un instantané",
   "snapshot.downloading": "Téléchargement…",
   "snapshot.download_failed": "Impossible de télécharger l’image actuelle de la caméra.",
+  "snapshot.save_named": "Enregistrer un instantané dans Home Assistant",
   "snapshot.save_ha": "Enregistrer dans Home Assistant",
   "viewer.stream_details": "Afficher les détails du flux",
   "viewer.badge_connecting": "Connexion…",

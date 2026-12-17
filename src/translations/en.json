@@ -166,6 +166,7 @@
   "snapshot.download": "Download snapshot",
   "snapshot.downloading": "Downloading…",
   "snapshot.download_failed": "Could not download the current camera image.",
+  "snapshot.save_named": "Save snapshot to Home Assistant",
   "snapshot.save_ha": "Save to Home Assistant",
   "viewer.stream_details": "Show stream details",
   "viewer.badge_connecting": "Connecting…",

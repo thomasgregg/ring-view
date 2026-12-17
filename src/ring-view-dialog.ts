@@ -1,5 +1,5 @@
 import { LatestClip, archiveHls, latestRecording, preparePlayback, retryRecording } from "./media/latest-recording";
-import type { Recording, Playback } from "./media/history";
+import { archiveStart, type Recording, type Playback } from "./media/history";
 import { capabilities } from "./utilities/camera-capabilities";
 import "./recording-history";
 import type { RecordingHistory } from "./recording-history";
@@ -586,15 +586,14 @@ export class RingViewDialog extends LitElement {
     });
   }
 
-  private renderOverflow(overflow: Overflow, history: boolean, pip: boolean) {
+  private renderOverflow(history: boolean, pip: boolean, snapshots?: TemplateResult) {
     const waiting = this.mediaStatus !== "ready" || !this.pip.visible;
     return html`
       ${history ? html`<button role="menuitem" type="button" @click=${() => {
         this.dismissMenu();
         this.openHistory();
       }}>${this.icon(mdiPlayBoxMultipleOutline)}<span>${localize(this.hass, "history.title")}</span></button>` : nothing}
-      ${overflow === "all" && this.showSnapshotMenu ? html`<button role="menuitem" type="button" aria-haspopup="menu"
-        @click=${this.toggleMenu}>${this.icon(mdiCameraOutline)}<span>${localize(this.hass, "snapshot.options")}</span></button>` : nothing}
+      ${snapshots}
       ${pip ? html`<button role="menuitem" type="button" ?disabled=${waiting || this.pip.busy}
         @pointerdown=${(event: PointerEvent) => { if (!waiting && event.button === 0) this.pip.prepareRecording(); }}
         @click=${this.togglePicture}>
@@ -606,16 +605,17 @@ export class RingViewDialog extends LitElement {
   private renderActionMenu(overflow?: Overflow, history = false, pip = false) {
     const more = this.menuKind === "more";
     if (more ? !overflow : !this.showSnapshotMenu) return nothing;
-    const items = more ? { content: this.renderOverflow(overflow, history, pip), hint: undefined } : this.renderSnapshotItems();
+    const items = more && (overflow !== "all" || !this.showSnapshotMenu)
+      ? undefined : this.renderSnapshotItems(more);
     return html`<div role="menu" id="viewer-menu"
       aria-label=${localize(this.hass, more ? "viewer.more_actions" : "snapshot.options")}
-      aria-describedby=${!more && items.hint ? "snapshot-hint" : nothing}
+      aria-describedby=${items?.hint ? "snapshot-hint" : nothing}
       ?hidden=${!this.menuOpen} @keydown=${this.handleMenuKeys}>
-      ${items.content}
+      ${more ? this.renderOverflow(history, pip, items?.content) : items?.content}
     </div>`;
   }
 
-  private renderSnapshotItems() {
+  private renderSnapshotItems(compact: boolean) {
     const frame = this.mode === "last_recording";
     const entityId = frame ? undefined : this.snapshots.entityId();
     const connected = this.hass?.connection?.connected !== false;
@@ -626,17 +626,18 @@ export class RingViewDialog extends LitElement {
     const hint = problem ?? saveProblem ?? (downloadBlocked ? "snapshot.download_unavailable" : undefined);
     const working = this.snapshots.status === "working";
     const disabled = !!problem || working || !!this.snapshots.download;
-    const preview = this.menuOpen && entityId
+    const preview = !compact && this.menuOpen && entityId
       ? posterUrl(this.hass!, this.hass!.states[entityId], entityId) : undefined;
+    const saveAction = compact ? "snapshot.save_named" : "snapshot.save_ha";
     const saveLabel = this.snapshots.message ?? localize(this.hass,
-      working ? "snapshot.saving" : problem ?? saveProblem ?? "snapshot.save_ha");
+      working ? "snapshot.saving" : problem ?? saveProblem ?? saveAction);
     return { hint, content: html`
-      <div class="snapshot-preview" role="presentation">
+      ${compact ? nothing : html`<div class="snapshot-preview" role="presentation">
         ${frame ? this.framePreview ?? nothing : preview ? keyed(preview, html`<img alt="" src=${preview} @error=${(e: Event) => {
           (e.currentTarget as HTMLImageElement).hidden = true;
         }}>`) : nothing}
         <span>${localize(this.hass, frame ? "snapshot.recording" : "snapshot.live")}</span>
-      </div>
+      </div>`}
       <button type="button" role="menuitem" class="download-action"
         ?disabled=${disabled || downloadBlocked}
         @click=${frame ? this.snapshots.downloadFrame : this.snapshots.downloadImage}>
@@ -647,7 +648,7 @@ export class RingViewDialog extends LitElement {
         aria-label=${saveLabel} aria-busy=${String(working)} ?disabled=${disabled || !!saveProblem}
         @click=${frame ? this.snapshots.saveFrame : this.snapshots.capture}>
         ${this.icon(working ? mdiLoading : mdiContentSaveOutline)}
-        <span>${localize(this.hass, working ? "snapshot.saving" : "snapshot.save_ha")}</span>
+        <span>${localize(this.hass, working ? "snapshot.saving" : saveAction)}</span>
       </button>
       ${hint ? html`<div class="snapshot-hint" id="snapshot-hint">${localize(this.hass, hint)}</div>` : nothing}
     ` };
@@ -673,7 +674,7 @@ export class RingViewDialog extends LitElement {
     // A provider can remove the last action while its menu is open.
     if (!this.menuOpen) return;
     const menu = this.renderRoot.querySelector<HTMLElement>("#viewer-menu");
-    if (!menu) {
+    if (!menu || !this.menuTrigger()) {
       this.dismissMenu(false);
       this.focusInitialControl();
     } else {
@@ -686,8 +687,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private menuTrigger() {
-    return this.renderRoot.querySelector<HTMLButtonElement>(this.menuKind === "more" ? ".overflow" : ".snapshot-camera")
-      ?? this.renderRoot.querySelector<HTMLButtonElement>(".overflow");
+    return this.renderRoot.querySelector<HTMLButtonElement>(this.menuKind === "more" ? ".overflow" : ".snapshot-camera");
   }
 
   // Align the menu's end with its trigger. Move it toward the card edge
@@ -861,6 +861,8 @@ export class RingViewDialog extends LitElement {
       || badge?.state === "reconnecting" || badge?.state === "disconnected"
       || this.mediaStatus === "awaiting-resume" || this.mediaStatus === "playback-blocked")
       ? nothing : this.renderFeedback();
+    const recordingTime = this.mode === "last_recording" && this.selectedClip && !this.config.activityDisabled && !activityId
+      ? archiveStart(this.selectedClip, this.hass.config?.time_zone) : undefined;
     const showActivity = activityId && resolveActivityTimestamp(this.hass, activityId) !== undefined;
     const resolvedAspectRatio = aspectRatioNumber(this.config.aspect_ratio)
       ?? this.autoAspectRatio
@@ -884,17 +886,22 @@ export class RingViewDialog extends LitElement {
       "--ring-view-fit-mode": this.config.fit_mode,
     };
     const inlinePicture = this.inline && this.pip.active;
-    const showPip = this.shouldShowPictureAction();
+    let showPip = this.shouldShowPictureAction();
     const position = this.inline ? dashboardToolbarPosition(this.config) : undefined;
     const history = !this.pip.active && !this.pip.busy && capabilities(this.hass, this.config).history;
-    const overflow = position ? toolbarOverflow(this.toolbarSize.width, this.showControls && this.hasModes,
-      Number(!!history) + Number(this.showSnapshotMenu) + Number(showPip)) : undefined;
-    const header = history || !overlay || this.showControls || showTitle || showActivity || this.ringing
+    const overflowFor = (pip: boolean) => position ? toolbarOverflow(this.toolbarSize.width, this.showControls && this.hasModes,
+      Number(!!history) + Number(this.showSnapshotMenu) + Number(pip)) : undefined;
+    let overflow = overflowFor(showPip);
+    if (overflow && showPip && this.mode === "last_recording" && this.pip.nativeMenu) {
+      showPip = false;
+      overflow = overflowFor(false);
+    }
+    const header = history || !overlay || this.showControls || showTitle || showActivity || recordingTime !== undefined || this.ringing
       ? cameraHeader({
-          overflow, more: { open: this.menuKind === "more" || (overflow === "all" && this.menuOpen),
+          overflow, more: { open: this.menuKind === "more",
             toggle: this.toggleOverflow, keyDown: this.handleMenuTrigger },
           overlay, hass: this.hass, title: showTitle ? title : undefined,
-          activityId: showActivity ? activityId : undefined, status: badge,
+          activityId: showActivity ? activityId : undefined, recordingTime, status: badge,
           details: this.nativeViewer && this.nativeInfoAvailable ? this.showStreamInfo : undefined,
           bell: this.renderRingIndicator(),
           doorbell: !this.inline && (!!this.config.doorbell_entity || this.ringing),
