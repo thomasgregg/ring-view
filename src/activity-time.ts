@@ -1,5 +1,6 @@
 import { css, LitElement, html, nothing } from "lit";
 import { customElement, property } from "lit/decorators.js";
+import { localize } from "./localize";
 import type { HomeAssistant } from "./types";
 import {
   formatActivityTime,
@@ -12,17 +13,26 @@ const REFRESH_INTERVAL_MS = 30_000;
 @customElement("ring-view-activity-time")
 export class RingViewActivityTime extends LitElement {
   public static styles = css`
-    :host {
+    :host([dashboard]) {
       display: block;
       min-width: 0;
-      overflow: hidden;
-      color: var(--ring-view-activity-color, rgba(255, 255, 255, 0.84));
-      font-size: var(--ring-view-activity-font-size, 12px);
+      color: rgba(255, 255, 255, 0.84);
+      font-size: 12px;
       font-weight: 500;
-      line-height: var(--ring-view-activity-line-height, 16px);
+      line-height: 16px;
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.82);
-      white-space: nowrap;
-      pointer-events: auto;
+    }
+
+    /* Keep a long localized age readable without shrinking the type or
+       pushing the mode switch. Short cards retain the one-line ellipsis. */
+    @container ring-view-inline (height >= 190px) {
+      :host([dashboard]) span {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        white-space: normal;
+        text-wrap: balance;
+      }
     }
 
     span {
@@ -38,6 +48,11 @@ export class RingViewActivityTime extends LitElement {
   @property({ attribute: "entity-id" }) public entityId?: string;
   private refreshTimer?: number;
 
+  public connectedCallback(): void {
+    super.connectedCallback();
+    if (this.hasUpdated) this.requestUpdate();
+  }
+
   public disconnectedCallback(): void {
     this.clearRefreshTimer();
     super.disconnectedCallback();
@@ -48,16 +63,17 @@ export class RingViewActivityTime extends LitElement {
       ? resolveActivityTimestamp(this.hass, this.entityId)
       : undefined;
     if (timestamp === undefined) return nothing;
-    const display = formatActivityTime(this.hass, timestamp, Date.now(), Boolean(this.hass && this.entityId && isRecordingTimestamp(this.hass, this.entityId)));
-    return html`
-      <span aria-label=${display.accessible} title=${display.title}>
-        ${display.relative}
-      </span>
-    `;
+    const recording = this.hass && this.entityId && isRecordingTimestamp(this.hass, this.entityId);
+    const display = formatActivityTime(this.hass, timestamp, Date.now(), Boolean(recording));
+    const label = recording
+      ? display.relative
+      : localize(this.hass, "activity.relative", { time: display.relative });
+    return html`<span aria-label=${display.accessible} title=${display.title}>${label}</span>`;
   }
 
   protected updated(): void {
     this.clearRefreshTimer();
+    if (!this.isConnected) return;
     const timestamp = this.hass && this.entityId
       ? resolveActivityTimestamp(this.hass, this.entityId)
       : undefined;

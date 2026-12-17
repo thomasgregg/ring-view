@@ -36,8 +36,8 @@ describe("last activity timestamps", () => {
     expect(activity.accessible).toBe(`Dernière activité, ${spoken}`);
     expect(activity.title).toMatch(/^Dernière activité\s: /);
     expect(recording.accessible).toBe(`Enregistrement effectué ${spoken}`);
-    expect(recording.relative).toBe(activity.relative.replace("Activité ·", "Enregistré"));
-    if (seconds === 300) expect(activity.relative).toMatch(/^Activité · il y a 5\smin$/);
+    expect(recording.relative).toBe(activity.relative);
+    if (seconds === 300) expect(activity.relative).toMatch(/^il y a 5\smin$/);
   });
 
   it("parses ISO timestamps with UTC, offsets, and Home Assistant local spacing", () => {
@@ -190,7 +190,7 @@ describe("last activity timestamps", () => {
       now - 2 * 60 * 1_000,
       now,
     );
-    expect(display.relative).toMatch(/^Activity · 2 min.*ago/i);
+    expect(display.relative).toMatch(/^2 min.*ago/i);
     expect(display.accessible).toBe("Last activity, 2 minutes ago");
     expect(display.title).toMatch(/^Last activity: /);
   });
@@ -204,7 +204,7 @@ describe("last activity timestamps", () => {
     } satisfies HomeAssistant;
     const now = Date.parse("2026-09-12T10:15:30Z");
     const display = formatActivityTime(hass, now - 2 * 60 * 1_000, now);
-    expect(display.relative).toMatch(/^Aktivität · vor 2 Min/);
+    expect(display.relative).toMatch(/^vor 2 Min/);
     expect(display.accessible).toBe("Letzte Aktivität, vor 2 Minuten");
     expect(display.title).toMatch(/^Letzte Aktivität: /);
   });

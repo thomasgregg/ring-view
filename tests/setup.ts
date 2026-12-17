@@ -2,6 +2,11 @@ import { beforeEach } from "vitest";
 import { installDemoDialogManager } from "../demo/dialog-manager";
 import type { HomeAssistant } from "../src/types";
 
+// jsdom does not implement the modal dialog top layer.
+if (!HTMLDialogElement.prototype.showModal) {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+}
+
 const storage = (() => {
   const values = new Map<string, string>();
   return {
@@ -57,7 +62,8 @@ if (!customElements.get("ha-camera-stream")) {
 
 Object.defineProperty(window, "loadCardHelpers", {
   configurable: true,
-  value: async () => ({ importMoreInfoControl: async () => undefined }),
+  // The default fixture supplies only ha-camera-stream, with no lazy viewer loader.
+  value: async () => ({}),
 });
 
 installDemoDialogManager((event) => {

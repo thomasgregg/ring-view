@@ -1,6 +1,9 @@
+import { version } from "../../package.json";
+import { resolveCard } from "../../src/utilities/camera-resolver";
+import samplePoster from "../../demo/camera-preview.webp?inline";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../../src/index";
-import type { HomeAssistant, HassEntity } from "../../src/types";
+import type { HomeAssistant, HassEntity, RingViewConfig } from "../../src/types";
 import type { RingView } from "../../src/ring-view";
 import { RingViewDialog } from "../../src/ring-view-dialog";
 import type { RingViewNativeCameraAdapter } from "../../src/media/native-camera-adapter";
@@ -58,11 +61,213 @@ describe("card stream lifecycle", () => {
     vi.unstubAllGlobals();
   });
 
+  it.each(["live", "recording", "still"])("opens a standalone %s camera without phantom modes", async role => {
+    const id = "camera.front";
+    const card = document.createElement("ring-view");
+    card.setConfig({ entity: id, show_name: true, show_snapshot_button: true });
+    const state = camera(id, role === "live" ? 2 : 0);
+    if (role === "recording") state.attributes.video_url = "https://example.test/clip.mp4";
+    card.hass = { ...hass, states: { [id]: state }, entities: { [id]: { entity_id: id, platform: "custom" } } };
+    document.body.append(card);
+    await card.updateComplete;
+    expect(TestCameraStream.active).toBe(0);
+    const preview = card.shadowRoot!.querySelector<HTMLElement>(".preview")!;
+    expect(preview.textContent).toContain(id);
+    preview.click();
+    await flush();
+    const dialog = getDialog()!;
+    const root = dialog.shadowRoot!;
+    expect(root.querySelector("[role=tablist], [role=tabpanel]")).toBeNull();
+    expect(!!root.querySelector(".video-fallback")).toBe(role === "recording");
+    expect(!!root.querySelector(".snapshot-camera")).toBe(role === "live");
+    expect(TestCameraStream.active).toBe(role === "live" ? 1 : 0);
+    if (role === "still") expect(root.querySelector("img.poster")?.getAttribute("src")).toContain("image.jpg");
+    dialog.close();
+    await flush();
+    expect(TestCameraStream.active).toBe(0);
+  });
+
+  it("remains inert when YAML disables every available role and recovers after discovery", async () => {
+    const id = "camera.front";
+    const card = document.createElement("ring-view");
+    card.setConfig({ entity: id, snapshot_entity: false });
+    const callWS = vi.fn(async () => ({}) as never);
+    card.hass = { ...hass, callWS, states: { [id]: camera(id, 0) },
+      entities: { [id]: { entity_id: id, platform: "custom" } } };
+    document.body.append(card);
+    await card.updateComplete;
+    await flush();
+    expect(card.shadowRoot!.querySelector("ha-alert")?.textContent).toContain("Advanced camera settings");
+    expect(card.shadowRoot!.querySelector(".preview, img, ring-view-dialog")).toBeNull();
+    expect(callWS).not.toHaveBeenCalled();
+    card.hass = { ...card.hass, states: { [id]: camera(id, 2) } };
+    await card.updateComplete;
+    expect(card.shadowRoot!.querySelector("ha-alert")).toBeNull();
+    expect(card.shadowRoot!.querySelector(".preview")).not.toBeNull();
+    expect(TestCameraStream.active).toBe(0);
+  });
+
+  it("identifies the loaded bundle on the card without adding a configuration option", async () => {
+    const card = await mount();
+    expect(card.getAttribute("data-ring-view-version")).toBe(version);
+    expect(card.shadowRoot?.textContent).not.toContain(version);
+  });
+
   it("never mounts a camera stream for the dashboard preview", async () => {
     const card = await mount();
     expect(card.shadowRoot?.querySelector("ring-view-native-camera-adapter")).toBeNull();
     expect(card.shadowRoot?.querySelector(".mode-indicator")).toBeNull();
     expect(TestCameraStream.active).toBe(0);
+  });
+
+  const dashboardSettings = [false, true].flatMap(dashboard_controls =>
+    (["fullscreen", "play"] as const).flatMap(dashboard_tap_action =>
+      (["on_demand", "last_recording", "live"] as const).map(start => ({
+        dashboard_controls, dashboard_tap_action, dashboard_autoplay: start !== "on_demand",
+        opening_view: start === "live" ? "live" as const : "last_recording" as const,
+      }))));
+
+  it.each(dashboardSettings)(
+    "handles controls=$dashboard_controls, tap=$dashboard_tap_action, autoplay=$dashboard_autoplay, view=$opening_view",
+    async settings => {
+      const card = document.createElement("ring-view");
+      card.setConfig({
+        recording_entity: "camera.recording", live_entity: "camera.live",
+        show_snapshot_button: true, door_entity: "lock.front_door",
+        door_control_location: "dashboard_and_viewer", door_control_visibility: "all_views",
+        ...settings,
+      });
+      card.hass = hass;
+      document.body.append(card);
+      await flush();
+
+      const controls = settings.dashboard_controls;
+      const idle = !settings.dashboard_autoplay;
+      const fullscreen = settings.dashboard_tap_action === "fullscreen";
+      const inline = card.shadowRoot!.querySelector<RingViewDialog>("ring-view-dialog[inline]");
+      expect(TestCameraStream.active).toBe(idle ? 0 : 1);
+      if (!controls && idle && fullscreen) {
+        expect(inline).toBeNull();
+        card.shadowRoot!.querySelector<HTMLElement>(".preview")!.click();
+      } else {
+        expect(inline?.open).toBe(true);
+        const root = inline!.shadowRoot!;
+        expect(root.querySelectorAll('[role="tab"]')).toHaveLength(controls ? 2 : 0);
+        expect(Boolean(root.querySelector(".expand"))).toBe(controls);
+        expect(root.querySelector(".poster")?.getAttribute("data-entity-id"))
+          .toBe(settings.opening_view === "live" ? "camera.live" : "camera.recording");
+        if (!controls) {
+          expect(root.querySelector(".camera-control, .door-action, .talk-action")).toBeNull();
+        }
+        if (idle && !fullscreen) {
+          root.querySelector<HTMLElement>(".initial-start-surface:not(.expand-surface)")!.click();
+          await flush();
+          expect(TestCameraStream.active).toBe(1);
+          expect(getDialog()).toBeNull();
+        }
+        const expands = fullscreen || !controls;
+        expect(Boolean(root.querySelector(".expand-surface"))).toBe(expands);
+        root.querySelector<HTMLElement>(expands ? ".expand-surface" : ".expand")!.click();
+      }
+      await flush();
+      expect(getDialog()?.shadowRoot?.querySelectorAll('[role="tab"]')).toHaveLength(2);
+      expect(TestCameraStream.active).toBe(1);
+    },
+  );
+
+  it.each([undefined, "open_viewer"] as const)("keeps a hidden Live start idle for legacy behavior %s", async behavior => {
+    const card = document.createElement("ring-view");
+    card.setConfig({ recording_entity: "camera.recording", live_entity: "camera.live",
+      dashboard_behavior: behavior, dashboard_start: "live" });
+    card.hass = hass;
+    document.body.append(card);
+    await flush();
+    expect(card.shadowRoot?.querySelector(".preview")).toBeTruthy();
+    expect(TestCameraStream.active).toBe(0);
+  });
+
+  it("updates the idle in-card preview without interrupting an active recording", async () => {
+    const card = document.createElement("ring-view");
+    card.setConfig({ recording_entity: "camera.recording", live_entity: "camera.live",
+      dashboard_tap_action: "play", dashboard_controls: true,
+      preview_source: "newest", snapshot_entity: "camera.snapshot" });
+    const setSnapshot = async (timestamp: number) => {
+      card.hass = { ...hass, states: { ...hass.states,
+        "camera.recording": { ...camera("camera.recording", 0), attributes: {
+          recorded_at: "2026-09-06T12:00:00Z", entity_picture: "/rec.jpg" } },
+        "camera.snapshot": { ...camera("camera.snapshot", 0), attributes: {
+          timestamp, entity_picture: "/snapshot.jpg" } },
+      } };
+      await flush();
+    };
+    document.body.append(card);
+    const now = Date.parse("2026-09-06T12:00:00Z") / 1000;
+    await setSnapshot(now + 100);
+    const root = card.shadowRoot!.querySelector("ring-view-dialog")!.shadowRoot!;
+    const poster = () => root.querySelector(".poster")?.getAttribute("data-entity-id");
+    expect(poster()).toBe("camera.snapshot");
+    await setSnapshot(now - 100);
+    expect(poster()).toBe("camera.recording");
+    expect(TestCameraStream.active).toBe(0);
+    root.querySelector<HTMLElement>(".initial-start-surface")!.click();
+    await flush();
+    const active = root.querySelector("ring-view-native-camera-adapter");
+    expect(active).toBeTruthy();
+    await setSnapshot(now + 200);
+    expect(poster()).toBe("camera.recording");
+    expect(root.querySelector("ring-view-native-camera-adapter")).toBe(active);
+  });
+
+  it("never picks a Live camera from another device or an ambiguous pair", () => {
+    const cardClass = customElements.get("ring-view") as typeof RingView;
+    const devices: HomeAssistant = {
+      ...hass,
+      entities: {
+        "camera.live": { entity_id: "camera.live", platform: "ring", device_id: "back" },
+        "camera.recording": { entity_id: "camera.recording", platform: "ring", device_id: "front" },
+      },
+    };
+    expect(resolveCard(cardClass.getStubConfig(devices), devices).recording_entity).toBe("");
+    const addLive = (id: string) => {
+      devices.entities![id] = { entity_id: id, platform: "ring", device_id: "front" };
+      devices.states[id] = camera(id, 2);
+    };
+    devices.states = { ...hass.states };
+    addLive("camera.front");
+    const front = { entity: "camera.recording" };
+    expect(resolveCard(front, devices).live_entity).toBe("camera.front");
+    addLive("camera.other");
+    expect(resolveCard(front, devices).live_entity).toBe("");
+  });
+
+  it("uses the same defaults in the card picker and respects an explicit source suggestion", () => {
+    const devices: HomeAssistant = {
+      ...hass,
+      entities: {
+        "camera.recording": { entity_id: "camera.recording", platform: "ring", device_id: "front" },
+        "camera.live": { entity_id: "camera.live", platform: "ring", device_id: "front" },
+        "camera.rtsp": { entity_id: "camera.rtsp", platform: "generic", device_id: "front" },
+        "camera.photo": { entity_id: "camera.photo", platform: "mqtt", device_id: "front" },
+        "select.events": { entity_id: "select.events", platform: "mqtt", device_id: "front" },
+      },
+      states: {
+        ...hass.states,
+        "camera.rtsp": camera("camera.rtsp", 2),
+        "camera.photo": camera("camera.photo", 0),
+        "select.events": { entity_id: "select.events", state: "Ding 1",
+          attributes: { recordingUrl: "https://example.test/event.mp4" } },
+      },
+    };
+    const cardClass = customElements.get("ring-view") as typeof RingView;
+    const expected = { recording_entity: "camera.recording", live_entity: "camera.live",
+      snapshot_entity: "camera.photo" };
+    expect(resolveCard(cardClass.getStubConfig(devices), devices)).toMatchObject(expected);
+    const suggest = window.customCards!.find(card => card.type === "ring-view")!.getEntitySuggestion as
+      (hass: HomeAssistant, entityId: string) => { config: RingViewConfig } | null;
+    expect(resolveCard(suggest(devices, "camera.photo")!.config, devices)).toMatchObject(expected);
+    expect(resolveCard(suggest(devices, "select.events")!.config, devices)).toMatchObject({ ...expected, recording_entity: "select.events" });
+    expect(resolveCard(suggest(devices, "camera.rtsp")!.config, devices)).toMatchObject({ ...expected, live_entity: "camera.rtsp" });
+    expect(suggest(devices, "camera.other")).toBeNull();
   });
 
   it("creates an equivalent Ring-MQTT stub from renamed registry entities", () => {
@@ -103,15 +308,17 @@ describe("card stream lifecycle", () => {
     };
     const cardClass = customElements.get("ring-view") as typeof RingView;
 
-    expect(cardClass.getStubConfig(mqttHass)).toMatchObject({
+    // A single generic stream can belong to a completely unrelated camera.
+    expect(resolveCard(cardClass.getStubConfig(mqttHass), mqttHass).live_entity).not.toBe("camera.front_door_stream");
+    mqttHass.entities!["camera.front_door_stream"]!.device_id = "front-door";
+    expect(resolveCard(cardClass.getStubConfig(mqttHass), mqttHass)).toMatchObject({
       recording_entity: "select.renamed_events",
       live_entity: "camera.front_door_stream",
       snapshot_entity: "camera.renamed_snapshot",
       grid_options: { rows: "auto" },
     });
     expect(cardClass.getStubConfig(hass)).toMatchObject({
-      recording_entity: "camera.recording",
-      live_entity: "camera.live",
+      entity: "camera.live",
       grid_options: { rows: "auto" },
     });
   });
@@ -327,6 +534,305 @@ describe("card stream lifecycle", () => {
     );
   });
 
+  it("previews the dashboard without starting playback, opening a dialog or issuing actions", async () => {
+    const card = document.createElement("ring-view");
+    const callService = vi.fn();
+    card.hass = { ...hass, callService };
+    card.preview = true;
+    const options = {
+      recording_entity: "camera.recording", live_entity: "camera.live",
+      show_name: true, name: "Entrance", dashboard_controls: true,
+      two_way_audio: true, show_pip_button: true, show_snapshot_button: true,
+      door_entity: "lock.front", door_control_location: "dashboard_only" as const,
+      door_control_visibility: "live_only" as const, show_action_button_labels: true,
+    };
+    card.setConfig({ ...options, default_mode: "last_recording" });
+    document.body.append(card);
+    await flush();
+    const overlay = card.shadowRoot!.querySelector("ring-view-preview-controls")!;
+    expect(overlay.hasAttribute("inert")).toBe(true);
+    const root = overlay.shadowRoot!;
+    expect(root.querySelector("h2")?.textContent).toBe("Entrance");
+    expect(root.querySelectorAll(".pip-action, .expand, .mode-button")).toHaveLength(4);
+    expect(root.querySelector(".recording")?.getAttribute("aria-selected")).toBe("true");
+    expect(root.querySelector(".visitor-controls, .snapshot-camera")).toBeNull();
+    card.setConfig({ ...options, dashboard_autoplay: true, opening_view: "live" });
+    await flush();
+    expect(root.querySelector(".live")?.getAttribute("aria-selected")).toBe("true");
+    expect(root.querySelectorAll(".snapshot-camera, .talk-action, .door-action")).toHaveLength(3);
+    expect(root.querySelector(".talk-action")?.textContent).toContain("Talk");
+    expect(root.querySelector("ring-view-activity-time")).toBeNull();
+    for (const control of root.querySelectorAll<HTMLElement>(".camera-control, .mode-button")) {
+      control.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+      control.click();
+    }
+    await flush();
+    expect(getDialog()).toBeNull();
+    expect(card.shadowRoot!.querySelector("ring-view-dialog")).toBeNull();
+    expect(TestCameraStream.active).toBe(0);
+    expect(callService).not.toHaveBeenCalled();
+    card.setConfig({ ...options, default_mode: "live", show_pip_button: false, show_snapshot_button: false,
+      show_name: false, show_action_button_labels: false, door_control_location: "viewer_only" });
+    await flush();
+    expect(root.querySelector("h2, .door-action, .pip-action, .snapshot-camera")).toBeNull();
+    expect(root.querySelector(".talk-action")?.textContent?.trim()).toBe("");
+    card.setConfig({ ...options, dashboard_controls: false });
+    await flush();
+    expect(card.shadowRoot!.querySelector("ring-view-preview-controls")).toBeNull();
+  });
+
+  it("navigates a card editor mock viewer and simulates a retriggerable 12-second Ding locally", async () => {
+    vi.useFakeTimers();
+    const editor = document.createElement("hui-dialog-edit-card");
+    const card = document.createElement("ring-view");
+    const callService = vi.fn();
+    const changed = vi.fn();
+    const callWS = vi.fn(async (message: Record<string, unknown>) => ({
+      path: String(message.path) + "?authSig=test",
+    }) as never);
+    const settings = {
+      recording_entity: "camera.recording", live_entity: "camera.live",
+      show_name: true, name: "Entrance", dashboard_controls: true,
+      two_way_audio: true, show_snapshot_button: true, door_entity: "lock.front",
+    };
+    card.hass = { ...hass, callService, callWS };
+    card.preview = true;
+    card.setConfig(settings);
+    card.addEventListener("config-changed", changed);
+    editor.attachShadow({ mode: "open" }).append(card);
+    document.body.append(editor);
+    const tick = async (ms = 0) => vi.advanceTimersByTimeAsync(ms);
+    await tick();
+    const outer = card.shadowRoot!;
+    expect(outer.querySelector("img")?.getAttribute("src")).toContain("/api/camera_proxy/camera.live?authSig=test");
+    const overlay = outer.querySelector("ring-view-preview-controls")!;
+    expect(overlay.hasAttribute("inert")).toBe(false);
+    const root = overlay.shadowRoot!;
+    const click = async (selector: string) => {
+      root.querySelector<HTMLElement>(selector)!.click();
+      await tick();
+    };
+    expect(root.querySelector(".live")?.getAttribute("aria-selected")).toBe("true");
+    expect(root.querySelectorAll(".talk-action, .door-action, .snapshot-camera")).toHaveLength(3);
+    expect(window.localStorage.getItem("ring-view:mode:camera.recording|camera.live")).toBeNull();
+    const buttons = outer.querySelectorAll<HTMLElement>(".preview-tools ha-button");
+    expect([...buttons].map(button => button.textContent?.trim())).toEqual(["Simulate doorbell", "Preview fullscreen"]);
+    const simulate = buttons[0]!;
+    const fullscreen = buttons[1]!;
+    const focus = vi.spyOn(fullscreen, "focus");
+    fullscreen.click();
+    await tick();
+    expect(root.querySelector("dialog[open]")).toBeTruthy();
+    await click(".close");
+    expect(focus).toHaveBeenCalledOnce();
+    expect(root.querySelector(".expand")).toBeTruthy();
+    await click(".recording");
+    expect(root.querySelector(".talk-action, .door-action, .snapshot-camera")).toBeNull();
+    simulate.click();
+    await tick(11500);
+    expect(root.querySelector(".ring-indicator")).toBeTruthy();
+    simulate.click();
+    await tick(1000);
+    await click(".doorbell-alert-layer button");
+    expect(root.querySelector(".doorbell-alert-layer")).toBeNull();
+    expect(root.querySelector(".ring-indicator")).toBeTruthy();
+    expect(root.querySelector(".snapshot-camera")).toBeTruthy();
+    expect(root.querySelector(".talk-action")?.textContent).toContain("Talk");
+    expect(root.querySelector(".door-action")?.textContent).toContain("Unlock");
+    const checkPreviewActions = () => {
+      const icons = root.querySelectorAll<HTMLElement>(".snapshot-camera, .pip-action, .visitor-action");
+      expect(icons).toHaveLength(4);
+      for (const icon of icons) {
+        expect(icon.closest("[inert]")).toBeNull();
+        expect(icon.closest('[aria-hidden="true"]')).toBeTruthy();
+        expect(icon.tabIndex).toBe(-1);
+        expect(icon.title).toBeTruthy();
+        icon.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+        icon.click();
+      }
+      expect(root.querySelector("#viewer-menu")).toBeNull();
+      expect(callService).not.toHaveBeenCalled();
+    };
+    checkPreviewActions();
+    await tick(11000);
+    expect(root.querySelector(".ring-indicator")).toBeNull();
+    card.setConfig({ ...settings, show_action_button_labels: false });
+    await tick();
+    expect(root.querySelector(".visitor-action-dock.icon-only")?.textContent?.trim()).toBe("");
+    await click(".recording");
+    expect(root.querySelector(".snapshot-camera, .talk-action, .door-action")).toBeNull();
+    await click(".live");
+    expect(outer.querySelector("img")?.dataset.entityId).toBe("camera.live");
+    await click(".expand");
+    const poster = outer.querySelector("img")?.getAttribute("src");
+    expect(poster).toContain("/api/camera_proxy/camera.live?authSig=test");
+    expect(root.querySelector("dialog img")?.getAttribute("src")).toBe(poster);
+    for (const [request] of callWS.mock.calls) {
+      expect(request.type).toBe("auth/sign_path");
+      expect(request.path).toMatch(/^\/api\/camera_proxy\/camera\.(recording|live)$/);
+    }
+    expect(root.querySelector("dialog[open] .viewer-header .snapshot-camera")).toBeTruthy();
+    checkPreviewActions();
+    await click(".recording");
+    expect(root.querySelector("dialog .snapshot-camera")).toBeNull();
+    expect(root.querySelector("dialog img")?.getAttribute("src")).toContain("/api/camera_proxy/camera.recording?");
+    await click(".close");
+    expect(root.querySelector("dialog")).toBeNull();
+    expect(root.querySelector(".recording")?.getAttribute("aria-selected")).toBe("true");
+    card.setConfig({ ...settings, dashboard_controls: false });
+    await tick();
+    expect(root.querySelector(".mode-switch")).toBeNull();
+    expect(root.querySelector("h2")?.textContent).toBe("Entrance");
+    expect(root.querySelector(".expand")).toBeNull();
+    expect(outer.querySelectorAll(".preview-tools ha-button")).toHaveLength(2);
+    expect(outer.querySelector(".preview-tools ha-button:last-child")).toBe(fullscreen);
+    fullscreen.click();
+    await tick();
+    expect(root.querySelector("dialog .mode-switch")).toBeTruthy();
+    root.querySelector("dialog")!.dispatchEvent(new Event("cancel"));
+    await tick();
+    expect(root.querySelector("dialog")).toBeNull();
+    expect(getDialog()).toBeNull();
+    expect(outer.querySelector("ring-view-dialog")).toBeNull();
+    expect(TestCameraStream.active).toBe(0);
+    expect(callService).not.toHaveBeenCalled();
+    expect(changed).not.toHaveBeenCalled();
+  });
+
+  it("keeps the selected preview mode when HA replaces the card, scoped to one editor", async () => {
+    const editor = document.createElement("hui-dialog-edit-card");
+    const other = document.createElement("hui-dialog-edit-card");
+    document.body.append(editor, other);
+    const replace = async (container: HTMLElement, labels: boolean, snapshot: boolean) => {
+      const card = document.createElement("ring-view");
+      card.hass = hass;
+      card.preview = true;
+      card.setConfig({
+        recording_entity: "camera.recording", live_entity: "camera.live",
+        dashboard_controls: true, two_way_audio: true, show_action_button_labels: labels,
+        show_snapshot_button: snapshot,
+      });
+      container.replaceChildren(card);
+      await flush();
+      return card.shadowRoot!.querySelector("ring-view-preview-controls")!.shadowRoot!;
+    };
+    const first = await replace(editor, true, false);
+    expect(first.querySelector(".talk-action")?.textContent).toContain("Talk");
+    first.querySelector<HTMLElement>(".recording")!.click();
+    await flush();
+    expect((await replace(editor, true, false)).querySelector(".talk-action")).toBeNull();
+    expect((await replace(editor, false, false)).querySelector(".icon-only")).toBeTruthy();
+    const second = await replace(other, false, false);
+    expect(second.querySelector(".talk-action")).toBeTruthy();
+    second.querySelector<HTMLElement>(".recording")!.click();
+    await flush();
+    expect((await replace(other, false, true)).querySelector(".snapshot-camera")).toBeTruthy();
+  });
+
+  it.each([
+    [{}, false],
+    [{ show_snapshot_button: true }, true],
+    [{ two_way_audio: true }, true],
+    [{ door_entity: "lock.front" }, true],
+    [{ door_entity: "lock.front", door_control_location: "viewer_only" }, false],
+    [{ door_entity: "lock.front", door_control_visibility: "all_views" }, false],
+  ] as const)("only highlights eligible Live features in the editor for %j", async (features, live) => {
+    const editor = document.createElement("hui-dialog-edit-card");
+    const card = document.createElement("ring-view");
+    const options = {
+      recording_entity: "camera.recording", live_entity: "camera.live",
+      dashboard_controls: true, ...features,
+    };
+    card.hass = hass;
+    card.preview = true;
+    card.setConfig(options);
+    editor.append(card);
+    document.body.append(editor);
+    await flush();
+    const root = card.shadowRoot!.querySelector("ring-view-preview-controls")!.shadowRoot!;
+    expect(root.querySelector(".live")?.getAttribute("aria-selected")).toBe(String(live));
+    card.setConfig({ ...options, opening_view: "live" });
+    await flush();
+    expect(root.querySelector(".live")?.getAttribute("aria-selected")).toBe("true");
+    card.setConfig({ ...options, opening_view: "last_recording" });
+    await flush();
+    expect(root.querySelector(".recording")?.getAttribute("aria-selected")).toBe("true");
+    expect(TestCameraStream.active).toBe(0);
+  });
+
+  it("refreshes editor stills, falls back on errors and recovers without playback", async () => {
+    vi.useFakeTimers();
+    const editor = document.createElement("hui-dialog-edit-card");
+    const card = document.createElement("ring-view");
+    const callWS = vi.fn(async (msg: Record<string, unknown>) =>
+      ({ path: String(msg.path) + "?authSig=" + Date.now() }) as never);
+    const callService = vi.fn();
+    const id = "camera.front_porch";
+    const source = camera(id, 0);
+    const setState = (state: string) => {
+      card.hass = { ...hass, states: { [id]: { ...source, state } }, callWS, callService };
+    };
+    setState("unavailable");
+    card.preview = true;
+    card.setConfig({ entity: id });
+    editor.append(card);
+    document.body.append(editor);
+    const tick = async (ms = 0) => vi.advanceTimersByTimeAsync(ms);
+    const picture = () => card.shadowRoot!.querySelector("img")!;
+    await tick();
+    expect(picture().getAttribute("src")).toBe(samplePoster);
+    expect(callWS).not.toHaveBeenCalled();
+    setState("idle");
+    await tick();
+    expect(picture().getAttribute("src")).toContain("/api/camera_proxy/" + id);
+    picture().dispatchEvent(new Event("error"));
+    await tick();
+    expect(picture().getAttribute("src")).toBe(samplePoster);
+    await tick(10_000);
+    expect(picture().getAttribute("src")).toContain("/api/camera_proxy/" + id);
+    setState("unknown");
+    await tick();
+    expect(picture().getAttribute("src")).toBe(samplePoster);
+    const count = callWS.mock.calls.length;
+    await tick(10_000);
+    expect(callWS).toHaveBeenCalledTimes(count);
+    setState("idle");
+    await tick();
+    expect(picture().getAttribute("src")).toContain("/api/camera_proxy/" + id);
+    editor.remove();
+    const before = callWS.mock.calls.length;
+    await tick(20_000);
+    expect(callWS).toHaveBeenCalledTimes(before);
+    expect(callService).not.toHaveBeenCalled();
+    expect(TestCameraStream.active).toBe(0);
+  });
+
+  it("discards late signed stills after camera changes even with autoplay enabled", async () => {
+    const editor = document.createElement("hui-dialog-edit-card");
+    const card = document.createElement("ring-view");
+    let resolveOld!: (result: { path: string }) => void;
+    const pending = new Promise<{ path: string }>(resolve => { resolveOld = resolve; });
+    const callWS = vi.fn(async (msg: Record<string, unknown>) => (
+      msg.path === "/api/camera_proxy/camera.live" ? pending : { path: String(msg.path) + "?authSig=next" }
+    ) as never);
+    card.hass = { ...hass, states: { ...hass.states, "camera.other": camera("camera.other", 2) }, callWS };
+    card.preview = true;
+    card.setConfig({ entity: "camera.live", dashboard_autoplay: true });
+    editor.append(card);
+    document.body.append(editor);
+    await flush();
+    expect(callWS).toHaveBeenCalledWith({ type: "auth/sign_path", path: "/api/camera_proxy/camera.live" });
+    card.setConfig({ entity: "camera.other", dashboard_autoplay: true });
+    await flush();
+    const image = card.shadowRoot!.querySelector("img")!;
+    expect(image.getAttribute("src")).toContain("camera.other?authSig=next");
+    resolveOld({ path: "/api/camera_proxy/camera.live?authSig=old" });
+    await flush();
+    expect(image.getAttribute("src")).toContain("camera.other?authSig=next");
+    expect(card.shadowRoot!.querySelector("ring-view-dialog, video, ha-camera-stream")).toBeNull();
+    expect(TestCameraStream.active).toBe(0);
+  });
+
   it("uses the synthetic scene in the card picker without requesting a camera", async () => {
     const callWS = vi.fn(async (_message: Record<string, unknown>) => ({
       path: "/api/camera_proxy/camera.recording?authSig=temporary",
@@ -339,14 +845,16 @@ describe("card stream lifecycle", () => {
       callWS: <T>(message: Record<string, unknown>) =>
         callWS(message) as unknown as Promise<T>,
     };
+    card.preview = true;
     picker.append(card);
     document.body.append(picker);
     await card.updateComplete;
     await Promise.resolve();
 
     const image = card.shadowRoot?.querySelector<HTMLImageElement>("img");
-    expect(image?.src).toMatch(/^data:image\/svg\+xml/);
+    expect(image?.getAttribute("src")).toBe(samplePoster);
     expect(image?.src).not.toContain("image.jpg");
+    expect(card.shadowRoot?.querySelector("ring-view-preview-controls")).toBeNull();
     expect(card.shadowRoot?.querySelector(".mode-indicator")).toBeNull();
     expect(callWS).not.toHaveBeenCalled();
   });
@@ -392,7 +900,7 @@ describe("card stream lifecycle", () => {
       ...hass,
       states: {
         ...hass.states,
-        [doorbell.entity_id]: { ...doorbell, state: "2026-09-06T12:01:00Z" },
+        [doorbell.entity_id]: { ...doorbell, state: new Date().toISOString() },
       },
     };
     await card.updateComplete;
@@ -566,16 +1074,16 @@ describe("card stream lifecycle", () => {
     expect(activity?.shadowRoot?.textContent).toContain("5 min ago");
   });
 
-  it("keeps the card and viewer name hidden while preserving a dialog label", async () => {
+  it("uses the recording friendly name to label the viewer when the card name is hidden", async () => {
     const card = await mount();
     expect(card.shadowRoot?.querySelector(".name")).toBeNull();
     card.shadowRoot?.querySelector<HTMLElement>(".preview")?.click();
     await flush();
     const dialog = getDialog();
     const section = dialog?.shadowRoot?.querySelector<HTMLElement>(".dialog");
-    expect(dialog?.shadowRoot?.querySelector("h2")).toBeNull();
-    expect(section?.getAttribute("aria-label")).toBe("Camera view");
-    expect(section?.hasAttribute("aria-labelledby")).toBe(false);
+    expect(dialog?.shadowRoot?.querySelector(".viewer-heading h2")?.textContent).toBe("camera.recording");
+    expect(section?.getAttribute("aria-labelledby")).toBe("ring-view-dialog-title");
+    expect(section?.hasAttribute("aria-label")).toBe(false);
   });
 
   it("starts from the unobstructed image when recording autoplay is disabled", async () => {
@@ -601,12 +1109,40 @@ describe("card stream lifecycle", () => {
     expect(TestCameraStream.active).toBe(1);
   });
 
-  it("can remember the selected view", async () => {
+  it.each([
+    ["last_used", "live", "live"],
+    ["last_used", "invalid", "last_recording"],
+    ["last_recording", "live", "last_recording"],
+    ["live", "last_recording", "live"],
+  ] as const)("autoplays %s with stored %s, then expands the current tab", async (view, saved, mode) => {
+    const key = "ring-view:mode:camera.recording|camera.live";
+    window.localStorage.setItem(key, saved);
+    const card = document.createElement("ring-view");
+    card.hass = hass;
+    card.setConfig({
+      recording_entity: "camera.recording", live_entity: "camera.live",
+      dashboard_controls: true, dashboard_autoplay: true, opening_view: view,
+      fullscreen_autoplay_recording: false,
+    });
+    document.body.append(card);
+    await flush();
+    const root = card.shadowRoot!.querySelector("ring-view-dialog")!.shadowRoot!;
+    expect(root.querySelector(mode === "live" ? ".live" : ".recording")?.getAttribute("aria-selected")).toBe("true");
+    expect(window.localStorage.getItem(key)).toBe(saved);
+    expect(TestCameraStream.active).toBe(1);
+    root.querySelector<HTMLElement>(".expand")!.click();
+    await flush();
+    expect(getDialog()?.shadowRoot?.querySelector(mode === "live" ? ".live" : ".recording")
+      ?.getAttribute("aria-selected")).toBe("true");
+    expect(TestCameraStream.active).toBe(mode === "live" ? 1 : 0);
+  });
+
+  it.each([{ opening_view: "last_used" }, { remember_last_mode: true }] as const)("remembers explicit tab changes for %j", async options => {
     const card = document.createElement("ring-view");
     card.setConfig({
       recording_entity: "camera.recording",
       live_entity: "camera.live",
-      remember_last_mode: true,
+      ...options,
     });
     card.hass = hass;
     document.body.append(card);
@@ -734,6 +1270,59 @@ describe("card stream lifecycle", () => {
     expect(TestCameraStream.active).toBe(0);
   });
 
+  it.each(["scoped", "lost", "notification", "late"])("restores safe access for shared cameras (%s)", async scenario => {
+    const callService = vi.fn(async () => undefined);
+    const add = async (door: string) => {
+      const card = document.createElement("ring-view");
+      card.setConfig({ live_entity: "camera.live", recording_entity: "camera.recording",
+        door_entity: door, opening_view: "live" });
+      card.hass = { ...hass, callService, states: { ...hass.states,
+        [door]: { entity_id: door, state: "locked", attributes: {} },
+      } };
+      document.body.append(card);
+      await card.updateComplete;
+      return card;
+    };
+    history.replaceState(null, "", "/");
+    await add("lock.gate");
+    const second = await add("lock.door");
+    second.shadowRoot!.querySelector<HTMLElement>(".preview")!.click();
+    await flush();
+    expect(getDialog()?.config?.door_entity).toBe("lock.door");
+    const url = new URL(history.state.refreshUrl, location.origin);
+    expect(url.search).not.toContain("lock.");
+    expect(url.searchParams.has("ring-view-card")).toBe(true);
+    document.body.replaceChildren();
+    if (scenario === "lost") sessionStorage.removeItem("ring-view:viewer");
+    if (scenario === "notification" || scenario === "late") url.searchParams.delete("ring-view-card");
+    history.replaceState(null, "", url);
+    vi.useFakeTimers();
+    await add("lock.gate");
+    const button = () => getDialog()?.shadowRoot!.querySelector<HTMLButtonElement>(".door-action");
+    const hold = () => button()!.dispatchEvent(new KeyboardEvent("keydown", { key: " " }));
+    if (scenario === "late") {
+      await vi.advanceTimersByTimeAsync(0);
+      expect(button()?.disabled).toBe(false);
+      hold();
+      await vi.advanceTimersByTimeAsync(800);
+    }
+    await add("lock.door");
+    await vi.advanceTimersByTimeAsync(0);
+    expect(getDialog()?.open).toBe(true);
+    if (scenario === "scoped") {
+      expect(getDialog()?.config?.door_entity).toBe("lock.door");
+      hold();
+      await vi.advanceTimersByTimeAsync(1600);
+      expect(callService).toHaveBeenCalledExactlyOnceWith("lock", "unlock", { entity_id: "lock.door" });
+    } else {
+      expect(button()).toBeNull();
+      await vi.advanceTimersByTimeAsync(1600);
+      expect(callService).not.toHaveBeenCalled();
+    }
+    getDialog()?.close();
+    history.replaceState(null, "", "/");
+  });
+
   it("restores the matching viewer after Home Assistant rebuilds the frontend", async () => {
     const card = await mount();
     card.shadowRoot?.querySelector<HTMLElement>(".preview")?.click();
@@ -804,6 +1393,78 @@ describe("card stream lifecycle", () => {
     ).toBeNull();
   });
 
+  describe("single-camera notification links", () => {
+    const link = "/entrance?tab=1&ring-view-camera=camera.live&ring-view-mode=live#door";
+
+    afterEach(async () => {
+      getDialog()?.closeDialog();
+      await flush();
+      history.replaceState(null, "", "/");
+    });
+
+    it("opens from an existing dashboard without waiting for another hass update", async () => {
+      await mount();
+      await flush();
+      history.pushState(null, "", link);
+      window.dispatchEvent(new CustomEvent("location-changed"));
+      await vi.waitFor(() => expect(getDialog()?.open).toBe(true));
+      expect(window.location.search).not.toContain("ring-view-camera=");
+      expect(window.location.search).toContain("ring-view-mode=live");
+      expect(window.location.search).toContain("tab=1");
+      expect(window.location.hash).toBe("#door");
+    });
+
+    it("uses the saved primary even when the playback pair differs", async () => {
+      history.replaceState(null, "", link.replace("camera.live", "camera.primary"));
+      const card = document.createElement("ring-view");
+      card.setConfig({entity: "camera.primary", live_entity: "camera.live", recording_entity: "camera.recording"});
+      card.hass = hass;
+      document.body.append(card);
+      await vi.waitFor(() => expect(getDialog()?.open).toBe(true));
+      expect(location.search).toContain("ring-view-live-entity=camera.live");
+      expect(location.search).toContain("ring-view-recording-entity=camera.recording");
+    });
+
+    it("keeps conflicting cards on the dashboard and consumes the request", async () => {
+      history.replaceState(null, "", link);
+      await mount();
+      const other = await mount();
+      other.setConfig({live_entity: "camera.live", recording_entity: "camera.other", door_entity: "lock.other"});
+      await vi.waitFor(() => expect(location.search).toBe("?tab=1"));
+      expect(getDialog()?.open).not.toBe(true);
+      expect(TestCameraStream.active).toBe(0);
+    });
+
+    it("closes a notification viewer if another match mounts late", async () => {
+      history.replaceState(null, "", link);
+      await mount();
+      await vi.waitFor(() => expect(getDialog()?.open).toBe(true));
+      await mount();
+      await flush();
+      expect(getDialog()?.open).not.toBe(true);
+    });
+
+    it("never substitutes a stream for an unavailable recording", async () => {
+      history.replaceState(null, "", link.replace("mode=live", "mode=last_recording"));
+      const card = document.createElement("ring-view");
+      card.setConfig({entity:"camera.live", recording_entity:false});
+      card.hass = hass;
+      document.body.append(card);
+      await card.updateComplete;
+      await new Promise(resolve => setTimeout(resolve, 180));
+      expect(getDialog()?.open).not.toBe(true);
+      expect(TestCameraStream.active).toBe(0);
+    });
+
+    it("opens an older paired card by its recording camera after popstate", async () => {
+      await mount();
+      history.pushState(null, "", link.replace("camera.live", "camera.recording").replace("mode=live", "mode=last_recording"));
+      window.dispatchEvent(new PopStateEvent("popstate"));
+      await vi.waitFor(() => expect(getDialog()?.open).toBe(true));
+      expect(window.location.search).toContain("ring-view-mode=last_recording");
+    });
+  });
+
   it("does not restore a viewer into a card for another camera pair", async () => {
     history.replaceState(
       null,
@@ -820,7 +1481,7 @@ describe("card stream lifecycle", () => {
     expect(TestCameraStream.active).toBe(0);
   });
 
-  it("restores the viewer with the normal unavailable-camera state", async () => {
+  it("waits for the unavailable camera when restoring a Live viewer", async () => {
     history.replaceState(
       null,
       "",
@@ -846,7 +1507,8 @@ describe("card stream lifecycle", () => {
 
     const dialog = getDialog();
     expect(dialog?.open).toBe(true);
-    expect(dialog?.shadowRoot?.textContent).toContain("Camera entity is unavailable.");
+    expect(dialog?.shadowRoot?.querySelector('[data-status="reconnecting"]')).not.toBeNull();
+    expect(dialog?.shadowRoot?.querySelector(".unavailable-state")).toBeNull();
     expect(dialog?.shadowRoot?.querySelector("ring-view-native-camera-adapter")).toBeNull();
     expect(TestCameraStream.active).toBe(0);
   });
@@ -884,7 +1546,7 @@ describe("card stream lifecycle", () => {
     document.body.append(card);
     await vi.advanceTimersByTimeAsync(0);
     card.hass = {
-      ...card.hass, states: { ...card.hass.states, [doorbell.entity_id]: { ...doorbell, state: "2026-09-07T12:00:30Z" } },
+      ...card.hass, states: { ...card.hass.states, [doorbell.entity_id]: { ...doorbell, state: new Date().toISOString() } },
     };
     await vi.advanceTimersByTimeAsync(0);
     expect(card.shadowRoot!.querySelector(".ring-alert")).not.toBeNull();
@@ -986,7 +1648,7 @@ describe("card stream lifecycle", () => {
         ...hass.states,
         [doorbell.entity_id]: {
           ...doorbell,
-          state: "2026-09-07T08:01:00Z",
+          state: new Date().toISOString(),
         },
       },
     };
@@ -1025,6 +1687,8 @@ describe("card stream lifecycle", () => {
     card.shadowRoot?.querySelector<HTMLElement>(".preview")?.click();
     await flush();
 
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.parse("2026-09-12T14:20:10Z"));
     const dialog = getDialog();
     expect(dialog?.shadowRoot?.querySelector(".ring-indicator")).toBeNull();
     dialog!.hass = {
@@ -1041,13 +1705,28 @@ describe("card stream lifecycle", () => {
       },
     };
     await dialog!.updateComplete;
-    await flush();
+    await vi.advanceTimersByTimeAsync(0);
 
     expect(
       dialog?.shadowRoot?.querySelector(".ring-indicator")?.getAttribute("aria-label"),
     ).toBe("Someone is at the door");
     expect(dialog?.shadowRoot?.querySelector(".doorbell-alert-layer")).toBeNull();
     expect(TestCameraStream.active).toBe(1);
+    const bell = () => dialog!.shadowRoot!.querySelector(".viewer-header .ring-indicator");
+    expect(bell()).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(9_000);
+    dialog!.hass = {
+      ...hass, states: { ...hass.states, [doorbell.entity_id]: {
+        ...doorbell, attributes: { ...doorbell.attributes, lastDingTime: "2026-09-12T14:20:19Z" },
+      } },
+    };
+    await dialog!.updateComplete;
+    await vi.advanceTimersByTimeAsync(11_999);
+    expect(bell()).not.toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(bell()).toBeNull();
+    expect(TestCameraStream.active).toBe(1);
+    vi.useRealTimers();
     dialog?.close();
   });
 
@@ -1083,7 +1762,7 @@ describe("card stream lifecycle", () => {
         "camera.live": { ...hass.states["camera.live"]!, state: "unavailable" },
         [doorbell.entity_id]: {
           ...doorbell,
-          state: "2026-09-07T08:01:00Z",
+          state: new Date().toISOString(),
         },
       },
     };

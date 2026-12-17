@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import english from "../../src/translations/en.json";
 import { describe, expect, it } from "vitest";
+import { sourceKeys } from "../../src/utilities/camera-resolver";
 import { normalizeConfig, validateConfig } from "../../src/config";
 
 describe("configuration", () => {
@@ -12,12 +13,19 @@ describe("configuration", () => {
     const rows = reference.split("\n").filter(line => line.startsWith("| `"))
       .map(line => line.split("|").slice(1, -1).map(cell => cell.trim()));
     expect(rows.map(row => row[0]).sort()).toEqual(
-      Object.keys(defaults).map(key => "`" + key + "`").sort(),
+      [...Object.keys(defaults), "entity"].map(key => "`" + key + "`").sort(),
     );
     for (const [option, location, value, accepted] of rows) {
-      const key = option!.slice(1, -1) as keyof typeof defaults;
+      if (option === "`entity`") {
+        expect(location).toBe(english["common.camera"]);
+        expect(value).toBe("Required for new cards");
+        continue;
+      }
+      const key = option!.slice(1, -1) as Exclude<keyof typeof defaults, "entity" | "snapshotDisabled" | "activityDisabled">;
       const actual = defaults[key];
-      const expected = key in required ? "Required"
+      const source = sourceKeys.some(name => name === key);
+      if (source) expect(accepted, key).toContain("`false`");
+      const expected = source ? "Automatic"
         : actual === undefined ? "Not set" : "`" + actual + "`";
       expect(value, key).toBe(expected);
       if (key !== "type" && key !== "grid_options") {
@@ -27,6 +35,50 @@ describe("configuration", () => {
     }
   });
 
+  it("rejects malformed control and tap settings and migrates legacy preferences", () => {
+    const base = { recording_entity: "camera.recording", live_entity: "camera.live" };
+    expect(() => validateConfig({ ...base, dashboard_controls: "false" } as never))
+      .toThrow(/dashboard_controls/);
+    expect(normalizeConfig({ ...base, dashboard_controls: true, dashboard_control_layout: "bottom" })
+      .dashboard_control_layout).toBe("bottom");
+    expect(() => validateConfig({ ...base, dashboard_control_layout: "side" } as never))
+      .toThrow(/dashboard_control_layout/);
+    expect(() => validateConfig({ ...base, dashboard_tap_action: "toggle" } as never))
+      .toThrow(/dashboard_tap_action/);
+    expect(normalizeConfig({ ...base, dashboard_behavior: "interactive",
+      preview_source: "snapshot" })).toMatchObject({
+        dashboard_controls: true, dashboard_tap_action: "play", preview_source: "default",
+      });
+  });
+
+  it.each([
+    [{ default_mode: "live" }, "live", false, true],
+    [{ remember_last_mode: true, autoplay_recording: false }, "last_used", false, false],
+    [{ remember_last_mode: true, dashboard_start: "live" }, "last_used", false, true],
+    [{ dashboard_behavior: "interactive", remember_last_mode: true, dashboard_start: "live" }, "live", true, true],
+    [{ dashboard_behavior: "interactive", default_mode: "live", dashboard_start: "last_recording" }, "last_recording", true, true],
+    [{ default_mode: "live", remember_last_mode: true }, "last_used_or_live", false, true],
+    [{ default_mode: "live", dashboard_start: "last_recording" }, "live", false, true],
+    [{ dashboard_behavior: "open_viewer", dashboard_start: "live" }, "last_recording", false, true],
+    [{ opening_view: "last_used", dashboard_start: "live", autoplay_recording: true,
+      fullscreen_autoplay_recording: false }, "last_used", false, false],
+    [{ opening_view: "last_recording", dashboard_autoplay: false, default_mode: "live",
+      remember_last_mode: true, dashboard_start: "live" }, "last_recording", false, true],
+  ] as const)("resolves playback preferences %j", (input, view, dashboard, fullscreen) => {
+    const normalized = normalizeConfig({ recording_entity: "camera.recording", live_entity: "camera.live", ...input });
+    expect(normalized).toMatchObject({
+      opening_view: view, dashboard_autoplay: dashboard, fullscreen_autoplay_recording: fullscreen,
+    });
+    expect(normalizeConfig(normalized)).toEqual(normalized);
+  });
+
+  it.each([["opening_view", "unknown"], ["dashboard_autoplay", "false"], ["fullscreen_autoplay_recording", 1]])
+    ("rejects invalid %s values", (key, value) => {
+      expect(() => normalizeConfig({
+        recording_entity: "camera.recording", live_entity: "camera.live", [String(key)]: value,
+      })).toThrow(String(key));
+    });
+
   it("applies the focused defaults to a minimal config", () => {
     const config = normalizeConfig({
       recording_entity: "camera.latest_recording",
@@ -35,19 +87,20 @@ describe("configuration", () => {
 
     expect(config).toMatchObject({
       type: "custom:ring-view",
-      default_mode: "last_recording",
+      opening_view: "last_recording",
       recording_selection: "newest",
-      remember_last_mode: false,
-      autoplay_recording: true,
+      dashboard_autoplay: false,
+      fullscreen_autoplay_recording: true,
       recording_muted: false,
       live_muted: false,
       two_way_audio: false,
       door_action: "unlock",
       door_control_visibility: "live_only",
-      door_control_location: "viewer_only",
+      door_control_location: "dashboard_and_viewer",
       door_hold_to_activate: true,
-      dashboard_behavior: "open_viewer",
-      dashboard_start: "on_demand",
+      dashboard_controls: false,
+      dashboard_control_layout: "overlay",
+      dashboard_tap_action: "fullscreen",
       dashboard_recording_muted: true,
       dashboard_live_muted: true,
       show_name: false,
@@ -60,6 +113,17 @@ describe("configuration", () => {
       aspect_ratio: "auto",
       fit_mode: "contain",
     });
+  });
+
+  it.each(["two_way_audio", "show_name", "show_snapshot_button", "show_pip_button", "door_hold_to_activate",
+    "live_muted", "recording_muted", "dashboard_live_muted", "dashboard_recording_muted", "show_action_button_labels"])(
+    "rejects a quoted false for %s", key => {
+      expect(() => validateConfig({ recording_entity: "camera.a", live_entity: "camera.b", [key]: "false" })).toThrow(key);
+    });
+
+  it.each(["camera.", "camera.bad name", "camera.a.b", "camera.a/"])("rejects malformed camera ID %s", id => {
+    expect(() => validateConfig({ recording_entity: id, live_entity: "camera.b" })).toThrow();
+    expect(() => validateConfig({ recording_entity: "camera.b", live_entity: id })).toThrow();
   });
 
   it("can opt into compact icon-only visitor actions", () => {
@@ -155,7 +219,7 @@ describe("configuration", () => {
       validateConfig({
         recording_entity: "camera.recording",
         live_entity: "camera.live",
-        door_control_location: "dashboard_only",
+        door_control_location: "invalid_location",
       } as never),
     ).toThrow(/door_control_location/);
   });
@@ -298,8 +362,10 @@ describe("configuration", () => {
         door_control_location: "dashboard_and_viewer",
       }),
     ).toMatchObject({
-      dashboard_behavior: "interactive",
-      dashboard_start: "live",
+      dashboard_controls: true,
+      dashboard_tap_action: "play",
+      opening_view: "live",
+      dashboard_autoplay: true,
       dashboard_recording_muted: false,
       dashboard_live_muted: false,
       door_control_location: "dashboard_and_viewer",

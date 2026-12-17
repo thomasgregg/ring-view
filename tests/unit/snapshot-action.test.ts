@@ -71,7 +71,7 @@ async function mount({
   const dialog = document.createElement("ring-view-dialog");
   dialog.hass = hass;
   document.body.append(dialog);
-  const config = normalizeConfig({
+  const config = normalizeConfig({ dashboard_controls: true, dashboard_tap_action: "play",
     recording_entity: "camera.recording",
     live_entity: "camera.live",
     snapshot_entity: "camera.snapshot",
@@ -102,6 +102,11 @@ describe("snapshot action", () => {
 
   it("captures with the configured snapshot camera and generated filename", async () => {
     const { callService, dialog } = await mount();
+    const trigger = dialog.shadowRoot!.querySelector<HTMLButtonElement>(".more")!;
+    expect(dialog.shadowRoot!.querySelector("#viewer-menu")?.hasAttribute("hidden")).toBe(true);
+    trigger.click();
+    await dialog.updateComplete;
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
     const messages: string[] = [];
     dialog.addEventListener("hass-notification", (event) => {
       messages.push((event as CustomEvent<{ message: string }>).detail.message);
@@ -110,7 +115,7 @@ describe("snapshot action", () => {
     const button = dialog.shadowRoot?.querySelector<HTMLButtonElement>(
       ".snapshot-action",
     );
-    expect(button?.getAttribute("aria-label")).toBe("Take snapshot");
+    expect(button?.getAttribute("aria-label")).toBe("Save to Home Assistant");
     button?.click();
     await Promise.resolve();
     await dialog.updateComplete;
@@ -138,7 +143,7 @@ describe("snapshot action", () => {
       dialog.shadowRoot?.querySelector(".snapshot-action")?.getAttribute(
         "aria-label",
       ),
-    ).toBe("Take snapshot");
+    ).toBe("Save to Home Assistant");
     expect(dialog.shadowRoot?.querySelector(".snapshot-feedback")).toBeNull();
   });
 
@@ -170,7 +175,7 @@ describe("snapshot action", () => {
       },
     };
     await dialog.updateComplete;
-    await Promise.resolve();
+    await vi.advanceTimersByTimeAsync(0);
 
     expect(callService).toHaveBeenCalledTimes(2);
     expect(callService).toHaveBeenNthCalledWith(
@@ -185,6 +190,16 @@ describe("snapshot action", () => {
     );
   });
 
+  it("ignores an older timestamp during a snapshot refresh", async () => {
+    const { callService, dialog, hass } = await mount({ mqttSnapshot: true });
+    dialog.shadowRoot?.querySelector<HTMLButtonElement>(".snapshot-action")?.click();
+    await Promise.resolve();
+    hass.states["camera.snapshot"]!.attributes.timestamp = 1_789_208_129;
+    dialog.hass = { ...hass };
+    await vi.advanceTimersByTimeAsync(1);
+    expect(callService).toHaveBeenCalledTimes(1);
+  });
+
   it("does not save a stale Ring-MQTT image when refresh times out", async () => {
     const { callService, dialog } = await mount({ mqttSnapshot: true });
     dialog.shadowRoot?.querySelector<HTMLButtonElement>(".snapshot-action")?.click();
@@ -195,7 +210,7 @@ describe("snapshot action", () => {
     expect(callService).toHaveBeenCalledTimes(1);
     expect(callService.mock.calls[0]?.slice(0, 2)).toEqual(["button", "press"]);
     expect(
-      dialog.shadowRoot?.querySelector(".snapshot-error-layer .state-title")
+      dialog.shadowRoot?.querySelector(".status-note[data-source=snapshot] span")
         ?.textContent?.trim(),
     ).toBe("The snapshot request timed out.");
   });
@@ -211,7 +226,7 @@ describe("snapshot action", () => {
 
     expect(callService).not.toHaveBeenCalled();
     expect(
-      dialog.shadowRoot?.querySelector(".snapshot-error-layer .state-title")
+      dialog.shadowRoot?.querySelector(".status-note[data-source=snapshot] span")
         ?.textContent?.trim(),
     ).toBe("The Ring-MQTT snapshot refresh control is unavailable.");
   });
@@ -273,9 +288,11 @@ describe("snapshot action", () => {
       ),
     ).toBe("Home Assistant cannot write to the snapshot folder.");
     expect(
-      dialog.shadowRoot?.querySelector(".snapshot-error-layer .state-title")
+      dialog.shadowRoot?.querySelector(".status-note[data-source=snapshot] span")
         ?.textContent?.trim(),
     ).toBe("Home Assistant cannot write to the snapshot folder.");
+    await vi.advanceTimersByTimeAsync(3001);
+    expect(dialog.shadowRoot?.querySelector(".status-note[data-source=snapshot]")).toBeNull();
   });
 
   it("prevents a second request while the first is pending", async () => {
@@ -301,11 +318,22 @@ describe("snapshot action", () => {
     await Promise.resolve();
   });
 
-  it("is hidden for recordings and in the on-demand idle state", async () => {
-    const recording = await mount({ mode: "last_recording" });
-    expect(recording.dialog.shadowRoot?.querySelector(".snapshot-action")).toBeNull();
-    recording.dialog.remove();
+  it.each([true, false])("removes the open Live menu when switching to recording (inline %s)", async (inline) => {
+    const { dialog, callService } = await mount({ inline });
+    const root = dialog.shadowRoot!;
+    root.querySelector<HTMLButtonElement>(".snapshot-camera")!.click();
+    await dialog.updateComplete;
+    expect(root.querySelector("#viewer-menu")?.hasAttribute("hidden")).toBe(false);
+    root.querySelector<HTMLButtonElement>("#ring-view-tab-recording")!.click();
+    await dialog.updateComplete;
+    expect(root.querySelector(".snapshot-camera, #viewer-menu, .menu-dismiss")).toBeNull();
+    root.querySelector<HTMLButtonElement>("#ring-view-tab-live")!.click();
+    await dialog.updateComplete;
+    expect(root.querySelector(".snapshot-camera")?.getAttribute("aria-expanded")).toBe("false");
+    expect(callService).not.toHaveBeenCalled();
+  });
 
+  it("only offers snapshots after switching from on-demand recording to Live", async () => {
     const idle = await mount({ inline: true, mode: "last_recording", start: "on_demand" });
     const recordingTab = idle.dialog.shadowRoot?.querySelector(
       "#ring-view-tab-recording",
@@ -317,11 +345,57 @@ describe("snapshot action", () => {
     expect(liveTab?.getAttribute("aria-selected")).toBe("false");
     expect(recordingTab?.getAttribute("aria-label")).toBe("Last recording");
     expect(liveTab?.getAttribute("aria-label")).toBe("Live");
-    expect(idle.dialog.shadowRoot?.querySelector(".snapshot-action")).toBeNull();
+    expect(idle.dialog.shadowRoot?.querySelector(".snapshot-camera, #viewer-menu")).toBeNull();
 
     liveTab?.click();
     await idle.dialog.updateComplete;
     expect(liveTab?.getAttribute("aria-selected")).toBe("true");
     expect(idle.dialog.shadowRoot?.querySelector(".snapshot-action")).not.toBeNull();
+  });
+});
+
+describe("viewer downloads", () => {
+  afterEach(() => {
+    document.body.replaceChildren();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it.each([401, 403, 500, 200])("rejects denied, failed or non-image responses (%s)", async status => {
+    const { dialog, hass, callService } = await mount();
+    const fetchWithAuth = vi.fn(async () => new Response("<html>", { status }));
+    dialog.hass = { ...hass, fetchWithAuth };
+    await dialog.updateComplete;
+    const root = dialog.shadowRoot!;
+    root.querySelector<HTMLButtonElement>(".more")!.click();
+    await dialog.updateComplete;
+    root.querySelector<HTMLButtonElement>(".download-action")!.click();
+    await vi.waitFor(() => expect(root.querySelector(".status-note")?.textContent)
+      .toContain("Could not download"));
+    expect(fetchWithAuth).toHaveBeenCalledWith("/api/camera_proxy/camera.snapshot",
+      expect.objectContaining({ cache: "no-store" }));
+    expect(callService).not.toHaveBeenCalled();
+    expect(root.querySelector(".snapshot-action")).not.toBeNull();
+    expect(root.querySelector("#viewer-menu")?.hasAttribute("hidden")).toBe(true);
+  });
+
+  it("cancels downloads on close and guards against repeated clicks", async () => {
+    const { dialog, hass, callService } = await mount();
+    let signal: AbortSignal | undefined;
+    const fetchWithAuth = vi.fn((_path: string, init?: RequestInit) => new Promise<Response>((_, reject) => {
+      signal = init?.signal ?? undefined;
+      signal?.addEventListener("abort", () => reject(new Error("cancelled")));
+    }));
+    dialog.hass = { ...hass, fetchWithAuth };
+    await dialog.updateComplete;
+    const button = dialog.shadowRoot!.querySelector<HTMLButtonElement>(".download-action")!;
+    button.click();
+    button.click();
+    expect(fetchWithAuth).toHaveBeenCalledOnce();
+    dialog.close();
+    expect(signal?.aborted).toBe(true);
+    await dialog.updateComplete;
+    expect(callService).not.toHaveBeenCalled();
+    expect(dialog.shadowRoot!.querySelector(".status-note")).toBeNull();
   });
 });

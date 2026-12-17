@@ -83,6 +83,89 @@ async function mountRingMqtt(recordingUrl?: string) {
 }
 
 describe("recording player lifecycle", () => {
+  it.each(["together", "id-first", "url-first"])("pairs an event with its own URL (%s)", async order => {
+    const first = "https://example.test/a.mp4", second = "https://example.test/b.mp4";
+    const { dialog, hass: h } = await mountRingMqtt(first);
+    const id = "select.front_door_events";
+    const video = () => dialog.shadowRoot!.querySelector<HTMLVideoElement>(".video-fallback");
+    const update = async (eventId: string, recordingUrl: string) => {
+      dialog.hass = { ...h, states: { ...h.states, [id]: {
+        ...h.states[id]!, attributes: { eventId, recordingUrl },
+      } } };
+      await flush();
+      video()?.dispatchEvent(new Event("canplay"));
+      await flush();
+    };
+    video()!.dispatchEvent(new Event("canplay"));
+    await flush();
+    if (order === "id-first") {
+      await update("event-2", first);
+      expect(video()).toBeNull();
+    }
+    if (order === "url-first") await update("event-1", second);
+    await update("event-2", second);
+    await vi.advanceTimersByTimeAsync(71_000);
+    expect(video()?.src).toBe(second);
+    expect(h.callService).not.toHaveBeenCalled();
+  });
+
+  it("never revives the previous clip on timeout or Retry while the new URL is missing", async () => {
+    const { dialog, hass: h } = await mountRingMqtt("https://example.test/old.mp4");
+    const id = "select.front_door_events";
+    const update = async (recordingUrl: string) => {
+      dialog.hass = { ...h, states: { ...h.states, [id]: {
+        ...h.states[id]!, attributes: { eventId: "event-2", recordingUrl },
+      } } };
+      await flush();
+    };
+    await update("https://example.test/old.mp4");
+    await vi.advanceTimersByTimeAsync(70_001);
+    const root = dialog.shadowRoot!;
+    root.querySelector<HTMLButtonElement>(".error-state .primary")!.click();
+    await flush();
+    expect(root.querySelector(".video-fallback")).toBeNull();
+    await update("https://example.test/new.mp4");
+    expect(root.querySelector<HTMLVideoElement>(".video-fallback")?.src).toBe("https://example.test/new.mp4");
+  });
+
+  it("preserves paused video on signed URL rotation and remounts for a different event", async () => {
+    const { dialog, hass: h } = await mountRingMqtt("https://example.test/a?first");
+    const id = "select.front_door_events";
+    const video = () => dialog.shadowRoot!.querySelector<HTMLVideoElement>(".video-fallback")!;
+    const original = video();
+    original.dispatchEvent(new Event("canplay"));
+    await flush();
+    original.currentTime = 6;
+    original.dispatchEvent(new Event("pause"));
+    const renew = async (eventId: string) => {
+      dialog.hass = { ...h, states: { ...h.states, [id]: {
+        ...h.states[id]!, attributes: { eventId, recordingUrl: "https://example.test/a?second" },
+      } } };
+      await flush();
+    };
+    await renew("event-1");
+    expect(video()).toBe(original);
+    expect(video().currentTime).toBe(6);
+    expect(video().src).toContain("?first");
+    await renew("event-2");
+    expect(video()).not.toBe(original);
+    expect(video().src).toContain("?second");
+  });
+
+  it("keeps dashboard video controls hidden during playback", async () => {
+    const dialog = document.createElement("ring-view-dialog");
+    dialog.hass = hass;
+    document.body.append(dialog);
+    dialog.showInline({ mode: "last_recording", config: { ...config, dashboard_controls: false }, start: "last_recording" });
+    dialog.setInlineVisible(true);
+    await flush();
+    const video = dialog.shadowRoot!.querySelector<HTMLVideoElement>(".video-fallback")!;
+    for (const event of ["play", "pause", "ended"]) {
+      video.dispatchEvent(new Event(event));
+      expect(video.controls).toBe(false);
+    }
+  });
+
   it("hides pending and failed posters and recovers when a replacement loads", async () => {
     const { dialog } = await mount();
     const poster = dialog.shadowRoot!.querySelector<HTMLImageElement>(".poster")!;
@@ -124,15 +207,86 @@ describe("recording player lifecycle", () => {
     vi.restoreAllMocks();
   });
 
+  it.each([true, false])("keeps dashboard age independent of Loading and preserves expanded playback (inline=%s)", async (inline) => {
+    const dialog = document.createElement("ring-view-dialog");
+    const sensor = { entity_id: "sensor.activity", state: new Date(Date.now() - 180000).toISOString(), attributes: {} };
+    dialog.hass = { ...hass, states: { ...hass.states, [sensor.entity_id]: sensor } };
+    document.body.append(dialog);
+    const options = { mode: "last_recording" as const, config: normalizeConfig({
+      live_entity: "camera.live", recording_entity: "camera.recording",
+      last_activity_entity: sensor.entity_id, show_name: true, name: "Entrance",
+    }) };
+    if (inline) {
+      dialog.showInline({ ...options, start: "last_recording" });
+      dialog.setInlineVisible(true);
+    } else {
+      dialog.showDialog(options);
+    }
+    await flush();
+    const root = dialog.shadowRoot!;
+    const title = root.querySelector("h2");
+    const video = root.querySelector("video.video-fallback")!;
+    expect(root.querySelectorAll(".media-badge, .toolbar-status")).toHaveLength(1);
+    expect(root.querySelector(inline ? ".media-badge" : ".viewer-heading .toolbar-status")?.textContent).toBe("Loading…");
+    const duringLoad = root.querySelector("ring-view-activity-time");
+    expect(Boolean(duringLoad)).toBe(inline);
+    expect(Boolean(root.querySelector(".dashboard-status .media-badge"))).toBe(inline);
+    video.dispatchEvent(new Event("canplay"));
+    await flush();
+    expect(root.querySelector(".media-badge, .toolbar-status")).toBeNull();
+    const age = root.querySelector("ring-view-activity-time");
+    if (inline) expect(age).toBe(duringLoad);
+    expect(age?.shadowRoot?.querySelector("span")?.textContent?.trim()).toBe("Activity · 3 min ago");
+    expect(age?.shadowRoot?.querySelector("svg")).toBeNull();
+    if (!inline) expect(age?.closest(".viewer-heading")).toBeTruthy();
+    dialog.hass = { ...hass, states: { ...hass.states, [sensor.entity_id]: { ...sensor, state: "unavailable" } } };
+    await flush();
+    expect(root.querySelector(".media-badge, .subtitle-slot")).toBeNull();
+    expect(root.querySelector("h2")).toBe(title);
+    expect(root.querySelector("video.video-fallback")).toBe(video);
+  });
+
+  it.each(["network", "abort", "decode", "expired", "playing", "other"] as const)(
+    "limits direct Ring startup retries before fallback (%s)", async kind => {
+      const { dialog, video } = await mount();
+      const state = hass.states["camera.recording"]!;
+      dialog.hass = {
+        ...hass,
+        entities: { "camera.recording": { entity_id: state.entity_id, platform: kind === "other" ? "other" : "ring" } },
+        states: { ...hass.states, "camera.recording": kind === "expired" ? {
+          ...state, attributes: { video_url: "https://example.test/clip.mp4?X-Amz-Date=20200101T010000Z&X-Amz-Expires=60" },
+        } : state },
+      };
+      await flush();
+      const first = video();
+      if (kind === "playing") {
+        first.dispatchEvent(new Event("canplay"));
+        await flush();
+      }
+      Object.defineProperty(first, "error", { value: { code: kind === "abort" ? 1 : kind === "decode" ? 3 : 2 } });
+      first.dispatchEvent(new Event("error"));
+      await flush();
+      if (kind === "network") {
+        expect(video()).not.toBe(first);
+        video().dispatchEvent(new Event("error"));
+        await flush();
+      }
+      expect(video()).toBeNull();
+      expect(dialog.shadowRoot!.querySelector("ring-view-native-camera-adapter")).not.toBeNull();
+    },
+  );
+
   it("hides native video chrome until the recording can play", async () => {
     const { dialog, video } = await mount();
     expect(video().classList.contains("pending")).toBe(true);
-    expect(dialog.shadowRoot!.querySelector(".spinner")).not.toBeNull();
+    expect(dialog.shadowRoot!.querySelector(".spinner")).toBeNull();
+    expect(dialog.shadowRoot!.querySelector(".toolbar-status")?.textContent).toBe("Loading…");
 
     video().dispatchEvent(new Event("canplay"));
     await flush();
 
     expect(video().classList.contains("pending")).toBe(false);
+    expect(dialog.shadowRoot!.querySelector(".toolbar-status")).toBeNull();
     expect(dialog.shadowRoot!.querySelector(".spinner")).toBeNull();
   });
 
@@ -234,6 +388,39 @@ describe("recording player lifecycle", () => {
       .toBe("https://example.test/ding.mp4");
   });
 
+  it("does not reselect direct video after a newest-event transcode", async () => {
+    const h = ringMqttHass("https://example.test/a.mp4");
+    const id = "select.front_door_events";
+    h.states[id]!.attributes.options = ["Ding 1", "Ding 1 (Transcoded)"];
+    h.states["sensor.last_activity"] = {
+      entity_id: "sensor.last_activity", state: "2026-09-15T10:00:00Z",
+      attributes: { category: "ding", recording_status: "ready" },
+    };
+    const dialog = document.createElement("ring-view-dialog");
+    dialog.hass = h;
+    document.body.append(dialog);
+    dialog.showDialog({ mode: "last_recording", config: normalizeConfig({
+      recording_entity: id, live_entity: "camera.live", last_activity_entity: "sensor.last_activity",
+    }) });
+    await vi.advanceTimersByTimeAsync(1_251);
+    const video = () => dialog.shadowRoot!.querySelector<HTMLVideoElement>(".video-fallback");
+    for (let i = 0; i < 2; i++) {
+      video()!.dispatchEvent(new Event("error"));
+      await flush();
+    }
+    const change = async (state: string) => {
+      dialog.hass = { ...h, states: { ...h.states, [id]: {
+        ...h.states[id]!, state, attributes: { ...h.states[id]!.attributes, recordingUrl: "https://example.test/b.mp4" },
+      } } };
+      await flush();
+    };
+    await change("Motion 3");
+    expect(video()).toBeNull();
+    await change("Ding 1 (Transcoded)");
+    expect(video()?.src).toContain("b.mp4");
+    expect(h.callService).toHaveBeenCalledTimes(2);
+  });
+
   it("reselects slot 1 when a newer event arrives in the same category", async () => {
     const mqttHass = ringMqttHass("https://example.test/ding-1.mp4");
     mqttHass.states["select.front_door_events"]!.attributes.options = ["Ding 1"];
@@ -273,7 +460,16 @@ describe("recording player lifecycle", () => {
     };
     await flush();
     expect(mqttHass.callService).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1_251);
     expect(dialog.shadowRoot?.querySelector(".video-fallback")).toBeNull();
+    const id = "select.front_door_events";
+    const original = dialog.hass!.states[id]!;
+    for (const partial of [{ eventId: "event-2" }, { recordingUrl: "https://example.test/ding-2.mp4" }]) {
+      dialog.hass = { ...dialog.hass!, states: { ...dialog.hass!.states,
+        [id]: { ...original, attributes: { ...original.attributes, ...partial } } } };
+      await flush();
+      expect(dialog.shadowRoot?.querySelector(".video-fallback")).toBeNull();
+    }
 
     dialog.hass = {
       ...dialog.hass,
@@ -380,7 +576,8 @@ describe("recording player lifecycle", () => {
     );
     expect(dialog.shadowRoot?.querySelector(".video-fallback")).toBeNull();
     expect(dialog.shadowRoot?.querySelector("ring-view-native-camera-adapter")).toBeNull();
-    expect(dialog.shadowRoot?.textContent).toContain("Loading last recording");
+    expect(dialog.shadowRoot?.querySelector(".toolbar-status")?.textContent).toBe("Loading…");
+    expect(dialog.shadowRoot?.querySelector(".sr-only[aria-live]")?.textContent).toContain("Refreshing");
 
     dialog.hass = {
       ...mqttHass,

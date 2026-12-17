@@ -14,23 +14,21 @@ Before restoring, review the scope of the backup and save any changes made
 since it was taken. Restoring Home Assistant can affect more than this card.
 
 If you still use **HACS**, open Ring View and choose **Redownload** from the
-menu if available. Select the previously working release. For example, the
-stable version before v0.15.0 was [v0.14.2](https://github.com/thomasgregg/ring-view/releases/tag/v0.14.2).
+menu if available. Select the previously working release.
 
 ## Manual installation
 
 1. Download `ring-view.js` from the [previously working release](https://github.com/thomasgregg/ring-view/releases).
-2. Replace the bundle at `<config>/www/ring-view.js`. Keep the existing dashboard resource and refresh the browser. If the browser still loads the old file, change the resource’s version query, for example to `/local/ring-view.js?v=0.14.2`.
+2. Replace the bundle at `<config>/www/ring-view.js`. Keep the existing dashboard resource and refresh the browser. If the browser still loads the old file, change the resource’s version query, for example to `/local/ring-view.js?v=0.15.0`.
 
 ## Check the dashboard
 
-Restore the card settings that match your installed version. For example,
-v0.14.2 predates picture-in-picture, so remove `show_pip_button` if you added
-it. Reload each browser or Companion app, then check recording playback,
-Live startup and closing the viewer.
+Restore the dashboard YAML saved before the upgrade. [v0.15.0](https://github.com/thomasgregg/ring-view/releases/tag/v0.15.0) requires both `live_entity` and `recording_entity` explicitly. A card created with 0.17.0 with one `entity`, detected roles or disabled sources cannot simply be copied back. Check the [explicit pair example](entities.md#existing-cards-with-an-explicit-pair). If the camera only supplies one role, use a native camera card until you can use the newer version again.
+
+Refresh every client. Check the loaded [bundle version](configuration.md#manual-installation), both video modes, closing the viewer and the camera assignments before restoring door access. For releases before v0.15.0, also remove `show_pip_button`.
 
 Replacing the JavaScript alone leaves your notification automation, saved
-snapshots and optional backend patch in place. Manage those separately.
+snapshots and optional backend patch in place. Manage those separately. If you also upgraded the notification blueprint, restore its previous version and saved automation inputs before using it with 0.15.0.
 
 ## Return to native cards
 

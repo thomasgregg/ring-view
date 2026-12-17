@@ -1,38 +1,36 @@
 type: custom:ring-view
 
-recording_entity: camera.front_door
-live_entity: camera.front_door_live_view
+# Replace this with a camera in your Home Assistant.
+entity: camera.front_door_live_view
+# Optional override when the camera also has a recording source.
+# recording_entity: camera.front_door_last_recording
 name: Entrance
 
-default_mode: last_recording
-live_muted: true
+# Keep the defaults below for the native expanded Live player with zoom.
+# They do not change the separate in-card mute settings.
+fit_mode: contain
+live_muted: false
+show_pip_button: true
+# Optional for cameras that support Talk.
 two_way_audio: true
-doorbell_entity: event.front_door_ding
+# doorbell_entity: event.front_door_ding
 
 # Optional door access
-door_entity: lock.front_door
-door_contact_entity: binary_sensor.front_door_contact
-door_action: unlock
-door_control_visibility: live_only
-door_hold_to_activate: true
+# door_entity: lock.front_door
+# door_contact_entity: binary_sensor.front_door_contact
+# door_action: unlock
+# door_control_visibility: live_only
+# door_hold_to_activate: true
 
-# Optional: put the camera controls directly on the dashboard.
-# Existing cards default to open_viewer and remain unchanged.
-dashboard_behavior: interactive
-dashboard_start: on_demand
-dashboard_recording_muted: true
-dashboard_live_muted: true
-door_control_location: viewer_only
+# Show camera controls and start playback on the first tap.
+dashboard_controls: true
+dashboard_tap_action: play
+preview_source: default
+# door_control_location: viewer_only
 
 # Optional: save a still image while Live is active.
 # Uses snapshot_entity when configured and available, then live_entity.
 show_snapshot_button: true
-snapshot_directory: /media/ring-view
-
-show_name: false
-show_action_button_labels: true
-aspect_ratio: auto
-fit_mode: contain
 
 grid_options:
   columns: 12

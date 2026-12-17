@@ -1,0 +1,76 @@
+# Ring View 0.16 viewer design and acceptance plan
+
+> **Historical 0.16 design proposal.** For 0.17.0, see the [current feature table](compatibility.md#where-controls-are-available) and [supported gestures](playback-and-troubleshooting.md#zoom-and-pan). Recording zoom, zoom on fallback players and custom keyboard zoom controls below were proposals. They did not ship in this beta.
+
+## What should change
+
+| Surface | Retain | Change |
+| --- | --- | --- |
+| Passive dashboard | Existing preview, tap behavior and startup policy | Show the timestamp as plain text below the optional name. Keep gestures and startup unchanged. |
+| Interactive dashboard | Overlaid controls, camera name, centered mode switch, PiP when eligible and expand | Center status and error messages over the video. Keep the name fixed and show plain recording or activity time in Recording. Leave scrolling and card sizing alone. |
+| Expanded desktop | Ring View session, keyboard handling, playback and actions | Rounded themed dialog with a separate header. Keep the entire top right of the video available for zoom. |
+| Expanded mobile | Full-screen presentation, Back, touch and safe areas | Compact header, landscape height budget and responsive overflow. No bottom sheet or horizontal scrolling. |
+| Picture-in-picture | Existing ownership, handoff and permission restrictions | Always show the full source frame. Keep an existing session alive across zoom and window changes. |
+
+The card name follows the configured name or camera fallback. Keep the expanded title visible in both modes. Respect the dashboard name visibility and activity-time settings. Never insert a sample camera name, an entity quality label or a recording age as the title. In the expanded viewer, use one badge for recording age, activity age or playback status. Use a history icon for recording age and a pulse for activity, with localized text such as **3 min ago**. Preserve localized relative time, hidden metadata and missing-timestamp behavior.
+
+## Header and actions
+
+- Keep Close on the left and the mode switch centered where space permits. A compact header can place the title on a second row. Reserve the bell slot separately from the title and HA’s zoom controls.
+- Native Live keeps PiP beside fullscreen. Expanded recordings and fallback Live use a dedicated PiP button in the header. When both actions are shown, Camera comes before PiP, as on the dashboard.
+- With **Features → Snapshot** on in Live, show the same camera icon, source preview and two destinations in both views. Escape closes the menu first and restores focus.
+- Live uses the camera proxy for downloads and the configured snapshot service for saves, including any Ring-MQTT refresh. Switching to Last recording closes the menu and removes the camera button. See [manual snapshots](configuration.md#saving-a-manual-snapshot).
+
+- Match Talk and Open/Unlock to the native controls at the bottom of the picture. Observe native idle state, preserve active holds and keyboard access, and keep the controls available on an unknown player layout. Maintain existing hold duration, cancellation, disabled and pending states, two-way audio permissions and safety boundaries. A pan, second touch, lost capture, blur, mode switch or dismissal must never complete an access action.
+
+## Status and recovery
+
+| Condition | Display | Required invariant |
+| --- | --- | --- |
+| Idle, passive or deferred | Existing poster or start affordance | No green Live indicator, hidden camera start or microphone request |
+| Starting Live | Connecting with white pulsing dot | No duplicate central Ring View media spinner |
+| Verified playback | Live with green dot | The selected video is ready. A background stream or a stale ready event cannot assert this. |
+| Replacing the active stream | Reconnecting with white pulsing dot | Preserve controls, audio preference and session. Hide stale video behind a clearly labeled still if needed. |
+| Recording startup | Compact localized loading badge | Restore normal recording metadata on readiness. Keep the timeline operable. |
+| Offline, unavailable or failed | Distinguish disconnected and unavailable where known | Retain actionable errors, retry, fallback and resume. Do not leave an indefinite connecting label. |
+| Resume required or permission denied | Existing explicit action or explanation | No green Live claim for unavailable playback. A microphone-only failure must leave working video intact. |
+
+The dashboard uses the earlier two-line label. The name uses HA’s large text
+size (16 px by default) on a 20 px line, with a 12 px timestamp on a 16 px
+line in Recording. The camera name stays fixed during mode changes. Center
+a single status badge on the picture. Show Live briefly on connection and
+keep the center clear during normal playback. Use the native 28 px badge
+height, 8 px dot and blurred background. Preserve the existing expanded
+badge placement at the top left of the video, below the toolbar.
+Keep longer messages readable by allowing them to wrap. Maintain high contrast, reduced motion and a single polite announcement path. Preserve doorbell priority. Use English, German and French. The native camera badge is version-dependent and its information action belongs to the surrounding HA player. Use an equivalent noninteractive fallback if the action or element cannot be provided.
+
+### Player boundaries
+
+1. A persistent dashboard player can render through a separate visible video. HA can replace the source MediaStream on the same video without changing aspect ratio, element identity or stream type. Rebind the visible sink to the replacement. Avoid redundant play calls, a second session, duplicate audio and callbacks after detachment.
+2. HA can restart WebRTC on first Talk or during ICE recovery. A connected microphone, a pending permission request and an actual media restart are independent. Watch the active video and guard late events by session and source. An HLS stream continuing during WebRTC negotiation should remain Live.
+3. Ring View's center loader, HA's reconnect spinner and Chromium's native buffering animation have separate owners. Remove our visual loader independently of media timers and recovery. Keep the Chromium mask narrowly scoped. Hide the HA reconnect overlay while retaining its poster. Check the visible dashboard copy separately.
+4. Evaluate fixed Live mute and fullscreen controls with native Live controls disabled. Verify that native PiP, browser autoplay, mobile fullscreen, remote playback and keyboard access survive. Keep native recording controls at 1×. Do not scale the controls, status, errors or timeline with the image.
+5. For #22 test a fresh dashboard with two independent cards. Check actual video availability before any mode switch, including metadata preceding dimensions, cached loads, suspended cards, remounts and renderer replacement. An on-demand poster alone cannot enter video PiP. Do not create a stream just to expose the action.
+
+## Expanded digital zoom
+
+Beta 4 delegates Live zoom and the viewport indicator to HA on supported sessions. The following items are targets for the full series. Recording zoom, equivalent fallback controls and keyboard parity remain open.
+
+- Support Live and Last recording in the expanded viewer only. Provide 1× to 5× local magnification, anchored pinch, Ctrl/Cmd wheel and double-click or double-tap to 2× and back. Preserve ordinary page scroll outside the viewer and browser shortcuts outside the focused picture.
+- Enable bounded drag when magnified. Compute from intrinsic dimensions and the actual contain/cover rectangle, excluding letterboxing. Preserve the normalized center across rotation, aspect changes and resize. Clamp each axis independently and avoid empty edges or division by zero before metadata.
+- Show a miniature viewport indicator and an accessible reset at the upper right only when zoomed. Provide focused keyboard controls for plus, minus, zero and arrows. Exclude buttons, the menu, the timeline and safety actions from gesture recognition. Cancel cleanly on pointer loss.
+- Zoom changes only presentation. Keep the same video and connection. Preserve framing across same-source recovery and PiP return, with full-frame PiP and snapshots. Reset on camera change, mode change or closing. No PTZ commands, new configuration, backend patch or stored per-camera preference.
+
+## Verification before stable
+
+- [ ] Independent regression tests for source replacement and first-load PiP. Include unsupported devices, disabled PiP, source teardown and stale events.
+- [ ] Validate loading, playing, reconnection, offline, timeout, retry, resume and failed permissions. Exercise HA native, Ring View talkback, HLS and MJPEG where supported.
+- [ ] Capture actual stalled Chromium video during first Talk, repeated Talk, ICE recovery and degraded networking. Verify zero duplicate rings, correct status, accessible controls and no frozen green frame. Check Safari/iOS, Companion and Android separately.
+- [ ] Compare dashboard and expanded views at small phone, landscape, tablet and desktop widths with long localized names, missing metadata, hidden title, dark/light themes, high zoom and reduced motion.
+- [ ] Exercise mouse, touch and keyboard zoom at edges and after rotation. Confirm unchanged playback position, no accidental door action, no microphone leak and no second WebRTC session.
+- [ ] Verify menu focus, snapshot destinations and permission failures. Test PiP entry, return, dashboard navigation, Back, repeated open/close, tab visibility, card removal and multi-camera isolation.
+- [ ] Run type checks, unit tests, Playwright and production build. Check the tracked bundle, release notes, configuration, troubleshooting, accessibility and rollback guides against the actual beta scope.
+
+## Rollout
+
+Keep the beta on its own branch. Verify media correctness separately, then the status transition, then the header, menu and zoom. Each revision should identify remaining gaps. No automatic migration or change to the default dashboard startup mode. To roll back, restore the previous stable frontend bundle, refresh the browser and reopen the dashboard. No camera, automation or backend migration is planned.

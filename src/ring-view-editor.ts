@@ -1,432 +1,180 @@
 import { recordingTimestampSensor } from "./utilities/activity-time";
 import {
-  mdiCameraControl,
-  mdiCameraOutline,
+  mdiTune,
   mdiDoorbellVideo,
   mdiLockOpenVariantOutline,
   mdiPaletteOutline,
   mdiPlayCircleOutline,
+  mdiCardOutline,
 } from "@mdi/js";
-import { LitElement, html, nothing } from "lit";
+import { viewerInputsChanged } from "./utilities/viewer-inputs";
+import { LitElement, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
-import { normalizeConfig } from "./config";
+import { needsInlineViewer } from "./config";
 import {
   localize,
-  localizeHaOrFallback,
   type TranslationKey,
 } from "./localize";
 import { ensureNativeCameraAvailable } from "./media/native-camera-adapter";
-import { editorStyles } from "./styles";
 import type {
   ConfigFormSchema,
   HomeAssistant,
   NormalizedConfig,
-  RingViewConfig,
+  CardInput, CameraConfig, SourceKey,
 } from "./types";
-import { validateEntities } from "./utilities/entity-validation";
+import { entityIsUnavailable, isRecordingSource, validateEntities } from "./utilities/entity-validation";
 import { isRingMqttEventSelect } from "./utilities/recording-source";
 import { snapshotDirectoryWarning } from "./utilities/snapshot";
+import { sameCamera } from "./utilities/camera-setup";
+import { bothModes, detectSources, primary, resolveCard, sourcesChanged, saveInput, selectable, sourceKeys, stillOnly } from "./utilities/camera-resolver";
 
-function configSchema(
-  hass: HomeAssistant,
-  config: NormalizedConfig,
-): ConfigFormSchema[] {
-  const dashboardPreview: ConfigFormSchema[] = [
-    {
-      name: "dashboard_behavior",
-      required: true,
-      selector: {
-        select: {
-          mode: "dropdown",
-          options: [
-            {
-              value: "open_viewer",
-              label: localize(hass, "editor.dashboard_behavior_viewer"),
-            },
-            {
-              value: "interactive",
-              label: localize(hass, "editor.dashboard_behavior_interactive"),
-            },
-          ],
-        },
-      },
-    },
+type EditorData = NormalizedConfig & { _camera?: string };
+type Draft = { input: CardInput; confirm?: boolean; issue?: TranslationKey };
+
+function offline(h: HomeAssistant, id: string): boolean {
+  const state = h.states[id];
+  // A new event entity is unknown until it fires for the first time.
+  return !(id.startsWith("event.") && state?.state === "unknown") && entityIsUnavailable(state);
+}
+
+function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput, ids: string[], pending?: Draft): ConfigFormSchema[] {
+  const hasLive = !!config.live_entity;
+  const hasClip = !!config.recording_entity;
+  const both = bothModes(config);
+  const image = stillOnly(config);
+  const event = isRingMqttEventSelect(hass, config.recording_entity);
+  const still = Boolean(config.snapshot_entity);
+  const heading = (name: string): ConfigFormSchema => ({ name, type: "constant" });
+  const pick = (name: keyof NormalizedConfig, values: Record<string, TranslationKey>,
+    required = false): ConfigFormSchema => ({
+    name, required,
+    selector: { select: { mode: "dropdown", options: Object.entries(values).map(
+      ([value, key]) => ({ value, label: localize(hass, key) }),
+    ) } },
+  });
+  const toggle = (name: keyof NormalizedConfig): ConfigFormSchema =>
+    ({ name, selector: { boolean: {} } });
+  const group = (name: string, iconPath: string, schema: ConfigFormSchema[]): ConfigFormSchema =>
+    ({ name, iconPath, type: "expandable", flatten: true, schema });
+  const modes = { last_recording: "common.last_recording", live: "common.live" } as const;
+  const idle = !config.dashboard_autoplay;
+  const dashboard = [
+    toggle("dashboard_controls"),
+    ...(config.dashboard_controls ? [pick("dashboard_control_layout", {
+      overlay: "editor.layout_overlay", toolbar: "editor.layout_toolbar", bottom: "editor.layout_bottom",
+    }, true)] : []),
+    ...(both ? [pick("opening_view", { ...modes, last_used: "editor.last_used" }, true)] : []),
+    toggle("dashboard_autoplay"),
   ];
-
-  if (config.dashboard_behavior === "interactive") {
-    dashboardPreview.push(
-      {
-        name: "dashboard_start",
-        required: true,
-        selector: {
-          select: {
-            mode: "dropdown",
-            options: [
-              {
-                value: "on_demand",
-                label: localize(hass, "editor.dashboard_start_on_demand"),
-              },
-              {
-                value: "last_recording",
-                label: localize(hass, "common.last_recording"),
-              },
-              { value: "live", label: localize(hass, "common.live") },
-            ],
-          },
-        },
-      },
-      { name: "dashboard_recording_muted", selector: { boolean: {} } },
-      { name: "dashboard_live_muted", selector: { boolean: {} } },
-    );
-  } else {
-    dashboardPreview.push(
-      {
-        name: "preview_source",
-        required: true,
-        selector: {
-          select: {
-            mode: "dropdown",
-            options: [
-              {
-                value: "last_recording",
-                label: localize(hass, "editor.preview_recording"),
-              },
-              {
-                value: "live",
-                label: localize(hass, "editor.preview_live"),
-              },
-              {
-                value: "default",
-                label: localize(hass, "editor.preview_default"),
-              },
-              {
-                value: "snapshot",
-                label: localize(hass, "editor.preview_snapshot"),
-              },
-              {
-                value: "newest",
-                label: localize(hass, "editor.preview_newest"),
-              },
-            ],
-          },
-        },
-      },
-    );
+  if (idle || config.dashboard_controls) {
+    dashboard.push(pick("dashboard_tap_action", {
+      fullscreen: "editor.tap_fullscreen",
+      play: idle ? "editor.tap_play" : "editor.tap_player",
+    }, true));
+  }
+  if (idle && (both || still) && (!event || (hasLive && still))) {
+    dashboard.push(pick("preview_source", {
+      ...(hasClip && !event ? { last_recording: "editor.preview_recording" as const } : {}),
+      ...(hasLive ? { live: "editor.preview_live" as const } : {}),
+      ...(both ? { default: "editor.preview_default" as const } : {}),
+      ...(still ? { snapshot: "editor.preview_snapshot" as const } : {}),
+      ...(hasClip && still && !event ? { newest: "editor.preview_newest" as const } : {}),
+    }, true));
   }
 
-  if (
-    config.dashboard_behavior === "open_viewer"
-    && config.preview_source === "newest"
-  ) {
-    dashboardPreview.push({
-      name: "preview_fallback",
-      required: true,
-      selector: {
-        select: {
-          mode: "dropdown",
-          options: [
-            {
-              value: "last_recording",
-              label: localize(hass, "editor.fallback_recording"),
-            },
-            {
-              value: "snapshot",
-              label: localize(hass, "editor.fallback_snapshot"),
-            },
-          ],
-        },
-      },
-    });
-  }
-
-  const doorAccess: ConfigFormSchema[] = [
-    {
-      name: "door_entity",
-      selector: { entity: { domain: "lock" } },
-    },
+  const sources: ConfigFormSchema[] = [
+    { name: "live_entity", selector: { entity: { domain: "camera" } } },
+    { name: "recording_entity", selector: { entity: { filter: [{ domain: "camera" }, { domain: "select" }] } } },
   ];
+  if (event) {
+    sources.push(pick("recording_selection", {
+      newest: "editor.recording_selection_newest", selected: "editor.recording_selection_selected",
+    }, true));
+  }
+  sources.push(
+    { name: "snapshot_entity", required: !config.entity && idle && ["snapshot", "newest"].includes(config.preview_source), selector: { entity: { domain: "camera" } } },
+    { name: "last_activity_entity", selector: { entity: { filter: [
+      { domain: "sensor" }, { domain: "event" }, { domain: "input_datetime" }, { domain: "binary_sensor" },
+    ] } } },
+    { name: "doorbell_entity", selector: { entity: { filter: [
+      { domain: "event", device_class: "doorbell" }, { domain: "binary_sensor" },
+    ] } } },
+  );
 
+  const available = !sourceKeys.some(k => config[k] && offline(hass, config[k]!));
+  if (!pending && available && (!("entity" in input) || sourceKeys.some(k => input[k] !== undefined))) {
+    sources.push(heading("_reset"));
+  }
+  const setup: ConfigFormSchema[] = [
+    { name: "_camera", required: true, selector: { entity: { include_entities: ids } } },
+    { ...group("sources", mdiTune, sources), expanded: !!pending || !available || (image && !still) },
+  ];
+  if (pending) return setup;
+
+  const door: ConfigFormSchema[] = [
+    { name: "door_entity", selector: { entity: { domain: "lock" } } },
+  ];
   if (config.door_entity) {
-    doorAccess.push(
-      {
-        name: "door_contact_entity",
-        selector: { entity: { domain: "binary_sensor" } },
-      },
-      {
-        name: "door_action",
-        required: true,
-        selector: {
-          select: {
-            mode: "dropdown",
-            options: [
-              {
-                value: "unlock",
-                label: localize(hass, "editor.door_action_unlock"),
-              },
-              {
-                value: "open",
-                label: localize(hass, "editor.door_action_open"),
-              },
-            ],
-          },
-        },
-      },
-      {
-        name: "door_control_visibility",
-        required: true,
-        selector: {
-          select: {
-            mode: "dropdown",
-            options: [
-              {
-                value: "live_only",
-                label: localize(hass, "editor.door_visibility_live"),
-              },
-              {
-                value: "all_views",
-                label: localize(hass, "editor.door_visibility_all"),
-              },
-            ],
-          },
-        },
-      },
+    door.push(
+      { name: "door_contact_entity", selector: { entity: { domain: "binary_sensor" } } },
+      pick("door_action", { unlock: "editor.door_action_unlock", open: "editor.door_action_open" }, true),
+      pick("door_control_visibility", {
+        live_only: "editor.door_visibility_live", all_views: "editor.door_visibility_all",
+      }, true),
+      toggle("door_hold_to_activate"),
     );
-    doorAccess.push({
-      name: "door_hold_to_activate",
-      selector: { boolean: {} },
-    });
-    if (config.dashboard_behavior === "interactive") {
-      doorAccess.push({
-        name: "door_control_location",
-        required: true,
-        selector: {
-          select: {
-            mode: "dropdown",
-            options: [
-              {
-                value: "viewer_only",
-                label: localize(hass, "editor.door_location_viewer"),
-              },
-              {
-                value: "dashboard_and_viewer",
-                label: localize(hass, "editor.door_location_dashboard"),
-              },
-            ],
-          },
-        },
-      });
+    // Keep an existing dashboard-only choice editable if controls are later hidden.
+    if (config.dashboard_controls || config.door_control_location === "dashboard_only") {
+      door.push(pick("door_control_location", {
+        dashboard_and_viewer: "editor.door_location_dashboard",
+        viewer_only: "editor.door_location_viewer",
+        dashboard_only: "editor.door_location_dashboard_only",
+      }, true));
     }
   }
-
+  const features = [toggle("two_way_audio")];
+  if (config.two_way_audio && hass.entities?.[config.live_entity]?.platform === "ring") {
+    features.push({ name: "talkback_provider", selector: { select: { mode: "dropdown", options: [
+      { value: "auto", label: localize(hass, "editor.talkback_auto") },
+      { value: "home_assistant", label: "Home Assistant" },
+      { value: "ring_view", label: "Ring View" },
+    ] } } });
+  }
+  if (!config.snapshotDisabled) {
+    features.push(toggle("show_snapshot_button"));
+    if (config.show_snapshot_button) features.push({ name: "snapshot_directory", required: true, selector: { text: {} } });
+  }
+  const reachable = (mode: "live" | "last_recording") => (mode === "live" ? hasLive : hasClip) &&
+    (config.dashboard_controls || config.opening_view === "last_used" || config.opening_view === mode);
+  // All sections are siblings. Conditional fields never open another panel.
   return [
-    {
-      name: "recording_entity",
-      required: true,
-      selector: {
-        entity: {
-          filter: [{ domain: "camera" }, { domain: "select" }],
-        },
-      },
-    },
-    ...(isRingMqttEventSelect(hass, config.recording_entity)
-      ? [{
-          name: "recording_selection",
-          required: true,
-          selector: {
-            select: {
-              mode: "dropdown",
-              options: [
-                {
-                  value: "newest",
-                  label: localize(hass, "editor.recording_selection_newest"),
-                },
-                {
-                  value: "selected",
-                  label: localize(hass, "editor.recording_selection_selected"),
-                },
-              ],
-            },
-          },
-        } satisfies ConfigFormSchema]
-      : []),
-    {
-      name: "live_entity",
-      required: true,
-      selector: { entity: { domain: "camera" } },
-    },
-    {
-      name: "dashboard_preview",
-      type: "expandable",
-      flatten: true,
-      iconPath: mdiCameraControl,
-      schema: dashboardPreview,
-    },
-    {
-      name: "viewer_behavior",
-      type: "expandable",
-      flatten: true,
-      iconPath: mdiPlayCircleOutline,
-      schema: [
-        {
-          name: "default_mode",
-          selector: {
-            select: {
-              mode: "dropdown",
-              options: [
-                {
-                  value: "last_recording",
-                  label: localize(hass, "common.last_recording"),
-                },
-                { value: "live", label: localize(hass, "common.live") },
-              ],
-            },
-          },
-        },
-        { name: "remember_last_mode", selector: { boolean: {} } },
-        { name: "autoplay_recording", selector: { boolean: {} } },
-        { name: "recording_muted", selector: { boolean: {} } },
-        { name: "live_muted", selector: { boolean: {} } },
-        { name: "two_way_audio", selector: { boolean: {} } },
-        ...(config.two_way_audio ? [{
-          name: "talkback_provider",
-          selector: { select: { mode: "dropdown", options: [
-            { value: "auto", label: localize(hass, "editor.talkback_auto") },
-            { value: "home_assistant", label: "Home Assistant" },
-            { value: "ring_view", label: "Ring View" },
-          ] } },
-        }] : []),
-      ],
-    },
-    {
-      name: "snapshots",
-      type: "expandable",
-      flatten: true,
-      iconPath: mdiCameraOutline,
-      schema: [
-        {
-          name: "snapshot_entity",
-          required: config.dashboard_behavior === "open_viewer"
-            && ["snapshot", "newest"].includes(config.preview_source),
-          selector: { entity: { domain: "camera" } },
-        },
-        { name: "show_snapshot_button", selector: { boolean: {} } },
-        ...(config.show_snapshot_button
-          ? [{
-              name: "snapshot_directory",
-              required: true,
-              selector: { text: {} },
-            } satisfies ConfigFormSchema]
-          : []),
-      ],
-    },
-    {
-      name: "doorbell_features",
-      type: "expandable",
-      flatten: true,
-      iconPath: mdiDoorbellVideo,
-      schema: [
-        {
-          name: "doorbell_entity",
-          selector: {
-            entity: {
-              filter: [
-                { domain: "event", device_class: "doorbell" },
-                { domain: "binary_sensor" },
-              ],
-            },
-          },
-        },
-      ],
-    },
-    {
-      name: "door_access",
-      type: "expandable",
-      flatten: true,
-      iconPath: mdiLockOpenVariantOutline,
-      schema: doorAccess,
-    },
-    {
-      name: "card_appearance",
-      type: "expandable",
-      flatten: true,
-      iconPath: mdiPaletteOutline,
-      schema: [
-        { name: "show_name", selector: { boolean: {} } },
-        ...(config.show_name
-          ? [
-            {
-              name: "name",
-              selector: { text: {} },
-            } satisfies ConfigFormSchema,
-          ]
-          : []),
-        {
-          name: "last_activity_entity",
-          selector: {
-            entity: {
-              filter: [
-                { domain: "sensor" },
-                { domain: "event" },
-                { domain: "input_datetime" },
-                { domain: "binary_sensor" },
-              ],
-            },
-          },
-        },
-        { name: "show_action_button_labels", selector: { boolean: {} } },
-        { name: "show_pip_button", selector: { boolean: {} } },
-        {
-          name: "",
-          type: "grid",
-          schema: [
-            {
-              name: "aspect_ratio",
-              selector: {
-                select: {
-                  mode: "dropdown",
-                  options: [
-                    {
-                      value: "auto",
-                      label: localize(hass, "editor.aspect_auto"),
-                    },
-                    {
-                      value: "16:9",
-                      label: localize(hass, "editor.aspect_widescreen"),
-                    },
-                    {
-                      value: "4:3",
-                      label: localize(hass, "editor.aspect_standard"),
-                    },
-                    {
-                      value: "1:1",
-                      label: localize(hass, "editor.aspect_square"),
-                    },
-                  ],
-                },
-              },
-            },
-            {
-              name: "fit_mode",
-              selector: {
-                select: {
-                  mode: "dropdown",
-                  options: [
-                    {
-                      value: "contain",
-                      label: localize(hass, "editor.fit_contain"),
-                    },
-                    {
-                      value: "cover",
-                      label: localize(hass, "editor.fit_cover"),
-                    },
-                  ],
-                },
-              },
-            },
-          ],
-        },
-      ],
-    },
+    ...setup,
+    ...(!image ? [group("dashboard", mdiCardOutline, dashboard)] : []),
+    group("card_appearance", mdiPaletteOutline, [
+      toggle("show_name"), { name: "name", selector: { text: {} } },
+      ...(!image && ((config.two_way_audio && hasLive) || config.door_entity) ? [toggle("show_action_button_labels")] : []),
+      ...(!image ? [toggle("show_pip_button")] : []),
+      { name: "", type: "grid", schema: [
+        pick("aspect_ratio", { auto: "editor.aspect_auto", "16:9": "editor.aspect_widescreen",
+          "4:3": "editor.aspect_standard", "1:1": "editor.aspect_square" }),
+        pick("fit_mode", { contain: "editor.fit_contain", cover: "editor.fit_cover" }),
+      ] },
+    ]),
+    ...(hasLive ? [group("features", mdiDoorbellVideo, features)] : []),
+    ...(!image ? [
+    group("door_access", mdiLockOpenVariantOutline, door),
+    group("playback", mdiPlayCircleOutline, [
+      ...(needsInlineViewer(config) ? [
+        heading("_audio_dashboard"),
+        ...(reachable("last_recording") ? [toggle("dashboard_recording_muted")] : []),
+        ...(reachable("live") ? [toggle("dashboard_live_muted")] : []),
+        { name: "_before_fullscreen", type: "divider" as const },
+      ] : []),
+      heading("_fullscreen"),
+      ...(hasClip ? [toggle("fullscreen_autoplay_recording"), toggle("recording_muted")] : []),
+      ...(hasLive ? [toggle("live_muted")] : []),
+    ]),
+    ] : []),
   ];
 }
 
@@ -435,21 +183,21 @@ const LABELS: Record<string, TranslationKey> = {
   recording_selection: "editor.recording_selection",
   live_entity: "editor.live_entity",
   snapshot_entity: "editor.snapshot_entity",
-  snapshots: "editor.snapshots",
   show_snapshot_button: "editor.show_snapshot_button",
   snapshot_directory: "editor.snapshot_directory",
-  dashboard_preview: "editor.dashboard_preview",
-  dashboard_behavior: "editor.dashboard_behavior",
-  dashboard_start: "editor.dashboard_start",
+  dashboard_controls: "editor.dashboard_controls",
+  dashboard_control_layout: "editor.dashboard_control_layout",
+  dashboard_tap_action: "editor.dashboard_tap_action",
+  features: "editor.features",
+  sources: "editor.sources",
+  playback: "editor.playback",
+  dashboard_autoplay: "editor.dashboard_autoplay",
   dashboard_recording_muted: "editor.dashboard_recording_muted",
   dashboard_live_muted: "editor.dashboard_live_muted",
-  viewer_behavior: "editor.viewer_behavior",
-  default_mode: "editor.default_mode",
-  remember_last_mode: "editor.remember_last_mode",
-  autoplay_recording: "editor.autoplay_recording",
+  opening_view: "editor.opening_view",
+  fullscreen_autoplay_recording: "editor.fullscreen_autoplay_recording",
   recording_muted: "editor.recording_muted",
   live_muted: "editor.live_muted",
-  doorbell_features: "editor.doorbell_features",
   two_way_audio: "editor.two_way_audio",
   talkback_provider: "editor.talkback_provider",
   doorbell_entity: "editor.doorbell_entity",
@@ -467,52 +215,27 @@ const LABELS: Record<string, TranslationKey> = {
   show_action_button_labels: "editor.show_action_button_labels",
   show_pip_button: "editor.show_pip_button",
   preview_source: "editor.preview_source",
-  preview_fallback: "editor.preview_fallback",
+  _camera: "common.camera",
+  dashboard: "editor.card_behavior",
+  _audio_dashboard: "editor.card",
+  _fullscreen: "editor.fullscreen",
   aspect_ratio: "editor.aspect_ratio",
   fit_mode: "editor.fit_mode",
 };
 
-const HELPERS: Record<string, TranslationKey> = {
-  recording_entity: "editor.helper_recording_entity",
-  recording_selection: "editor.helper_recording_selection",
-  live_entity: "editor.helper_live_entity",
-  dashboard_behavior: "editor.helper_dashboard_behavior",
-  dashboard_start: "editor.helper_dashboard_start",
-  dashboard_recording_muted: "editor.helper_dashboard_recording_muted",
-  dashboard_live_muted: "editor.helper_dashboard_live_muted",
-  default_mode: "editor.helper_default_mode",
-  remember_last_mode: "editor.helper_remember_last_mode",
-  autoplay_recording: "editor.helper_autoplay_recording",
-  recording_muted: "editor.helper_recording_muted",
-  live_muted: "editor.helper_live_muted",
-  two_way_audio: "editor.helper_two_way_audio",
-  doorbell_entity: "editor.helper_doorbell_entity",
-  door_entity: "editor.helper_door_entity",
-  door_contact_entity: "editor.helper_door_contact_entity",
-  door_action: "editor.helper_door_action",
-  door_control_visibility: "editor.helper_door_control_visibility",
-  door_hold_to_activate: "editor.helper_door_hold_to_activate",
-  door_control_location: "editor.helper_door_control_location",
-  show_name: "editor.helper_show_name",
-  last_activity_entity: "editor.helper_last_activity_entity",
-  show_action_button_labels: "editor.helper_show_action_button_labels",
-  show_pip_button: "editor.helper_show_pip_button",
-  preview_source: "editor.helper_preview_source",
-  snapshot_entity: "editor.helper_snapshot_entity",
-  preview_fallback: "editor.helper_preview_fallback",
-};
-
 @customElement("ring-view-editor")
 export class RingViewEditor extends LitElement {
-  public static styles = editorStyles;
-
   @property({ attribute: false }) public hass?: HomeAssistant;
   @state() private config?: NormalizedConfig;
   @state() private nativeChecked = false;
   @state() private nativeAvailable = false;
+  @state() private draft?: Draft;
+  private input?: CardInput;
 
-  public setConfig(config: RingViewConfig): void {
-    this.config = normalizeConfig(config);
+  public setConfig(input: CardInput): void {
+    this.config = resolveCard(input, this.hass, this.config);
+    this.input = input;
+    this.draft = undefined;
   }
 
   public connectedCallback(): void {
@@ -524,23 +247,85 @@ export class RingViewEditor extends LitElement {
     });
   }
 
+  private cameraIds: string[] = [];
+  private candidateIds: string[] = [];
+  private inventoryTimer?: number;
+
+  public disconnectedCallback(): void {
+    window.clearTimeout(this.inventoryTimer);
+    this.inventoryTimer = undefined;
+    super.disconnectedCallback();
+  }
+
+  private readInventory(hass: HomeAssistant): string[] {
+    this.candidateIds = Object.keys(hass.states).filter(id => /^(camera|select)\./.test(id));
+    return this.candidateIds.filter(id => selectable(hass, id));
+  }
+
+  protected shouldUpdate(changed: PropertyValues<this>): boolean {
+    const previous = changed.get("hass") as HomeAssistant | undefined;
+    const h = this.hass;
+    if (!previous || !h || changed.size !== 1 || !this.config || this.draft
+      || viewerInputsChanged(previous, h, this.config)
+      || (this.input && "entity" in this.input && sourcesChanged(previous, h, this.input))
+      || this.candidateIds.some(id => previous.states[id] !== h.states[id])) return true;
+
+    // Keep the native selectors current without replacing their schema.
+    const form = this.renderRoot.querySelector<HTMLElement & { hass: HomeAssistant }>("ha-form");
+    if (form) form.hass = h;
+    // Unregistered cameras and late states can appear without a registry
+    // change. Coalesce discovery, even during sustained sensor traffic.
+    if (this.isConnected && this.inventoryTimer === undefined) {
+      this.inventoryTimer = window.setTimeout(() => {
+        this.inventoryTimer = undefined;
+        if (!this.isConnected || !this.hass) return;
+        const ids = this.readInventory(this.hass);
+        if (ids.length !== this.cameraIds.length || ids.some((id, i) => id !== this.cameraIds[i])) {
+          this.requestUpdate();
+        }
+      }, 1000);
+    }
+    return false;
+  }
+
+  protected willUpdate() {
+    window.clearTimeout(this.inventoryTimer);
+    this.inventoryTimer = undefined;
+    if (this.hass) this.cameraIds = this.readInventory(this.hass);
+    if (this.input && this.hass) this.config = resolveCard(this.input, this.hass, this.config);
+  }
+
+  private formData(): EditorData {
+    const source = this.draft?.input ?? this.input!;
+    const config: EditorData = { ...(this.draft ? resolveCard(source, this.hass, this.config) : this.config!) };
+    config._camera = primary(config);
+    if (config.opening_view === "last_used_or_live") config.opening_view = "last_used";
+    if (!bothModes(config) && config.preview_source === "default") {
+      config.preview_source = config.live_entity ? "live" : config.recording_entity ? "last_recording" : "snapshot";
+    }
+    if (config.recording_entity.startsWith("select.") && ["last_recording", "newest"].includes(config.preview_source)) {
+      config.preview_source = config.snapshot_entity ? "snapshot" : "live";
+    }
+    return config;
+  }
+
   protected render() {
-    if (!this.hass || !this.config) return nothing;
-    const warnings = validateEntities(this.hass, this.config).filter(
+    if (!this.hass || !this.config || !this.input) return nothing;
+    const data = this.formData();
+    const warnings = this.draft ? [] : validateEntities(this.hass, data).filter(
       (warning) =>
-        warning.kind !== "compatibility" ||
-        (this.nativeChecked && !this.nativeAvailable),
+        (warning.kind !== "compatibility" || (this.nativeChecked && !this.nativeAvailable)),
     );
 
-    const recordingSensor = !this.config.last_activity_entity
-      ? recordingTimestampSensor(this.hass, this.config.recording_entity, true) : undefined;
+    const recordingSensor = data.recording_entity && !data.activityDisabled && !data.last_activity_entity
+      ? recordingTimestampSensor(this.hass, data.recording_entity, true) : undefined;
     const disabledRecordingSensor = recordingSensor && this.hass.entities?.[recordingSensor]?.disabled_by != null;
     return html`
-      ${disabledRecordingSensor ? html`<ha-alert alert-type="info">${localize(this.hass, "editor.enable_recording_timestamp")}</ha-alert>` : nothing}
+      ${this.draft?.issue ? html`<ha-alert alert-type="warning">${localize(this.hass, this.draft.issue)}</ha-alert>` : nothing}
+      ${!this.draft && disabledRecordingSensor ? html`<ha-alert alert-type="info">${localize(this.hass, "editor.enable_recording_timestamp")}</ha-alert>` : nothing}
       ${warnings.length
         ? html`
             <div
-              class="warnings"
               role="status"
               aria-label=${localize(this.hass, "editor.warnings")}
             >
@@ -554,39 +339,47 @@ export class RingViewEditor extends LitElement {
         : nothing}
       <ha-form
         .hass=${this.hass}
-        .data=${this.config}
-        .schema=${configSchema(this.hass, this.config)}
+        .data=${data}
+        .schema=${configSchema(this.hass, data, this.input, this.cameraIds, this.draft)}
         .computeLabel=${this.computeLabel}
         .computeHelper=${this.computeHelper}
         @value-changed=${this.valueChanged}
       ></ha-form>
+      ${this.draft ? html`
+        ${this.draft.confirm ? html`
+          <ha-alert alert-type="warning">${localize(this.hass, "editor.match_hint")}</ha-alert>
+          <ha-button @click=${() => this.propose(this.draft!.input, true)}>
+            ${localize(this.hass, "editor.apply_sources")}
+          </ha-button>` : nothing}
+        <ha-button appearance="plain" @click=${() => { this.draft = undefined; }}>
+          ${localize(this.hass, "editor.cancel")}
+        </ha-button>` : nothing}
     `;
   }
 
-  private computeLabel = (schema: ConfigFormSchema): string | undefined => {
+  private computeLabel = (schema: ConfigFormSchema) => {
+    if (schema.name === "_reset") {
+      return html`<ha-button appearance="plain" @click=${this.resetSources}>
+        ${localize(this.hass, "editor.reset_sources")}
+      </ha-button>`;
+    }
     const key = LABELS[schema.name];
-    if (!key) return undefined;
-    const label = localize(this.hass, key);
-    if (
-      schema.required
-      || ![
-        "name",
-        "snapshot_entity",
-        "door_contact_entity",
-        "last_activity_entity",
-      ].includes(
-        schema.name,
-      )
-    ) return label;
-    const optional = localizeHaOrFallback(
-      this.hass,
-      "ui.panel.lovelace.editor.card.config.optional",
-      "common.optional",
-    );
-    return `${label} (${optional})`;
+    return key ? localize(this.hass, key) : undefined;
   };
 
   private computeHelper = (schema: ConfigFormSchema): string | undefined => {
+    const input = this.draft?.input ?? this.input;
+    if (sourceKeys.some(k => schema.name === k && input?.[k] === false)) {
+      return localize(this.hass, "editor.source_disabled");
+    }
+    if (schema.name === "live_entity") return localize(this.hass, "editor.source_hint");
+    if (schema.name === "opening_view" && this.config?.opening_view === "last_used_or_live") {
+      return localize(this.hass, "editor.last_used_live_fallback");
+    }
+    if (schema.name === "dashboard_tap_action" && this.config && !this.config.dashboard_autoplay
+      && !this.config.dashboard_controls && this.config.dashboard_tap_action === "play") {
+      return localize(this.hass, "editor.helper_second_tap");
+    }
     if (schema.name === "snapshot_directory" && this.config) {
       const warning = snapshotDirectoryWarning(this.config.snapshot_directory);
       if (warning === "public") {
@@ -597,41 +390,161 @@ export class RingViewEditor extends LitElement {
       }
       return undefined;
     }
-    const key = HELPERS[schema.name];
-    return key ? localize(this.hass, key) : undefined;
+    if (schema.name === "door_control_location" && !this.config?.dashboard_controls
+      && this.config?.door_control_location === "dashboard_only") {
+      return localize(this.hass, "editor.door_dashboard_hidden");
+    }
+    if (schema.name === "door_hold_to_activate" && !this.config?.door_hold_to_activate) {
+      return localize(this.hass, "editor.single_tap");
+    }
+    if (schema.name === "door_control_visibility" && this.config?.door_control_visibility === "all_views") {
+      return localize(this.hass, "editor.door_recordings");
+    }
+    if (schema.name === "dashboard_autoplay" && this.config?.dashboard_autoplay) {
+      const { opening_view, dashboard_live_muted, dashboard_recording_muted } = this.config;
+      const sound = (opening_view !== "last_recording" && !dashboard_live_muted)
+        || (opening_view !== "live" && !dashboard_recording_muted);
+      const hints = [];
+      if (opening_view === "last_used" || opening_view === "last_used_or_live") hints.push(localize(this.hass, "editor.autoplay_last_used"));
+      if (sound) hints.push(localize(this.hass, "editor.autoplay_sound"));
+      return hints.join(" ") || undefined;
+    }
+    return undefined;
   };
 
-  private valueChanged = (event: CustomEvent<{ value: RingViewConfig }>): void => {
-    if (!this.config) return;
-    const next = normalizeConfig({
-      ...this.config,
-      ...event.detail.value,
-    });
-    this.config = next;
-    const inactiveDoorOptions = new Set([
-      "door_contact_entity",
-      "door_action",
-      "door_control_visibility",
-      "door_hold_to_activate",
-      "door_control_location",
-    ]);
-    const emitted = Object.fromEntries(
-      Object.entries(next).filter(
-        ([key, value]) =>
-          value !== undefined
-          && (key !== "recording_selection"
-            || next.recording_entity.startsWith("select."))
-          && (Boolean(next.door_entity) || !inactiveDoorOptions.has(key)),
-      ),
-    ) as unknown as RingViewConfig;
-    this.dispatchEvent(
-      new CustomEvent("config-changed", {
-        detail: { config: emitted },
-        bubbles: true,
-        composed: true,
-      }),
-    );
+  private resetSources = () => {
+    if (!this.hass || !this.config || !this.input) return;
+    const data = resolveCard(this.input, this.hass, this.config);
+    if (sourceKeys.some(k => data[k] && offline(this.hass!, data[k]!))) return;
+    const next: CameraConfig = { ...this.input, entity: primary(data) };
+    for (const key of sourceKeys) delete next[key];
+    delete next.recording_selection;
+    this.propose(next);
   };
+
+  private propose(input: CardInput, confirmed = false) {
+    const h = this.hass!;
+    const previous = resolveCard(this.input!, h, this.config);
+    let next: NormalizedConfig;
+    try {
+      next = resolveCard(input, h, previous);
+    } catch {
+      const clip = input.recording_entity;
+      this.draft = { input: this.input!, issue: typeof clip === "string" && clip.startsWith("select.")
+        && !isRingMqttEventSelect(h, clip) ? "editor.invalid_recording" : "config.no_sources" };
+      return;
+    }
+    if (stillOnly(next) && !next.snapshot_entity) {
+      this.draft = { input: this.input!, issue: "config.no_sources" };
+      return;
+    }
+    const changed = (key: SourceKey) => previous[key] !== next[key] && !!next[key];
+    if (changed("recording_entity") && !isRecordingSource(h, next.recording_entity)) {
+      this.draft = { input, issue: "editor.invalid_recording" };
+      return;
+    }
+    if ((primary(previous) !== primary(next) && offline(h, primary(next)))
+      || sourceKeys.some(key => changed(key) && input[key] && offline(h, next[key]!))) {
+      this.draft = { input, issue: "editor.offline_source" };
+      return;
+    }
+    // Editing an explicit legacy recording also changes primary(next).
+    // Compare with the original camera until the source change is confirmed.
+    const anchor = "entity" in input ? primary(next) : primary(previous);
+    // A recorder can group many unrelated camera channels under one device ID.
+    // Only the Ring pairing rules establish that alternate streams share the same door.
+    const media = ["live_entity", "recording_entity", "snapshot_entity"] as const;
+    const automatic = detectSources(h, anchor, previous);
+    // Shared device IDs and MACs do not establish channel identity. Only
+    // unambiguous Ring pairs can switch sources without changing the door.
+    const trusted = (id: string) => {
+      if (id === anchor) return true;
+      if (!sameCamera(h, anchor, id)) return false;
+      const pair = detectSources(h, id);
+      const ring = [anchor, id, automatic.recording_entity, pair.recording_entity].some(key =>
+        key && (h.entities?.[key]?.platform === "ring" || isRingMqttEventSelect(h, key)));
+      return ring && (Object.values(automatic).includes(id) || Object.values(pair).includes(anchor)
+        || (pair.live_entity === id && !!pair.recording_entity && pair.recording_entity === automatic.recording_entity)
+        || (pair.live_entity === id && !!pair.snapshot_entity && pair.snapshot_entity === automatic.snapshot_entity));
+    };
+    const changedChannel = anchor === primary(previous) && media.some(key => {
+      const from = previous[key], to = next[key];
+      // An additional external still can be explicitly paired with an
+      // existing stream. Replacing a channel is a camera change.
+      if (from === to || (key === "snapshot_entity" && !from && previous.live_entity
+        && to && !sameCamera(h, anchor, to))) return false;
+      return Boolean((to && !trusted(to)) || (from && !trusted(from)));
+    });
+    if (!confirmed && (changedChannel || sourceKeys.some(key => {
+      const id = next[key];
+      return id && changed(key) && !sameCamera(h, anchor, id)
+        && (key === "live_entity" || key === "recording_entity" || key === "snapshot_entity" || h.entities?.[id]?.device_id);
+    }))) {
+      this.draft = { input, confirm: true };
+      return;
+    }
+    if (changedChannel || (changed("live_entity") && !sameCamera(h, primary(previous), next.live_entity))
+      || (changed("recording_entity") && !sameCamera(h, primary(previous), next.recording_entity))) {
+      input = { ...input, door_entity: undefined, door_contact_entity: undefined, name: undefined };
+    }
+    if (changed("live_entity") && input.talkback_provider === "ring_view"
+      && h.entities?.[next.live_entity]?.platform !== "ring") {
+      input = { ...input, talkback_provider: undefined };
+    }
+    this.emit(input);
+  }
+
+  private valueChanged = (event: CustomEvent<{ value: Partial<EditorData> }>): void => {
+    if (!this.config || !this.hass || !this.input) return;
+    const before = this.formData();
+    const value = { ...before, ...event.detail.value };
+    if (value._camera !== before._camera) {
+      const id = value._camera;
+      if (!id || !selectable(this.hass, id)) return;
+      const next: CameraConfig = { ...this.input, entity: id };
+      for (const key of sourceKeys) delete next[key];
+      delete next.recording_selection;
+      delete next.preview_source;
+      delete next.name;
+      if (next.talkback_provider === "ring_view") delete next.talkback_provider;
+      delete next.door_entity;
+      delete next.door_contact_entity;
+      this.propose(next);
+      return;
+    }
+    const delta = Object.fromEntries(Object.keys(before).filter(key => {
+      const k = key as keyof EditorData;
+      return !key.startsWith("_") && before[k] !== value[k];
+    }).map(key => [key, value[key as keyof EditorData]]));
+    const input = this.draft?.input ?? this.input;
+    if (sourceKeys.some(k => k in delta)) {
+      if (!("entity" in input) && !sourceKeys.some(k => k in delta && !value[k])) {
+        this.propose({ ...input, ...delta } as CardInput);
+        return;
+      }
+      const next: CameraConfig = { ...input, ...delta, entity: primary(before) } as CameraConfig;
+      if (!("entity" in input)) {
+        // Keep legacy cards explicit when moving to individually disabled sources.
+        for (const key of sourceKeys) {
+          if (input[key]) next[key] = input[key];
+          else if (key === "doorbell_entity") next[key] = false;
+        }
+      }
+      for (const key of sourceKeys) if (key in delta) next[key] = value[key] || false;
+      if ("recording_entity" in delta) delete next.recording_selection;
+      this.propose(next);
+      return;
+    }
+    if (!this.draft && Object.keys(delta).length) this.emit({ ...input, ...delta } as CardInput);
+  };
+
+  private emit(input: CardInput) {
+    const config = saveInput(input);
+    this.setConfig(config);
+    this.dispatchEvent(new CustomEvent("config-changed", {
+      detail: { config }, bubbles: true, composed: true,
+    }));
+  }
 }
 
 declare global {

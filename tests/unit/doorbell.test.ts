@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { HassEntity } from "../../src/types";
-import { isDoorbellRingTransition } from "../../src/utilities/doorbell";
+import { doorbellPressedAt, isDoorbellRingTransition } from "../../src/utilities/doorbell";
 
 function entity(
   entityId: string,
@@ -17,6 +17,24 @@ function entity(
 
 describe("doorbell ring transitions", () => {
   const now = Date.parse("2026-09-12T14:20:12Z");
+
+  it.each(["press", "single_press", "ding"])("accepts %s only on a doorbell device class", type => {
+    const id = "event.intercom";
+    const press = entity(id, "2026-09-12T14:20:10Z", type, { device_class: "doorbell" });
+    expect(isDoorbellRingTransition(id, undefined, press, now)).toBe(true);
+    expect(isDoorbellRingTransition(id, entity(id, "2026-09-12T14:19:00Z"), press, now)).toBe(true);
+    expect(isDoorbellRingTransition(id, undefined, press, now + 15000)).toBe(false);
+    press.attributes.device_class = "button";
+    expect(isDoorbellRingTransition(id, undefined, press, now)).toBe(false);
+  });
+
+  it("uses the original press time and rejects delayed normal transitions", () => {
+    const id = "binary_sensor.ding";
+    expect(doorbellPressedAt(entity(id, "on", undefined, { lastDing: now - 9000 }), now)).toBe(now - 9000);
+    const delayed = entity(id, "on", undefined, { lastDing: now - 35000 });
+    expect(isDoorbellRingTransition(id, entity(id, "off"), delayed, now)).toBe(false);
+    expect(isDoorbellRingTransition(id, entity(id, "on", undefined, { lastDing: now - 50000 }), delayed, now)).toBe(false);
+  });
 
   it("accepts off-to-on binary-sensor transitions without stale recovery noise", () => {
     const id = "binary_sensor.front_door_ding";
@@ -123,7 +141,7 @@ describe("doorbell ring transitions", () => {
     )).toBe(false);
   });
 
-  it("uses last_updated only when neither binary-sensor state has a Ding marker", () => {
+  it("ignores attribute changes while a sensor without a Ding marker stays on", () => {
     const id = "binary_sensor.front_door_ding";
     const previous = {
       ...entity(id, "on"),
@@ -134,8 +152,9 @@ describe("doorbell ring transitions", () => {
       last_updated: "2026-09-12T14:20:10Z",
     };
 
-    expect(isDoorbellRingTransition(id, previous, current, now)).toBe(true);
-    expect(isDoorbellRingTransition(id, current, { ...current }, now)).toBe(false);
+    expect(isDoorbellRingTransition(id, previous, current, now)).toBe(false);
+    expect(isDoorbellRingTransition(id, previous, { ...current, attributes: { battery_level: 74 } }, now)).toBe(false);
+    expect(isDoorbellRingTransition(id, { ...previous, state: "off" }, current, now)).toBe(true);
     expect(isDoorbellRingTransition(
       id,
       entity(id, "on", undefined, { lastDingTime: "2026-09-12T14:19:13Z" }),

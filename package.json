@@ -1,7 +1,7 @@
 {
   "name": "ring-view",
-  "version": "0.15.0",
-  "description": "A polished Home Assistant view for Ring recordings, Live, snapshots, talkback, and door access.",
+  "version": "0.17.0",
+  "description": "A camera card for Home Assistant with live video, recordings, two-way audio, picture-in-picture, zoom, snapshots and door access.",
   "type": "module",
   "main": "dist/ring-view.js",
   "files": [

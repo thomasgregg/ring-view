@@ -68,4 +68,4 @@ jobs:
         run: |
           npx playwright install --with-deps webkit
           npm run test:browser -- --project=phone --fully-parallel --reporter=list \
-            tests/browser/native-talkback.spec.ts tests/browser/french.spec.ts tests/browser/picture-in-picture.spec.ts
+            tests/browser/native-talkback.spec.ts tests/browser/french.spec.ts tests/browser/picture-in-picture.spec.ts tests/browser/notification.spec.ts tests/browser/dashboard-toolbar.spec.ts

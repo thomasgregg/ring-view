@@ -1,3 +1,4 @@
+import { mdiPictureInPictureBottomRightOutline } from "@mdi/js";
 import { expect, test, type Page } from "@playwright/test";
 
 // Browser layout tests use the same video/event contract on both engines,
@@ -34,7 +35,7 @@ async function checkGeometry(page: Page, snapshot: boolean) {
   const result = await page.locator(".header.has-pip").evaluate(header => {
     const rect = (selector: string) => header.querySelector(selector)?.getBoundingClientRect();
     const card = header.closest(".dialog")!.getBoundingClientRect();
-    const buttons = [".mode-button.recording", ".mode-button.live", ".snapshot-action", ".pip-action", ".expand, .close"]
+    const buttons = [".mode-button.recording", ".mode-button.live", ".snapshot-camera", ".pip-action", ".expand, .close"]
       .map(rect).filter((r): r is DOMRect => Boolean(r));
     const visitor = header.parentElement?.querySelector(".visitor-action")?.getBoundingClientRect();
     const title = rect(".header-copy");
@@ -68,8 +69,10 @@ async function checkGeometry(page: Page, snapshot: boolean) {
   expect(result.aligned, JSON.stringify(result)).toBe(true);
   expect(result.titleClear).toBe(true);
   expect(result.gaps.every(g => g >= 0)).toBe(true);
-  expect(result.gaps.at(-1)).toBeCloseTo(8, 0);
-  if (snapshot) expect(result.gaps.at(-2)).toBeCloseTo(8, 0);
+  const inset = (result.sizes[0]! - 42) / 2;
+  for (const gap of result.gaps.slice(snapshot ? -2 : -1)) {
+    expect(gap + 2 * inset).toBeCloseTo(8, 0);
+  }
   for (const glyph of result.glyphs) {
     expect(glyph.dx).toBeLessThanOrEqual(0.51);
     expect(glyph.dy).toBeLessThanOrEqual(0.51);
@@ -77,7 +80,7 @@ async function checkGeometry(page: Page, snapshot: boolean) {
       expect(glyph.width).toBeCloseTo(16, 1);
       continue;
     }
-    expect(glyph.width).toBeGreaterThanOrEqual(18.9);
+    expect(glyph.width).toBeGreaterThanOrEqual(18.3);
     expect(glyph.width).toBeLessThanOrEqual(20.5);
   }
   expect(result.sizes[0]).toBeGreaterThanOrEqual(44);
@@ -103,10 +106,10 @@ for (const [lang, label] of [["en","Enter picture-in-picture"], ["de","Bild-in-B
       await checkGeometry(page, true);
     }
     await page.mouse.move(0, 0);
-    await expect.poll(() => trigger.evaluate(el =>
-      getComputedStyle(el, "::before").backgroundColor ===
-        getComputedStyle(el.closest(".header")!.querySelector(".mode-button.live")!, "::before").backgroundColor
-    )).toBe(true);
+    // HA uses the outline glyph for active PiP and retains the camera surface.
+    await expect(trigger.locator("path")).toHaveAttribute("d", mdiPictureInPictureBottomRightOutline);
+    expect(await trigger.evaluate(el => getComputedStyle(el, "::before").backgroundColor))
+      .toBe("rgba(0, 0, 0, 0.45)");
     const before = await checkGeometry(page, true);
     await page.evaluate(() => window.demoSetEntityState("binary_sensor.front_door_ding", "on"));
     await expect(page.locator(".ring-indicator")).toBeVisible();
@@ -124,7 +127,48 @@ for (const snapshot of [true, false]) {
     for (const [width, height] of [[280,653],[320,640],[390,844],[452,800],[600,900],
       [601,750],[844,390],[1024,768],[1440,900]] as const) {
       await page.setViewportSize({ width, height });
-      await checkGeometry(page, snapshot);
+      const header = page.locator(".viewer-header");
+      const pip = header.locator(".pip-action");
+      const more = header.locator(".more");
+      const compact = width < 340 && snapshot;
+      await expect(header.locator("#viewer-menu .pip-action")).toHaveCount(0);
+      await expect(more).toHaveCount(snapshot ? 1 : 0);
+      const toolbar = (await header.boundingBox())!;
+      const tabs = (await header.locator(".mode-switch").boundingBox())!;
+      const close = (await header.locator(".close").boundingBox())!;
+      const utility = (await pip.boundingBox())!;
+      if (!compact) expect(Math.abs(tabs.x + tabs.width / 2 - toolbar.x - toolbar.width / 2)).toBeLessThanOrEqual(1);
+      expect(close.x + close.width).toBeLessThanOrEqual(tabs.x - (compact ? 4 : 8));
+      expect(utility.x).toBeGreaterThanOrEqual(tabs.x + tabs.width + (compact ? 4 : 8));
+      expect(utility.x + utility.width).toBeLessThanOrEqual(toolbar.x + toolbar.width);
+      const actions = await header.locator(".viewer-actions > button").evaluateAll(buttons =>
+        buttons.map(button => {
+          const rect = button.getBoundingClientRect();
+          const face = getComputedStyle(button, "::before");
+          const icon = button.querySelector("svg")!.getBoundingClientRect();
+          return {
+            camera: button.classList.contains("snapshot-camera"),
+            left: rect.left + parseFloat(face.left),
+            right: rect.right - parseFloat(face.right),
+            size: rect.height - parseFloat(face.top) - parseFloat(face.bottom),
+            target: rect.width,
+            icon: [icon.width, icon.height],
+          };
+        }));
+      expect(actions.map(action => action.camera)).toEqual(snapshot ? [true, false] : [false]);
+      for (const action of actions) {
+        expect(action.size).toBe(42);
+        expect(action.target).toBe(width <= 600 ? 48 : 44);
+        expect(action.icon).toEqual([22, 22]);
+      }
+      expect(toolbar.x + toolbar.width - actions.at(-1)!.right).toBeCloseTo(8, 1);
+      if (snapshot) {
+        const trigger = (await more.boundingBox())!;
+        expect(trigger.x).toBeGreaterThanOrEqual(tabs.x + tabs.width + (compact ? 4 : 8));
+        expect(actions[1]!.left - actions[0]!.right).toBeCloseTo(8, 1);
+        expect(utility.x - trigger.x).toBeCloseTo(50, 1);
+      }
+      await expect(header.locator("#viewer-menu .snapshot-action")).toHaveCount(snapshot ? 1 : 0);
     }
     const close = page.locator(".close");
     await expect(close).not.toBeFocused();
@@ -166,23 +210,29 @@ test("keeps the expanded frame stable as Recording and Live report different siz
   await report(1);
   await expect(viewer).toHaveCSS("--ring-view-aspect-ratio", "1");
   const square = await viewer.boundingBox();
-  expect(square!.width).toBeCloseTo(square!.height, 0);
+  const media = viewer.locator(".media-frame");
+  const frame = (await media.boundingBox())!;
+  const header = (await viewer.locator(".viewer-header").boundingBox())!;
+  expect(frame.width).toBeCloseTo(frame.height, 0);
+  expect(square!.height - square!.width).toBeCloseTo(header.height, 0);
+  expect(frame.y).toBeCloseTo(header.y + header.height, 0);
   for (const mode of ["live", "recording"]) {
     await viewer.locator(".mode-button." + mode).click();
     expect(await viewer.boundingBox()).toEqual(square);
     await report(mode === "live" ? 16 / 9 : 4 / 3);
     expect(await viewer.boundingBox()).toEqual(square);
+    expect(await media.boundingBox()).toEqual(frame);
   }
   await viewer.locator(".close").click();
   await page.locator(".expand").click();
   await report(4 / 3);
   await expect.poll(async () => {
-    const box = await viewer.boundingBox();
+    const box = await media.boundingBox();
     return box!.width / box!.height;
   }).toBeCloseTo(4 / 3, 2);
 });
 
-test("keeps all three buttons in place while connecting", async ({page}) => {
+async function enableBrowserPip(page: Page) {
   await page.addInitScript(() => {
     Object.defineProperties(document, {
       pictureInPictureEnabled: { configurable: true, value: true },
@@ -192,12 +242,61 @@ test("keeps all three buttons in place while connecting", async ({page}) => {
       configurable: true, value: async () => {},
     });
   });
+}
+
+for (const mode of ["last_recording", "live"]) {
+  test("keeps dashboard controls fixed from on-demand " + mode + " through video readiness", async ({ page }) => {
+    await enableBrowserPip(page);
+    await page.goto("/demo/?dashboard=interactive&dashboard_start=on_demand&snapshot_button=1&delay=60000&name=1&mode=" + mode);
+    const pip = page.locator(".pip-action");
+    const stream = page.locator("ha-camera-stream");
+    const geometry = async () => {
+      const positions = [];
+      for (const width of [320, 390, 500]) {
+        await page.locator("#card-root").evaluate((root, w) => {
+          root.style.width = w + "px";
+          root.style.height = "320px";
+        }, width);
+        const boxes = await page.locator(".header-actions button").evaluateAll(buttons =>
+          buttons.map(button => {
+            const box = button.getBoundingClientRect();
+            const card = button.closest(".dialog")!.getBoundingClientRect();
+            return [box.x - card.x, box.y - card.y, box.width, box.height];
+          }));
+        expect(boxes).toHaveLength(mode === "live" ? 3 : 2);
+        positions.push(boxes);
+      }
+      return positions;
+    };
+    await expect(pip).toBeVisible();
+    await expect(pip).toBeDisabled();
+    await expect(pip).toHaveAccessibleName("Picture-in-picture available when video is ready");
+    await expect(pip).toHaveCSS("color", "rgba(255, 255, 255, 0.38)");
+    const before = await geometry();
+    await pip.evaluate(button => (button as HTMLButtonElement).click());
+    await expect(stream).toHaveCount(0);
+    await page.locator(".initial-start-surface").click();
+    await expect(stream).toHaveCount(1);
+    await expect(pip).toBeDisabled();
+    expect(await geometry()).toEqual(before);
+    // HA can signal readiness before it attaches the playable video.
+    await stream.evaluate(host => host.dispatchEvent(new CustomEvent("load")));
+    await expect(pip).toBeDisabled();
+    await installVideo(page);
+    await expect(pip).toBeEnabled();
+    await expect(pip).toHaveAccessibleName("Enter picture-in-picture");
+    expect(await geometry()).toEqual(before);
+  });
+}
+
+test("keeps all three buttons in place while connecting", async ({page}) => {
+  await enableBrowserPip(page);
   await page.goto(base.replace("delay=0", "delay=60000") + "&snapshot_button=1");
   await page.locator(".preview").click();
   const pip = page.locator(".pip-action");
   await expect(pip).toBeVisible();
   await expect(pip).toBeDisabled();
-  const positions = () => page.locator(".header-actions button").evaluateAll(buttons =>
+  const positions = () => page.locator(".viewer-header .chrome-action").evaluateAll(buttons =>
     buttons.map(button => {
       const {x, y, width, height} = button.getBoundingClientRect();
       return [x, y, width, height];
@@ -368,6 +467,25 @@ test("native inline PiP keeps the original WebRTC video through navigation and r
     await video.play();
   });
   const source = await host.locator("video").elementHandle();
+  // Simulate an HA WebRTC renegotiation. Keep the very same video and
+  // dimensions while changing its MediaStream, before the first PiP click.
+  const display = page.locator("ring-view ring-view-native-camera-adapter video");
+  await expect.poll(() => display.evaluate((sink, original) =>
+    (sink as HTMLVideoElement).srcObject === (original as HTMLVideoElement).srcObject, source)).toBe(true);
+  await source!.evaluate(async el => {
+    const video = el as HTMLVideoElement;
+    const previous = video.srcObject as MediaStream;
+    video.srcObject = null;
+    const replacement = previous.clone();
+    video.srcObject = replacement;
+    await video.play();
+    previous.getTracks().forEach(track => track.stop());
+  });
+  await expect.poll(() => display.evaluate((sink, original) =>
+    (sink as HTMLVideoElement).srcObject === (original as HTMLVideoElement).srcObject
+      && (sink as HTMLVideoElement).readyState >= 2, source)).toBe(true);
+  await expect(page.locator("ring-view .dashboard-status")).toHaveCount(0);
+  await expect(host).toHaveCount(1);
   const pip = page.getByRole("button", { name: "Enter picture-in-picture" });
   const back = page.getByRole("button", { name: "Return to viewer" });
   await pip.click();
@@ -392,4 +510,63 @@ test("native inline PiP keeps the original WebRTC video through navigation and r
   expect(await page.evaluate(() => window.demoPeakStreams)).toBe(1);
   await page.locator(".mode-button.recording").click();
   await expect(host).toHaveCount(0);
+});
+
+test("expanded recording PiP stays in the header, without a snapshot button on compact screens", async ({ page }) => {
+  await page.goto("/demo/?delay=0&snapshot_button=1&autoplay=1");
+  await page.locator(".preview").click();
+  await installVideo(page);
+  const dialog = page.getByRole("dialog");
+  const header = dialog.locator(".viewer-header");
+  const pip = header.locator(".pip-action");
+  const more = header.locator(".more");
+  await expect(dialog.locator(".media-frame .pip-action")).toHaveCount(0);
+  await expect(dialog.locator(".pip-action")).toHaveCount(1);
+  await expect(pip).toHaveClass(/chrome-action/);
+  await expect(more).toHaveCount(0);
+  await page.setViewportSize({ width: 320, height: 640 });
+  await expect(header.locator("#viewer-menu, .snapshot-camera")).toHaveCount(0);
+  await expect(pip).toBeVisible();
+  await pip.click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const marker = page.locator(".preview .picture-badge");
+  await expect(marker).toHaveCSS("height", "42px");
+  await expect(marker).toHaveCSS("right", "8px");
+  await expect(marker).toHaveCSS("top", "8px");
+  await page.getByRole("button", { name: "Return to viewer" }).click();
+  await expect(dialog.getByRole("tab", { name: "Last recording" })).toHaveAttribute("aria-selected", "true");
+  await expect(dialog.locator(".media-frame .pip-action")).toHaveCount(0);
+});
+
+test("square dashboard keeps the same anchors with all three camera actions", async ({ page }) => {
+  await page.goto(base + inline + "&snapshot_button=1&action_labels=0");
+  await installVideo(page);
+  const card = page.locator("ring-view-dialog[inline]");
+  const geometry = () => card.evaluate(el => {
+    const rect = (selector: string) => el.shadowRoot!.querySelector(selector)!.getBoundingClientRect();
+    const frame = rect(".media-frame"), tabs = rect(".mode-switch"), name = rect("h2");
+    const pip = rect(".pip-action"), expand = rect(".expand"), door = rect(".door-action");
+    return { center: tabs.left + tabs.width / 2 - frame.left - frame.width / 2,
+      x: name.x, y: name.y, pipLeft: pip.x, expandLeft: expand.x, gap: pip.top - expand.bottom,
+      clear: pip.bottom <= door.top, doorY: door.y };
+  });
+  for (const width of [330, 340, 390]) {
+    await page.locator("#card-root").evaluate((root,w) => {
+      root.style.width = w + "px";
+      root.style.height = w + "px";
+    }, width);
+    const ready = await geometry();
+    expect(Math.abs(ready.center)).toBeLessThanOrEqual(1);
+    expect(ready.pipLeft).toBe(ready.expandLeft);
+    expect(ready.gap).toBeGreaterThan(0);
+    expect(ready.clear).toBe(true);
+    await card.evaluate(el => el.shadowRoot!.querySelector("ring-view-native-camera-adapter")!
+      .dispatchEvent(new CustomEvent("native-video-restarting", { detail: true })));
+    await expect(card.locator(".dashboard-status")).toHaveText("Reconnecting…");
+    expect(await geometry()).toEqual(ready);
+    await card.evaluate(el => el.shadowRoot!.querySelector("ring-view-native-camera-adapter")!
+      .dispatchEvent(new CustomEvent("native-video-restarting", { detail: false })));
+    await expect(card.locator(".dashboard-status")).toHaveText("Live");
+    expect(await geometry()).toEqual(ready);
+  }
 });

@@ -1,8 +1,9 @@
+import { doorbellEventType } from "./doorbell";
 import { localize } from "../localize";
 import type { HassEntity, HomeAssistant, NormalizedConfig } from "../types";
 import { resolveActivityTimestamp } from "./activity-time";
 import { resolveEntitySource } from "./entity-sources";
-import { recordingUrl } from "./recording-source";
+import { isRingMqttEventSelect, recordingUrl } from "./recording-source";
 
 export const CAMERA_STREAM_FEATURE = 2;
 export const LOCK_OPEN_FEATURE = 1;
@@ -14,6 +15,20 @@ export function entityIsUnavailable(entity?: HassEntity): boolean {
 export function supportsStream(entity?: HassEntity): boolean {
   const features = Number(entity?.attributes.supported_features ?? 0);
   return (features & CAMERA_STREAM_FEATURE) !== 0;
+}
+
+// A poster alone does not make a Live or snapshot camera a recording.
+// Keep custom recording cameras that expose an actual recording URL.
+export function isRecordingSource(hass: HomeAssistant, id: string): boolean {
+  if (id.startsWith("select.")) return isRingMqttEventSelect(hass, id);
+  if (!id.startsWith("camera.")) return false;
+  const entry = hass.entities?.[id];
+  const entity = hass.states[id];
+  if (entry?.platform === "ring" && supportsStream(entity)) return false;
+  if (recordingUrl(entity)) return true;
+  if (supportsStream(entity) || entry?.translation_key === "live_view") return false;
+  return entry?.platform === "ring" || entry?.platform === undefined
+    || entity?.attributes.last_video_id != null;
 }
 
 export function supportsRingTalkback(
@@ -56,38 +71,43 @@ export function validateEntities(
   config: NormalizedConfig | undefined,
 ): EntityWarning[] {
   if (!hass || !config) return [];
+  if (!config.live_entity && !config.recording_entity && !config.snapshot_entity) {
+    return [{ kind: "snapshot", message: localize(hass, "config.no_sources") }];
+  }
   const recording = hass.states[config.recording_entity];
   const live = hass.states[config.live_entity];
   const warnings: EntityWarning[] = [];
 
-  if (entityIsUnavailable(recording)) {
+  if (config.recording_entity && entityIsUnavailable(recording)) {
     warnings.push({
       kind: "recording",
       message: localize(hass, "warning.unavailable", {
         name: friendlyName(recording, config.recording_entity),
       }),
     });
-  } else if (!recordingHasMedia(recording)) {
+  } else if (config.recording_entity && !isRecordingSource(hass, config.recording_entity)) {
+    warnings.push({ kind: "recording", message: localize(hass, "editor.invalid_recording") });
+  } else if (config.recording_entity && !recordingHasMedia(recording)) {
     warnings.push({
       kind: "recording",
       message: localize(hass, "warning.recording_media"),
     });
   }
 
-  if (entityIsUnavailable(live)) {
+  if (config.live_entity && entityIsUnavailable(live)) {
     warnings.push({
       kind: "live",
       message: localize(hass, "warning.unavailable", {
         name: friendlyName(live, config.live_entity),
       }),
     });
-  } else if (!supportsStream(live)) {
+  } else if (config.live_entity && !supportsStream(live) && !config.entity) {
     warnings.push({
       kind: "live",
       message: localize(hass, "warning.live_stream"),
     });
   } else if (
-    config.two_way_audio
+    config.live_entity && config.two_way_audio
     && config.talkback_provider === "ring_view"
     && !supportsRingTalkback(hass, config.live_entity)
   ) {
@@ -97,20 +117,19 @@ export function validateEntities(
     });
   }
 
-  if (
-    config.snapshot_entity
-    && ["snapshot", "newest"].includes(config.preview_source)
-  ) {
+  const usesSnapshot = !config.dashboard_autoplay
+    && ["snapshot", "newest"].includes(config.preview_source);
+  if (config.snapshot_entity) {
     const snapshot = hass.states[config.snapshot_entity];
     if (entityIsUnavailable(snapshot)) {
       warnings.push({
         kind: "snapshot",
         message: localize(hass, "warning.unavailable", {
           name: friendlyName(snapshot, config.snapshot_entity),
-        }),
+        }) + (entityIsUnavailable(live) ? "" : " " + localize(hass, "editor.snapshot_fallback")),
       });
     }
-  } else if (["snapshot", "newest"].includes(config.preview_source)) {
+  } else if (usesSnapshot) {
     warnings.push({
       kind: "snapshot",
       message: localize(hass, "warning.snapshot_required"),
@@ -138,7 +157,7 @@ export function validateEntities(
 
   if (config.doorbell_entity) {
     const doorbell = hass.states[config.doorbell_entity];
-    if (entityIsUnavailable(doorbell)) {
+    if (entityIsUnavailable(doorbell) && !(doorbell?.state === "unknown" && config.doorbell_entity.startsWith("event."))) {
       warnings.push({
         kind: "doorbell",
         message: localize(hass, "warning.unavailable", {
@@ -147,7 +166,7 @@ export function validateEntities(
       });
     } else if (
       Array.isArray(doorbell?.attributes.event_types)
-      && !doorbell.attributes.event_types.includes("ring")
+      && !doorbell.attributes.event_types.some(type => doorbellEventType(type, doorbell.attributes.device_class))
     ) {
       warnings.push({
         kind: "doorbell",

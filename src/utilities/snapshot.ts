@@ -17,7 +17,7 @@ export type SnapshotDirectoryProblem =
 export type SnapshotDirectoryWarning = "public" | "custom";
 
 export function normalizeSnapshotDirectory(value: string): string {
-  const trimmed = value.trim();
+  const trimmed = value.trim().replace(/\/{2,}/g, "/");
   return trimmed.length > 1 ? trimmed.replace(/\/+$/, "") : trimmed;
 }
 
@@ -59,6 +59,7 @@ export function selectSnapshotEntityId(
   hass: HomeAssistant,
   config: NormalizedConfig,
 ): string | undefined {
+  if (config.snapshotDisabled) return undefined;
   if (
     config.snapshot_entity
     && !entityIsUnavailable(hass.states[config.snapshot_entity])
@@ -77,39 +78,16 @@ export function snapshotCaptureMarker(
   return captureTimestamp(hass.states[entityId]);
 }
 
-/**
- * Ring-MQTT gives every camera device one `take_snapshot` button. Prefer its
- * stable discovery identity, then its original integration name, and finally
- * accept a single unambiguous MQTT button for compatibility with the compact
- * entity registry data exposed by some Home Assistant frontends.
- */
+/** Never infer an action from the number of buttons on a device. */
 export function findRingMqttSnapshotButton(
   hass: HomeAssistant,
   snapshotEntityId: string,
 ): string | undefined {
-  if (
-    resolveEntitySource(hass, "snapshot", snapshotEntityId).provider !== "mqtt"
-  ) {
-    return undefined;
-  }
-
-  const exact = findSameDeviceEntityId(
-    hass,
-    snapshotEntityId,
-    (entityId, _entity, registry) =>
-      entityId.startsWith("button.")
-      && registry.platform === "mqtt"
-      && (registry.unique_id?.endsWith("_take_snapshot") === true
-        || registry.original_name === "Take Snapshot"),
-  );
-  if (exact) return exact;
-
-  return findSameDeviceEntityId(
-    hass,
-    snapshotEntityId,
-    (entityId, _entity, registry) =>
-      entityId.startsWith("button.") && registry.platform === "mqtt",
-  );
+  if (!isRingMqttSnapshotSource(hass, snapshotEntityId)) return undefined;
+  return findSameDeviceEntityId(hass, snapshotEntityId, (id, entity, entry) =>
+    id.startsWith("button.") && entry.platform === "mqtt" && entity.state !== "unavailable"
+    && (entry.unique_id ? entry.unique_id.endsWith("_take_snapshot")
+      : entry.original_name ? entry.original_name === "Take Snapshot" : id.endsWith("_take_snapshot")));
 }
 
 /** Find the device snapshot camera associated with another Ring-MQTT entity. */
@@ -146,7 +124,13 @@ export function isRingMqttSnapshotSource(
   hass: HomeAssistant,
   snapshotEntityId: string,
 ): boolean {
-  return resolveEntitySource(hass, "snapshot", snapshotEntityId).provider === "mqtt";
+  const entry = hass.entities?.[snapshotEntityId];
+  if (entry?.platform !== "mqtt" || !entry.device_id) return false;
+  return hass.devices?.[entry.device_id]?.manufacturer?.trim().toLowerCase() === "ring"
+    || /^[a-f\d]{12}_snapshot$/i.test(entry.unique_id ?? "")
+    || !!findSameDeviceEntityId(hass, snapshotEntityId, (id, state, registry) =>
+      id.startsWith("select.") && registry.platform === "mqtt"
+        && ("recordingUrl" in state.attributes || !!registry.unique_id?.endsWith("_event_select")));
 }
 
 export function snapshotCameraSlug(

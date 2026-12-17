@@ -31,13 +31,14 @@ async function openViewer(page: Page, query: string): Promise<void> {
 test("uses separate utility surfaces and always keeps dashboard enlarge", async ({
   page,
 }) => {
+  await page.addInitScript(() => Object.defineProperty(document, "pictureInPictureEnabled", { value: false }));
   await page.goto(
     "/demo/?dashboard=interactive&dashboard_start=live"
       + "&snapshot_button=1&live_platform=generic&name=1&activity=1",
   );
   await expect(page.getByRole("img", { name: "Synthetic demo camera media" })).toBeVisible();
-  // The synthetic image-only player has no video once loading completes.
-  await expect(page.locator(".live-subtitle")).toBeAttached();
+  // The browser blocks PiP, so Snapshot is adjacent to Expand.
+  await expect(page.locator(".media-badge[data-status='live']")).toBeAttached();
   await expect(page.locator(".pip-action")).toHaveCount(0);
 
   const card = page.locator("ring-view");
@@ -46,13 +47,14 @@ test("uses separate utility surfaces and always keeps dashboard enlarge", async 
   const cameraActions = card.locator(".camera-actions");
   const recording = card.getByRole("tab", { name: "Last recording" });
   const live = card.getByRole("tab", { name: "Live" });
-  const snapshot = card.getByRole("button", { name: "Take snapshot" });
+  const snapshot = card.getByRole("button", { name: "Snapshot options" });
   const enlarge = card.getByRole("button", {
     name: "Open fullscreen camera viewer",
   });
   const expectedSize = (page.viewportSize()?.width ?? 1280) <= 600 ? 48 : 44;
 
-  await expect(modes).toHaveCSS("background-color", "rgba(0, 0, 0, 0.3)");
+  await expect(modes).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  expect((await pseudoStyle(modes, "::before")).backgroundColor).toBe("rgba(0, 0, 0, 0.45)");
   await expect(actions).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(cameraActions).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   for (const rail of [modes, actions, cameraActions]) {
@@ -60,7 +62,10 @@ test("uses separate utility surfaces and always keeps dashboard enlarge", async 
     await expect(rail).toHaveCSS("box-shadow", "none");
   }
   for (const control of [snapshot, enlarge]) {
-    await expect(control).toHaveCSS("background-color", "rgba(0, 0, 0, 0.3)");
+    const face = await pseudoStyle(control, "::before");
+    expect(face.backgroundColor).toBe("rgba(0, 0, 0, 0.45)");
+    expect(parseFloat(face.top!)).toBe((expectedSize - 42) / 2);
+    await expect(control.locator("svg")).toHaveCSS("width", "22px");
   }
   for (const control of [recording, live, snapshot, enlarge]) {
     const box = await control.boundingBox();
@@ -78,13 +83,74 @@ test("uses separate utility surfaces and always keeps dashboard enlarge", async 
   }
   expect(enlargeBox.x).toBeGreaterThan(cardBox.x + cardBox.width / 2);
   expect(enlargeBox.y - cardBox.y).toBeLessThanOrEqual(16);
-  expect(Math.abs(snapshotBox.x + snapshotBox.width + 8 - enlargeBox.x))
+  expect(Math.abs(snapshotBox.x + 42 + 8 - enlargeBox.x))
     .toBeLessThanOrEqual(1);
 
   await enlarge.click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByRole("button", { name: "Close camera viewer" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Enter fullscreen" })).toHaveCount(0);
+});
+
+test("crossing the dashboard toolbar leaves the recording preview transparent until pressed", async ({ page }) => {
+  await page.goto("/demo/?dashboard=interactive&dashboard_start=on_demand&mode=last_recording&aspect=1:1");
+  await page.locator("#card-root").evaluate(root => { root.style.width = "374px"; });
+  const surface = page.getByRole("button", { name: "Play last recording" });
+  await expect(surface).toBeVisible();
+  await expect(surface).toHaveCSS("cursor", "pointer");
+  const modes = (await page.locator(".mode-switch").boundingBox())!;
+  const actions = (await page.locator(".header-actions").boundingBox())!;
+  const gap = (modes.x + modes.width + actions.x) / 2;
+  const y = modes.y + modes.height / 2;
+
+  // The gap between Live and the camera controls belongs to the underlying play button.
+  for (const x of [modes.x + modes.width * 0.75, gap, actions.x + actions.width - 22, gap]) {
+    await page.mouse.move(x, y);
+    expect(await surface.evaluate(el => el.matches(":hover"))).toBe(x === gap);
+    await expect(surface).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  }
+  await page.mouse.down();
+  await expect(surface).toHaveCSS("background-color", "rgba(255, 255, 255, 0.07)");
+  await page.mouse.up();
+  await expect(surface).toHaveCount(0);
+});
+
+test("highlights preview actions on hover without activating them", async ({ page }) => {
+  await page.goto("/demo/");
+  test.skip(!await page.evaluate(() => matchMedia("(hover: hover)").matches), "Requires a pointer");
+  await page.locator("ring-view").first().evaluate(element => {
+    const card = element as import("../../src/ring-view").RingView;
+    const editor = document.createElement("hui-dialog-edit-card");
+    card.replaceWith(editor);
+    card.preview = true;
+    card.setConfig({
+      recording_entity: "camera.latest_recording", live_entity: "camera.live_view",
+      dashboard_controls: true, dashboard_autoplay: true, opening_view: "live", show_snapshot_button: true,
+      show_pip_button: true, two_way_audio: true, door_entity: "lock.front_door",
+    });
+    editor.append(card);
+  });
+  const preview = page.locator("ring-view-preview-controls");
+  for (const expanded of [false, true]) {
+    if (expanded) await preview.locator(".expand").click();
+    for (const selector of [".snapshot-camera", ".pip-action", ".talk-action", ".door-action"]) {
+      const control = preview.locator(selector);
+      const paint = () => control.evaluate(el => {
+        const style = getComputedStyle(el, "::before");
+        return style.backgroundColor + style.backgroundImage;
+      });
+      await page.mouse.move(0, 0);
+      await expect(control).toBeVisible();
+      const idle = await paint();
+      await control.hover();
+      await expect.poll(paint).not.toBe(idle);
+      await control.click();
+      await page.mouse.move(0, 0);
+      await expect.poll(paint).toBe(idle);
+    }
+    await expect(preview.locator("#viewer-menu, video")).toHaveCount(0);
+    expect(await page.evaluate(() => window.demoDoorCalls ?? [])).toHaveLength(0);
+  }
 });
 
 test("keeps selected, hover, and keyboard focus states inside their hit targets", async ({
@@ -99,10 +165,11 @@ test("keeps selected, hover, and keyboard focus states inside their hit targets"
   const dot = live.locator(".mode-icon-live");
 
   const selected = await pseudoStyle(live, "::before");
-  expect(selected.top).toBe("4px");
-  expect(selected.right).toBe("4px");
-  expect(selected.bottom).toBe("4px");
-  expect(selected.left).toBe("4px");
+  const size = (await live.boundingBox())!.width;
+  expect(selected.top).toBe((size - 36) / 2 + "px");
+  expect(selected.right).toBe(size - 39 + "px");
+  expect(selected.bottom).toBe(selected.top);
+  expect(selected.left).toBe("3px");
   expect(selected.backgroundColor).toBe("rgba(255, 255, 255, 0.17)");
   expect(selected.boxShadow).toBe("none");
   await expect(dot).toHaveCSS("width", "17px");
@@ -111,9 +178,8 @@ test("keeps selected, hover, and keyboard focus states inside their hit targets"
   await expect(live).toHaveCSS("border-top-width", "0px");
 
   await recording.hover();
-  await page.waitForTimeout(180);
-  expect((await pseudoStyle(recording, "::before")).backgroundColor)
-    .toBe("rgba(255, 255, 255, 0.13)");
+  await expect.poll(async () => (await pseudoStyle(recording, "::before")).backgroundColor)
+    .toMatch(/^(rgba\(255, 255, 255, 0.1\)|color\(srgb 1 1 1 \/ 0.1\))$/);
   await recording.click();
   await page.waitForTimeout(180);
   expect((await pseudoStyle(recording, "::before")).boxShadow).toBe("none");
@@ -140,7 +206,10 @@ test("keeps the door target stable while a straight-edged hold fill advances", a
   expect(dockBox?.width).toBe(initialBox?.width);
   expect(dockBox?.height).toBe(48);
   await expect(dock).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(door).toHaveCSS("background-color", "rgba(0, 0, 0, 0.3)");
+  const face = await pseudoStyle(door, "::before");
+  expect(face.backgroundColor).toBe("rgba(0, 0, 0, 0.45)");
+  expect(face.top).toBe("3px");
+  await expect(door.locator("svg")).toHaveCSS("width", "22px");
 
   if (!initialBox) throw new Error("Door target geometry unavailable");
   await page.mouse.move(
@@ -280,7 +349,7 @@ test("keeps portrait, landscape, and desktop controls in distinct stable zones",
   );
   await expect(page.getByRole("img", { name: "Synthetic demo camera media" })).toBeVisible();
   // The synthetic image-only player has no video once loading completes.
-  await expect(page.locator(".live-subtitle")).toBeAttached();
+  await expect(page.locator(".toolbar-status[data-status='live']")).toBeAttached();
   await expect(page.locator(".pip-action")).toHaveCount(0);
 
   const viewports = [
@@ -293,37 +362,53 @@ test("keeps portrait, landscape, and desktop controls in distinct stable zones",
     await page.evaluate(() => new Promise(requestAnimationFrame));
     const modes = page.getByRole("tablist", { name: "Camera view" });
     const close = page.getByRole("button", { name: "Close camera viewer" });
-    const snapshot = page.getByRole("button", { name: "Take snapshot" });
+    const more = page.getByRole("button", { name: "Snapshot options" });
     const door = page.getByRole("button", { name: "Hold to open" });
     const expectedUtilitySize = viewport.width <= 600 ? 48 : 44;
-    const [modeBox, closeBox, snapshotBox, doorBox] = await Promise.all([
+    const [modeBox, closeBox, moreBox, doorBox] = await Promise.all([
       modes.boundingBox(),
       close.boundingBox(),
-      snapshot.boundingBox(),
+      more.boundingBox(),
       door.boundingBox(),
     ]);
-    if (!modeBox || !closeBox || !snapshotBox || !doorBox) {
+    if (!modeBox || !closeBox || !moreBox || !doorBox) {
       throw new Error(`Responsive geometry unavailable at ${viewport.width}x${viewport.height}`);
     }
     expect(modeBox.height).toBe(expectedUtilitySize);
     expect(closeBox.height).toBe(expectedUtilitySize);
-    expect(snapshotBox.height).toBe(expectedUtilitySize);
+    expect(moreBox.height).toBe(expectedUtilitySize);
     expect(doorBox.height).toBe(48);
     expect(closeBox.x + closeBox.width).toBeLessThanOrEqual(viewport.width);
     expect(doorBox.y + doorBox.height).toBeLessThanOrEqual(viewport.height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth))
       .toBeLessThanOrEqual(viewport.width);
 
-    if (viewport.width <= 600) {
-      expect(modeBox.x + modeBox.width).toBeLessThanOrEqual(closeBox.x - 8);
-      expect(Math.abs(snapshotBox.y - closeBox.y)).toBeLessThanOrEqual(1);
-      expect(Math.abs(snapshotBox.x + snapshotBox.width + 8 - closeBox.x))
-        .toBeLessThanOrEqual(1);
-    } else {
-      expect(Math.abs(modeBox.y - closeBox.y)).toBeLessThanOrEqual(1);
-    }
+    expect(closeBox.x + closeBox.width).toBeLessThanOrEqual(modeBox.x - 8);
+    expect(modeBox.x + modeBox.width).toBeLessThanOrEqual(moreBox.x - 8);
+    expect(Math.abs(moreBox.y - closeBox.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(modeBox.y - closeBox.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(modeBox.x + modeBox.width / 2 - viewport.width / 2)).toBeLessThanOrEqual(1);
+    const toolbar = (await page.locator(".viewer-header").boundingBox())!;
+    expect(toolbar.height).toBe(viewport.height <= 500 ? 50 : viewport.width <= 600 ? 64 : 68);
+    expect((await page.locator(".media-frame").boundingBox())!.y).toBeGreaterThanOrEqual(toolbar.y + toolbar.height);
   }
 });
+
+// The hit target extends 3 px beyond the visible face. On labeled
+// narrow cards the full hit target must also clear the audio controls.
+async function expectVisitorInset(dock: Locator, cardBottom: number, faceGap: number) {
+  for (const selector of [".talk-action", ".door-action"]) {
+    const button = dock.locator(selector);
+    const box = (await button.boundingBox())!;
+    const face = await pseudoStyle(button, "::before");
+    const inset = parseFloat(face.bottom!);
+    expect(box.height).toBe(48);
+    expect(box.height - parseFloat(face.top!) - inset).toBe(42);
+    const targetGap = cardBottom - box.y - box.height;
+    expect(targetGap).toBe(faceGap - 3);
+    expect(targetGap + inset).toBe(faceGap);
+  }
+}
 
 test("anchors dashboard visitor actions to the bottom of a short card", async ({
   page,
@@ -335,9 +420,22 @@ test("anchors dashboard visitor actions to the bottom of a short card", async ({
   );
   const card = page.locator("ring-view");
   const dock = card.locator(".visitor-action-dock");
-  const [cardBox, dockBox] = await Promise.all([card.boundingBox(), dock.boundingBox()]);
-  if (!cardBox || !dockBox) throw new Error("Dashboard visitor geometry unavailable");
-  expect(cardBox.y + cardBox.height - (dockBox.y + dockBox.height)).toBe(8);
+  // The demo card can extend below the viewport. Exercise the actual
+  // container dimensions, including both sides of the transport cutoff.
+  for (const [width, height, faceGap] of [
+    [423, 184, 8], [333, 219, 8], [333, 220, 51], [374, 240, 57], [374, 248, 61],
+    [374, 374, 61], [460, 333, 61], [539, 333, 61], [540, 333, 8],
+  ] as const) {
+    await card.evaluate((el, size) => {
+      el.style.width = size.width + "px";
+      el.style.height = size.height + "px";
+    }, { width, height });
+    const [cardBox, dockBox] = await Promise.all([card.boundingBox(), dock.boundingBox()]);
+    if (!cardBox || !dockBox) throw new Error("Dashboard visitor geometry unavailable");
+    expect(cardBox.height).toBe(height);
+    expect(cardBox.width).toBe(width);
+    await expectVisitorInset(dock, cardBox.y + cardBox.height, faceGap);
+  }
 });
 
 test("keeps a short-card recording error readable and uses the shared Retry style", async ({
@@ -410,20 +508,28 @@ test("wraps long transient feedback in one calm left-aligned message surface", a
     }));
   });
 
-  const layer = page.locator(".session-message-layer");
-  const card = layer.locator(".state-card");
-  const copy = layer.locator(".state-title");
+  const layer = page.locator(".status-note[data-source=session]");
+  const card = layer;
+  const copy = layer.locator("span");
   await expect(layer).toHaveAttribute("role", "status");
   await expect(layer).toHaveAttribute("aria-live", "polite");
-  await expect(card).toHaveCSS("background-color", "rgba(10, 10, 10, 0.78)");
-  await expect(card).toHaveCSS("border-top-width", "0px");
+  await expect(card).toHaveCSS("background-color", "rgba(0, 0, 0, 0.45)");
+  await expect(card).toHaveCSS("border-top-width", "1px");
+  await expect(card).toHaveCSS("font-size", "12px");
   await expect(card).toHaveCSS("box-shadow", "none");
-  await expect(copy).toHaveCSS("text-align", "left");
+  await expect(copy).toHaveCSS("text-align", "start");
   const box = await card.boundingBox();
   if (!box) throw new Error("Transient message geometry unavailable");
-  expect(box.x).toBeGreaterThanOrEqual(18);
-  expect(box.x + box.width).toBeLessThanOrEqual(372);
-  expect(box.height).toBeGreaterThan(44);
+  const liveBadge = (await page.locator(".toolbar-status[data-status=live]").boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(374);
+  expect(box.height).toBeGreaterThan(28);
+  // Portrait centers the video vertically. Anchor feedback to the picture.
+  const frame = (await page.getByRole("dialog").locator(".media-frame").boundingBox())!;
+  expect(liveBadge.y + liveBadge.height).toBeLessThanOrEqual(frame.y);
+  expect(box.x).toBe(frame.x + 8);
+  expect(box.y - frame.y).toBeGreaterThanOrEqual(8);
+  expect(box.y - frame.y).toBeLessThan(50);
+  expect(box.y + box.height).toBeLessThan(frame.y + frame.height / 2);
   expect(await video.evaluate((element: HTMLVideoElement) => element.controls)).toBe(true);
 });
 
@@ -459,14 +565,19 @@ test("keeps controls distinguishable in forced-colour mode", async ({ page }) =>
 
   const modes = page.getByRole("tablist", { name: "Camera view" });
   const bell = page.locator("ring-view-dialog .ring-indicator");
-  const snapshot = page.getByRole("button", { name: "Take snapshot" });
+  const more = page.getByRole("button", { name: "Snapshot options" });
   const close = page.getByRole("button", { name: "Close camera viewer" });
   const door = page.getByRole("button", { name: "Hold to open" });
   const recording = page.getByRole("tab", { name: "Last recording" });
 
   await page.evaluate(() => window.demoSetEntityState("binary_sensor.front_door_ding", "on"));
   await expect(bell).toBeVisible();
-  for (const rail of [modes, bell, snapshot, close, door]) {
+  // The border belongs to the visible pill, inside the larger touch targets.
+  expect(await modes.evaluate(el => {
+    const pill = getComputedStyle(el, "::before");
+    return [pill.borderTopWidth, pill.borderTopStyle, pill.width, pill.height];
+  })).toEqual(["1px", "solid", "84px", "42px"]);
+  for (const rail of [bell, more, close, door]) {
     await expect(rail).toHaveCSS("border-top-width", "1px");
     await expect(rail).toHaveCSS("border-top-style", "solid");
   }
@@ -504,7 +615,7 @@ test("retains accessible touch targets at an exceptionally narrow width", async 
   expect(talkBox.height).toBe(48);
   expect(doorBox.width).toBe(48);
   expect(doorBox.height).toBe(48);
-  expect(dockBox.width).toBe(104);
+  expect(dockBox.width).toBe(98);
   expect(dockBox.x).toBeGreaterThanOrEqual(8);
   expect(dockBox.x + dockBox.width).toBeLessThanOrEqual(272);
   await expect(talk.locator("span")).toHaveCSS("display", "none");
@@ -534,8 +645,12 @@ test("uses compact icon-only visitor actions across viewer layouts and the dashb
 
     await expect(dock).toHaveClass(/icon-only/);
     await expect(dock).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await expect(talk).toHaveCSS("background-color", "rgba(0, 0, 0, 0.3)");
-    await expect(door).toHaveCSS("background-color", "rgba(0, 0, 0, 0.3)");
+    for (const action of [talk, door]) {
+      const face = await pseudoStyle(action, "::before");
+      expect(face.backgroundColor).toBe("rgba(0, 0, 0, 0.45)");
+      expect(face.top).toBe("3px");
+      expect(face.left).toBe("3px");
+    }
     await expect(talk.locator("span")).toHaveCount(0);
     await expect(door.locator(".door-action-copy")).toHaveCount(0);
     await expect(talk).toHaveAttribute("title", /Connecting|Hold to talk/);
@@ -556,8 +671,8 @@ test("uses compact icon-only visitor actions across viewer layouts and the dashb
     expect(talkBox.height).toBe(48);
     expect(doorBox.width).toBe(48);
     expect(doorBox.height).toBe(48);
-    expect(dockBox.width).toBe(104);
-    expect(doorBox.x - (talkBox.x + talkBox.width)).toBe(8);
+    expect(dockBox.width).toBe(98);
+    expect(doorBox.x - (talkBox.x + talkBox.width) + 6).toBe(8);
     expect(dockBox.x).toBeGreaterThanOrEqual(8);
     expect(dockBox.x + dockBox.width).toBeLessThanOrEqual(viewport.width - 8);
     expect(dockBox.y + dockBox.height).toBeLessThanOrEqual(viewport.height);
@@ -590,7 +705,7 @@ test("uses compact icon-only visitor actions across viewer layouts and the dashb
   await expect(dock).toHaveClass(/icon-only/);
   await expect(card.locator(".talk-action span")).toHaveCount(0);
   await expect(card.locator(".door-action-copy")).toHaveCount(0);
-  expect(dockBox.width).toBe(104);
-  expect(cardBox.y + cardBox.height - (dockBox.y + dockBox.height)).toBe(8);
+  expect(dockBox.width).toBe(98);
+  await expectVisitorInset(dock, cardBox.y + cardBox.height, 8);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(423);
 });

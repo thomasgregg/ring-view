@@ -10,8 +10,9 @@ export type AspectRatio = "auto" | "16:9" | "4:3" | "1:1";
 export type FitMode = "cover" | "contain";
 export type DoorAction = "unlock" | "open";
 export type DoorControlVisibility = "live_only" | "all_views";
-export type DoorControlLocation = "viewer_only" | "dashboard_and_viewer";
+export type DoorControlLocation = "viewer_only" | "dashboard_only" | "dashboard_and_viewer";
 export type DashboardBehavior = "open_viewer" | "interactive";
+export type DashboardTapAction = "fullscreen" | "play";
 export type DashboardStart = "on_demand" | "last_recording" | "live";
 export type TalkbackProvider = "auto" | "home_assistant" | "ring_view";
 export type RecordingSelection = "newest" | "selected";
@@ -44,7 +45,16 @@ export interface HassEntityRegistryEntry {
 export interface HomeAssistant {
   states: Record<string, HassEntity>;
   entities?: Record<string, HassEntityRegistryEntry>;
+  devices?: Record<string, {
+    name?: string | null;
+    name_by_user?: string | null;
+    manufacturer?: string | null;
+    disabled_by?: string | null;
+    connections?: [string, string][];
+    identifiers?: [string, string][];
+  }>;
   config?: {
+    state?: string;
     time_zone?: string;
   };
   connection?: {
@@ -61,6 +71,7 @@ export interface HomeAssistant {
   locale?: { language: string };
   themes?: unknown;
   hassUrl(path?: string): string;
+  fetchWithAuth?(path: string, init?: RequestInit): Promise<Response>;
   callWS<T>(message: Record<string, unknown>): Promise<T>;
   localize?(key: string, values?: Record<string, unknown>): string;
   formatEntityName?(stateObj: HassEntity, name?: string): string;
@@ -89,6 +100,10 @@ export interface RingViewConfig {
   snapshot_entity?: string;
   last_activity_entity?: string;
   name?: string;
+  opening_view?: CameraMode | "last_used" | "last_used_or_live";
+  dashboard_autoplay?: boolean;
+  fullscreen_autoplay_recording?: boolean;
+  /** Legacy playback inputs. */
   default_mode?: CameraMode;
   remember_last_mode?: boolean;
   autoplay_recording?: boolean;
@@ -103,7 +118,12 @@ export interface RingViewConfig {
   door_control_visibility?: DoorControlVisibility;
   door_control_location?: DoorControlLocation;
   door_hold_to_activate?: boolean;
+  /** Legacy input. The editor writes independent dashboard settings. */
   dashboard_behavior?: DashboardBehavior;
+  dashboard_controls?: boolean;
+  dashboard_control_layout?: "overlay" | "toolbar" | "bottom";
+  dashboard_tap_action?: DashboardTapAction;
+  /** Legacy input. Active starts map to dashboard_autoplay and opening_view. */
   dashboard_start?: DashboardStart;
   dashboard_recording_muted?: boolean;
   dashboard_live_muted?: boolean;
@@ -119,9 +139,23 @@ export interface RingViewConfig {
   grid_options?: GridOptions;
 }
 
+export type SourceKey = "recording_entity" | "live_entity" | "snapshot_entity"
+  | "doorbell_entity" | "last_activity_entity";
+
+/** One primary entity. Omitted sources are automatic, false disables detection. */
+export type CameraConfig = Omit<RingViewConfig, SourceKey> & {
+  entity: string;
+} & Partial<Record<SourceKey, string | false>>;
+export type CardInput = CameraConfig | RingViewConfig;
+
 export interface NormalizedConfig extends Required<
   Omit<
     RingViewConfig,
+    | "dashboard_behavior"
+    | "default_mode"
+    | "remember_last_mode"
+    | "dashboard_start"
+    | "autoplay_recording"
     | "name"
     | "grid_options"
     | "doorbell_entity"
@@ -131,6 +165,9 @@ export interface NormalizedConfig extends Required<
     | "last_activity_entity"
   >
 > {
+  entity?: string;
+  snapshotDisabled?: boolean;
+  activityDisabled?: boolean;
   name?: string;
   doorbell_entity?: string;
   door_entity?: string;
@@ -142,11 +179,10 @@ export interface NormalizedConfig extends Required<
 
 export interface ConfigFormSchema {
   name: string;
-  type?: "grid" | "expandable";
-  title?: string;
+  type?: "grid" | "expandable" | "constant" | "divider";
+  expanded?: boolean;
   flatten?: boolean;
   required?: boolean;
-  column_min_width?: string;
   iconPath?: string;
   schema?: ConfigFormSchema[];
   selector?: Record<string, unknown>;

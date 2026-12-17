@@ -21,6 +21,77 @@ trace snapshots) can grant simulated user activation. The attached proof records
 no activation at startup, playback, or after the moving frames; other recovery
 tests retain normal failure traces.
 
+## Switcher appearance and keyboard focus
+
+- Switch between **Last recording** and **Live** with a pointer in both dashboard toolbars and the expanded viewer. Check that the selected circle has a neutral fill without a colored ring in light and dark themes. The overlay should stay translucent.
+- Navigate with the arrow keys and check for a visible focus ring. Tab away and check that the ring disappears while the selected circle remains. Verify the switcher and touch targets keep their size.
+
+## Bottom toolbar
+
+- Select **Bottom toolbar**. Verify the toolbar is below the picture in the editor and saved card, including a narrow card with a long title and an incoming ring. Check that the snapshot menu opens upward within the picture and closes on Escape.
+- Open the expanded viewer and check that its toolbar stays at the top. Close it and check the dashboard toolbar returns below the picture. Compare both positions with automatic height and a fixed three-row grid.
+
+## Switcher sizing
+
+- Compare **Overlay**, **Top toolbar** and the expanded viewer on desktop and phone. Switch between Last recording and Live. The pill should stay 84 × 42 px with centered icons and a 36 px selection circle including its outline. Check that the entire 44 or 48 px button responds to taps, including outside the visible circle.
+
+## Camera status
+
+- Compare **Top toolbar** and the expanded viewer. Verify the same second line for recording age, loading, connecting, reconnecting and Live. Leave the stream idle for several seconds. The green Live indicator should remain visible while the stream is ready. Check that the default **Overlay** confirmation still fades.
+- Select the status on native expanded Live to open HA stream information. Look for duplicate badges during zoom, Talk and door holds. Switch to HA video fullscreen and back. Its own badge should only appear in video fullscreen.
+- Check dark and light card corners in the editor and dashboard, including with the name hidden.
+
+## Top toolbar
+
+- Enable **Show camera controls**, switch between **Overlay** and **Top toolbar**, then save. Verify the editor and saved card agree. Check both themes and narrow cards with a long camera name.
+- Try automatic height and a three-row Sections card. Check the recording age, Live snapshot menu, PiP, doorbell alert, status badges and fullscreen return. Confirm native playback controls and visitor actions stay on the video.
+- Disable controls and check that no empty toolbar remains.
+
+## Camera setup and notifications
+
+Use the [release notes](../CHANGELOG.md) and [player support table](compatibility.md#where-controls-are-available) as the expected behavior. The following are manual checks.
+
+- Compare a single stream, a recording-only card, a still and an [older pair](entities.md#existing-cards-with-an-explicit-pair). Check detected, pinned and disabled sources after an editor save. Verify that changing the primary channel clears the old lock and contact.
+- Check the illustrated picker and the editor still in light and dark themes in English, German and French. Simulate a ring and open the fullscreen preview. Confirm no stream, microphone request, door operation or manual snapshot occurs.
+- Exercise PiP in Live and Last recording, then return to the same player. Check pinch, modified scroll, drag and reset on native expanded Live. Repeat with Fill, fullscreen Live muted and the PiP button hidden, one change at a time. Expect fallback controls without zoom.
+- Confirm a Ding attribute update without a new press stays silent. Try a newer Ding timestamp while the sensor remains on. Choose the [card camera](notifications.md#entity-inputs). Open notification actions from a closed and an already visible dashboard. Repeat with competing cards, stale parameters, a delayed camera and a temporarily offline timestamp sensor.
+- Remove the card during preview refresh, change unrelated sensor states and verify that detached images stop refreshing. Check the active camera still updates.
+
+The numbered viewer checks below trace the earlier 0.16 design work. Use the current support table for shipped features.
+
+## Viewer beta 7
+
+- Compare dashboard and expanded buttons against the [camera player](https://github.com/home-assistant/frontend/blob/20261125.5/src/components/camera/ha-camera-player.ts), [icon button](https://github.com/home-assistant/frontend/blob/20261125.5/src/components/ha-icon-button.ts) and [neutral button](https://github.com/home-assistant/frontend/blob/20261125.5/src/components/ha-button.ts) from HA Core 2026.12.2. Check the 42 px surface, 22 px glyph and rim. Compare the rendered filters too. In Chrome on HA 2026.12.2, the installed buttons have no backdrop blur. At 333 × 333 px, check that the browser mute control clears Open with the pointer over the picture. At default spacing, measure 8 px between painted edges.
+- Check 319, 320, 333, 343 and 344 px dashboard widths with English, German and French. Verify 12 px of clearance inside each end of the rim when labels are shown. Check keyboard focus, touch without hover, a stationary pointer, moving off the button, disabled controls and simulated holds. Active Talk and door progress must retain their own colors.
+
+## Viewer beta 6
+
+- At 320, 326, 390 and 600 px, check the plain dashboard name and age. Measure the 20 px and 16 px line boxes. Confirm the snapshot and expand paths are centered in the 42 px faces, including with PiP below Expand. Check that the selected tab stays fixed and the bell never shifts a button.
+- Check that Connecting, Live and single-line feedback are 28 px tall and centered on the dashboard picture. Live should clear after about 1.5 seconds, even with reduced motion. Hold Talk through the first native reconnect and again without leaving Live. Verify the active microphone button, no centered Talking or Live pill while speaking, and no Live flash on release. The expanded viewer keeps its Talking indicator. Check the centered passive doorbell alert and the 42 px PiP marker.
+- Verify native Talk and door height before and after the player loads. Compare the badge centers while transmitting. Verify Live stays at the same top inset during zoom and reset. Hover over Talk and the door control. Check that the native status stays visible while other HA controls fade, during a microphone request, while transmitting and during a door hold. Move away and release, then check normal auto-hide. Check that Talk and simulated door holds have no pale flash in either layout. Zoom and rotate the phone and verify fallback wrapping when space runs out.
+- In both recording views, check that the camera button and menu are absent before playback, during playback, when paused and while seeking. Confirm PiP remains in the expanded header and returning from PiP keeps the recording tab selected.
+- Confirm that one-tap Live save and dashboard scroll gestures still work.
+
+## Viewer beta 5
+
+- In native expanded Live, verify that idle, mouse leave and touch toggle hide the buttons. Verify that a reveal tap over the former door position cannot call the door service, even with hold disabled. Check hover, keyboard focus, active holds and pending permissions. Verify that hiding and showing controls preserves the stream.
+- On dashboard previews and interactive cards, compare the left edges of the title, clock and Live dot. Check narrow widths, icon-only mode and hidden names. Confirm one-line download and separate HA save.
+- Check feedback for HTTP, denied microphone permission, failed door operations and snapshot errors. Check that the warning and success areas leave the native stream badge clickable. Repeat with forced colors and reduced motion.
+
+## Viewer beta 4
+
+- Compare normal expanded Live with HA camera More Info. Check one stream, one badge, zoom by double-click and pinch, drag, reset, audio, PiP return and fullscreen exit. Check the first and second microphone hold, including a release during permission prompts. Use a test camera and simulated door services.
+- Test an insecure local origin and a trusted HTTPS origin. Confirm that the HTTPS hint is visible with labels hidden on HTTP and that no microphone request starts there.
+- Simulate an unavailable camera at restore. Verify a bounded wait, one muted recovery, timeout with Retry and alternate mode, and cancellation on close or mode change. Check a normal camera outage separately.
+- Check recording playback, muted startup, hidden PiP, non-contain fit, an unavailable native player and Ring View WebRTC for unchanged fallback behavior.
+
+## Viewer beta 3
+
+1. Reload two interactive cards with Recording selected. Use automatic playback on one and on-demand on the other. The first should offer PiP once the video is eligible. The second should show dimmed PiP and stay idle until tapped. Check that tapping the disabled button starts no player. Tap the picture directly, without changing tabs, then compare the PiP and Expand positions before loading, during loading and after playback starts. Repeat with Live, blocked PiP and the button setting off.
+2. Delay startup and verify a single loading message. In Overlay, the timestamp stays under the name while loading. In either toolbar, check that the age replaces Loading when playback is ready. Test hidden names, unavailable timestamps and narrow columns with PiP. Switching modes should keep the name and tabs still. Confirm the green Live badge disappears on failure, suspension and Resume. Check English, German and French, including reduced motion and a short dashboard card.
+3. On a PiP-capable dashboard using HA native talkback, observe first Talk and recovery. Confirm a fresh image, one audible source, no extra session and no green Live during a detected empty-video interval. A permission prompt alone should not change the video status.
+4. Force a real native reconnect. Check for a single Reconnecting badge, a retained poster where available and no central ring. Repeat on first Talk, later holds and a genuine interruption. Record the browser, frontend, provider and whether the same player recovered. Keep camera images and signed URLs private.
+
 ## Picture-in-picture checks
 
 The PiP tests simulate browser events and verify video ownership, source
@@ -31,7 +102,7 @@ The tests measure painted icon centers, spacing and loading positions.
 Chromium uses a canvas video and the browser’s PiP API for both layouts
 when available.
 
-In **Card appearance**, disable **Show picture-in-picture button**. Check
+In **Appearance**, disable **Picture-in-picture button**. Check
 that the button disappears while loading and during playback in both views.
 Turn it back on and confirm that the other buttons stay aligned.
 
@@ -73,7 +144,7 @@ The command above runs all browser projects. The [Validate workflow](../.github/
 runs four jobs concurrently on main and beta branch pushes, pull requests, and
 manual runs. One checks types, unit tests, blueprints, the build and HACS.
 Two split the full desktop suite by test, and the fourth runs the phone tests
-for native talkback, French and picture-in-picture. A failed job leaves the
+for native talkback, French, picture-in-picture, notification navigation and dashboard toolbars. A failed job leaves the
 other jobs running. New runs supersede older ones on the same branch or PR.
 
 To reproduce the browser jobs locally, run each command separately.
@@ -81,13 +152,15 @@ To reproduce the browser jobs locally, run each command separately.
 ```sh
 npm run test:browser -- --project=desktop --fully-parallel --shard=1/2
 npm run test:browser -- --project=desktop --fully-parallel --shard=2/2
-npm run test:browser -- --project=phone --fully-parallel tests/browser/native-talkback.spec.ts tests/browser/french.spec.ts tests/browser/picture-in-picture.spec.ts
+npm run test:browser -- --project=phone --fully-parallel tests/browser/native-talkback.spec.ts tests/browser/french.spec.ts tests/browser/picture-in-picture.spec.ts tests/browser/notification.spec.ts tests/browser/dashboard-toolbar.spec.ts
 ```
 
 [Release](../.github/workflows/release.yml) accepts a successful latest push or
 manual Validate run for the exact tagged commit. Otherwise it runs the same
 four jobs on the tag before publishing. To avoid a second run, wait for branch
 validation to pass before pushing the tag.
+
+In the card picker, check for the porch illustration and no camera requests. In the editor, switch cameras and tabs with automatic playback enabled. Confirm only still images are requested, including in fullscreen. Hide the tab, simulate an unavailable camera, then restore it. Verify the porch fallback clears when the still succeeds and no microphone, stream or device action starts.
 
 Language tests verify that every translation file is registered, has the same keys as English, and preserves placeholders such as `{name}` and `{time}`. To add a language, copy `src/translations/en.json` to the new language code, translate its values, and register it in `src/localize.ts`. Check the editor and viewer with a regional locale, for example `/demo/?lang=fr-CA&activity=1`.
 
@@ -109,7 +182,7 @@ interrupted microphone permission, and insecure-connection guidance.
 Browser tests check that **Talk**, **Open** and **Unlock** fit in English, German and French. They compare the rendered text width with the available space, check the full tooltips and accessible names, and verify that the inline card switches to icons at 319 px.
 
 The WebRTC reconnect test stalls a video request in Chromium and checks the
-rendered pixels before, during and after the Home Assistant spinner appears.
+rendered pixels before, during and after the Home Assistant reconnect overlay mounts. During the overlay neither loading ring should be visible.
 It also checks that the original video element and its controls stay in place.
 
 The browser suite additionally covers the unobstructed on-demand image start
@@ -144,7 +217,7 @@ timeouts, not a synthetic native media-error event that production never emits.
 
 ## Real Home Assistant acceptance pass
 
-Add the custom card alongside—not in place of—the existing native `picture-entity` card and live tile:
+Keep the native `picture-entity` card and Live tile for comparison. Add this [existing pair](entities.md#existing-cards-with-an-explicit-pair) alongside them.
 
 ```yaml
 type: custom:ring-view
@@ -154,7 +227,7 @@ show_name: true
 name: Entrance test
 ```
 
-Verify each item on current stable Home Assistant and, where practical, the previous two monthly releases:
+Use a supported Home Assistant release (Core 2026.12.2 or later) for these checks.
 
 1. The dashboard preview remains a still and no Ring live session starts.
 2. The viewer opens on **Last recording**. Verify that video advances using the recording URL when available. Test the Home Assistant camera fallback separately with a camera that supplies no playable URL.
@@ -163,8 +236,8 @@ Verify each item on current stable Home Assistant and, where practical, the prev
 5. With PiP off, verify that closing the viewer or navigating away tears down Live and hiding the tab suspends playback. Repeat with [PiP active](#picture-in-picture-checks) to check continued playback.
 6. Rapid repeated switching never leaves two active media renderers.
 7. iOS and Android Companion apps both play recording and live views.
-8. Fullscreen recordings follow **Start recordings muted** and interactive-card
-   recordings independently follow **Dashboard card → Start recordings muted**. With
+8. Fullscreen recordings follow **Playback & audio → Fullscreen · Mute recordings** and interactive-card
+   recordings independently follow **Playback & audio → Card · Mute recordings**. With
    either option disabled, an audible-autoplay rejection keeps the recording
    and native Play control available without silently muting it.
 9. No authenticated URL or token appears in browser logs or Lovelace storage.
@@ -173,6 +246,8 @@ Verify each item on current stable Home Assistant and, where practical, the prev
 12. Releasing, cancelling the press, switching apps, or hiding the page immediately mutes the microphone.
 13. A configured doorbell event shows the in-card alert without opening a new live session.
 14. A configured Ring-MQTT snapshot uses its `timestamp`, falls back when unavailable, and never adds a third viewer tab.
+    In **Newest image**, take a new snapshot and let the older clip’s signed link renew. The snapshot should remain until a newer recording arrives. With the official recording sensor enabled on a supported Core version, check the selection again after reloading the dashboard.
+    For 24/7 hardware validation on Core with [#195890](https://github.com/home-assistant/core/pull/195890), record a motion event and open Live before the next refresh. Check that the ready motion clip remains playable while the newer event has no recording. Then confirm the camera ID, timestamp and preview advance when the next clip is ready. Check that an unrelated older clip is excluded by the blueprint’s optional age check. Avoid sharing signed URLs.
 15. Rotating without a frontend reload preserves the current player and moving video.
 16. If the Companion app reloads during rotation (the HA logo appears), the restored viewer attempts automatic muted playback once. Confirm visible motion without a tap, then enable incoming audio and try a new talk press. If the automatic connection fails, a centered **Resume live view** button offers one manual attempt without a retry loop.
 17. If the browser blocks Live playback, the centered **Play** button remains available without a connection-error timeout. Tapping it resumes the existing session.
@@ -189,12 +264,7 @@ Verify each item on current stable Home Assistant and, where practical, the prev
     mode or close/fullscreen controls at the narrowest supported card width.
     Repeat with a Ring-MQTT Ding sensor and verify a newer motion timestamp from
     the same device is reflected without using the Info sensor or HA metadata.
-23. Enable manual snapshots with `/media/ring-view`. Confirm the camera button
-    is absent while on-demand is idle, appears after selecting Live, saves one
-    timestamped JPEG per tap, and reports success without changing the selected
-    dashboard preview source. Success should use only the green icon. On a
-    phone, verify error feedback uses the common centered status display and
-    never covers the bottom Talk or door controls.
+23. Enable snapshots with `/media/ring-view`. Check the Live preview and both destinations in both views. Switch to Last recording with the menu open. Confirm it closes, the camera button disappears and returning to Live restores the button with the menu closed. Check that the amber bell stays clear of PiP, zoom, the name and recording time, including when the name is hidden. Ring again during the 12-second alert and check the new expiry. Opening Live should clear the action immediately and leave the bell until expiry.
 24. If a Ring-MQTT snapshot camera is configured, confirm it is targeted first.
     Press the snapshot action and confirm its same-device Take Snapshot button
     is called before `camera.snapshot`, and that saving waits for the camera's
@@ -204,7 +274,7 @@ Verify each item on current stable Home Assistant and, where practical, the prev
     Also verify the button does not collide with the mode or fullscreen controls
     at the narrowest supported card width.
 25. Force a door-service failure and a microphone-permission failure. Confirm
-    both reuse the same centered viewer status display as snapshot failures,
+    both use the same feedback area as snapshot failures in each view,
     remain clear of the bottom visitor actions, and disappear without leaving a
     second pill or toast behind.
 26. Set `recording_entity` to a renamed Ring-MQTT Event Select and choose a
@@ -227,8 +297,7 @@ Verify each item on current stable Home Assistant and, where practical, the prev
     loading and playback. Reopen to measure again. Then set an explicit image shape and a
     fixed row count such as three rows; both choices must remain fixed, with
     Image fit controlling cropping or letterboxing inside the saved slot.
-28. Enable Talk and door access together and test **Show Talk and door button
-    text** both on and off in the interactive card and fullscreen viewer. The
+28. Enable Talk and door access together and test **Talk and door button labels** both on and off in the interactive card and fullscreen viewer. The
     actions must remain separate, fully rounded, equally high, centered, and
     eight pixels apart. Icon-only mode must retain 48-pixel targets, tooltips,
     accessible names, status icons, and the same clipped left-to-right door hold
@@ -254,7 +323,7 @@ There must be no horizontal page scroll, clipped safe-area controls, double dial
 ### Recording timestamps and notification freshness
 
 `npm test` covers same-device recording timestamp discovery, renamed sensors,
-explicit overrides, disabled and ambiguous sensors, older setups, recording
+explicit overrides, disabled and ambiguous sensors, missing timestamps, recording
 labels and the editor enablement hint. The notification template tests execute
 the actual blueprint Jinja template for fresh, stale, future, unavailable and
 unchanged recordings, its optional-source fallback, and immediate-alert ordering.
@@ -266,7 +335,7 @@ python -m pip install -r tests/requirements-blueprint.txt
 python tests/notification_timestamp_test.py
 ```
 
-On a phone, verify that a new official recording adds **Watch Recording**.
+On a phone, verify that a new official recording adds **Watch latest recording**.
 A Ring-MQTT Ding snapshot should update the image and keep **View Live** as the
 only Ring View action. If no qualifying update arrives within two minutes, the
 first notification should remain unchanged.
@@ -285,14 +354,14 @@ and version, HTTPS or HTTP, Labs state and selected provider.
 
 | Case | Steps | Expected result |
 | --- | --- | --- |
-| Native baseline | On HA 2026.12+, enable the Labs preview. Check Start talking in the camera’s built-in More info dialog. End that session, open Ring View over HTTPS. | Live opens with incoming sound according to the mute setting. Opening the viewer alone never prompts for or activates the mic. |
+| Native baseline | On Core 2026.12.2 or later, enable the Labs preview. Check Start talking in the camera’s built-in More info dialog. End that session, open Ring View over HTTPS. | Live opens with incoming sound according to the mute setting. Opening the viewer alone never prompts for or activates the mic. |
 | First word and repeated holds | Grant permission. Hold until the button indicates transmission, say “one, two, three”, release and say “four”. Repeat three times with each provider. | Visitor hears one through three and cannot hear four. Note any missing word, time to active and visible picture interruption. A first native reconnect is expected. |
 | Permission interrupted | Reset browser mic permission. Press, release while the prompt is open, then allow. Wait five seconds without touching the button. Press again. | Visitor hears nothing following the delayed grant. Only a fresh hold can transmit. |
 | Denial and unavailable mic | Deny permission, then separately try a missing or busy input. | Video continues. Permission denial is indicated. The card does not try the other provider or prompt twice. After correcting the input/permission, reopen Live. |
 | Active hold interrupted | While speaking, release outside the button, cancel a touch, switch apps, close Live, or switch to Recording. Repeat with a permission request pending. | Speech stops. Returning or granting permission later never resumes a previous hold. No mic control appears over a recording. |
 | Keyboard and repeated input | Focus Talk, hold Space, keep it down through key repeats, release. Tap Enter while holding Space, then reverse the keys. Tab away with permission pending and again while transmitting. Press a second pointer during a pointer hold. | Only the starting key releases a keyboard hold. Moving focus off Talk stops it immediately, even if permission arrives later. A second pointer cannot take ownership. |
 | Offline and rotation | While speaking, disconnect HA, navigate away, and rotate the phone. Reopen or resume the viewer. | A removed or disconnected player releases its mic. A restored session starts with the mic off and needs a fresh hold. |
-| Detection boundaries | Disable Labs and reopen with Automatic on official Ring. Repeat with HA 2026.7–2026.11, with Home Assistant forced, and with one-way Ring-MQTT RTSP. | Automatic retains Ring View talkback on official Ring. Forced native shows unavailability. One-way RTSP keeps video without a working microphone. Enabling Labs is picked up on the next session. |
+| Detection boundaries | Disable Labs and reopen with Automatic on official Ring. Repeat with Home Assistant forced and with one-way Ring-MQTT RTSP. | Automatic retains Ring View talkback on official Ring. Forced native shows unavailability. One-way RTSP keeps video without a working microphone. Enabling Labs is picked up on the next session. |
 | Transport change | Use an HA camera that advertises two-way audio but plays over HLS, or simulate WebRTC → HLS in the automated test. | Native Talk is disabled. Active/pending transmission stops. Incoming audio alone never enables the control. |
 | Clients and isolation | Repeat desktop Chromium and iPhone Companion over HTTPS, in fullscreen and interactive dashboard. Check two cards for different cameras. Repeat Companion using an HTTP internal URL. | The intended camera hears the hold. Exiting a view releases its mic. Over HTTP the card shows the HTTPS requirement even if More info can talk through the app’s separate bridge. |
 | Regression controls | Turn off two-way audio. Open Recording, Live, dashboard preview and editor. Test door access separately if configured. | No talkback capability probe or microphone prompt from the passive preview, recording, or disabled feature. Existing video, stills and door controls keep working. |
@@ -301,3 +370,23 @@ Automated coverage lives in `tests/unit/native-talkback.test.ts` and
 `tests/browser/native-talkback.spec.ts`. Both simulate HA camera events and
 permissions. The physical checks above establish first-word delivery, audible
 cut-off and real device timing that a simulated player cannot measure.
+
+## Viewer lifecycle and performance
+
+The card, expanded viewer and editor use `src/utilities/viewer-inputs.ts` to
+compare relevant state references. The device index follows the lifetime of the
+Home Assistant entity registry. Source selection and service calls still read
+the current entities. The editor also checks for new unregistered cameras within
+one second of otherwise unrelated state changes.
+
+The dialog renders controls and coordinates sessions. The controllers under
+`src/controllers/` handle door actions, snapshot capture and download, recording
+URL changes and Event Select refresh, and single-attempt Live recovery. Keep
+native renderer discovery inside the camera adapter.
+
+Run `npm test -- tests/unit/viewer-performance.test.ts` to check registry
+enumeration, rendering, late entities, cleanup, and 100 viewer open/close cycles.
+These tests count operations so they are independent of runner speed. They use
+simulated HA entities. For device testing, compare idle and expanded views while
+unrelated sensors update, then background and resume the Companion app. Confirm
+that playback resumes once, the age label refreshes, and PiP survives navigation.

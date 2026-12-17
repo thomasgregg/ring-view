@@ -1,3 +1,4 @@
+import { MjpegPicture } from "./mjpeg-picture";
 import { DashboardPicture, documentPictureFor } from "./dashboard-picture";
 import type { HassEntity, HomeAssistant } from "../types";
 
@@ -26,6 +27,12 @@ export function supportsPictureInPicture(): boolean {
     && typeof HTMLVideoElement.prototype.requestPictureInPicture === "function");
 }
 
+// Some renderers report metadata before the first nonzero videoWidth
+// and never send a separate resize when that frame becomes playable.
+const pictureReadinessEvents = [
+  "loadedmetadata", "loadeddata", "canplay", "playing", "resize", "emptied", "error",
+] as const;
+
 export class PictureInPicture {
   private dashboard?: DashboardPicture;
   private source?: PictureSource;
@@ -38,7 +45,7 @@ export class PictureInPicture {
     private readonly changed: () => void,
     private readonly onEnter: () => void,
     private readonly onLeave: (removed: boolean) => void,
-    private readonly onFailure: () => void,
+    private readonly onFailure: (error: unknown) => void,
   ) {}
 
   get active(): boolean {
@@ -57,17 +64,30 @@ export class PictureInPicture {
     return this.operation !== undefined;
   }
 
-  bind(source?: PictureSource): void {
-    const old = this.source?.video;
+  private recordingPicture?: MjpegPicture;
+
+  prepareRecording(): void {
+    if (!this.busy && !this.active && this.visible) this.recordingPicture?.prepare();
+  }
+
+  bind(source?: PictureSource, recordingRoot?: ParentNode): void {
+    const image = source?.mjpeg && recordingRoot && !source.video.disablePictureInPicture
+      ? MjpegPicture.imageFor(source.video) : undefined;
+    if (image && image === this.recordingPicture?.image) {
+      this.refresh();
+      return;
+    }
+    const picture = image && recordingRoot ? new MjpegPicture(image, recordingRoot) : undefined;
+    if (picture) source = { video: picture.video, mjpeg: true, request: () => picture.request() };
     const video = source?.video;
-    if (old !== video) {
+    if (this.source?.video !== video) {
       this.reset(Boolean(video));
+      this.recordingPicture = picture;
       video?.addEventListener("enterpictureinpicture", this.enter);
       video?.addEventListener("leavepictureinpicture", this.leave);
-      video?.addEventListener("loadedmetadata", this.refresh);
-      video?.addEventListener("resize", this.refresh);
-      video?.addEventListener("emptied", this.refresh);
-      video?.addEventListener("error", this.refresh);
+      for (const name of pictureReadinessEvents) {
+        video?.addEventListener(name, this.refresh);
+      }
     }
     this.source = source;
     this.refresh();
@@ -157,8 +177,8 @@ export class PictureInPicture {
           this.enter();
         }
       }
-    } catch {
-      if (this.operation === operation) this.onFailure();
+    } catch (error) {
+      if (this.operation === operation) this.onFailure(error);
     } finally {
       if (this.operation === operation) {
         this.operation = undefined;
@@ -176,11 +196,12 @@ export class PictureInPicture {
     this.waiting = false;
     video.removeEventListener("enterpictureinpicture", this.enter);
     video.removeEventListener("leavepictureinpicture", this.leave);
-    video.removeEventListener("loadedmetadata", this.refresh);
-    video.removeEventListener("resize", this.refresh);
-    video.removeEventListener("emptied", this.refresh);
-    video.removeEventListener("error", this.refresh);
+    for (const name of pictureReadinessEvents) {
+      video.removeEventListener(name, this.refresh);
+    }
     if (!parked) void closeWindow(video).catch(() => undefined);
+    this.recordingPicture?.dispose();
+    this.recordingPicture = undefined;
     this.end(!replacingVideo);
     this.dashboard?.close();
     this.dashboard = undefined;

@@ -191,6 +191,24 @@ describe("Ring WebRTC player", () => {
     expect(player.videoElement?.isConnected).toBe(true);
   });
 
+  it.each(["remove", "pip"])("releases capture immediately on %s during track attachment", async action => {
+    const track = new MockTrack("audio");
+    const { player, peer } = await mount(async () => new MockMediaStream([track]) as unknown as MediaStream);
+    let finish!: () => void;
+    peer.replaceTrack.mockImplementationOnce(() => new Promise<void>(resolve => { finish = resolve; }));
+    player.startTalking();
+    await flush();
+    expect(peer.replaceTrack).toHaveBeenCalledOnce();
+    if (action === "remove") player.remove();
+    else player.releaseMicrophone();
+    expect(track.enabled).toBe(false);
+    expect(track.stop).toHaveBeenCalledOnce();
+    finish();
+    await flush();
+    expect(track.stop).toHaveBeenCalledOnce();
+    expect(track.enabled).toBe(false);
+  });
+
   it("negotiates one sendrecv audio offer before microphone permission", async () => {
     const localStream = new MockMediaStream([new MockTrack("audio")]);
     const { player, peer, subscribeMessage } = await mount(
@@ -438,8 +456,13 @@ describe("Ring WebRTC player", () => {
     const cleanup = new Promise<void>((resolve) => { finishCleanup = resolve; });
     const unsubscribe = vi.fn(() => cleanup);
     const dialog = document.createElement("ring-view-dialog");
+    const callService = vi.fn(async () => undefined);
     dialog.hass = {
-      states: { "camera.live": { entity_id: "camera.live", state: "idle", attributes: { supported_features: 2 } } },
+      callService,
+      states: {
+        "camera.live": { entity_id: "camera.live", state: "idle", attributes: { supported_features: 2 } },
+        "lock.front": { entity_id: "lock.front", state: "locked", attributes: {} },
+      },
       entities: { "camera.live": { entity_id: "camera.live", platform: "ring" } },
       hassUrl: (path = "") => path,
       callWS: async () => ({ configuration: {} }) as never,
@@ -447,7 +470,8 @@ describe("Ring WebRTC player", () => {
     };
     document.body.append(dialog);
     dialog.showDialog({
-      config: normalizeConfig({ live_entity: "camera.live", recording_entity: "camera.recording", two_way_audio: true }),
+      config: normalizeConfig({ live_entity: "camera.live", recording_entity: "camera.recording",
+        two_way_audio: true, door_entity: "lock.front" }),
       mode: "live", restored: true,
     });
     await vi.advanceTimersByTimeAsync(0);
@@ -458,10 +482,26 @@ describe("Ring WebRTC player", () => {
     player.shadowRoot!.querySelector("video")!.dispatchEvent(new Event("playing"));
     await vi.advanceTimersByTimeAsync(0);
     expect(dialog.shadowRoot!.querySelector(".state-layer")).toBeNull();
+    const badge = () => dialog.shadowRoot!.querySelector(".toolbar-status")?.textContent;
+    expect(badge()).toBe("Live");
+    peer.connectionState = "disconnected";
+    peer.onconnectionstatechange?.(new Event("connectionstatechange"));
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(badge()).toBe("Disconnected");
+    const button = dialog.shadowRoot!.querySelector<HTMLButtonElement>(".door-action")!;
+    expect(button.disabled).toBe(true);
+    dispatchPointer(button, "pointerdown");
+    await vi.advanceTimersByTimeAsync(1650);
+    expect(callService).not.toHaveBeenCalled();
+    peer.connectionState = "connected";
+    peer.onconnectionstatechange?.(new Event("connectionstatechange"));
+    await vi.advanceTimersByTimeAsync(0);
+    expect(badge()).toBe("Live");
     peer.connectionState = "failed";
     peer.onconnectionstatechange?.(new Event("connectionstatechange"));
     await vi.advanceTimersByTimeAsync(120_000);
     expect(peer.close).toHaveBeenCalledTimes(1);
+    expect(badge()).toBe("Disconnected");
     expect(dialog.shadowRoot!.querySelector('[role="alert"]')).not.toBeNull();
     dialog.shadowRoot!.querySelector<HTMLButtonElement>(".state-actions .primary")!.click();
     await vi.advanceTimersByTimeAsync(0);
@@ -476,7 +516,65 @@ describe("Ring WebRTC player", () => {
     expect(MockPeerConnection.instances).toHaveLength(2);
   });
 
-  it("routes external session messages through the shared viewer state layer", async () => {
+  it.each(["expanded", "inline"])("drops a failed session's ICE error when HA takes over on retry (%s)", async view => {
+    vi.useFakeTimers();
+    const stream = customElements.get("ha-camera-stream")!;
+    const original = Object.getOwnPropertyDescriptor(stream.prototype, "toggleMicrophone");
+    Object.defineProperty(stream.prototype, "toggleMicrophone", { configurable: true, value: async () => {} });
+    const dialog = document.createElement("ring-view-dialog");
+    let signal!: (message: unknown) => void;
+    let checks = 0;
+    try {
+      dialog.hass = {
+        states: { "camera.live": { entity_id: "camera.live", state: "idle", attributes: { supported_features: 2 } } },
+        entities: { "camera.live": { entity_id: "camera.live", platform: "ring" } },
+        hassUrl: (path = "") => path,
+        callWS: async message => {
+          if (message.type !== "camera/capabilities") return { configuration: {} } as never;
+          if (!checks++) throw new Error("Capabilities temporarily unavailable");
+          return { two_way_audio: true, frontend_stream_types: ["web_rtc"] } as never;
+        },
+        connection: { subscribeMessage: async callback => {
+          signal = callback as (message: unknown) => void;
+          return () => {};
+        } },
+      };
+      document.body.append(dialog);
+      const config = normalizeConfig({ dashboard_controls: true, dashboard_tap_action: "play", live_entity: "camera.live", recording_entity: "camera.recording",
+        two_way_audio: true, show_pip_button: false });
+      if (view === "expanded") dialog.showDialog({ config, mode: "live" });
+      else {
+        dialog.showInline({ config, mode: "live", start: "live" });
+        dialog.setInlineVisible(true);
+      }
+      await vi.advanceTimersByTimeAsync(0);
+      const root = dialog.shadowRoot!;
+      const badge = () => root.querySelector(view === "expanded" ? ".toolbar-status" : ".media-badge")?.textContent?.trim();
+      const sessionError = () => root.querySelector(".status-note[data-source=session]")?.textContent?.trim();
+      const old = root.querySelector("ring-view-ring-webrtc-player")!;
+      expect(old).toBeTruthy();
+      signal({ type: "error", message: "ICE connection failed" });
+      // Even a final message before Lit detaches the failed player is stale.
+      old.dispatchEvent(new CustomEvent("ring-webrtc-status", {
+        detail: { message: "ICE connection failed", kind: "error" },
+      }));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(badge()).toBe("Reconnecting…");
+      expect(sessionError()).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(root.querySelector("ring-view-native-camera-adapter")).not.toBeNull();
+      expect(badge()).toBe("Live");
+      expect(sessionError()).toBeUndefined();
+      expect(MockPeerConnection.instances).toHaveLength(1);
+      expect(MockPeerConnection.instances[0]!.close).toHaveBeenCalledOnce();
+    } finally {
+      dialog.remove();
+      if (original) Object.defineProperty(stream.prototype, "toggleMicrophone", original);
+      else Reflect.deleteProperty(stream.prototype, "toggleMicrophone");
+    }
+  });
+
+  it("routes external session messages through the shared status area", async () => {
     const subscribeMessage = vi.fn(async () => vi.fn());
     const dialog = document.createElement("ring-view-dialog");
     dialog.hass = {
@@ -522,7 +620,7 @@ describe("Ring WebRTC player", () => {
     await dialog.updateComplete;
 
     const feedback = dialog.shadowRoot?.querySelector(
-      ".session-message-layer .state-card",
+      ".status-note[data-source=session] span",
     );
     expect(feedback?.textContent).toContain("Microphone permission denied.");
     expect(feedback?.parentElement?.getAttribute("role")).toBe("alert");
@@ -534,7 +632,7 @@ describe("Ring WebRTC player", () => {
       composed: true,
     }));
     await dialog.updateComplete;
-    expect(dialog.shadowRoot?.querySelector(".session-message-layer")).toBeNull();
+    expect(dialog.shadowRoot?.querySelector(".status-note[data-source=session]")).toBeNull();
     dialog.close();
   });
 

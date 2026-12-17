@@ -13,7 +13,7 @@ interface CachedSignedPath {
 }
 
 const signedPathCache = new WeakMap<
-  HomeAssistant,
+  object,
   Map<string, CachedSignedPath>
 >();
 
@@ -23,6 +23,7 @@ export function posterUrl(
   entityId: string,
   revision?: string,
 ): string {
+  if (!entityId) return "";
   const picture = entity?.attributes.entity_picture;
   const url = typeof picture === "string" && picture.length > 0
     ? hass.hassUrl(picture)
@@ -103,14 +104,16 @@ async function signedCameraProxyUrl(
   hass: HomeAssistant,
   entityId: string,
 ): Promise<string> {
-  let cache = signedPathCache.get(hass);
+  const owner = hass.connection ?? hass;
+  const key = hass.hassUrl(`/api/camera_proxy/${encodeURIComponent(entityId)}`);
+  let cache = signedPathCache.get(owner);
   if (!cache) {
     cache = new Map();
-    signedPathCache.set(hass, cache);
+    signedPathCache.set(owner, cache);
   }
 
   const now = Date.now();
-  const cached = cache.get(entityId);
+  const cached = cache.get(key);
   if (cached && cached.expiresAt > now) return cached.promise;
 
   const promise = hass
@@ -125,7 +128,8 @@ async function signedCameraProxyUrl(
       return hass.hassUrl(response.path);
     });
 
-  cache.set(entityId, {
+  for (const [id, value] of cache) if (value.expiresAt <= now) cache.delete(id);
+  cache.set(key, {
     expiresAt: now + SIGNED_PATH_CACHE_MS,
     promise,
   });
@@ -133,7 +137,7 @@ async function signedCameraProxyUrl(
   try {
     return await promise;
   } catch (error) {
-    cache.delete(entityId);
+    if (cache.get(key)?.promise === promise) cache.delete(key);
     throw error;
   }
 }

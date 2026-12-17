@@ -5,9 +5,9 @@
 ## Overview
 
 Select a Home Assistant lock under **Door access → Door lock** to enable
-the door control. By default, you can hold **Unlock** in fullscreen Live
-for 1.6 seconds. Choose **Open door** for a lock that can release the latch.
-You can also enable the control on an interactive dashboard card.
+the door control. By default, hold **Unlock** for 1.6 seconds in Live, either
+in fullscreen or on a dashboard with camera controls enabled.
+Choose **Open door** for a lock that can release the latch.
 
 Entering [picture-in-picture](playback-and-troubleshooting.md#picture-in-picture)
 cancels a hold in progress. Select **Return to viewer** to use the door control
@@ -28,15 +28,12 @@ Tooltips and screen readers give the full instructions for each action.
 | German | Sprechen | Öffnen | Entriegeln |
 | French | Parler | Ouvrir | Déverrouiller |
 
-- Both actions use the same 48-pixel height, fully rounded shape, typography,
-  and translucent surface, with an eight-pixel gap between them.
-- Each control owns its complete glass surface and inset interaction state, so
-  hover, keyboard focus, active Talk, and door progress remain clearly
-  associated with the correct action.
-- Each button fits its translated text. Both use 16 pixels of padding on
-  each side, reduced to 10 on dashboard cards 320–343 pixels wide. The Talk
-  label stays the same throughout the hold. The microphone icon and button
-  color change when transmission starts.
+- In the dashboard and expanded view, icon-only actions use the native player’s 42 px circular surface, thin border, 22 px icon and translucent black background. Each target remains 48 px high. The default gap between the visible buttons is 8 px in both views. Text labels widen the same shape.
+- In dashboard Live, a pair of labeled controls sits 48–58 px above the bottom on cards at least 320 px but under 540 px wide and at least 220 px tall, leaving space for the browser’s playback buttons. The row stays in place during connection. Single actions, icon-only layouts and shorter cards keep the compact placement.
+- In native expanded Live, moving over the video or tapping it reveals the controls. When the player goes idle, the actions fade with it. Hover, keyboard focus, holding, permission requests, transmission and door operations keep actions visible. The same interactions keep HA’s stream status visible during a hold, including while the microphone request is pending. The idle controls cannot receive pointer presses. In a narrow viewer the actions move above the audio and fullscreen row.
+- Dashboard, recording and fallback playback keep their controls visible. Location and mode settings still determine which actions are available.
+- With a mouse, hovering adds Home Assistant’s 10% highlight inside the rim. Holding removes the highlight and keeps the button at full size. The door shows hold progress and Talk uses the theme’s action color while transmitting. Touch-only screens skip hover.
+- Both actions keep 16 px of horizontal padding on each side, including on 320–343 px dashboard cards. The inset and border occupy 4 px, leaving 12 px of clear space at each end. The Talk label stays in place when transmission starts.
 - Active Talk and the door confirmation fill use your Home Assistant theme’s
   primary color. Door progress moves from left to right. Green indicates
   success and red indicates an error.
@@ -47,7 +44,7 @@ Tooltips and screen readers give the full instructions for each action.
 - The controls respect phone safe areas and stay reachable in portrait and
   landscape layouts.
 
-**Card appearance → Show Talk and door button text** is enabled by default.
+**Appearance → Talk and door button labels** is enabled by default.
 Turning it off changes both actions to independent 48-pixel icon buttons in the
 dashboard card and fullscreen viewer. Tooltips, accessible names, status icons,
 and door hold progress remain available. Exceptionally narrow layouts also hide
@@ -55,19 +52,22 @@ visible labels automatically before the controls can overflow.
 
 ### Availability and layout
 
-Door access appears only when `door_entity` is configured.
+Choose `door_entity` manually. No lock is inferred from a camera, link or doorbell signal. Still-only cards have no door action. A recording-only card needs `door_control_visibility: all_views` to show the action. Recorded video cannot confirm who is outside now.
 
-- **Live view only** is the default and recommended visibility. It keeps the door
+Some [older cards](configuration.md#what-stays-compatible-and-why) keep the action in fullscreen only. Check **Door controls** before changing placement.
+
+- **Live only** is the default and recommended visibility. It keeps the door
   operation next to a current camera view.
-- **Door control location** explicitly chooses **Fullscreen viewer only** or
-  **Dashboard and fullscreen**. Selecting a lock defaults to fullscreen only.
+- Under **Door controls**, choose **Card and fullscreen** (default),
+  **Fullscreen only** or **Card only**. This choice is independent of **Visible in**.
+  Turning off camera controls hides a **Card only** action everywhere until you
+  re-enable controls or change the location.
 - On an interactive card, the Live-only door action stays disabled until the
   current Live picture is ready and hides if Live fails. Talk and door
   controls keep their action labels while connecting. Each icon and label
-  stays dimmed until that control is available. The center message, tooltips
+  stays dimmed until that control is available. The status badge, tooltips
   and screen reader instructions indicate connection status.
-- On an exceptionally short interactive card, a central connection, Ding, or
-  error message temporarily takes visual priority instead of overlapping the
+- On an exceptionally short interactive card, a Ding or blocking error temporarily takes visual priority instead of overlapping the
   bottom actions. The actions return when the message clears or more height is
   available.
 - **Live and recordings** is an explicit option for households that need the
@@ -96,7 +96,15 @@ tap or click. Keyboard users hold Space or Enter for the same confirmation.
 
 The hold is cancelled if the viewer closes, its view changes, the page becomes
 hidden, focus is lost, the pointer is cancelled, or the lock becomes unsafe to
-operate.
+operate. With **Live only**, a video interruption also cancels the hold.
+After reconnection, start a new hold.
+
+When fullscreen reopens after a reload, Ring View checks the originating
+card’s door settings. If the browser lost the reference or a notification
+matches cards with conflicting settings, the viewer hides door actions.
+Close the viewer and open the intended card directly to use its lock.
+Changing an unverified camera channel in an older explicit configuration
+also requires confirmation and clears the previous name, lock and contact.
 
 ### Door-contact display logic
 
@@ -124,7 +132,7 @@ temporarily suggesting that the door has physically moved.
 | Ready or holding | Configured unlock/open action icon | Current closed/open/warning physical-state icon |
 | Working | Loading icon | Current physical-state icon until the sensor changes |
 | Success | Check icon | Current physical-state icon until the sensor changes |
-| Error | Warning icon | Current physical-state icon; the error text appears in the centered viewer status display |
+| Error | Warning icon | Current physical-state icon; the error text appears in the card or viewer status area |
 
 ### Action states and feedback
 
@@ -133,16 +141,15 @@ temporarily suggesting that the door has physically moved.
 | Ready | **Unlock** or **Open**. The tooltip and accessible name indicate when a hold is required. | Yes. |
 | Holding | A fill in your theme’s primary color advances from left to right. Releasing cancels. | In progress; no service call until complete. |
 | Working | **Unlocking…** or **Opening…** and repeat calls are blocked. | No. |
-| Success | Brief green **Unlocked** or **Door opened** state, also announced to assistive technology. | No while success is shown or the lock already reports the requested state. |
-| Error | Returns to the configured action and shows a concise error in the centered viewer status display. | Yes; retry is available. |
+| Success | A command acknowledgement says **Open command sent** or **Unlock command sent**. Only device feedback confirms the physical state. | No while success is shown or the lock already reports the requested state. |
+| Error | Returns to the configured action and shows a concise error in the card or viewer status area. | Yes; retry is available. |
 | Lock unavailable | Disabled with **Door unavailable**. | No. |
 | Lock jammed | Disabled with **Lock jammed**. | No. |
 | Unsupported open action | Disabled with **Open unsupported** and a configuration warning. | No. |
 
-Success is intentionally shown in the control itself rather than in a second
-toast, keeping the interface calm and avoiding duplicate feedback.
-Failures use the same temporary centered message as snapshot and talkback
-failures. The action control remains visible and immediately retryable.
+The control shows its current action state. The status badge confirms
+a successful command or explains a failure. Command success confirms that HA
+accepted the request. A configured contact sensor reports physical door state.
 
 ## Home Assistant behavior
 
@@ -165,30 +172,15 @@ who can view a dashboard containing an enabled one-tap door control may be able
 to operate that entity, so dashboard access and Home Assistant permissions must
 be treated accordingly.
 
-## Visual editor information architecture
+## Visual editor
 
-Door access has its own top-level expandable section. It is not nested under
-**Doorbell features**, because a lock action and a Ring Ding event are separate
-capabilities.
-
-The full editor order is:
-
-1. Recording source, Ring-MQTT recording (when applicable) and Live camera
-2. Dashboard card
-3. Fullscreen viewer
-4. Snapshots
-5. Doorbell features
-6. Door access
-7. Card appearance
-
-The **Door access** section uses progressive disclosure:
+Open **Door access** directly from the main page. The doorbell event belongs to **Advanced camera settings**. The two settings work independently.
 
 1. Initially, show only **Door lock**.
-2. Once a `lock.*` entity is selected, reveal the optional **Door contact
-   sensor**, followed by **Action when pressed**, **Show control in**, and
+2. Once a `lock.*` entity is selected, reveal the optional **Door contact**, followed by **Action**, **Visible in**, and
    **Require hold to activate**.
-3. When the dashboard behavior is interactive, also reveal **Door control
-   location** after the safer viewer-only settings.
+3. **Door controls** appears when **Show camera controls** is on or **Card only**
+   is already selected. This lets you change the location even with controls hidden.
 4. If the lock does not support `open`, explain the issue next to the
    configuration while leaving **Unlock** available.
 
@@ -200,19 +192,19 @@ way, and presents dependent choices only when they can affect the viewer.
 | Visual editor setting | YAML option | Default | Accepted values | Meaning |
 | --- | --- | --- | --- | --- |
 | Door lock | `door_entity` | Not set | `lock.*` entity ID | Enables door access for the selected lock. Removing it hides the control and its dependent editor settings. |
-| Door contact sensor | `door_contact_entity` | Not set | `binary_sensor.*` entity ID | Makes the icon show the physical state and replaces the action with disabled **Door open** while open. |
-| Action when pressed | `door_action` | `unlock` | `unlock`, `open` | Calls `lock.unlock`, or `lock.open` to release the latch when supported. |
-| Show control in | `door_control_visibility` | `live_only` | `live_only`, `all_views` | Keeps the control in Live only, or explicitly also shows it over recordings. |
+| Door contact | `door_contact_entity` | Not set | `binary_sensor.*` entity ID | Makes the icon show the physical state and replaces the action with disabled **Door open** while open. |
+| Action | `door_action` | `unlock` | `unlock`, `open` | Calls `lock.unlock`, or `lock.open` to release the latch when supported. |
+| Visible in | `door_control_visibility` | `live_only` | `live_only`, `all_views` | Keeps the control in Live only, or explicitly also shows it over recordings. |
 | Require hold to activate | `door_hold_to_activate` | `true` | `true`, `false` | Requires the 1.6-second hold confirmation; `false` enables one-tap operation. |
-| Door control location | `door_control_location` | `viewer_only` | `viewer_only`, `dashboard_and_viewer` | Keeps the action in fullscreen only, or places it on both the interactive dashboard card and fullscreen viewer. |
-| Show Talk and door button text | `show_action_button_labels` | `true` | `true`, `false` | Shows text inside both visitor actions, or uses compact icon-only controls while retaining tooltips and accessible names. This setting is in **Card appearance**. |
+| Door controls | `door_control_location` | `dashboard_and_viewer` | `dashboard_and_viewer`, `viewer_only`, `dashboard_only` | Shows the action in fullscreen, on the dashboard or in both places. |
+| Talk and door button labels | `show_action_button_labels` | `true` | `true`, `false` | Shows text inside both visitor actions, or uses compact icon-only controls while retaining tooltips and accessible names. This setting is in **Appearance**. |
 
 Example:
 
 ```yaml
 type: custom:ring-view
+entity: camera.front_door_live_view
 recording_entity: camera.front_door_last_recording
-live_entity: camera.front_door_live_view
 two_way_audio: true
 
 door_entity: lock.front_door
@@ -244,7 +236,7 @@ show_action_button_labels: true
 - A configured contact reporting open shows an open-door icon, disables the action, and displays **Door open**.
 - An unknown or unavailable contact shows a warning icon and never blocks the configured action.
 - Talk and door access render as separate, fully rounded controls with an
-  eight-pixel gap when both are shown.
+  eight-pixel visual gap between the icon-only circles in the dashboard and native viewer.
 - A single remaining action renders as one centered control.
 - A short hold never calls a lock service; a completed hold calls it once.
 - One-tap mode calls once per deliberate activation.
@@ -259,3 +251,5 @@ show_action_button_labels: true
 - Desktop and phone browser tests cover separate labelled and icon-only
   controls, narrow-card label removal, cancellation, service calls, visibility,
   hold progress, and automatic door-only fallback.
+
+Within the same Home Assistant page, cards sharing a connection and lock ignore repeated commands while a request is pending, even after switching views. A timeout after 30 seconds leaves the result unknown. Check the door before retrying. Live-only actions require ready video in both views.

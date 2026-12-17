@@ -1,6 +1,467 @@
 # Changelog
 
-This changelog covers stable releases. The [release archive](https://github.com/thomasgregg/ring-view/releases) includes pre-releases.
+See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
+
+## [0.17.0] - 2026-12-17
+
+## Ring View — A camera card for Home Assistant
+
+Live video, recordings, two-way audio, picture-in-picture, zoom, snapshots and door access. Works with Ring, Ring-MQTT and other Home Assistant cameras.
+
+**This is our biggest update yet.** You can now set up a card with a single camera, move the controls off the picture and zoom in on a visitor in Live view. We’ve also redesigned the visual editor and brought more of Home Assistant's native playback controls into Ring View.
+
+![Ring View at the gate with labels for Live, the doorbell alert, Snapshot, Picture-in-picture, Fullscreen, Talk and Open](https://raw.githubusercontent.com/thomasgregg/ring-view/46efec42639dcbeb7d107919bfd47952c000c5bf/docs/images/ring-view-overlay.webp)
+
+*This overview combines controls from both modes. Snapshot and Talk are available in Live.*
+
+## What’s new since v0.15.0
+
+### Support for more cameras
+
+Ring View now works with any Home Assistant `camera.*` entity, including cameras from Reolink, UniFi Protect, ONVIF and Frigate.
+
+- Select one camera and let Ring View detect available video, recording and snapshot sources.
+- Set up a card with just a live stream, a recording or a still image.
+- Mix sources from different integrations. For example, keep official Ring Live and Talk while using Ring-MQTT for recordings or snapshots.
+- Override individual sources in **Advanced camera settings** or reset them to automatic detection.
+
+Available features depend on your camera, integration and browser.
+
+### Three dashboard layouts
+
+Choose where the controls sit to keep the most important part of the picture in view.
+
+![The same gate camera with Overlay, Top toolbar and Bottom toolbar layouts side by side](https://raw.githubusercontent.com/thomasgregg/ring-view/8d39894881b637c6a9a942de63a765de0e162891/docs/images/dashboard-layouts.webp)
+
+- **Overlay** keeps the familiar translucent controls on the picture. It remains the default.
+- **Top toolbar** moves the camera name, status and controls above the picture.
+- **Bottom toolbar** puts the controls below the picture, within easy reach on a wall tablet.
+
+Both toolbars show the recording age when available or a green **Live** indicator when the stream is ready. With automatic card height, the video keeps its full size.
+
+### Redesigned expanded viewer
+
+The expanded viewer now uses more of Home Assistant’s native camera features.
+
+- Zoom in on a detail, drag to pan and use the overview to reset on supported Live streams.
+- Use native playback, volume and fullscreen controls.
+- See when a stream is connecting, reconnecting or ready, and how long ago a recording was made.
+- Enjoy an unobstructed view when idle controls fade away during native Live playback.
+- Find the same familiar camera actions on the dashboard and in the expanded viewer.
+
+### Completely redesigned visual editor
+
+See how your card will look before saving it.
+
+- Configure the card with native Home Assistant controls grouped by task.
+- Preview a still from your selected camera without starting a stream.
+- Try all three layouts, simulate a doorbell press and preview fullscreen without activating the microphone or operating a lock.
+- Choose whether to open **Last recording**, **Live** or **Last used view**.
+- Set playback and audio preferences separately for the card and fullscreen viewer.
+
+### Improved picture-in-picture
+
+- On supported browsers, the PiP button appears on the first dashboard still and becomes available when video is ready.
+- Use consistent controls for Live and Last recording on the dashboard and in the expanded viewer.
+- Open Last recording in PiP more reliably in the iPhone Companion app.
+- Keep watching while navigating between dashboards and return to the viewer more easily.
+
+### Two-way audio and door access
+
+- Use Home Assistant’s native two-way audio on supported cameras with the Labs feature enabled. Automatic mode can fall back to Ring View’s player for official Ring Live.
+- Release the microphone promptly when closing the viewer or entering PiP, even if audio setup is still in progress.
+- Show door controls on the dashboard, in fullscreen or in both places.
+- Live-only door actions now wait for video. If the stream drops during a hold, you’ll need to start a fresh hold after it reconnects.
+- Changing camera channels prompts you to check the assignment before carrying over door access.
+
+### Smarter doorbell notifications
+
+A doorbell press can take you straight from a phone notification to the matching Ring View card, even when the dashboard is closed.
+
+- Select a single camera in the updated blueprint, including for Live-only and recording-only setups.
+- Receive an immediate alert, then let a fresh image update the same notification.
+- Open Live straight away or watch the latest recording once a new clip is verified.
+- Choose which playback actions appear on your phone.
+- Set notification text and buttons to English, German or French, independently of the card language.
+
+### Snapshots and recording previews
+
+- Use the same Live snapshot menu on the dashboard and in the expanded viewer.
+- Download an image or save it directly to Home Assistant.
+- Wait for a fresh Ring-MQTT snapshot before downloading or saving it.
+- Use **Newest image** to compare a recording with a snapshot when both sources provide capture times.
+- Keep your playback position when a recording link renews, even while paused.
+
+### Performance and reliability
+
+We’ve reduced background work on busy dashboards, especially for wall tablets that stay on throughout the day.
+
+- Unrelated sensor updates trigger fewer redraws and camera lookups.
+- Live streams recover more reliably after interruptions.
+- Leaving a dashboard stops unnecessary preview updates and timers.
+- Temporary camera outages preserve previously detected sources.
+- Expanded automated tests cover camera detection, playback, notifications, door access and mobile layouts.
+
+## Before upgrading
+
+> [!IMPORTANT]
+> Ring View v0.17.0 and the updated notification blueprint require **Home Assistant Core 2026.12.2 or newer**.
+
+- **Existing cards** — Your current YAML and saved camera assignments remain supported. No manual card migration is required.
+- **Notification blueprint** — Updating the card alone leaves existing automations in place. Before overwriting the blueprint, save your automation inputs. After importing, select **Camera** and review each automation before saving. [Read the migration guide](https://github.com/thomasgregg/ring-view/blob/v0.17.0/docs/notifications.md#upgrading-an-existing-automation).
+- **Snapshots** — Manual snapshots are now available only in Live because some browsers block frame capture from recordings.
+
+After updating, refresh Home Assistant in your browser and Companion app to load the latest version.
+
+## Thank you
+
+Thank you to everyone who tested the betas, reported issues, suggested improvements and shared their camera setups. Your feedback helped shape this release.
+
+If you enjoy Ring View, please consider giving the project a ⭐ on [GitHub](https://github.com/thomasgregg/ring-view).
+
+## [0.17.0-beta.15] - 2026-12-17
+
+- The **Last recording / Live** switcher now uses a softly shaded circle to show the selected mode in both dashboard toolbars and the expanded viewer. The translucent overlay keeps its existing look.
+- The toolbar ring now appears only for keyboard focus. The switcher size, touch targets and red Live dot stay the same.
+
+No configuration changes or blueprint re-import required when upgrading from beta 14. Requires **Home Assistant Core 2026.12.2 or later**.
+
+## [0.17.0-beta.14] - 2026-12-16
+
+- Choose **Bottom toolbar** in **Card behavior → Show camera controls → Control layout** to put camera controls below the dashboard picture. **Top toolbar** and the default **Overlay** stay available.
+- Preview the layout in the editor. The snapshot menu opens upward and the expanded viewer keeps its toolbar at the top. Talk, door actions and playback controls stay on the video.
+
+No YAML changes or blueprint re-import required when upgrading from beta 13. Requires **Home Assistant Core 2026.12.2 or later**.
+
+## [0.17.0-beta.13] - 2026-12-16
+
+- Match the recording and Live switcher to the other camera controls in the dashboard toolbar and expanded viewer. Both now use the same 84 × 42 px pill as the overlay.
+- Keep the 36 px selection circle, including the toolbar outline, centered on each icon. The larger touch targets and the existing overlay and toolbar colors are preserved.
+
+No YAML changes or blueprint re-import required when upgrading from beta 12. Requires **Home Assistant Core 2026.12.2 or later**.
+
+## [0.17.0-beta.12] - 2026-12-16
+
+- The dashboard **Top toolbar** and expanded viewer now show recording age and connection status in the same place. A green dot and **Live** stay visible while the stream is ready. The default **Overlay** keeps its brief Live confirmation.
+- Select the status in supported native expanded Live views to open Home Assistant stream details. Video fullscreen keeps its native badge.
+- Fix the double border at rounded card corners, align actions on single-source cameras and distinguish reconnecting from a disconnected stream.
+
+No YAML changes or blueprint re-import required when upgrading from beta 11. Requires **Home Assistant Core 2026.12.2 or later**.
+
+## [0.17.0-beta.11] - 2026-12-16
+
+- Under **Card behavior**, enable **Show camera controls** and choose **Control layout → Top toolbar** to move the camera name, recording age, view switch, doorbell indicator and available camera actions above the picture. **Overlay** remains the default.
+- Preview the layout in the editor. Automatic height keeps the full picture size. On fixed-height dashboards the toolbar uses 64 pixels of the card.
+- Status badges, Talk, door actions and playback controls stay on the video. Zoom remains available in supported expanded Live views.
+
+No YAML changes or blueprint re-import required when upgrading from beta 10. Requires **Home Assistant Core 2026.12.2 or later**.
+
+## [0.17.0-beta.10] - 2026-12-16
+
+- Choose a single camera for phone notifications. Open the saved card on a cold or already visible dashboard. Conflicting matches stay on the dashboard. No new card YAML is needed.
+- Keep notifications in English, German or French, make previews optional and group playback overrides, timestamp verification and the external image address under Advanced settings.
+- Filter repeated reconnect events, stale viewer parameters and metadata-only image updates. Wait for a matching playback link and handle cameras recovering during the preview wait.
+- Test notification routing in desktop Chromium and phone WebKit, including browser Back.
+
+**Blueprint migration required when reimporting.** Install this card first. Save existing automation inputs and follow the [migration guide](https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.10/docs/notifications.md#upgrading-an-existing-automation) for the [new blueprint](https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.10/blueprints/automation/ring_view/doorbell_notification.yaml). Existing two-source card links still work. Requires Home Assistant Core 2026.12.2 or later.
+
+## [0.17.0-beta.9] - 2026-12-15
+
+- Skip repeated registry searches and unnecessary card, fullscreen and editor redraws when unrelated sensors change. Keep camera, activity, door and connection updates responsive.
+- Stop pending updates from restarting preview observers or recording age timers after a card leaves the page.
+- Separate door access, snapshots, recording playback and Live recovery into dedicated controllers. Cancel queued Event Select requests when their session ends.
+- Avoid duplicate media searches in the native camera adapter. Reduce the size of the bundled fallback image while keeping its original 1536 × 1024 resolution.
+
+No YAML changes or blueprint re-import required for users of beta 8. Requires **Home Assistant Core 2026.12.2 or later**.
+
+## [0.17.0-beta.8] - 2026-12-15
+
+- Restore fullscreen with the original card’s door settings. Hide door actions when a notification matches conflicting cards or the browser loses the saved reference.
+- Disable Live-only door actions during video loss and require a fresh hold after recovery.
+- Confirm channel changes in legacy camera pairs and clear the previous name, lock and contact on unverified changes.
+- Wait for a new recording URL when the event ID arrives first. Preserve paused playback when the same clip’s link renews.
+- Release the Ring View microphone immediately on close or PiP, even during track setup.
+- Ignore attribute-only changes on doorbell sensors without Ding timestamps. Re-import the [notification blueprint](https://github.com/thomasgregg/ring-view/blob/v0.17.0-beta.8/blueprints/automation/ring_view/doorbell_notification.yaml) to apply the same fix to phone alerts.
+
+No new YAML settings. Requires **Home Assistant Core 2026.12.2 or later**.
+
+## [0.17.0-beta.7] - 2026-12-15
+
+- Rename **Dashboard** to **Card behavior** and **Tap image** to **Tap action**. Use **Card** and **Fullscreen** consistently in the audio and door controls in English, German and French.
+- Existing YAML keys, saved settings and playback behavior are unchanged.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
+## [0.17.0-beta.6] - 2026-12-15
+
+- Show a still from the selected camera in the editor and fullscreen preview. Refresh it while visible without opening a stream, starting playback or enabling device actions.
+- Use the 1536 × 1024 front porch illustration in the card picker and when a camera still is unavailable. No new settings or YAML changes are needed.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
+## [0.17.0-beta.5] - 2026-12-15
+
+- Replace the golden puppy in the garden with **Special delivery**, the simpler blue illustration of a white puppy and parcel, in the card picker, editor and fullscreen preview. Camera feeds and saved settings are unchanged.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
+## [0.17.0-beta.4] - 2026-12-15
+
+- Keep playback idle when modern dashboard settings are mixed with an old, inactive `dashboard_start`. Existing interactive cards retain their startup behavior.
+- Omit the default MQTT recording choice from saved YAML and preserve explicit manual selection. Remove obsolete camera selector labels in English, German and French.
+- Keep the puppy and parcel preview in the picker and editor. Each rendered card now exposes its loaded version in the `data-ring-view-version` HTML attribute for cache troubleshooting.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
+## [0.17.0-beta.3] - 2026-12-15
+
+- Preview the card with a smaller puppy and parcel illustration in the card picker, editor and fullscreen preview.
+- Keep detected camera roles through temporary outages and avoid mistaking an offline Ring stream for a recording.
+- Check recording and snapshot channel changes on shared recorders before carrying over door access. Respect disabled activity sources when selecting MQTT recordings.
+- Use the Home Assistant language for validation, improve still-image labels in English, German and French, and show Ring Protect guidance only for Ring cameras.
+- Match the fullscreen doorbell indicator to the Home Assistant theme even when the browser uses a different appearance.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
+## [0.17.0-beta.2] - 2026-12-15
+
+- Keep a working camera selectable during an optional source outage. Discover delayed Ring and MQTT entities, retain known stream roles during disconnects and prefer an available camera in new cards.
+- Confirm channel changes on shared recorders and clear the previous door access. The editor identifies disabled sources and preserves manual overrides.
+- Use the selected Ring-MQTT device for activity detection. A recording without a poster now offers a playback prompt.
+- Support additional doorbell event types, protect the immediate alert when a camera is missing and verify recording timestamps. Reimport the optional notification blueprint to pick up these changes.
+- Extend regression coverage for single-source cameras, mixed setups, offline devices, mobile layouts and existing YAML.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
+## [0.17.0-beta.1] - 2026-12-15
+
+Start with one Home Assistant camera. Select a stream, a recording camera or a still image. Ring View adapts the dashboard, fullscreen viewer and simulated preview to the available sources.
+
+- Advanced camera settings replaces provider buttons with native entity pickers. Assign a specific camera, clear an optional source, or reset to automatic detection.
+- The new YAML form uses `entity`. Existing two-source configurations keep their saved assignments. Locks and contacts always need manual selection.
+- Live and recording notification actions can be configured independently. Reimport the blueprint to update its behavior.
+- Camera integrations vary in their support for WebRTC, Talk, playable recording URLs and still images.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
+## [0.16.0-beta.28] - 2026-12-15
+
+- Doorbell alerts keep their original expiry and reject stale presses. The notification blueprint supports French, normalizes timestamps, checks preview freshness and opens the latest recording. Reimport the blueprint to use the changes.
+- Renewing a signed video link preserves playback and paused position. Hidden dashboard controls stay hidden, with an accessible Play button if autoplay is blocked.
+- Downloading and saving a Ring-MQTT snapshot both wait for a fresh image. Repeated state updates share short-lived poster requests on the same connection.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
+## [0.16.0-beta.27] - 2026-12-15
+
+- Live-only door actions wait for ready video in both views. Switching views or cards cannot repeat a pending request on the same connection. Door feedback distinguishes a sent command from the physical door state.
+- Ring-MQTT snapshots require an identifiable refresh button and a newer capture. Unrelated MQTT buttons are ignored.
+- Last recording checks the requested Event Select option, event and URL. Compatible playback no longer loops back to the direct stream for the same activity.
+
+Requires **Home Assistant Core 2026.12.2 or later**.
+
+## [0.16.0-beta.26] - 2026-12-15
+
+**Camera sources** now groups recording, live video and snapshot choices with the manual entity pickers. The collapsed header shows the configured providers. The section opens when a required source needs attention.
+
+- Restoring the detected Live stream for the same camera keeps its name, lock and door contact. Reset is unavailable while a configured source is offline.
+- Switching recording providers preserves custom activity sensors and deliberate dashboard preview changes.
+- The editor flags incompatible recording choices and shows when manual snapshots temporarily use the live camera.
+- RTSP setups can choose an available snapshot source even without a previous assignment. Listen-only streams keep your Talk preference for Ring Live.
+
+Requires **Home Assistant Core 2026.12.2 or later**. No YAML changes are needed.
+
+## [0.16.0-beta.25] - 2026-12-15
+
+**Choose your camera first.** The visual editor replaces the Integration and Mixed choices with separate controls for **Recordings**, **Live video** and **Snapshot image**. Each control appears only when the selected camera has matching alternatives.
+
+- Keep Ring Live and Talk while using Ring-MQTT recordings or snapshots. No separate RTSP stream is required for this combination.
+- New setups prefer Ring recordings and Live, plus a Ring-MQTT snapshot when available. Existing cards keep their saved sources.
+- Use **Advanced camera settings** to assign individual entities or **Reset to automatic** to restore the detected setup.
+
+Requires **Home Assistant Core 2026.12.2 or later**. No YAML changes are needed.
+
+## [0.16.0-beta.24] - 2026-12-15
+
+**Ring-MQTT now appears in the visual editor as soon as Ring View detects Event Select or a Ring-MQTT snapshot.** You can choose it before setting up a separate live stream.
+
+- If Ring View cannot match Live automatically, select the camera’s RTSP stream manually or choose **Mixed** to keep official Ring Live and Talk.
+- The editor explains which sources are missing. Incomplete selections leave your existing card unchanged.
+- Unrelated MQTT devices and stale, unavailable entities no longer appear as new camera choices.
+
+Requires **Home Assistant Core 2026.12.2 or later**. No YAML changes are needed.
+
+## [0.16.0-beta.23] - 2026-12-15
+
+Ring View and the bundled doorbell notification blueprint now require **Home Assistant Core 2026.12.2 or later**. The card bundle is identical to beta 22. No configuration changes are needed.
+
+On Core 2026.12.2, a recent Live session without a ready recording can leave the Ring camera and its timestamp sensor on different events. This can affect **Newest image** with 24/7 recording. See the [Core fix for ready recordings](https://github.com/home-assistant/core/pull/195890).
+
+## [0.16.0-beta.22] - 2026-12-15
+
+**Requires Home Assistant Core 2026.12.3 or later** for both the card and the doorbell notification blueprint. On earlier versions, stay on [beta 21](https://github.com/thomasgregg/ring-view/releases/tag/v0.16.0-beta.21) or your current stable release until you update Core.
+
+### Visual editor and preview
+
+- Choose a detected Ring, Ring-MQTT or mixed setup. The editor offers standalone Ring-MQTT when a matching stream or manual assignment is available.
+- Use native Home Assistant controls and reach each setting within one expandable section. Review uncertain camera matches in **Advanced camera settings** or reset to automatic detection.
+- Switch between Recording and Live, preview fullscreen, and simulate a doorbell press on a generated garden image. The preview keeps the microphone, door actions and camera playback inactive. Camera selectors can still show real thumbnails.
+
+### Playback and door access
+
+- Choose one opening view for dashboard and fullscreen. Dashboard autoplay follows that view. Fullscreen recording autoplay stays independent.
+- Configure dashboard controls, image taps and audio separately. Each mute switch has its own labeled row.
+- Show door controls on the dashboard, in fullscreen or in both places. New cards default to both. Recognizable legacy cards with a lock and no explicit placement keep fullscreen-only access.
+- **Newest image** uses the official Ring recording timestamp when available.
+
+### Existing cards
+
+Older YAML still works. When you edit and save a card in the visual editor, Ring View converts five legacy settings and omits redundant defaults. Previously inactive Live starts stay off. [Read the migration guide](https://github.com/thomasgregg/ring-view/blob/v0.16.0-beta.22/docs/configuration.md#migration-from-older-cards).
+
+## [0.16.0-beta.21] - 2026-12-14
+
+- Moving the pointer between dashboard controls no longer brightens the entire camera preview. Individual buttons still highlight on hover, and the preview still responds when pressed.
+
+## [0.16.0-beta.20] - 2026-12-14
+
+- The interactive dashboard’s Recording / Live switch now matches the 42 px camera buttons while keeping the full tap areas.
+- The camera name and recording age sit 12 px from the left on standard cards. The gradient stays darker behind the text and fades more gently over the controls.
+- On narrower cards, labeled Talk and door buttons now sit at the same height as in expanded Live. Short cards adjust the spacing to clear the status and playback controls.
+
+## [0.16.0-beta.19] - 2026-12-14
+
+- Manual snapshots are available only in Live. Last recording hides the camera button on the dashboard and in the expanded viewer because some browsers block frame capture.
+- In **Live**, the camera menu still offers **Download snapshot** and **Save to Home Assistant**. Recording playback, picture-in-picture and notification previews are unchanged.
+
+## [0.16.0-beta.18] - 2026-12-14
+
+- Fixed **Last recording** picture-in-picture in the iPhone Companion app when Home Assistant plays the recording as an MJPEG stream. This works from the dashboard and expanded viewer. If iOS needs another tap, the card prompts you once.
+- For the built-in Ring integration, Ring View retries a failed recording startup once when the URL is still usable. This gives the original video and its timeline another chance to load. Playing recordings and Live stay uninterrupted.
+
+## [0.16.0-beta.17] - 2026-12-14
+
+- Dashboard recording ages now read **3 min ago**. The tooltip and screen reader still identify the recording. Live stays free of timestamps.
+- In the expanded toolbar, Camera comes before PiP. Both views use 22 px icons, 42 px circles and an 8 px gap at default spacing.
+- Native playback controls and snapshot behavior are unchanged. Some signed Ring recordings can play while the browser blocks copying individual frames.
+
+## [0.16.0-beta.16] - 2026-12-14
+
+- A standalone amber bell appears for 12 seconds on the interactive dashboard and in the expanded header. Another press restarts the timer. The name, recording age, controls and video stay in place.
+- **Open live view** uses the new translucent pill with a full touch target. Opening Live removes the pill immediately and leaves the bell until the alert expires.
+- Enable **Snapshots → Show snapshot button** to use the same camera menu in both views. The setting now controls the expanded menu too. PiP stays separate.
+- **Download snapshot** and **Save to Home Assistant** use the current camera still in Live and the displayed video frame in Last recording. The preview identifies the source without a duration. Blocked frames never fall back to a live still.
+- Saving recording frames requires administrator access and Home Assistant’s local Media Source under `/media`. Downloading a readable frame works independently.
+
+## [0.16.0-beta.15] - 2026-12-14
+
+- On supported browsers, interactive dashboards show a dimmed picture-in-picture (PiP) button from the first still image. It becomes available when the video is ready.
+- Keep Snapshot, PiP and Expand in place as a recording or Live starts, including on narrow cards. On-demand cards still wait for a tap before starting playback.
+- The existing **Show picture-in-picture button** setting and expanded viewer behavior are unchanged.
+
+## [0.16.0-beta.14] - 2026-12-14
+
+- The active **Talk** button now shows when you’re speaking on the dashboard. The centered **Talking** pill is gone. Microphone prompts, reconnect warnings and the expanded viewer’s **Talking** indicator remain.
+- Restore plain camera names and recording or activity times on dashboard cards. Center connection and action feedback on the picture. The Live confirmation clears after about 1.5 seconds.
+- Align dashboard snapshot and expand icons with their circular controls. Expanded playback keeps its existing toolbar and badges.
+
+## [0.16.0-beta.13] - 2026-12-14
+
+- Keep a newer snapshot visible when Ring renews a playback link for the same recording. Ring-MQTT playback continues to notice URL changes.
+- Compare snapshot and recording times on dashboard load using the optional same-device **Last recording** sensor on stable Core 2026.12.3 and later. Preserve the activity badge override and existing preview fallback.
+- Update the 24/7 recording and notification guides for [Home Assistant Core #195890](https://github.com/home-assistant/core/pull/195890), targeted for 2026.12.3. No configuration migration is required.
+
+## [0.16.0-beta.12] - 2026-12-13
+
+- Clear the previous player’s error on a failed Live attempt, including when Automatic switches to Home Assistant on retry. Ignore messages from the failed player during teardown. Keep the final failure and Retry controls available if recovery fails.
+- Reproduce the stale ICE error on both the interactive dashboard and the expanded viewer. Leave WebRTC negotiation, retry limits and microphone behavior unchanged.
+
+## [0.16.0-beta.11] - 2026-12-13
+
+- Show the camera name in the expanded header in both modes, using Home Assistant’s More info typography. Keep the dashboard name optional and the name field editable.
+- Use **Download snapshot** for the latest camera still everywhere. Offer **Download image from recording** only when the browser can read the video. Check without changing playback.
+- Hide the temporary native Play overlay during the first WebRTC Talk handover. Restore manual playback if automatic resume fails.
+
+## [0.16.0-beta.10] - 2026-12-13
+
+- Use HA’s 28 px status badge and small text size across previews, dashboard playback and expanded views. Match the dashboard camera name to the badge text. Let longer feedback wrap.
+- Align dashboard badges and visible utility buttons to the native 8 px edge spacing. Retain the centered switcher and extra clearance for the browser’s audio controls. Match the minimized PiP marker to the 42 px buttons.
+- Restore expanded recording PiP to the header, with overflow on narrow screens. Keep dashboard and native Live PiP in place.
+- Cover the distinction between microphone permission and a video interruption during first Talk.
+
+## [0.16.0-beta.9] - 2026-12-13
+
+- Keep HA’s own status badge visible in expanded Live when the mouse is over Talk or the door action, during microphone requests and transmission, and while operating the door. HA retains its connection warnings and controls timeout.
+- Align the interactive dashboard name and unchanged age or status badge with the 42 px button faces. Preserve the switcher, overlay, large touch targets and narrow layout.
+- Share the camera controls’ rim, fill, icon size and hover effect with the bell. Give the alert its own space beside or below the controls. Remove the pale press layer from the dashboard utilities and recording PiP.
+
+## [0.16.0-beta.8] - 2026-12-13
+
+- Keep the native Live badge at the top left during zoom and reset. The badge still opens stream information.
+- Move Talking to the same corner once Live fades out. Leave space when HA shows a connection warning. Wrap below the zoom controls on narrow screens.
+- Remove the pale press highlight on Talk and door actions in both layouts. Keep hover, keyboard focus, active Talk color and door progress.
+
+## [0.16.0-beta.7] - 2026-12-13
+
+- Keep the same end padding on labeled Talk and door buttons in narrow dashboard columns and expanded view. Measure spacing from the visible edges.
+- Use one camera surface for the visitor actions, dashboard camera buttons and expanded recording PiP. Match HA’s hover highlight and themed press without shrinking the button. Preserve the larger touch targets, focus indication and hold feedback.
+
+## [0.16.0-beta.6] - 2026-12-13
+
+### Viewer beta 6
+
+- Align the dashboard title with the symbol inside its own separate status badge. Keep Connecting, Live and Talking in the same position. Match camera and visitor controls to HA’s visual size without shrinking the touch targets.
+- Reserve the native bottom row during connection. Align Talking beside HA’s clickable Live badge when there is space.
+- Put expanded recording PiP at the lower right above browser controls. Keep the switch centered on narrow square dashboards by placing PiP below Expand when needed.
+- With the snapshot option enabled, download a decoded recording frame from either interactive view. Keep the current camera image separately labeled. Preserve Live saving and existing configuration.
+
+## [0.16.0-beta.5] - 2026-12-13
+
+### Viewer beta 5
+
+- Align the name with the clock, activity icon or Live dot on one translucent dashboard background. Preserve name visibility and a compact status-only badge.
+- Match the expanded Talk and door controls to HA’s 42 px camera buttons and 22 px icons. Retain the 48 px targets, optional labels and hold progress.
+- Follow native Live controls when idle. Keep actions reachable on hover, keyboard focus, microphone requests, transmission and door operation. Keep dashboard, recordings and fallback player controls available.
+- Bring Talk, door, snapshot and PiP feedback to the upper left. Keep the stream status independent, remove the extra HTTPS banner and clear expired snapshot errors. Persistent playback failures retain recovery actions.
+- Use one line for **Download snapshot**. **Save to Home Assistant** remains separate.
+
+## [0.16.0-beta.4] - 2026-12-13
+
+### Viewer beta 4
+
+- Use Home Assistant’s camera player for compatible expanded Live sessions. HA provides zoom, pan, overview, reset, stream status, audio, PiP and fullscreen. Keep the existing centered mode switch, snapshot menu and hold actions.
+- Explain the secure connection requirement beside disabled Talk controls, including icon-only layouts.
+- Give restored Live viewers up to 30 seconds for an unavailable camera to return. Retain the single muted recovery attempt and actionable failure screen. Omit the technical entity ID and hide unavailable visitor controls.
+- Preserve dashboard gestures and recording controls. See [compatibility](docs/compatibility.md#expanded-live-viewer) for fallback cases.
+
+## [0.16.0-beta.3] - 2026-12-13
+
+### Viewer beta 3
+
+- Moved expanded controls above the picture. The themed header puts Close and the camera name on the left, the mode switch in the center and eligible PiP and More actions on the right. Narrow viewers move PiP into the menu.
+- Added a current still download for both modes. The separate optional Live save to Home Assistant retains the existing target, refresh and folder settings.
+- During native WebRTC restarts, including first Talk, keep the available camera poster and show status in the badge. Suppress the HA reconnect overlay and Chromium loading arc inside Ring View. The underlying HA session can still restart.
+- Dashboard layout and control locations remain unchanged. Expanded digital zoom is planned for a later build.
+
+## [0.16.0-beta.2] - 2026-12-13
+
+### Viewer beta 2
+
+- One badge now shows recording age, activity age or playback status. Removing the subtitle closes the gap below the camera name on the dashboard and in the expanded viewer.
+- A history icon marks recording age and a pulse marks activity. The exact timestamp remains available on hover, with descriptive labels for screen readers. A missing timestamp leaves no empty badge.
+- A red Disconnected indicator covers interrupted Ring View WebRTC sessions and failed Live playback. Recovery and explicit Retry and Resume actions remain available.
+
+## [0.16.0-beta.1] - 2026-12-13
+
+### Viewer beta 1
+
+- A compact status badge replaces the Live subtitle and Ring View’s central media spinner on the interactive dashboard and in the expanded viewer. It shows Connecting, Reconnecting, Live or Loading in English, German and French. The recording age, retry and resume actions remain available.
+- The interactive native WebRTC display follows a replacement stream even when Home Assistant reuses the same video and dimensions. During an observed restart, the dashboard waits for usable data on the visible video before returning to Live.
+- Video PiP checks availability again as the first frames arrive. This covers a delayed-dimensions case related to [#22](https://github.com/thomasgregg/ring-view/issues/22). A waiting on-demand still remains idle until tapped.
+
+### Scope and testing
+
+- This build keeps the existing expanded controls and the native reconnect spinner safeguard. The separate header, snapshot menu and digital zoom are planned for later builds in [#23](https://github.com/thomasgregg/ring-view/pull/23).
+- No configuration changes are needed. Check first-load PiP and the first Talk press with your usual player. To roll back, restore the 0.15.0 frontend bundle and refresh the browser.
 
 ## [0.15.0] - 2026-12-13
 

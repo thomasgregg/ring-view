@@ -266,7 +266,15 @@ let hass: HomeAssistant = {
     [doorbell.entity_id]: doorbell,
   },
   hassUrl: (path = "") => path,
-  callWS: async () => ({}) as never,
+  fetchWithAuth: (path, init) => fetch(path, init),
+  callWS: async (message) => {
+    if (query.get("editor") === "1" && message.type === "auth/sign_path"
+      && String(message.path).startsWith("/api/camera_proxy/")) {
+      const id = String(message.path).split("/").pop();
+      return { path: `/demo/camera-preview.svg?camera=${id}` } as never;
+    }
+    return {} as never;
+  },
   callService: async (domain, service, serviceData = {}, target) => {
     window.demoDoorCalls = [
       ...(window.demoDoorCalls ?? []),
@@ -354,6 +362,14 @@ const aspectRatio = requestedAspectRatio === "auto"
   || requestedAspectRatio === "1:1"
   ? requestedAspectRatio
   : "16:9";
+// Keep existing demo links working while passing current settings to the card.
+const independent = query.has("dashboard_controls") || query.has("dashboard_tap_action");
+const interactive = !independent && query.get("dashboard") === "interactive";
+const start = interactive || independent ? query.get("dashboard_start") : null;
+const preferLive = query.get("mode") === "live";
+const initial = query.get("remember") === "1"
+  ? preferLive ? "last_used_or_live" : "last_used"
+  : preferLive ? "live" : "last_recording";
 card.setConfig({
   type: "custom:ring-view",
   recording_entity: query.get("recording_source") === "mqtt"
@@ -370,12 +386,12 @@ card.setConfig({
         : activity.entity_id
       : undefined,
   name: query.get("camera_name") || "Entrance",
-  default_mode: query.get("mode") === "live" ? "live" : "last_recording",
-  remember_last_mode: query.get("remember") === "1",
-  autoplay_recording: query.get("autoplay") !== "0",
+  opening_view: start === "recording" ? "last_recording" : start === "live" ? "live" : initial,
+  dashboard_autoplay: start === "recording" || start === "live",
+  fullscreen_autoplay_recording: query.get("autoplay") !== "0",
   recording_muted: query.get("recording_muted") === "1",
   show_name: query.get("name") === "1",
-  preview_source: previewSource,
+  preview_source: interactive ? "default" : previewSource,
   preview_fallback: query.get("fallback") === "snapshot" ? "snapshot" : "last_recording",
   two_way_audio: query.get("two_way_audio") === "1",
   doorbell_entity: query.get("doorbell") === "1" ? doorbell.entity_id : undefined,
@@ -386,28 +402,37 @@ card.setConfig({
   door_control_visibility:
     query.get("door_visibility") === "all" ? "all_views" : "live_only",
   door_hold_to_activate: query.get("door_hold") !== "0",
-  dashboard_behavior:
-    query.get("dashboard") === "interactive" ? "interactive" : "open_viewer",
-  dashboard_start:
-    query.get("dashboard_start") === "recording"
-      ? "last_recording"
-      : query.get("dashboard_start") === "live"
-        ? "live"
-        : "on_demand",
+  dashboard_control_layout: query.get("layout") === "bottom" ? "bottom" : query.get("layout") === "toolbar" ? "toolbar" : "overlay",
+  dashboard_controls: interactive || query.get("dashboard_controls") === "1",
+  dashboard_tap_action: interactive || query.get("dashboard_tap_action") === "play" ? "play" : "fullscreen",
   dashboard_recording_muted: query.get("dashboard_recording_muted") !== "0",
   dashboard_live_muted: query.get("dashboard_muted") !== "0",
   show_action_button_labels: query.get("action_labels") !== "0",
   door_control_location:
-    query.get("dashboard_door") === "1"
-      ? "dashboard_and_viewer"
-      : "viewer_only",
+    query.get("dashboard_door") === "only" ? "dashboard_only"
+      : query.get("dashboard_door") === "1" ? "dashboard_and_viewer" : "viewer_only",
   show_snapshot_button: query.get("snapshot_button") === "1",
   snapshot_directory: query.get("snapshot_directory") || "/media/ring-view",
   aspect_ratio: aspectRatio,
   fit_mode: query.get("fit") === "contain" ? "contain" : "cover",
 });
+const single = query.get("single");
+if (single) {
+  const entity = single === "live" ? live : single === "clip" ? recording : single === "event" ? mqttRecording : snapshot;
+  hass = { ...hass, states: { [entity.entity_id]: entity },
+    entities: { [entity.entity_id]: { entity_id: entity.entity_id, platform: single === "clip" ? "ring" : single === "event" ? "mqtt" : "reolink" } } };
+  card.setConfig({ entity: entity.entity_id, show_snapshot_button: true, show_name: true });
+}
 card.hass = hass;
-document.querySelector("#card-root")!.append(card);
+const root = document.querySelector("#card-root")!;
+if (query.get("editor") === "1") {
+  const editor = document.createElement("hui-dialog-edit-card");
+  card.preview = true;
+  editor.append(card);
+  root.append(editor);
+} else {
+  root.append(card);
+}
 
 window.demoSetEntityState = (entityId: string, state: string) => {
   const current = hass.states[entityId];
@@ -456,6 +481,8 @@ window.demoRefreshRecording = (option?: string) => {
         state: option ?? current.state,
         attributes: {
           ...current.attributes,
+          eventId: option && option.replace(/ \(Transcoded\)$/, "") !== current.state.replace(/ \(Transcoded\)$/, "")
+            ? "demo-event-" + Date.now() : current.attributes.eventId,
           recordingUrl: `/demo/pending-recording.mp4?event=${Date.now()}`,
         },
       },

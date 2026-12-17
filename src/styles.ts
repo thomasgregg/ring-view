@@ -26,10 +26,13 @@ const pictureStyles = css`
   }
 
   .picture-badge {
-    inset: 10px 10px auto auto;
-    border-radius: 50%;
-    width: 44px;
-    height: 44px;
+    inset: var(--ha-space-2, 8px) var(--ha-space-2, 8px) auto auto;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: var(--ha-border-radius-circle, 50%);
+    background-color: rgba(0, 0, 0, 0.45);
+    width: 42px;
+    height: 42px;
     pointer-events: none;
   }
 
@@ -38,6 +41,71 @@ const pictureStyles = css`
     height: 22px;
     flex-shrink: 0;
     fill: currentColor;
+  }
+`;
+
+// The dashboard identity and transient feedback occupy independent layers.
+const badgeStyles = css`
+  .header-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 4px;
+    min-width: 0;
+  }
+
+  .camera-identity {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-self: start;
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    text-align: start;
+    pointer-events: none;
+  }
+
+  .camera-identity :is(.name, h2) {
+    font-size: var(--ha-font-size-l, 16px);
+    line-height: 20px;
+    font-weight: 500;
+  }
+
+  .media-badge, .status-note, .ring-alert, :host([inline]) .blocking-state .state-title {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: var(--ha-space-1, 4px);
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 28px;
+    padding-inline: var(--ha-space-2, 8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: var(--ha-border-radius-pill, 9999px);
+    background-color: rgba(0, 0, 0, 0.45);
+    color: var(--ha-color-white, #fff);
+    font-size: var(--ha-font-size-s, 12px);
+    font-weight: var(--ha-font-weight-medium, 500);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .media-badge { height: 28px; white-space: nowrap; }
+
+  /* One line stays at native height. Longer feedback can wrap. */
+  .status-note, .ring-alert {
+    padding-block: 4px;
+    line-height: max(16px, 1.3em);
+    overflow-wrap: anywhere;
+    border-radius: 14px;
+  }
+
+  @media (hover: hover) {
+    ring-view-activity-time { pointer-events: auto; }
+  }
+
+  @media (forced-colors: active) {
+    .media-badge { border: 1px solid CanvasText; }
   }
 `;
 
@@ -67,6 +135,15 @@ export const cardStyles = css`
     cursor: default;
   }
 
+  ha-card.safe-preview:has(+ .preview-tools) { height: auto; }
+  .preview-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-block-start: var(--ha-space-3, 12px);
+    gap: var(--ha-space-2, 8px);
+  }
+
   ha-card.safe-preview {
     cursor: default;
   }
@@ -93,6 +170,7 @@ export const cardStyles = css`
   }
 
   .preview {
+    container-type: inline-size;
     position: relative;
     display: block;
     width: 100%;
@@ -111,6 +189,46 @@ export const cardStyles = css`
   :host([layout="grid"][intrinsic-grid-height]) .preview {
     height: auto;
   }
+
+  /* Reserve the toolbar outside the picture's aspect ratio. A fixed grid
+     instead includes it in the height allocated by Home Assistant. */
+  [data-toolbar] {
+    --viewer-header-height: 64px;
+    /* Let ha-card paint the rounded corners once. Black behind a clipped
+       toolbar shows through the antialiased edge, including in the editor. */
+    background: transparent;
+    box-sizing: content-box;
+    padding-block: var(--toolbar-before, var(--viewer-header-height)) var(--toolbar-after, 0px);
+    height: auto;
+  }
+  [data-toolbar="bottom"] {
+    --toolbar-before: 0px;
+    --toolbar-after: var(--viewer-header-height);
+  }
+  :host([layout="grid"]:not([intrinsic-grid-height])) [data-toolbar] {
+    box-sizing: border-box;
+    aspect-ratio: auto;
+    height: 100%;
+  }
+  [data-toolbar] > ring-view-dialog {
+    position: absolute;
+    inset: 0;
+  }
+  .preview[data-toolbar] > :is(img, .placeholder) {
+    position: absolute;
+    inset: var(--toolbar-before, var(--viewer-header-height)) 0 var(--toolbar-after, 0px);
+    height: calc(100% - var(--viewer-header-height));
+  }
+
+  .preview:has(.camera-identity) .header-copy::before {
+    content: "";
+    position: absolute;
+    inset: -12px -48px -16px -16px;
+    background: radial-gradient(ellipse at 30% 25%, #0008, transparent 75%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  .preview .header-copy { isolation: isolate; }
 
   .preview:focus-visible {
     outline: 3px solid var(--ring-view-focus-color);
@@ -146,16 +264,12 @@ export const cardStyles = css`
     font-size: 14px;
   }
 
+  ${badgeStyles}
+
   .header-copy {
     position: absolute;
-    inset: 12px auto auto 16px;
-    display: grid;
-    min-width: 0;
+    inset: calc(var(--ha-space-2, 8px) + 3px) auto auto calc(var(--ha-space-2, 8px) + clamp(0px, 50cqw - 164px, 4px));
     max-width: calc(100% - 76px);
-    overflow: hidden;
-    --ring-view-activity-color: rgba(255, 255, 255, 0.84);
-    --ring-view-activity-font-size: 12px;
-    --ring-view-activity-line-height: 16px;
   }
 
   .name {
@@ -177,29 +291,18 @@ export const cardStyles = css`
 
   .ring-alert {
     position: absolute;
-    inset: auto 12px 12px;
-    display: flex;
-    min-height: 42px;
-    align-items: center;
-    justify-content: center;
-    gap: 9px;
-    padding: 7px 13px;
-    box-sizing: border-box;
-    border: 1px solid rgba(255, 255, 255, 0.42);
-    border-radius: 999px;
-    color: #fff;
-    background: rgba(198, 40, 40, 0.9);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 18px;
-    pointer-events: none;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: max-content;
+    max-width: calc(100% - 16px);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
   .ring-alert svg {
-    width: 20px;
-    height: 20px;
-    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    flex: none;
     fill: currentColor;
   }
 
@@ -296,7 +399,7 @@ export const dialogStyles = css`
     z-index: 5;
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
+    align-items: start;
     min-height: 72px;
     padding: 14px 16px 18px 20px;
     box-sizing: border-box;
@@ -305,32 +408,41 @@ export const dialogStyles = css`
     pointer-events: none;
   }
 
+  ${badgeStyles}
+
   .header-copy {
     grid-column: 1;
     grid-row: 1;
-    display: grid;
-    align-content: center;
-    min-width: 0;
+    container: viewer-title / inline-size;
+    position: relative;
     max-width: 100%;
+  }
+
+  .media-badge > span {
     overflow: hidden;
-    --ring-view-activity-color: rgba(255, 255, 255, 0.84);
-    --ring-view-activity-font-size: 13px;
-    --ring-view-activity-line-height: 18px;
+    text-overflow: ellipsis;
   }
 
-  .subtitle-slot {
-    display: grid;
-    height: var(--ring-view-activity-line-height, 18px);
-    line-height: var(--ring-view-activity-line-height, 18px);
+  .media-badge[data-status]::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.8);
   }
 
-  .live-subtitle {
-    display: block;
-    color: var(--ring-view-activity-color, rgba(255, 255, 255, 0.84));
-    font-size: var(--ring-view-activity-font-size, 13px);
-    font-weight: 500;
-    line-height: var(--ring-view-activity-line-height, 18px);
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.82);
+  .media-badge[data-status="live"]::before { background: var(--ha-color-green-60, #00ac49); }
+  .media-badge[data-status="disconnected"]::before { background: var(--ha-color-red-60, #ff6259); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .media-badge:is([data-status="connecting"], [data-status="reconnecting"], [data-status="loading"])::before {
+      animation: badge-pulse 1.2s ease-in-out infinite;
+    }
+  }
+
+  @keyframes badge-pulse {
+    50% { opacity: 0.3; }
   }
 
   h2 {
@@ -368,16 +480,25 @@ export const dialogStyles = css`
     gap: 8px;
   }
 
+  .camera-title {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  /* A ring is a transient status. Keep it outside the normal layout so
+     neither the timestamp nor any interactive target moves on a Ding. */
   .ring-indicator {
-    width: var(--ring-view-control-size);
-    height: var(--ring-view-control-size);
-    display: inline-grid;
+    position: absolute;
+    display: grid;
     place-items: center;
-    flex: 0 0 auto;
+    box-sizing: border-box;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
-    color: var(--ring-view-ring-color);
-    background: var(--ring-view-control-surface);
-    box-shadow: none;
+    color: #ffbd54;
+    background: rgba(0, 0, 0, .45);
+    background-clip: padding-box;
+    border: 1px solid rgba(255, 255, 255, .15);
     pointer-events: none;
   }
 
@@ -408,12 +529,7 @@ export const dialogStyles = css`
     transition: color 140ms ease, opacity 140ms ease;
   }
 
-  .snapshot-action,
-  .chrome-action {
-    background: var(--ring-view-control-surface);
-  }
-
-  .icon-button::before,
+  .viewer-header .icon-button::before,
   .mode-button::before {
     content: "";
     position: absolute;
@@ -431,15 +547,15 @@ export const dialogStyles = css`
     z-index: 1;
   }
 
-  .icon-button:hover:not(:disabled)::before,
-  .mode-button:hover::before {
-    background: rgba(255, 255, 255, 0.13);
+  @media (hover: hover) {
+    .mode-button:hover:where(:enabled:not([aria-selected="true"]))::before {
+      background: color-mix(in srgb, currentColor 10%, transparent);
+    }
   }
 
-  .icon-button:active:not(:disabled)::before,
+  .viewer-header .icon-button:active::before,
   .mode-button:active::before {
-    background: rgba(255, 255, 255, 0.18);
-    transform: scale(0.92);
+    background: var(--ha-color-fill-neutral-normal-active, rgba(255, 255, 255, 0.18));
   }
 
   .icon-button:disabled {
@@ -447,43 +563,14 @@ export const dialogStyles = css`
     cursor: default;
   }
 
-  .icon-button:disabled:hover:not(.chrome-action) {
-    background: transparent;
-  }
-
-  .icon-button:disabled::before {
-    background: transparent;
-  }
-
-  .snapshot-action.working svg {
+  .snapshot-action[aria-busy="true"] svg {
     animation: spin 0.85s linear infinite;
-  }
-
-  .snapshot-action.success {
-    color: var(--ring-view-success-color);
-  }
-
-  .snapshot-action.success::before {
-    background: rgba(22, 128, 75, 0.28);
-  }
-
-  .snapshot-action.error {
-    color: var(--ring-view-error-color);
-  }
-
-  .snapshot-action.error::before {
-    background: rgba(166, 35, 35, 0.34);
   }
 
   .icon-button:focus-visible,
   .mode-button:focus-visible,
   .action-button:focus-visible {
     outline: none;
-  }
-
-  .icon-button:focus-visible::before,
-  .mode-button:focus-visible::before {
-    box-shadow: 0 0 0 3px var(--ring-view-focus-color);
   }
 
   svg {
@@ -501,7 +588,10 @@ export const dialogStyles = css`
     background: #000;
   }
 
+  /* The switch's layout box holds two full touch targets. Paint the
+     84 × 42 px pill inside that box in every header, including previews. */
   .mode-switch {
+    position: relative;
     grid-column: 2;
     grid-row: 1;
     display: flex;
@@ -511,8 +601,17 @@ export const dialogStyles = css`
     gap: 0;
     overflow: visible;
     border-radius: 28px;
-    background: var(--ring-view-control-surface);
     pointer-events: auto;
+  }
+
+  .mode-switch::before {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+    inset: var(--face-inset) calc(2 * var(--face-inset));
+    border-radius: inherit;
+    background: var(--switch-surface, rgba(0, 0, 0, 0.45));
+    pointer-events: none;
   }
 
   .mode-button {
@@ -531,29 +630,33 @@ export const dialogStyles = css`
     -webkit-tap-highlight-color: transparent;
   }
 
-  .mode-button:hover {
-    color: #fff;
-    background: transparent;
+  /* Each 42 px half has a 3 px margin around the 36 px face. Offset
+     the icon by the same amount as its face when the hit target grows. */
+  .mode-button::before {
+    inset: calc(3px + var(--face-inset));
+  }
+  .mode-button.recording::before {
+    inset-inline: calc(3px + 2 * var(--face-inset)) 3px;
+  }
+  .mode-button.live::before {
+    inset-inline: 3px calc(3px + 2 * var(--face-inset));
+  }
+  .mode-button.recording > svg {
+    inset-inline-start: var(--face-inset);
+  }
+  .mode-button.live > .mode-icon-live {
+    inset-inline-end: var(--face-inset);
   }
 
-  .mode-button[aria-selected="true"] {
-    color: #fff;
-    background: transparent;
+  /* Selection changes the fill. Only keyboard focus draws a ring. */
+  .mode-button[aria-selected="true"]::before {
+    background: var(--switch-selected-surface, rgba(255, 255, 255, 0.17));
+    box-shadow: var(--switch-selected-shadow, none);
   }
 
-  .mode-button[aria-selected="true"]::before,
-  .icon-button.pip-action[aria-pressed="true"]::before {
-    background: rgba(255, 255, 255, 0.17);
-  }
-
-  .mode-button[aria-selected="true"]:hover::before,
-  .icon-button.pip-action[aria-pressed="true"]:hover::before {
-    background: rgba(255, 255, 255, 0.22);
-  }
-
-  .mode-button.live[aria-selected="true"] {
-    color: #fff;
-    background: transparent;
+  .icon-button:focus-visible::before,
+  .mode-button:focus-visible::before {
+    box-shadow: 0 0 0 3px var(--ring-view-focus-color);
   }
 
   .mode-button svg {
@@ -623,8 +726,10 @@ export const dialogStyles = css`
     -webkit-tap-highlight-color: transparent;
   }
 
-  .initial-start-surface:hover {
-    background: rgba(255, 255, 255, 0.035);
+  /* Keep the native timeline and volume controls clickable. */
+  .expand-surface[data-transport] {
+    bottom: 64px;
+    height: calc(100% - 64px);
   }
 
   .initial-start-surface:active {
@@ -653,7 +758,7 @@ export const dialogStyles = css`
     max-width: 100%;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: max(2px, calc(var(--ha-space-2, 8px) - 6px));
     padding: 0;
     overflow: visible;
     border: 0;
@@ -674,14 +779,13 @@ export const dialogStyles = css`
     align-items: center;
     justify-content: center;
     --action-gap: 8px;
-    --action-icon-size: 23px;
     gap: var(--action-gap);
     padding: 0 16px;
     overflow: hidden;
     border: 0;
     border-radius: 999px;
     color: #fff;
-    background-color: var(--ring-view-control-surface);
+    background: transparent;
     font-size: 15px;
     font-weight: 600;
     line-height: 20px;
@@ -693,16 +797,6 @@ export const dialogStyles = css`
     -webkit-tap-highlight-color: transparent;
     pointer-events: auto;
     transition: color 140ms ease, opacity 140ms ease, transform 100ms ease;
-  }
-
-  .visitor-action::before {
-    content: "";
-    position: absolute;
-    inset: 4px;
-    z-index: 0;
-    border-radius: calc((var(--ring-view-primary-size) - 8px) / 2);
-    background: transparent;
-    transition: background 140ms ease, box-shadow 140ms ease, transform 100ms ease;
   }
 
   .visitor-action > * {
@@ -717,25 +811,9 @@ export const dialogStyles = css`
     text-overflow: ellipsis;
   }
 
-  .visitor-action:hover:not(:disabled)::before {
-    background: rgba(255, 255, 255, 0.13);
-  }
-
-  .visitor-action:active:not(:disabled)::before {
-    transform: scale(0.97);
-  }
-
-  .door-action:active::before {
-    transform: none;
-  }
-
   .visitor-action:focus-visible {
     z-index: 2;
     outline: none;
-  }
-
-  .visitor-action:focus-visible::before {
-    box-shadow: 0 0 0 3px var(--ring-view-focus-color);
   }
 
   .visitor-action:disabled {
@@ -743,13 +821,7 @@ export const dialogStyles = css`
     cursor: default;
   }
 
-  .visitor-action:disabled::before {
-    background: transparent;
-  }
-
   .visitor-action svg {
-    width: var(--action-icon-size);
-    height: var(--action-icon-size);
     flex: 0 0 auto;
   }
 
@@ -758,7 +830,6 @@ export const dialogStyles = css`
   }
 
   .visitor-action.talk-action.active::before,
-  .visitor-action.talk-action.active:hover::before,
   .visitor-action.door-action.working::before {
     background: var(--ring-view-action-color);
   }
@@ -873,31 +944,6 @@ export const dialogStyles = css`
     width: min(440px, 100%);
   }
 
-  .viewer-feedback-layer {
-    z-index: 6;
-    padding: 76px 24px;
-    background: transparent;
-    pointer-events: none;
-  }
-
-  .viewer-feedback-layer .state-card {
-    width: auto;
-    max-width: min(430px, 100%);
-    min-height: 44px;
-    justify-content: center;
-    padding: 11px 15px;
-    box-sizing: border-box;
-    border-radius: 22px;
-    background: var(--ring-view-message-surface);
-    pointer-events: auto;
-  }
-
-  .viewer-feedback-layer .state-title {
-    font-size: 14px;
-    line-height: 19px;
-    text-align: left;
-  }
-
   .doorbell-alert-layer {
     z-index: 6;
     background: transparent;
@@ -906,22 +952,6 @@ export const dialogStyles = css`
 
   .doorbell-alert-layer .state-actions {
     pointer-events: auto;
-  }
-
-  .loading-state .state-card {
-    width: auto;
-    flex-direction: row;
-    gap: 11px;
-  }
-
-  .spinner {
-    width: 26px;
-    height: 26px;
-    flex: 0 0 auto;
-    border: 2.5px solid rgba(255, 255, 255, 0.3);
-    border-top-color: #fff;
-    border-radius: 50%;
-    animation: spin 0.85s linear infinite;
   }
 
   .state-title {
@@ -984,12 +1014,6 @@ export const dialogStyles = css`
     background: var(--ring-view-action-surface);
   }
 
-  .mode-switch,
-  .ring-indicator,
-  .snapshot-action,
-  .chrome-action,
-  .visitor-action,
-  .viewer-feedback-layer .state-card,
   .action-button {
     background-image: linear-gradient(
       180deg,
@@ -1085,16 +1109,6 @@ export const dialogStyles = css`
       left: calc(16px + env(safe-area-inset-left));
     }
 
-    .mode-switch {
-      position: absolute;
-      top: calc(10px + env(safe-area-inset-top));
-      right: calc(
-        68px + var(--ring-view-camera-action-offset)
-        + env(safe-area-inset-right)
-      );
-      transform: none;
-    }
-
     .header-actions {
       position: absolute;
       top: calc(10px + env(safe-area-inset-top));
@@ -1107,12 +1121,6 @@ export const dialogStyles = css`
 
     .camera-actions {
       display: flex;
-    }
-
-    .header-actions .chrome-action {
-      position: relative;
-      inset: auto;
-      background-color: var(--ring-view-control-surface);
     }
 
     .body {
@@ -1145,37 +1153,6 @@ export const dialogStyles = css`
       --ring-view-control-lift-bottom: rgba(255, 255, 255, 0.09);
     }
 
-    :host(:not([inline])) .header-copy {
-      right: calc(
-        50% + var(--ring-view-control-size) + 8px
-      );
-    }
-
-    :host(:not([inline])) .mode-switch {
-      right: auto;
-      left: 50%;
-      transform: translateX(-50%);
-    }
-  }
-
-  @media (max-width: 452px) and (orientation: portrait) {
-    :host(:not([inline])) .header.camera-actions-two {
-      min-height: calc(124px + env(safe-area-inset-top));
-    }
-
-    :host(:not([inline])) .header.camera-actions-two .mode-switch {
-      top: calc(66px + env(safe-area-inset-top));
-    }
-  }
-
-  @media (max-width: 340px) and (orientation: portrait) {
-    :host(:not([inline])) .header.camera-actions-one {
-      min-height: calc(124px + env(safe-area-inset-top));
-    }
-
-    :host(:not([inline])) .header.camera-actions-one .mode-switch {
-      top: calc(66px + env(safe-area-inset-top));
-    }
   }
 
   @media (max-height: 500px) and (orientation: landscape) {
@@ -1227,12 +1204,6 @@ export const dialogStyles = css`
     }
   }
 
-  @media (max-width: 360px) {
-    .header.camera-actions-two .header-copy {
-      display: none;
-    }
-  }
-
   @media (max-width: 319px) {
     .visitor-action {
       min-width: var(--ring-view-primary-size);
@@ -1252,11 +1223,6 @@ export const dialogStyles = css`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .spinner {
-      animation: none;
-      border-color: rgba(255, 255, 255, 0.7);
-    }
-
     .talk-action.active {
       transform: none;
     }
@@ -1275,7 +1241,7 @@ export const dialogStyles = css`
 
     .door-action.holding::after,
     .door-action.working svg,
-    .snapshot-action.working svg {
+    .snapshot-action[aria-busy="true"] svg {
       animation: none;
     }
 
@@ -1287,12 +1253,15 @@ export const dialogStyles = css`
   }
 
   @media (forced-colors: active) {
-    .mode-switch,
+    .mode-switch {
+      forced-color-adjust: none;
+      color: ButtonText;
+    }
+    .mode-switch::before,
     .ring-indicator,
-    .snapshot-action,
+    .camera-control,
     .chrome-action,
-    .visitor-action,
-    .viewer-feedback-layer .state-card,
+    .status-note,
     .action-button {
       border: 1px solid ButtonText;
       color: ButtonText;
@@ -1314,8 +1283,9 @@ export const dialogStyles = css`
       forced-color-adjust: none;
     }
 
-    .mode-button[aria-selected="true"] {
+    .mode-switch .mode-button[aria-selected="true"] {
       color: HighlightText;
+      --switch-selected-shadow: none;
     }
 
     .visitor-action.talk-action.active,
@@ -1325,7 +1295,6 @@ export const dialogStyles = css`
 
     .mode-button[aria-selected="true"]::before,
     .visitor-action.talk-action.active::before,
-    .visitor-action.talk-action.active:hover::before,
     .visitor-action.door-action.working::before,
     .door-action.holding::after {
       background: Highlight;
@@ -1381,6 +1350,14 @@ export const dialogStyles = css`
     transform: none;
   }
 
+  /* Use the same 42px circles, 22px icons and visible spacing in both
+     toolbars. The touch targets can grow without moving the icons. */
+  :host([inline]) .header, .viewer-header {
+    --face-inset: max(0px, (var(--ring-view-control-size) - 42px) / 2);
+    --target-inset: max(0px, var(--ha-space-2, 8px) - var(--face-inset));
+    --camera-gap: max(2px, calc(var(--ha-space-2, 8px) + 42px - var(--ring-view-control-size)));
+  }
+
   :host([inline]) .header {
     --ring-view-header-actions-width: var(--ring-view-control-size);
     display: grid;
@@ -1388,69 +1365,106 @@ export const dialogStyles = css`
       minmax(0, 1fr) auto
       minmax(var(--ring-view-header-actions-width), 1fr);
     min-height: 64px;
-    padding: 10px 10px 14px 16px;
+    gap: var(--ha-space-2, 8px);
+    padding: var(--target-inset) var(--target-inset) 14px;
+    background: transparent;
+  }
+
+  /* Crossfade the two vertical fades without darkening their overlap.
+     The longer fade protects the name and age on bright recordings. */
+  :host([inline]) .header::before,
+  :host([inline]) .header::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    pointer-events: none;
+    height: 67px;
+    background: linear-gradient(rgb(0 0 0 / 55%), transparent);
+  }
+  :host([inline]) .header::before {
+    mask-image: linear-gradient(to right, transparent 90px, black 164px);
+  }
+  :host([inline]) .header::after {
+    height: 82px;
+    background: linear-gradient(#000c, transparent);
+    mask-image: linear-gradient(to right, black 90px, transparent 164px);
+    mix-blend-mode: plus-lighter;
   }
 
   :host([inline]) button {
     scroll-margin-block-start: calc(var(--header-height, 0px) + var(--safe-area-inset-top, 0px));
   }
 
+  :host([inline]) .header.without-controls {
+    grid-template-columns: minmax(0, 1fr) 0 auto;
+  }
+
   :host([inline]) .header.camera-actions-one {
     --ring-view-header-actions-width: calc(
-      2 * var(--ring-view-control-size) + 8px
+      2 * var(--ring-view-control-size) + var(--camera-gap)
     );
   }
 
   :host([inline]) .header.camera-actions-two {
     --ring-view-header-actions-width: calc(
-      3 * var(--ring-view-control-size) + 16px
+      3 * var(--ring-view-control-size) + 2 * var(--camera-gap)
     );
   }
 
   :host([inline]) .header-copy {
-    position: static;
+    position: relative;
+    inset: auto;
+    /* Center the original 20 + 16 px text block on the 42 px face.
+       Reserve the subtitle height even in Live to keep the name fixed. */
+    margin-block-start: calc(var(--face-inset) + 3px);
+    margin-inline-start: calc(var(--face-inset) + clamp(0px, 50cqw - 164px, 4px));
   }
 
-  :host([inline]) .mode-switch {
-    position: static;
-    transform: none;
+  /* Center the icon and the painted face on the same hit target, even
+     when the target changes from 44 to 48 px or PiP moves down a row. */
+  :host([inline]) .header .icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    line-height: 0;
+  }
+  :host([inline]) .header .icon-button > svg {
+    display: block;
+    flex: none;
+    margin: 0;
   }
 
-  :host([inline]) .header-actions {
-    position: static;
+  :host([inline]) .header .header-actions {
+    position: relative;
+    inset: auto;
     display: flex;
     width: auto;
     min-height: var(--ring-view-control-size);
     flex-direction: row;
-    gap: 8px;
+    gap: var(--camera-gap);
     background: transparent;
     transform: none;
   }
 
   :host([inline]) .camera-actions {
     display: flex;
-  }
-
-  :host([inline]) .header-actions .expand {
-    position: relative;
-    inset: auto;
-    background-color: var(--ring-view-control-surface);
-  }
-
-  :host([inline]) h2 {
-    font-size: var(--ha-font-size-l, 16px);
-    line-height: 20px;
-  }
-
-  :host([inline]) .header-copy {
-    --ring-view-activity-font-size: 12px;
-    --ring-view-activity-line-height: 16px;
+    gap: var(--camera-gap);
   }
 
   :host([inline]) .visitor-controls {
     right: 8px;
-    bottom: 8px;
+    bottom: calc(var(--ha-space-2, 8px) - 3px);
     left: 8px;
+  }
+
+  /* Match the native viewer's raised row. On shorter cards keep the
+     targets below a centered 28px status and above the audio controls. */
+  @container ring-view-inline (320px <= width < 540px) and (height >= 220px) {
+    :host([inline]) .visitor-controls:has(.visitor-action-dock:not(.icon-only, .door-only, .talk-only)) {
+      bottom: clamp(48px, 50cqh - 66px, 58px);
+    }
   }
 
   :host([inline]) .state-layer.with-visitor-controls {
@@ -1470,10 +1484,6 @@ export const dialogStyles = css`
     gap: 8px;
   }
 
-  :host([inline]) .state-layer.with-visitor-controls .spinner {
-    flex: 0 0 auto;
-  }
-
   /* Reserve the exact utility width. Keep the tabs centered until the
      actions need more room, then let the title column yield first. */
   :host .header.has-pip {
@@ -1482,19 +1492,34 @@ export const dialogStyles = css`
     gap: 8px;
   }
 
-  :host .header.has-pip :is(.header-actions, .mode-switch, .header-copy) {
-    position: static;
-    transform: none;
-  }
-
   :host .header.has-pip .header-copy {
-    container-type: inline-size;
-    container-name: pip-title;
+    position: relative;
+    inset: auto;
   }
 
-  @container pip-title (width < 56px) {
-    .header-copy > * {
-      visibility: hidden;
+  /* Keep the switch centered on phone-sized square cards. When the third
+     action would displace it, put PiP directly below Expand. */
+  @container ring-view-inline (320px <= width < 430px) and (height >= 190px) {
+    :host([inline]) .header.has-pip.camera-actions-two {
+      --ring-view-header-actions-width: calc(2 * var(--ring-view-control-size) + var(--camera-gap));
+    }
+    :host([inline]) .header.has-pip.camera-actions-two .camera-actions .pip-action {
+      position: absolute;
+      inset: calc(100% + var(--camera-gap)) auto auto calc(100% + var(--camera-gap));
+    }
+  }
+
+  @container ring-view-inline (320px <= width < 340px) and (height >= 190px) {
+    :host([inline]) .header { --ring-view-control-size: 44px; }
+  }
+
+  /* Width alone chooses the anchor, independent of status and locale. */
+  @container viewer-title (width < 52px) {
+    .header-copy .camera-identity {
+      position: absolute;
+      inset: calc(var(--ring-view-control-size) + 4px) auto auto 0;
+      width: max-content;
+      max-width: 180px;
     }
   }
 
@@ -1502,19 +1527,34 @@ export const dialogStyles = css`
     position: relative;
   }
 
-  /* A bell must never move a button under a finger as the alert arrives. */
-  :host .header.has-pip .ring-indicator {
-    position: absolute;
-    z-index: 2;
-    inset: -4px auto auto -4px;
-    width: 20px;
-    height: 20px;
-    background-color: var(--ring-view-message-surface);
+  /* Use the free slot below Expand, next to stacked PiP, or before the
+     camera controls on wider cards. The face centers are 50px apart. */
+  :host([inline]) .header .ring-indicator {
+    top: calc(50% + 29px);
+    right: var(--face-inset);
   }
-
-  .header.has-pip .ring-indicator svg {
-    width: 14px;
-    height: 14px;
+  @container ring-view-inline (320px <= width < 430px) and (height >= 190px) {
+    :host([inline]) .header.camera-actions-two .ring-indicator {
+      right: calc(50px + var(--face-inset));
+    }
+  }
+  @container ring-view-inline (width >= 340px) {
+    :host([inline]) .header:not(.camera-actions-one, .camera-actions-two) .ring-indicator {
+      top: calc(50% - 21px);
+      right: calc(50px + var(--face-inset));
+    }
+  }
+  @container ring-view-inline (width >= 440px) {
+    :host([inline]) .header.camera-actions-one .ring-indicator {
+      top: calc(50% - 21px);
+      right: calc(100px + var(--face-inset));
+    }
+  }
+  @container ring-view-inline (width >= 540px) {
+    :host([inline]) .header.camera-actions-two .ring-indicator {
+      top: calc(50% - 21px);
+      right: calc(150px + var(--face-inset));
+    }
   }
 
   /* Match painted bounds, not only the 24px SVG view boxes. The camera
@@ -1523,21 +1563,12 @@ export const dialogStyles = css`
     transform: translateY(1px);
   }
 
-  .pip-action svg {
-    width: 22px;
-    height: 22px;
-  }
+  .viewer-header .icon-button::before { inset: var(--face-inset); }
 
   @media (forced-colors: active) {
     :host .header.has-pip .pip-action[aria-pressed="true"] {
       background: Highlight;
       color: HighlightText;
-    }
-  }
-
-  @media (max-width: 600px) {
-    :host(:not([inline])) .header.has-pip {
-      min-height: calc(72px + env(safe-area-inset-top));
     }
   }
 
@@ -1548,12 +1579,13 @@ export const dialogStyles = css`
       --ring-view-control-size: min(44px, calc((100cqw - 36px) / 5));
       grid-template-columns: max-content max-content;
       justify-content: space-between;
-      padding-inline: 8px;
       gap: 4px;
     }
 
     :host([inline]) .header.has-pip.camera-actions-two .header-copy {
-      display: none;
+      position: absolute;
+      inset: var(--target-inset) auto auto var(--target-inset);
+      width: 0;
     }
 
     :host([inline]) .header.has-pip.camera-actions-two .mode-switch {
@@ -1570,21 +1602,6 @@ export const dialogStyles = css`
       :host([inline]) .header.has-pip.camera-actions-two {
         --ring-view-control-size: min(48px, calc((100cqw - 36px) / 5));
       }
-    }
-  }
-
-  @media (max-width: 305px) {
-    :host(:not([inline])) .header.has-pip.camera-actions-two {
-      padding-inline: 8px;
-      gap: 4px;
-      --ring-view-control-size: min(48px, calc((100vw - 40px) / 5));
-    }
-  }
-
-  /* A narrow dashboard column can still use the desktop font size. */
-  @container ring-view-inline (min-width: 320px) and (width < 344px) {
-    :host([inline]) .visitor-action-dock:not(.icon-only) .visitor-action {
-      padding-inline: 10px;
     }
   }
 
@@ -1605,20 +1622,11 @@ export const dialogStyles = css`
   @container ring-view-inline (max-height: 220px) {
     :host([inline]) .blocking-state {
       place-items: center;
-      padding: 64px 12px 8px;
+      padding: 54px 8px 0;
     }
 
     :host([inline]) .blocking-state .state-card {
       gap: 6px;
-    }
-
-    :host([inline]) .blocking-state .state-title {
-      font-size: 14px;
-      line-height: 18px;
-    }
-
-    :host([inline]) .blocking-state .state-detail {
-      display: none;
     }
 
     :host([inline]) .blocking-state .action-button {
@@ -1631,23 +1639,556 @@ export const dialogStyles = css`
       pointer-events: none;
     }
   }
-`;
 
-export const editorStyles = css`
-  :host {
-    display: block;
-    min-width: 0;
+  /* Expanded playback has its own toolbar. Size the media independently
+     from the two equal side tracks so PiP can arrive without moving tabs. */
+  :host(:not([inline])) .dialog {
+    --viewer-header-height: 68px;
+    flex-direction: column;
+    container: viewer / inline-size;
+  }
+
+  :host(:not([inline])) .media-frame {
+    min-height: 0;
+    max-height: calc(100dvh - 34px - var(--viewer-header-height));
+  }
+
+  .viewer-header {
+    --ring-view-focus-color: var(--primary-color, #039be5);
+    --toolbar-surface: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
+    --toolbar-inset: max(var(--target-inset), env(safe-area-inset-left), env(safe-area-inset-right));
+    position: relative;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+    box-sizing: border-box;
+    flex: none;
+    height: var(--viewer-header-height);
+    padding-inline: var(--toolbar-inset);
+    background: var(--toolbar-surface);
     color: var(--primary-text-color, #212121);
   }
 
-  ha-form {
-    display: block;
+  .viewer-heading, .viewer-actions {
+    display: flex;
+    align-items: center;
     min-width: 0;
+    gap: 8px;
   }
 
-  .warnings {
+  .viewer-actions {
+    grid-column: 3;
+    justify-content: flex-end;
+    gap: var(--camera-gap);
+  }
+
+  :host([inline]) .dashboard-toolbar {
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    container: dashboard / inline-size;
+  }
+  :host([inline]) .dashboard-toolbar .body { height: auto; }
+  .dashboard-toolbar .viewer-header {
+    background: transparent;
+    --toolbar-surface: var(--ha-card-background, var(--card-background-color, #fff));
+    --toolbar-inset: var(--target-inset);
+    grid-template-columns: minmax(0, 1fr) max-content minmax(max-content, 1fr);
+  }
+  .viewer-header:not([data-doorbell]):not(:has(.mode-switch)) {
+    grid-template-columns: minmax(0, 1fr) 0 max-content;
+  }
+  .dashboard-toolbar .camera-title {
+    padding-inline-start: var(--ha-space-2, 8px);
+  }
+  .viewer-heading :is(ring-view-activity-time, .toolbar-status) {
+    display: block;
+    font-size: var(--ha-font-size-s, 12px);
+    font-weight: var(--ha-font-weight-medium, 500);
+    line-height: 16px;
+    color: var(--secondary-text-color, #757575);
+    text-shadow: none;
+  }
+  .toolbar-status {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: inherit;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    pointer-events: none;
+  }
+  button.toolbar-status {
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  button.toolbar-status:hover { text-decoration: underline; }
+  .toolbar-status:is([data-status="live"], [data-status="disconnected"])::before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-inline-end: 4px;
+    background: var(--ha-color-green-60, #00ac49);
+  }
+  .toolbar-status[data-status="disconnected"]::before { background: var(--ha-color-red-60, #ff6259); }
+  .dashboard-toolbar .viewer-heading .ring-indicator {
+    position: static;
+    flex: none;
+  }
+  /* Keep the same touch targets on phones. Give the actions priority over
+     the name when all five buttons are present. */
+  @container dashboard (width < 340px) {
+    .dashboard-toolbar .viewer-header {
+      --ring-view-control-size: 44px;
+      gap: 4px;
+    }
+    .dashboard-toolbar .viewer-heading { gap: 0; }
+    .dashboard-toolbar .camera-title { padding-inline-start: 0; }
+    .dashboard-toolbar .viewer-heading .ring-indicator { width: 28px; height: 28px; }
+  }
+  @container dashboard (width < 290px) {
+    .dashboard-toolbar .viewer-header {
+      --ring-view-control-size: min(44px, calc((100cqw - 52px) / 5));
+      --camera-gap: 2px;
+      --toolbar-inset: 4px;
+    }
+  }
+
+  .viewer-header .ring-indicator {
+    right: calc(var(--toolbar-inset) + var(--face-inset) + 2 * (var(--ring-view-control-size) + var(--camera-gap)));
+    background: #45494d;
+    background: color-mix(in srgb, var(--toolbar-surface) 24%, #090e13);
+  }
+
+  .viewer-heading h2 {
+    /* HA more-info .title .main inside ha-dialog-header. */
+    color: var(--primary-text-color, inherit);
+    font-size: var(--ha-font-size-xl, 20px);
+    font-weight: var(--ha-font-weight-medium, 500);
+    line-height: var(--ha-line-height-condensed, 1.2);
+    text-shadow: none;
+  }
+
+  .viewer-header .mode-switch {
+    --switch-surface: color-mix(in srgb, currentColor 8%, transparent);
+    --switch-selected-surface: color-mix(in srgb, var(--toolbar-surface) 75%, white);
+    --switch-selected-shadow: 0 1px 5px #0002;
+  }
+
+  .viewer-header .icon-button, .viewer-header .mode-button {
+    color: inherit;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .viewer-header .icon-button:disabled { opacity: 0.4; }
+  @media (hover: hover) {
+    /* Preview icons are non-interactive spans. Exclude disabled player
+       buttons while keeping the same hover surface in the editor. */
+    .viewer-header .icon-button:not(:disabled):hover::before {
+      background: color-mix(in srgb, currentColor 10%, transparent);
+    }
+  }
+  .viewer-header .more[aria-expanded="true"]::before {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+
+  .viewer-header ha-svg-icon { --mdc-icon-size: 24px; pointer-events: none; }
+
+  .video-status {
+    flex-wrap: wrap;
+    position: absolute;
+    top: var(--ha-space-2, 8px);
+    left: var(--ha-space-2, 8px);
+    max-width: calc(100% - 32px);
+    z-index: 4;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  /* Keep transient feedback clear of HA's zoom and minimap controls. */
+  .video-status[data-native] {
+    top: var(--controls-next-row, 56px);
+  }
+  .video-status[data-native]:has(.status-note[data-speaking]) {
+    top: var(--controls-center, 22px);
+    transform: translateY(-50%);
+    max-width: var(--controls-room, calc(100% - 16px));
+  }
+
+  .status-note {
+    width: max-content;
+    max-width: min(100%, 340px);
+    text-align: start;
+  }
+
+  @media (forced-colors: none) {
+    .status-note:is([data-tone="error"], [data-tone="warning"]) {
+      background-color: rgba(0, 0, 0, 0.68);
+    }
+  }
+
+  .status-note svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+  .status-note[data-tone="error"] svg { color: #ff8179; }
+  .status-note[data-tone="warning"] svg { color: #ffd273; }
+  /* Match ha-camera-stream-badge. Only the dashboard moves its status
+     to the center. Never intercept gestures intended for the video. */
+  .dashboard-status {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
     display: grid;
-    gap: 8px;
-    margin: 0 0 12px;
+    grid-template-columns: minmax(0, 1fr);
+    place-items: center;
+    padding-inline: var(--ha-space-2, 8px);
+    pointer-events: none;
+  }
+
+  .dashboard-status > :is(.media-badge, .status-note),
+  :host([inline]) .blocking-state .state-title {
+    justify-self: center;
+    text-align: center;
+    background-color: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-size: var(--ha-font-size-s, 12px);
+    line-height: 1;
+    border-radius: var(--ha-border-radius-pill, 9999px);
+  }
+
+  .dashboard-status .status-note::before,
+  :host([inline]) .blocking-state .state-title::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: var(--ha-border-radius-circle, 50%);
+    background-color: rgba(255, 255, 255, 0.8);
+  }
+  .dashboard-status [data-tone="error"]::before,
+  :host([inline]) .state-title[data-status="disconnected"]::before {
+    background-color: var(--ha-color-red-60, #ff6259);
+  }
+  .dashboard-status [data-tone="warning"]::before,
+  :host([inline]) .state-title[data-status="unavailable"]::before {
+    background-color: rgba(255, 255, 255, 0.5);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dashboard-status [data-status="live"] {
+      animation: inline-live-fade 250ms 1200ms ease-out forwards;
+    }
+  }
+  @keyframes inline-live-fade { to { opacity: 0; } }
+
+  /* Keep the retry action below the badge. Short cards need the whole
+     remaining space below the toolbar for both elements. */
+  @container ring-view-inline (height >= 180px) {
+    :host([inline]) .blocking-state {
+      padding: 0 12px;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: calc(50% - 14px) auto;
+      align-items: start;
+    }
+    :host([inline]) .blocking-state .state-card {
+      grid-row: 2;
+      gap: 6px;
+    }
+  }
+  @container ring-view-inline (height < 140px) {
+    :host([inline]) .body:has(.dashboard-status) .visitor-controls {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    :host([inline]) .blocking-state .state-card {
+      flex-direction: row;
+      justify-content: center;
+    }
+  }
+  @container ring-view-inline (height < 280px) {
+    :host([inline]) .blocking-state .state-detail { display: none; }
+  }
+
+  /* HA frontend 20261125.5: ha-camera-player .control, ha-icon-button
+     and plain neutral ha-button. Keep a single real button for pointer
+     capture, accessible labels and holds. Only the painted face is inset.
+     The shipped HA controls compute to backdrop-filter: none. Keep the
+     camera image sharp behind the fill and its inner hover layer. */
+  .camera-control {
+    --camera-inset: 3px;
+    --camera-radius: var(--ha-border-radius-pill, 999px);
+    --camera-highlight: transparent;
+  }
+  .icon-button.camera-control { --camera-inset: max(0px, 50% - 21px); }
+  .icon-button.camera-control, .icon-only .visitor-action {
+    --camera-radius: var(--ha-border-radius-circle, 50%);
+  }
+  .viewer-header .icon-button svg, .camera-control svg { width: 22px; height: 22px; }
+  .camera-control::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+    inset: var(--camera-inset);
+    border-radius: var(--camera-radius);
+  }
+  @media (forced-colors: none) {
+    .camera-control:where(:not(:disabled, .active, .working, .success, .error, .contact-open)) {
+      color: var(--ha-color-white, #fff);
+    }
+    .camera-control::before {
+      background-color: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      /* HA paints hover immediately inside the rim. */
+      background-image: linear-gradient(var(--camera-highlight), var(--camera-highlight)), none;
+      background-clip: padding-box, border-box;
+    }
+    @media (hover: hover) {
+      .camera-control:hover:not(:disabled, .active, .working, .success, .error, .contact-open, .holding, :active) {
+        --camera-highlight: color-mix(in srgb, currentColor 10%, transparent);
+      }
+    }
+    .camera-control:focus-visible::before {
+      box-shadow: none;
+      outline: var(--wa-focus-ring, 2px solid var(--primary-color, var(--ring-view-focus-color)));
+      outline-offset: -5px;
+    }
+  }
+
+  .visitor-controls[data-native] {
+    bottom: 58px;
+    transition: opacity var(--ha-animation-duration-normal, 200ms) ease-in-out;
+  }
+  @container viewer (width >= 320px) {
+    .visitor-controls[data-native]:has(.icon-only) {
+      bottom: calc(var(--ha-space-2, 8px) - 3px);
+    }
+  }
+  @container viewer (width >= 540px) {
+    .visitor-controls[data-native] { bottom: calc(var(--ha-space-2, 8px) - 3px); }
+  }
+  /* Keep the middle of short video frames clear for the player's Resume button. */
+  :host(:not([inline])) .visitor-controls[data-resume] { bottom: var(--ha-space-2, 8px); }
+  .visitor-controls[data-idle]:not(:has(:focus-visible)),
+  .status-note[data-idle] { opacity: 0; }
+  .visitor-controls[data-idle]:not(:has(:focus-visible)) .visitor-action { pointer-events: none; }
+  @media (hover: hover) {
+    /* Moving over our sibling buttons makes HA see pointerleave. */
+    .media-frame .visitor-controls[data-idle]:hover { opacity: 1; }
+    .media-frame .visitor-controls[data-idle]:hover .visitor-action { pointer-events: auto; }
+    .media-frame:has(.visitor-controls:hover) .status-note[data-idle] { opacity: 1; }
+  }
+  .media-frame:has(.visitor-controls :focus-visible) .status-note[data-idle] { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .visitor-controls[data-native] { transition: none; }
+  }
+
+  /* Keep the native 42px pill face inside the full 44/48px touch target. */
+  .doorbell-alert-layer .action-button.primary {
+    position: relative;
+    isolation: isolate;
+    border-radius: var(--ha-border-radius-pill, 9999px);
+    padding-inline: 15px;
+    font-weight: var(--ha-font-weight-medium, 500);
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .doorbell-alert-layer .action-button::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: max(0px, 50% - 21px) 0;
+    border-radius: inherit;
+    border: 1px solid rgba(255,255,255,.15);
+    background-color: rgba(0,0,0,.45);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  @media (hover: hover) {
+    .doorbell-alert-layer .action-button:hover::before {
+      background-image: linear-gradient(#ffffff1a, #ffffff1a);
+    }
+  }
+  .doorbell-alert-layer .action-button:active::before { background-color: #0009; }
+  @media (forced-colors: active) {
+    .doorbell-alert-layer .action-button.primary { color: ButtonText; border: 1px solid ButtonText; }
+  }
+
+  .snapshot-preview, .snapshot-hint {
+    margin: 0 10px;
+    padding: 9px 0;
+    font-size: 13px;
+    color: var(--secondary-text-color, #757575);
+    line-height: 18px;
+  }
+  .snapshot-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--divider-color, #8884);
+    font-weight: 500;
+  }
+  .snapshot-preview img {
+    width: 36px;
+    height: 26px;
+    flex: none;
+    border-radius: 5px;
+    object-fit: cover;
+  }
+  .snapshot-hint {
+    max-width: 240px;
+    overflow-wrap: anywhere;
+    border-top: 1px solid var(--divider-color, #8884);
+  }
+
+  .menu-dismiss { position: absolute; inset: 0; z-index: 9; }
+
+  #viewer-menu {
+    position: absolute;
+    right: var(--toolbar-inset);
+    top: calc(100% - 4px);
+    width: max-content;
+    min-width: min(224px, 84cqw);
+    max-width: calc(100% - 2 * var(--toolbar-inset));
+    max-height: min(100dvh - var(--viewer-header-height) - 24px, 60dvh);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 4px;
+    border-radius: var(--ha-border-radius-md, 12px);
+    background: var(--toolbar-surface);
+    box-shadow: 0 2px 6px #0003, 0 8px 26px #0002;
+    box-sizing: border-box;
+  }
+
+  :host([inline]) #viewer-menu {
+    min-width: min(230px, calc(100% - 12px));
+    --toolbar-surface: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
+    color: var(--primary-text-color, #212121);
+    top: min(calc(var(--ring-view-control-size) + 14px), max(4px, 100cqh - 208px));
+    max-height: min(calc(100cqh - 8px), max(204px, 100cqh - var(--ring-view-control-size) - 18px));
+    right: 6px;
+    max-width: calc(100% - 12px);
+    z-index: 11;
+  }
+  :host([inline]) .dashboard-toolbar #viewer-menu {
+    top: 4px;
+    max-height: calc(100cqh - 8px);
+  }
+  :host([inline]) [data-bottom-toolbar] #viewer-menu {
+    top: auto;
+    bottom: 4px;
+  }
+  :host([inline]) #viewer-menu button { color: inherit; }
+  :host([inline]) #viewer-menu button:hover { color: inherit; }
+  #viewer-menu button {
+    display: flex;
+    align-items: center;
+    text-align: start;
+    overflow-wrap: anywhere;
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 14px;
+    gap: 14px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  #viewer-menu button:disabled { opacity: 0.5; cursor: default; }
+  #viewer-menu button:enabled:hover, #viewer-menu button:focus-visible {
+    background: color-mix(in srgb, currentColor 9%, transparent);
+  }
+  #viewer-menu button:focus-visible { outline: 2px solid var(--ring-view-focus-color); outline-offset: -2px; }
+  #viewer-menu :is(svg, ha-svg-icon) { flex-shrink: 0; }
+  #viewer-menu :is(svg, ha-svg-icon) { color: var(--secondary-text-color, #757575); }
+
+  @media (max-width: 600px), (max-height: 500px) and (orientation: landscape) {
+    :host(:not([inline])) .dialog {
+      --viewer-header-height: calc(64px + env(safe-area-inset-top));
+    }
+    :host(:not([inline])) .viewer-header { padding-top: env(safe-area-inset-top); }
+    :host(:not([inline])) .body { height: auto; flex: 1 1 0; }
+    :host(:not([inline])) .media-frame { max-height: 100%; }
+  }
+
+  @media (max-height: 500px) and (orientation: landscape) {
+    :host(:not([inline])) .dialog {
+      --viewer-header-height: calc(50px + env(safe-area-inset-top));
+    }
+  }
+
+  @container viewer (width < 340px) {
+    /* Five separate touch targets can fit without mixing PiP into snapshots. */
+    .viewer-header:has(.pip-action):has(.snapshot-camera) {
+      grid-template-columns: minmax(var(--ring-view-control-size), 1fr) max-content max-content;
+      gap: 4px;
+    }
+  }
+
+  @container viewer (width < 340px) {
+    .viewer-header:has(h2) {
+      height: calc(var(--viewer-header-height) + 44px);
+      padding-bottom: 44px;
+    }
+    .viewer-heading .camera-title {
+      position: absolute;
+      inset: auto 12px 4px;
+      width: auto;
+      text-align: center;
+    }
+    .viewer-heading h2 { font-size: 17px; }
+    .viewer-heading button.toolbar-status { margin-inline: auto; }
+  }
+
+  /* Reserve the second row even between rings. Never cover HA's zoom
+     overview or reset control, including on phones in landscape. */
+  @container viewer (width < 454px) {
+    .viewer-header[data-doorbell]:has(h2) {
+      height: calc(var(--viewer-header-height) + 48px);
+      padding-bottom: 48px;
+    }
+    .viewer-header[data-doorbell] .viewer-heading .camera-title {
+      position: absolute;
+      inset: auto 60px 4px;
+      width: auto;
+      text-align: center;
+    }
+    .viewer-header[data-doorbell] button.toolbar-status { margin-inline: auto; }
+    .viewer-header[data-doorbell] .ring-indicator {
+      right: calc(var(--toolbar-inset) + var(--face-inset));
+      bottom: 4px;
+    }
+  }
+
+  @container ring-view-inline (width >= 320px) and (height >= 250px) {
+    :host([inline]) .body:has(.ring-indicator) #viewer-menu {
+      right: 56px;
+      max-width: calc(100% - 62px);
+    }
+  }
+  @container ring-view-inline (320px <= width < 430px) and (height >= 250px) {
+    :host([inline]) .body:has(.camera-actions-two .ring-indicator) #viewer-menu {
+      right: 106px;
+      min-width: 0;
+      max-width: calc(100% - 112px);
+    }
+  }
+
+  @media (forced-colors: active) {
+    #viewer-menu { border: 1px solid CanvasText; }
   }
 `;
