@@ -12,8 +12,8 @@ Choose a camera from Reolink, UniFi Protect, ONVIF, Frigate, Ring or any other i
 Watch live video or check a still image from your dashboard. [Available features](docs/compatibility.md#other-home-assistant-cameras) depend on your setup and can include recordings, snapshots, picture-in-picture, two-way audio and door access.
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/ab866f4bbf2bf6102cea7dd62f0f3ec28f5f0eeb/docs/images/ring-view-overlay.webp">
-    <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/ab866f4bbf2bf6102cea7dd62f0f3ec28f5f0eeb/docs/images/ring-view-overlay.webp" alt="Gate feature overview with Last recording selected and 3 min ago below the name. Labels identify Live, the doorbell alert, Snapshot, Picture-in-picture, Fullscreen, Talk and Open." width="100%">
+  <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/46efec42639dcbeb7d107919bfd47952c000c5bf/docs/images/ring-view-overlay.webp">
+    <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/46efec42639dcbeb7d107919bfd47952c000c5bf/docs/images/ring-view-overlay.webp" alt="Gate feature overview with Last recording selected and 3 min ago below the name. Labels identify Live, the doorbell alert, Snapshot, Picture-in-picture, Fullscreen, Talk and Open." width="100%">
   </a>
   <br><em>This overview combines both modes. Snapshot and Talk require Live.</em>
 </p>
