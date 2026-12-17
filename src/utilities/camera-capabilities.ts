@@ -104,11 +104,12 @@ export function capabilities(h: HomeAssistant, config: NormalizedConfig, native?
     : config.talkback_provider === "ring_view" ? "no" : native === undefined ? "unknown" : native ? "yes" : "no";
   const historyId = config.history_camera || id;
   const archive = historyId === id ? info : profile(h, historyId);
-  const history = config.history_source === false ? undefined : config.history_source
-    || (mediaPlatforms.has(archive.platform) && h.config?.components?.includes("media_source") !== false
-      ? "media-source://" + archive.platform : undefined);
+  // The history shortcut and Last recording share a camera but are independent controls.
+  const archiveRoot = mediaPlatforms.has(archive.platform) && h.config?.components?.includes("media_source") !== false
+    ? "media-source://" + archive.platform : undefined;
+  const history = config.history_source === false ? undefined : config.history_source || archiveRoot;
   const image = config.event_image_entity === false ? undefined : config.event_image_entity || archive.latest;
-  return { ...info, historyId, archive, live, talk, history, image, recording: state(config.recording_entity),
+  return { ...info, historyId, archive, archiveRoot, live, talk, history, image, recording: state(config.recording_entity),
     snapshot: state(config.snapshotDisabled ? undefined : config.snapshot_entity || config.live_entity),
     doorbell: config.doorbell_entity && h.states[config.doorbell_entity]?.state === "unknown"
       ? "yes" as const : state(config.doorbell_entity) };

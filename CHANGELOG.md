@@ -2,6 +2,20 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.8] - 2026-12-17
+
+### Last recording works with history hidden
+
+Turning off **Features → Recording history** hides the history button while keeping the **Live / Last recording** switcher when a clip is available. You can still choose a different **History camera** for the latest clip. The stacked play icon replaces the filmstrip on the dashboard, in the expanded viewer and in the editor preview.
+
+### Snapshot menu placement
+
+The menu opens below the overlay controls, even when Snapshot moves to a second row. On short cards it opens beside the controls and scrolls inside the card as needed. The button order stays the same.
+
+### Upgrading
+
+If you previously used `history_source: false` to prevent all archive lookups, also set `recording_entity: false` on your live-only card. An explicitly configured recording entity still takes priority over automatic discovery.
+
 ## [0.18.0-beta.7] - 2026-12-17
 
 ### Dashboard controls

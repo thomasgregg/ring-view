@@ -376,47 +376,51 @@ test("editor history icon is inert and uses the same tooltip", async ({ page }) 
   await expect(page.locator("ring-view-history")).toHaveCount(0);
 });
 
-test("discovers a Reolink clip without starting playback, then switches on the dashboard and in fullscreen", async ({ page }) => {
-  await page.route("**/latest.webm", route => route.fulfill({ contentType: "video/webm", body: clip }));
-  await page.goto("/demo/?mode=live&live_platform=reolink&delay=0");
-  const card = page.locator("ring-view");
-  await card.evaluate(el => {
-    const view = el as HTMLElementTagNameMap["ring-view"];
-    const hass = view.hass!, id = "camera.live_view";
-    hass.entities![id]!.device_id = "gate";
-    hass.entities![id]!.translation_key = "sub";
-    const original = hass.callWS.bind(hass);
-    hass.callWS = async message => {
-      const root = "media-source://reolink";
-      const channel = root + "/CAM|a|1", day = root + "/DAY|a|1|main|2026|12|17";
-      if (message.type === "media_source/browse_media") {
-        const parent = message.media_content_id;
-        return { children: parent === root ? [{ media_content_id: channel, can_expand: true,
-          thumbnail: "/api/camera_proxy/" + id }] : parent === channel ? [{ media_content_id: day, can_expand: true }]
-          : parent === day ? [{ media_content_id: root + "/FILE|a|1|main|x|20261217120000|20261217120100",
-            can_play: true, media_class: "video" }] : [] } as never;
-      }
-      if (message.type === "media_source/resolve_media") {
-        el.setAttribute("data-resolved", "true");
-        return { url: "/latest.webm", mime_type: "video/webm" } as never;
-      }
-      return original(message) as never;
-    };
-    view.setConfig({ entity: id, dashboard_controls: true, dashboard_control_layout: "toolbar",
-      dashboard_recording_muted: true, recording_muted: true, fullscreen_autoplay_recording: true });
+for (const hideHistory of [true, false]) {
+  test("discovers and plays a Reolink clip on dashboard and fullscreen, history hidden: " + hideHistory, async ({ page }) => {
+    await page.route("**/latest.webm", route => route.fulfill({ contentType: "video/webm", body: clip }));
+    await page.goto("/demo/?mode=live&live_platform=reolink&delay=0");
+    const card = page.locator("ring-view");
+    await card.evaluate((el, hidden) => {
+      const view = el as HTMLElementTagNameMap["ring-view"];
+      const hass = view.hass!, id = "camera.live_view";
+      hass.entities![id]!.device_id = "gate";
+      hass.entities![id]!.translation_key = "sub";
+      const original = hass.callWS.bind(hass);
+      hass.callWS = async message => {
+        const root = "media-source://reolink";
+        const channel = root + "/CAM|a|1", day = root + "/DAY|a|1|main|2026|12|17";
+        if (message.type === "media_source/browse_media") {
+          const parent = message.media_content_id;
+          return { children: parent === root ? [{ media_content_id: channel, can_expand: true,
+            thumbnail: "/api/camera_proxy/" + id }] : parent === channel ? [{ media_content_id: day, can_expand: true }]
+            : parent === day ? [{ media_content_id: root + "/FILE|a|1|main|x|20261217120000|20261217120100",
+              can_play: true, media_class: "video" }] : [] } as never;
+        }
+        if (message.type === "media_source/resolve_media") {
+          el.setAttribute("data-resolved", "true");
+          return { url: "/latest.webm", mime_type: "video/webm" } as never;
+        }
+        return original(message) as never;
+      };
+      view.setConfig({ entity: id, dashboard_controls: true, dashboard_control_layout: "toolbar", history_source: hidden ? false : undefined,
+        dashboard_recording_muted: true, recording_muted: true, fullscreen_autoplay_recording: true });
+    }, hideHistory);
+    const inline = card.locator("ring-view-dialog[inline]");
+    await expect(inline.locator(".mode-button.recording")).toBeVisible();
+    await expect(inline.locator(".history")).toHaveCount(hideHistory ? 0 : 1);
+    await expect(card).not.toHaveAttribute("data-resolved", "true");
+    await inline.locator(".mode-button.recording").click();
+    await expect(inline.locator("video.video-fallback")).toHaveJSProperty("videoWidth", 32);
+    await inline.locator(".expand").click();
+    const expanded = page.locator("ring-view-dialog:not([inline])");
+    await expect(expanded.locator("video.video-fallback")).toHaveJSProperty("videoWidth", 32);
+    await expect(expanded.locator(".history")).toHaveCount(hideHistory ? 0 : 1);
+    await expanded.locator(".mode-button.live").click();
+    await expect(expanded.locator("video.video-fallback")).toHaveCount(0);
+    await expect(expanded.locator("ring-view-native-camera-adapter")).toHaveCount(1);
   });
-  const inline = card.locator("ring-view-dialog[inline]");
-  await expect(inline.locator(".mode-button.recording")).toBeVisible();
-  await expect(card).not.toHaveAttribute("data-resolved", "true");
-  await inline.locator(".mode-button.recording").click();
-  await expect(inline.locator("video.video-fallback")).toHaveJSProperty("videoWidth", 32);
-  await inline.locator(".expand").click();
-  const expanded = page.locator("ring-view-dialog:not([inline])");
-  await expect(expanded.locator("video.video-fallback")).toHaveJSProperty("videoWidth", 32);
-  await expanded.locator(".mode-button.live").click();
-  await expect(expanded.locator("video.video-fallback")).toHaveCount(0);
-  await expect(expanded.locator("ring-view-native-camera-adapter")).toHaveCount(1);
-});
+}
 
 test("keeps the switch centered, wrapping only secondary actions on a narrow overlay", async ({ page }) => {
   await page.goto("/demo/?dashboard=interactive&layout=overlay&live_platform=reolink&mode=live&snapshot_button=1&name=1&camera_name=Carport%20Fluent");
@@ -522,4 +526,35 @@ test("retries a failed HLS archive once at the matching resolution, then offers 
   await library.locator(".back").click();
   await expect(library).toHaveCount(0);
   await expect(inline.locator(".history")).toBeVisible();
+});
+
+test("keeps the snapshot menu inside the overlay and clear of wrapped actions during resize", async ({ page }) => {
+  await page.goto("/demo/?dashboard=interactive&layout=overlay&live_platform=reolink&mode=live&snapshot_button=1&name=1&doorbell=1");
+  const inline = page.locator("ring-view-dialog[inline]");
+  const menu = inline.getByRole("menu");
+  const trigger = inline.locator(".snapshot-camera");
+  const resize = (width: number, height: number) => page.locator("#card-root").evaluate((root, size) => {
+    root.style.width = size.width + "px";
+    root.style.height = size.height + "px";
+  }, { width, height });
+  await resize(376, 282);
+  await trigger.click();
+  await expect(menu).toBeVisible();
+  for (const [width, height] of [[376,282], [376,160], [320,180], [520,300], [430,225], [280,145], [376,282]] as const) {
+    await resize(width, height);
+    await expect.poll(() => menu.evaluate(el => {
+      const m = el.getBoundingClientRect();
+      const body = el.parentElement!;
+      const b = body.getBoundingClientRect();
+      return m.width > 0 && m.height > 0 && m.left >= b.left && m.right <= b.right
+        && m.top >= b.top && m.bottom <= b.bottom
+        && Array.from(body.querySelectorAll(".snapshot-camera, .pip-action")).every(action => {
+          const a = action.getBoundingClientRect();
+          return m.top >= a.bottom || m.right <= a.left;
+        });
+    })).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(trigger).toBeFocused();
 });

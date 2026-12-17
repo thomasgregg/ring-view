@@ -206,6 +206,7 @@ export class RingViewDialog extends LitElement {
   @state() private autoAspectRatio?: number;
 
   @state() private menuOpen = false;
+  private menuResize?: ResizeObserver;
   // Explicit redraws can be batched with a hass-only update by Lit.
   @state() private viewRevision = 0;
   private invalidateView(): void { this.viewRevision += 1; }
@@ -642,11 +643,45 @@ export class RingViewDialog extends LitElement {
     this.watchLatest();
     this.syncRecordingFrame();
     // A provider can remove the last action while its menu is open.
-    if (this.menuOpen && !this.renderRoot.querySelector("#viewer-menu")) {
+    if (!this.menuOpen) return;
+    const menu = this.renderRoot.querySelector<HTMLElement>("#viewer-menu");
+    if (!menu) {
       this.dismissMenu(false);
       this.focusInitialControl();
+    } else if (this.overlayControls) {
+      this.placeSnapshotMenu();
+      if (!this.menuResize && typeof ResizeObserver !== "undefined") {
+        this.menuResize = new ResizeObserver(this.placeSnapshotMenu);
+        this.menuResize.observe(menu.parentElement!);
+      }
     }
   }
+
+  // Read the rendered row so wrapping, PiP availability and the doorbell
+  // indicator never need a second set of breakpoints for the menu.
+  private placeSnapshotMenu = (): void => {
+    if (!this.menuOpen || !this.overlayControls) return;
+    const menu = this.renderRoot.querySelector<HTMLElement>("#viewer-menu");
+    const body = menu?.parentElement;
+    const button = body?.querySelector<HTMLElement>(".snapshot-camera");
+    if (!menu || !body || !button || !body.clientWidth || !body.clientHeight) return;
+    const bounds = body.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const controls = [button, ...body.querySelectorAll(".pip-action, .ring-indicator")];
+    const rects = controls.map(control => control.getBoundingClientRect()).filter(rect => rect.width);
+    if (!rects.length) return;
+    const below = Math.ceil((Math.max(...rects.map(r => r.bottom)) - bounds.top) * body.clientHeight / bounds.height) + 4;
+    const left = Math.floor((Math.min(...rects.map(r => r.left)) - bounds.left) * body.clientWidth / bounds.width);
+
+    // Measure at normal width even after resizing out of a side placement.
+    menu.style.removeProperty("--menu-right");
+    const beside = body.clientHeight - below - 4 < menu.scrollHeight;
+    if (beside) {
+      menu.style.setProperty("--menu-right", (body.clientWidth - left + 4) + "px");
+    }
+    menu.toggleAttribute("data-beside", beside);
+    menu.style.setProperty("--menu-top", below + "px");
+  };
 
   private menuItems(): HTMLButtonElement[] {
     return Array.from(this.renderRoot.querySelectorAll<HTMLButtonElement>('#viewer-menu button:not(:disabled)'));
@@ -656,6 +691,8 @@ export class RingViewDialog extends LitElement {
     this.framePreview = undefined;
     if (!this.menuOpen) return;
     this.menuOpen = false;
+    this.menuResize?.disconnect();
+    this.menuResize = undefined;
     if (restore) this.renderRoot.querySelector<HTMLButtonElement>(".more")?.focus({ preventScroll: true });
   }
 

@@ -81,8 +81,8 @@ export async function retryRecording(h: HomeAssistant, item: Recording, current:
 // A direct clip or an explicit opt-out takes precedence. An arbitrary media
 // folder may mix cameras, so it is only for browsing.
 export function archiveSource(h: HomeAssistant, c: NormalizedConfig) {
-  if (!c.live_entity || c.recording_entity || c.recordingDisabled || c.history_source !== undefined) return;
-  const { history, historyId, archive } = capabilities(h, c);
+  if (!c.live_entity || c.recording_entity || c.recordingDisabled || typeof c.history_source === "string") return;
+  const { archiveRoot: history, historyId, archive } = capabilities(h, c);
   if (!history || !h.states[historyId] || !archive.related.includes(historyId)) return;
   return { history, historyId, archive };
 }

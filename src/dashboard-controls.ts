@@ -3,7 +3,7 @@ import { doorVisible, visitorControls } from "./visitor-controls";
 import { capabilities, TalkProbe } from "./utilities/camera-capabilities";
 import { bothModes, stillOnly } from "./utilities/camera-resolver";
 import {
-  mdiBellRingOutline, mdiFilmstrip, mdiVideoOutline, mdiCameraOutline, mdiFullscreen,
+  mdiBellRingOutline, mdiPlayBoxMultipleOutline, mdiVideoOutline, mdiCameraOutline, mdiFullscreen,
   mdiPictureInPictureBottomRight, mdiPictureInPictureBottomRightOutline,
 } from "@mdi/js";
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
@@ -93,9 +93,9 @@ export function historyAction(hass: HomeAssistant, overlay: boolean, history?: (
   const classes = "icon-button history " + (overlay ? "camera-control" : "chrome-action");
   const historyTitle = localize(hass, "history.title");
   return !history ? nothing : history === "preview"
-    ? html`<span aria-hidden="true" class=${classes} title=${historyTitle}>${icon(mdiFilmstrip)}</span>`
+    ? html`<span aria-hidden="true" class=${classes} title=${historyTitle}>${icon(mdiPlayBoxMultipleOutline)}</span>`
     : html`<button type="button" class=${classes} title=${historyTitle}
-        aria-label=${historyTitle} @click=${history}>${icon(mdiFilmstrip)}</button>`;
+        aria-label=${historyTitle} @click=${history}>${icon(mdiPlayBoxMultipleOutline)}</button>`;
 }
 
 export function cameraHeader({

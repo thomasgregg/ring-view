@@ -2077,20 +2077,20 @@ export const dialogStyles = css`
   }
 
   :host([inline]) #viewer-menu {
-    min-width: min(230px, calc(100% - 12px));
+    --menu-right: 6px;
+    --menu-top: 4px;
+    min-width: min(230px, 100% - var(--menu-right) - 6px);
     --toolbar-surface: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
     color: var(--primary-text-color, #212121);
-    top: min(calc(var(--ring-view-control-size) + 14px), max(4px, 100cqh - 208px));
-    max-height: min(calc(100cqh - 8px), max(204px, 100cqh - var(--ring-view-control-size) - 18px));
-    right: 6px;
-    max-width: calc(100% - 12px);
+    top: var(--menu-top);
+    max-height: calc(100% - var(--menu-top) - 4px);
+    right: var(--menu-right);
+    max-width: calc(100% - var(--menu-right) - 6px);
     z-index: 11;
   }
-  :host([inline]) .dashboard-toolbar #viewer-menu {
-    top: 4px;
-    max-height: calc(100cqh - 8px);
-  }
+  :host([inline]) #viewer-menu[data-beside],
   :host([inline]) [data-bottom-toolbar] #viewer-menu {
+    max-height: calc(100% - 8px);
     top: auto;
     bottom: 4px;
   }
@@ -2194,20 +2194,6 @@ export const dialogStyles = css`
     .viewer-header[data-doorbell] .ring-indicator {
       right: calc(var(--toolbar-inset) + var(--face-inset));
       bottom: 4px;
-    }
-  }
-
-  @container ring-view-inline (width >= 320px) and (height >= 250px) {
-    :host([inline]) .body:has(.ring-indicator) #viewer-menu {
-      right: 56px;
-      max-width: calc(100% - 62px);
-    }
-  }
-  @container ring-view-inline (320px <= width < 430px) and (height >= 250px) {
-    :host([inline]) .body:has(.camera-actions-two .ring-indicator) #viewer-menu {
-      right: 106px;
-      min-width: 0;
-      max-width: calc(100% - 112px);
     }
   }
 

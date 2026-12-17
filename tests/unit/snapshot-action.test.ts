@@ -101,6 +101,34 @@ describe("snapshot action", () => {
     vi.restoreAllMocks();
   });
 
+  it("anchors to the wrapped Snapshot row and fits a short overlay beside it", async () => {
+    const { dialog } = await mount({ inline: true });
+    const root = dialog.shadowRoot!;
+    const body = root.querySelector<HTMLElement>(".body")!;
+    const trigger = root.querySelector<HTMLButtonElement>(".snapshot-camera")!;
+    const menu = root.querySelector<HTMLElement>("#viewer-menu")!;
+    let height = 280;
+    Object.defineProperties(body, { clientWidth: { value: 374 }, clientHeight: { get: () => height } });
+    Object.defineProperty(menu, "scrollHeight", { value: 149 });
+    // The editor can scale the entire preview, including its containing block.
+    vi.spyOn(body, "getBoundingClientRect").mockImplementation(() => new DOMRect(80, 90, 187, height / 2));
+    vi.spyOn(trigger, "getBoundingClientRect").mockReturnValue(new DOMRect(215, 117.5, 24, 24));
+    trigger.click();
+    await dialog.updateComplete;
+    expect(menu.style.getPropertyValue("--menu-top")).toBe("107px");
+    expect(menu.hasAttribute("data-beside")).toBe(false);
+    height = 160;
+    dialog.requestUpdate();
+    await dialog.updateComplete;
+    expect(menu.hasAttribute("data-beside")).toBe(true);
+    expect(menu.style.getPropertyValue("--menu-right")).toBe("108px");
+    height = 280;
+    dialog.requestUpdate();
+    await dialog.updateComplete;
+    expect(menu.style.getPropertyValue("--menu-right")).toBe("");
+    expect(menu.hasAttribute("data-beside")).toBe(false);
+  });
+
   it("captures with the configured snapshot camera and generated filename", async () => {
     const { callService, dialog } = await mount();
     const trigger = dialog.shadowRoot!.querySelector<HTMLButtonElement>(".more")!;

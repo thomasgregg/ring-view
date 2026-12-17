@@ -165,7 +165,7 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
     if (config.show_snapshot_button) sources.push({ name: "snapshot_directory", required: true, selector: { text: {} } });
   }
   const archives = ids.filter(id => id.startsWith("camera.") && mediaPlatforms.has(hass.entities?.[id]?.platform ?? ""));
-  if ((archives.length || config.history_camera) && typeof config.history_source !== "string" && config.history_source !== false) {
+  if ((archives.length || config.history_camera) && typeof config.history_source !== "string") {
     sources.push({ name: "history_camera", selector: { entity: { include_entities: include(archives, config.history_camera) } } });
   }
   if ((mediaPlatforms.has(camera.platform) || config.history_camera || config.history_source === false)
@@ -416,6 +416,7 @@ export class RingViewEditor extends LitElement {
       return localize(this.hass, "editor.source_disabled");
     }
     if (schema.name === "recording_entity") return localize(this.hass, "editor.recording_hint");
+    if (schema.name === "_history") return localize(this.hass, "editor.history_visibility");
     if (schema.name === "history_camera") return localize(this.hass, "editor.history_hint");
     if (schema.name === "dashboard_stream") return localize(this.hass, "editor.stream_hint");
     if (schema.name === "_camera" && this.config && this.hass) {

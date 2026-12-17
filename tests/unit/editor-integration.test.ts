@@ -69,6 +69,11 @@ describe("native setup and integration detection", () => {
     await change({ history_camera: "camera.objects" });
     expect(changes.at(-1)).toMatchObject({ entity: "camera.clear", history_camera: "camera.objects" });
     expect(changes.at(-1)).not.toHaveProperty("live_entity");
+    await change({ _history: false });
+    expect(changes.at(-1)).toMatchObject({ history_source: false, history_camera: "camera.objects" });
+    expect(section("history_camera")).toBeTruthy();
+    await change({ _history: true });
+    expect(changes.at(-1)).not.toHaveProperty("history_source");
     await change({ history_camera: undefined });
     expect(changes.at(-1)).not.toHaveProperty("history_camera");
   });

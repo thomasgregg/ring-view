@@ -282,13 +282,23 @@ describe("latest archive video", () => {
     const { h, ws } = setup();
     const c = resolveCard({ entity: id }, h);
     for (const settings of [{ recording_entity: "camera.clip" }, { recording_entity: false as const },
-      { history_source: false as const }, { history_source: media + "reolink/custom" }]) {
+      { history_source: false as const, recording_entity: false as const }, { history_source: media + "reolink/custom" }]) {
       expect(archiveSource(h, resolveCard({ entity: id, ...settings }, h))).toBeUndefined();
     }
     expect(ws).not.toHaveBeenCalled();
     ws.mockResolvedValueOnce({ children: [channel, folder(root + "CAM|hub|2", id)] });
     expect(await latestRecording(h, c)).toBeUndefined();
     expect(ws).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(["reolink", "unifiprotect", "frigate"])("hides %s history independently of the latest clip", platform => {
+    const { h } = setup(platform);
+    const config = resolveCard({ entity: id, history_source: false }, h);
+    expect(capabilities(h, config).history).toBeUndefined();
+    expect(archiveSource(h, config)).toMatchObject({ history: media + platform, historyId: id });
+    expect(archiveSource(h, { ...config, recording_entity: "camera.direct" })).toBeUndefined();
+    h.config = { components: [] };
+    expect(archiveSource(h, config)).toBeUndefined();
   });
 
   it("restricts Protect to the scoped recent event directory and excludes thumbnails", async () => {
@@ -313,7 +323,7 @@ describe("latest archive video", () => {
       .mockResolvedValueOnce({ children: [video(event + "1-a"), video(event + "2-b"),
         video(server + "event/clips/rear/8-b"),
         { ...video(event + "3-c"), frigate: { event: { start_time: 3, end_time: null } } }] });
-    const c = resolveCard({ entity: id, history_camera: camera.entity_id }, h);
+    const c = resolveCard({ entity: id, history_camera: camera.entity_id, history_source: false }, h);
     expect((await latestRecording(h, c))?.id).toBe(event + "2-b");
     expect(ws.mock.calls[1]![0].media_content_id).toBe(server + "event-search/clips/.gate///gate//");
   });
@@ -327,8 +337,8 @@ describe("latest archive video", () => {
       .mockResolvedValueOnce({ children: [folder(root + "DAY|hub|1|main|2026|12|17")] })
       .mockResolvedValueOnce({ children: [video(root + "FILE|hub|1|main|file|20261217010000|20261217010100")] });
     a.watch(h,c);
-    b.watch(h,c);
-    a.watch(h,{ ...c, history_source: false });
+    b.watch(h, { ...c, history_source: false });
+    a.watch(h, { ...c, recordingDisabled: true });
     await vi.waitFor(() => expect(b.item?.video).toBe(true));
     expect(a.item).toBeUndefined();
     expect(ws).toHaveBeenCalledTimes(3);
