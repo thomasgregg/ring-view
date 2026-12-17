@@ -88,6 +88,7 @@ export function validateConfig(config: RingViewConfig, partial = false, hass?: H
     throw new Error(localize(hass, "config.invalid"));
   }
   if (!partial || config.recording_entity !== "") assertRecordingSource(config.recording_entity, hass);
+  if (config.history_camera !== undefined) assertCameraEntity(config.history_camera, "config.live_entity", hass);
   if (config.history_source !== undefined && config.history_source !== false
     && (typeof config.history_source !== "string" || !/^media-source:\/\/[a-z0-9_]+(?:\/[^\r\n]*)?$/.test(config.history_source))) {
     throw new Error(localize(hass, "history.invalid"));
@@ -262,6 +263,7 @@ export function normalizeConfig(config: RingViewConfig, partial = false, hass?: 
       config.recording_selection ?? DEFAULTS.recording_selection,
     live_entity: config.live_entity,
     dashboard_stream: config.dashboard_stream,
+    history_camera: config.history_camera,
     history_source: config.history_source,
     event_image_entity: config.event_image_entity,
     snapshot_entity: config.snapshot_entity || undefined,

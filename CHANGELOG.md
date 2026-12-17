@@ -2,6 +2,24 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.4] - 2026-12-17
+
+### Open history directly from the dashboard
+
+Tap the clock on a still image, the overlay or either toolbar to open **Recording history** in the expanded viewer. There is no need to start Live first. The editor shows the same shortcut without opening your media.
+
+### Choose where recordings come from
+
+Under **Advanced camera settings → History camera**, select the camera that provides recordings. For example, use a Reolink Clear stream for Live and a Frigate camera for clips and object images. Leave the field empty to follow the selected camera. This setting leaves Talk, door access and Last recording unchanged.
+
+### Get to the right camera faster
+
+- **Frigate** opens Clips, Recordings and Snapshots for the selected camera when its recorder and camera IDs are available. Friendly labels replace server addresses.
+- **Reolink and UniFi Protect** skip the camera chooser when Home Assistant provides a unique matching folder.
+- **All cameras** returns to the integration’s folders. Ambiguous devices still open the chooser. Explicit `history_source` folders keep their original starting point.
+
+No configuration change is required. Existing `history_source: false` settings still hide the shortcut. Playback depends on the media exposed by Home Assistant. This beta was tested with simulated cameras.
+
 ## [0.18.0-beta.3] - 2026-12-17
 
 ### Browse recordings without leaving the camera

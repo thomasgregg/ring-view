@@ -102,6 +102,7 @@ export interface RingViewConfig {
   live_entity: string;
   snapshot_entity?: string;
   last_activity_entity?: string;
+  history_camera?: string;
   history_source?: string | false;
   event_image_entity?: string | false;
   dashboard_stream?: string;
@@ -158,6 +159,7 @@ export interface NormalizedConfig extends Required<
   Omit<
     RingViewConfig,
     | "dashboard_stream"
+    | "history_camera"
     | "history_source"
     | "event_image_entity"
     | "dashboard_behavior"
@@ -177,6 +179,7 @@ export interface NormalizedConfig extends Required<
   entity?: string;
   snapshotDisabled?: boolean;
   activityDisabled?: boolean;
+  history_camera?: string;
   history_source?: string | false;
   event_image_entity?: string | false;
   dashboard_stream?: string;

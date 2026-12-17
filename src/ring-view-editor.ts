@@ -74,10 +74,10 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
       play: idle ? "editor.tap_play" : "editor.tap_player",
     }, true));
   }
-  if (idle && (both || still || camera.images.length || config.event_image_entity) && (!event || (hasLive && still))) {
+  if (idle && (both || still || camera.archive.images.length || config.event_image_entity) && (!event || (hasLive && still))) {
     dashboard.push(pick("preview_source", {
       ...(hasClip && !event ? { last_recording: "editor.preview_recording" as const } : {}),
-      ...(camera.images.length || config.event_image_entity ? { event: "editor.event_preview" as const } : {}),
+      ...(camera.archive.images.length || config.event_image_entity ? { event: "editor.event_preview" as const } : {}),
       ...(hasLive ? { live: "editor.preview_live" as const } : {}),
       ...(both ? { default: "editor.preview_default" as const } : {}),
       ...(still ? { snapshot: "editor.preview_snapshot" as const } : {}),
@@ -93,7 +93,7 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
     && !config.two_way_audio && !config.door_entity && (camera.streams.length > 1 || config.dashboard_stream)) {
     sources.push({ name: "dashboard_stream", selector: { entity: { include_entities: camera.streams } } });
   }
-  if (camera.platform === "frigate" || config.event_image_entity) {
+  if (camera.archive.platform === "frigate" || config.event_image_entity) {
     sources.push({ name: "event_image_entity", selector: { entity: { domain: "image" } } });
   }
   if (event) {
@@ -154,7 +154,12 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
     features.push(toggle("show_snapshot_button"));
     if (config.show_snapshot_button) sources.push({ name: "snapshot_directory", required: true, selector: { text: {} } });
   }
-  if (mediaPlatforms.has(camera.platform) && typeof config.history_source !== "string") {
+  const archives = ids.filter(id => id.startsWith("camera.") && mediaPlatforms.has(hass.entities?.[id]?.platform ?? ""));
+  if ((archives.length || config.history_camera) && typeof config.history_source !== "string" && config.history_source !== false) {
+    sources.push({ name: "history_camera", selector: { entity: { include_entities: archives } } });
+  }
+  if ((mediaPlatforms.has(camera.platform) || config.history_camera || config.history_source === false)
+    && typeof config.history_source !== "string") {
     features.push(toggle("_history"));
   }
   const reachable = (mode: "live" | "last_recording") => (mode === "live" ? hasLive : hasClip) &&
@@ -194,6 +199,7 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
 const LABELS: Record<string, TranslationKey> = {
   dashboard_stream: "editor.dashboard_stream",
   event_image_entity: "editor.event_image_entity",
+  history_camera: "editor.history_camera",
   _history: "editor.history_source",
   recording_entity: "editor.recording_entity",
   recording_selection: "editor.recording_selection",
@@ -392,6 +398,7 @@ export class RingViewEditor extends LitElement {
     if (sourceKeys.some(k => schema.name === k && input?.[k] === false)) {
       return localize(this.hass, "editor.source_disabled");
     }
+    if (schema.name === "history_camera") return localize(this.hass, "editor.history_hint");
     if (schema.name === "dashboard_stream") return localize(this.hass, "editor.stream_hint");
     if (schema.name === "_camera" && this.config && this.hass) {
       const c = capabilities(this.hass, this.config, this.talkProbe.read(this.hass, this.config, this));
@@ -455,6 +462,7 @@ export class RingViewEditor extends LitElement {
     delete next.recording_selection;
     delete next.event_image_entity;
     delete next.dashboard_stream;
+    delete next.history_camera;
     this.propose(next);
   };
 
@@ -544,6 +552,7 @@ export class RingViewEditor extends LitElement {
       delete next.name;
       delete next.event_image_entity;
       delete next.dashboard_stream;
+      delete next.history_camera;
       delete next.history_source;
       if (next.talkback_provider === "ring_view") delete next.talkback_provider;
       delete next.door_entity;
@@ -557,7 +566,10 @@ export class RingViewEditor extends LitElement {
     }).map(key => [key, value[key as keyof EditorData]]));
     const input = this.draft?.input ?? this.input;
     if (value._history !== before._history) delta.history_source = value._history ? undefined : false;
-    for (const key of ["dashboard_stream", "event_image_entity"]) if (key in delta && !delta[key]) delta[key] = undefined;
+    for (const key of ["dashboard_stream", "event_image_entity", "history_camera"]) if (key in delta && !delta[key]) delta[key] = undefined;
+    if ("history_camera" in delta && !("event_image_entity" in delta) && before.event_image_entity) {
+      delta.event_image_entity = undefined;
+    }
     if ("live_entity" in delta) delta.dashboard_stream = undefined;
     if (sourceKeys.some(k => k in delta)) {
       if (!("entity" in input) && !sourceKeys.some(k => k in delta && !value[k])) {

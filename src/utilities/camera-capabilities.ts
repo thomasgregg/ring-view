@@ -42,7 +42,7 @@ export function profile(h: HomeAssistant, id: string) {
   const time = (k: string) => Date.parse(h.states[k]?.state ?? "") || 0;
   const latest = images.filter(k => !!h.states[k]?.attributes.entity_picture
     && time(k) > 0 && !entityIsUnavailable(h.states[k])).sort((a,b) => time(b) - time(a))[0];
-  return { platform, related, streams, images, snapshot, doorbell,
+  return { platform, oneLens, related, streams, images, snapshot, doorbell,
     latest: cameras.length === 1 && cameras[0] === id ? latest : undefined,
     fluent: oneLens ? streams.find(k => tag(k) === "sub") : undefined };
 }
@@ -102,11 +102,13 @@ export function capabilities(h: HomeAssistant, config: NormalizedConfig, native?
   const fallback = config.talkback_provider !== "home_assistant" && supportsRingTalkback(h, id);
   const talk: Support = live !== "yes" ? live : fallback ? "yes"
     : config.talkback_provider === "ring_view" ? "no" : native === undefined ? "unknown" : native ? "yes" : "no";
+  const historyId = config.history_camera || id;
+  const archive = historyId === id ? info : profile(h, historyId);
   const history = config.history_source === false ? undefined : config.history_source
-    || (mediaPlatforms.has(info.platform) && h.config?.components?.includes("media_source") !== false
-      ? "media-source://" + info.platform : undefined);
-  const image = config.event_image_entity === false ? undefined : config.event_image_entity || info.latest;
-  return { ...info, live, talk, history, image, recording: state(config.recording_entity),
+    || (mediaPlatforms.has(archive.platform) && h.config?.components?.includes("media_source") !== false
+      ? "media-source://" + archive.platform : undefined);
+  const image = config.event_image_entity === false ? undefined : config.event_image_entity || archive.latest;
+  return { ...info, historyId, archive, live, talk, history, image, recording: state(config.recording_entity),
     snapshot: state(config.snapshotDisabled ? undefined : config.snapshot_entity || config.live_entity),
     doorbell: config.doorbell_entity && h.states[config.doorbell_entity]?.state === "unknown"
       ? "yes" as const : state(config.doorbell_entity) };

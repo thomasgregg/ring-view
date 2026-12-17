@@ -1,4 +1,12 @@
 {
+  "editor.history_camera": "Caméra de l’historique",
+  "editor.history_hint": "Choisissez la caméra qui fournit les enregistrements. Laissez vide pour suivre la caméra sélectionnée.",
+  "history.clips": "Clips",
+  "history.recordings": "Enregistrements",
+  "history.snapshots": "Instantanés",
+  "history.all": "Toutes les caméras",
+  "history.recorder": "Enregistreur",
+  "history.folders": "Dossiers de la caméra",
   "editor.dashboard_stream": "Flux du tableau de bord",
   "editor.history_source": "Historique des enregistrements",
   "editor.event_image_entity": "Image de l’objet",

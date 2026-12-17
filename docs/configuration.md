@@ -62,6 +62,7 @@ Open **Card behavior** for controls, opening view, automatic playback, tap behav
 | `live_entity` | Advanced camera settings → Live stream | Automatic | `camera.*` or `false` | Camera entity for live video in Home Assistant. |
 | `dashboard_stream` | Advanced camera settings → Dashboard stream | Not set | `camera.*` or `fluent` | Optional second stream on the same Reolink or Protect device. Inactive with Talk or door access. |
 | `event_image_entity` | Advanced camera settings → Object image | Not set | `image.*` or `false` | Frigate event preview, separate from camera snapshots. |
+| `history_camera` | Advanced camera settings → History camera | Not set | `camera.*` | Use recordings from another Reolink, UniFi Protect or Frigate camera. Leave empty to follow the primary camera. |
 | `history_source` | Features → Recording history | Not set | `media-source://…` or `false` | Use a Home Assistant media folder or disable history. |
 | `dashboard_controls` | Card behavior → Show camera controls | `false` | `true`, `false` | Show the toolbar, player controls and configured visitor actions in the card. |
 | `dashboard_control_layout` | Card behavior → Control layout | `overlay` | `overlay`, `toolbar`, `bottom` | Enable **Show camera controls** to choose **Overlay**, **Top toolbar** or **Bottom toolbar**. The toolbar places the name, recording age, mode switch and available camera actions above or below the picture. Talk, door actions and playback controls stay on the video. Automatic height preserves the picture size. With fixed rows the toolbar uses part of the card height. |
@@ -590,7 +591,21 @@ talkback_provider: auto
 
 ## Recording history
 
-Open the expanded viewer and choose **Recording history**. Reolink, UniFi Protect and Frigate start at the integration’s media source. Choose a recorder and camera there. The folder can contain other cameras that your account can access. The card preserves the provider’s folder order. Filter folders with more than eight entries, then choose **Show more** to go beyond the first 24 results. **Back** or Escape returns one level at a time. Closing the viewer ends playback.
+Choose the **Recording history** clock on the dashboard or in the expanded viewer. The dashboard shortcut opens the library directly, including on still-image cards. The editor shows an inactive preview of the same icon.
+
+Ring View uses the live camera’s integration by default. Under **Advanced camera settings → History camera**, choose another camera to supply recordings and object images. For example, use a Reolink stream with Frigate detections.
+
+```yaml
+type: custom:ring-view
+entity: camera.gate_clear
+history_camera: camera.gate
+```
+
+The example assumes that the second entity belongs to Frigate. The two cameras are paired explicitly. This setting leaves Live, Talk, locks and the Last recording source unchanged. Clear the selector to restore automatic detection. A custom `history_source` path takes precedence.
+
+For Reolink and UniFi Protect the card opens a uniquely matched camera folder. For Frigate it uses the recorder ID and camera name to scope Clips, Recordings and Snapshots. Choose **All cameras** to return to the integration browser. If the camera cannot be identified, choose a recorder or camera manually.
+
+The folder can contain other cameras that your account can access. The card preserves the provider’s folder order. Filter folders with more than eight entries, then choose **Show more** to go beyond the first 24 results. **Back** or Escape returns one level at a time. Closing the viewer ends playback.
 
 With another camera, or to start at a specific folder, set a Home Assistant media source ID in YAML. This example assumes that Home Assistant Media already contains a local folder named Gate.
 

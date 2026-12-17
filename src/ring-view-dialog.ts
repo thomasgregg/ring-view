@@ -162,7 +162,8 @@ export class RingViewDialog extends LitElement {
   @state() private streamProtocol?: string;
 
   private openHistory = (): void => {
-    if (!this.open || this.inline || this.browsing || this.pip.active || this.pip.busy) return;
+    if (!this.open || this.browsing || this.pip.active || this.pip.busy) return;
+    if (this.inline) return this.requestExpanded(true);
     this.browsing = true;
     this.dismissMenu(false);
     this.snapshots.reset();
@@ -315,6 +316,10 @@ export class RingViewDialog extends LitElement {
     registerActiveRingViewDialog(this);
     this.syncUrl();
     this.attachGlobalListeners();
+    if (params.openHistory && capabilities(this.hass, this.config).history) {
+      this.openHistory();
+      return;
+    }
     if (params.restored && this.mode === "live") {
       this.prepareAutomaticLiveResume();
     } else {
@@ -769,7 +774,8 @@ export class RingViewDialog extends LitElement {
     const inlinePicture = this.inline && this.pip.active;
     const showPip = this.shouldShowPictureAction();
     const position = this.inline ? dashboardToolbarPosition(this.config) : undefined;
-    const header = !overlay || this.showControls || showTitle || showActivity || this.ringing
+    const history = !this.pip.active && !this.pip.busy && capabilities(this.hass, this.config).history;
+    const header = history || !overlay || this.showControls || showTitle || showActivity || this.ringing
       ? cameraHeader({
           overlay, hass: this.hass, title: showTitle ? title : undefined,
           activityId: showActivity ? activityId : undefined, status: badge,
@@ -782,8 +788,7 @@ export class RingViewDialog extends LitElement {
           modes: this.showControls ? this.renderModeSwitch() : nothing,
           expand: this.inline && this.showControls ? this.expand : undefined,
           close: this.inline ? undefined : this.close,
-          history: !this.inline && !this.pip.active && !this.pip.busy && capabilities(this.hass, this.config).history
-            ? this.openHistory : undefined,
+          history: history ? this.openHistory : undefined,
         }) : nothing;
     return html`
       ${this.inline || this.minimized
@@ -2412,16 +2417,18 @@ export class RingViewDialog extends LitElement {
     if (event.target === event.currentTarget) this.close();
   };
 
-  private expand = (): void => {
+  private expand = (): void => this.requestExpanded(false);
+
+  private requestExpanded(openHistory: boolean): void {
     if (!this.inline || !this.config) return;
     this.dispatchEvent(
       new CustomEvent("ring-view-expand", {
-        detail: { mode: this.mode, ringingUntil: this.ringingUntil },
+        detail: { mode: this.mode, ringingUntil: this.ringingUntil, ...(openHistory ? { openHistory } : {}) },
         bubbles: true,
         composed: true,
       }),
     );
-  };
+  }
 
   private handleKeyDown = (event: KeyboardEvent): void => {
     if (this.browsing) {

@@ -88,6 +88,15 @@ function toolbarStatus(hass: HomeAssistant, status: PlaybackStatus, details?: ()
     title=${hint} aria-label=${label + ", " + hint} @click=${details}>${label}</button>`;
 }
 
+export function historyAction(hass: HomeAssistant, overlay: boolean, history?: (() => void) | "preview") {
+  const classes = "icon-button history " + (overlay ? "camera-control" : "chrome-action");
+  const historyTitle = localize(hass, "history.title");
+  return !history ? nothing : history === "preview"
+    ? html`<span aria-hidden="true" class=${classes} title=${historyTitle}>${icon(mdiHistory)}</span>`
+    : html`<button type="button" class=${classes} title=${historyTitle}
+        aria-label=${historyTitle} @click=${history}>${icon(mdiHistory)}</button>`;
+}
+
 export function cameraHeader({
   hass, title, activityId, status, details, bell, snapshot, pip, modes, expand, close, doorbell, overlay, history,
 }: {
@@ -97,18 +106,14 @@ export function cameraHeader({
   history?: (() => void) | "preview";
   expand?: () => void; close?: () => void; doorbell?: boolean;
 }) {
-  const historyTitle = localize(hass, "history.title");
-  const historyButton = !history ? nothing : history === "preview"
-    ? html`<span aria-hidden="true" class="icon-button chrome-action history" title=${historyTitle}>${icon(mdiHistory)}</span>`
-    : html`<button type="button" class="icon-button chrome-action history" title=${historyTitle}
-        aria-label=${historyTitle} @click=${history}>${icon(mdiHistory)}</button>`;
-  const count = Number(snapshot !== nothing) + Number(pip !== nothing);
+  const historyButton = historyAction(hass, overlay, history);
+  const count = Number(snapshot !== nothing) + Number(pip !== nothing) + Number(!!history);
   const label = localize(hass, "viewer.expand_aria");
   const expandButton = expand ? html`<button class="icon-button ${overlay ? "camera-control" : "chrome-action"} expand"
     type="button" aria-label=${label} title=${label} @click=${expand}>${icon(mdiFullscreen)}</button>` : nothing;
   if (overlay) return html`<header class=${classMap({
     header: true, "without-controls": !expand, "has-pip": pip !== nothing,
-    "camera-actions-one": count === 1, "camera-actions-two": count === 2,
+    "camera-actions-one": count === 1, "camera-actions-two": count === 2, "camera-actions-three": count === 3,
   })}>
     ${title || activityId ? html`<div class="header-copy"><div class="camera-identity">
       ${title ? html`<h2 id="ring-view-dialog-title">${title}</h2>` : nothing}
@@ -117,7 +122,7 @@ export function cameraHeader({
     </div></div>` : nothing}
     <div class="header-actions">
       ${bell}
-      ${count ? html`<div class="camera-actions">${snapshot}${pip}</div>` : nothing}
+      ${count ? html`<div class="camera-actions">${historyButton}${snapshot}${pip}</div>` : nothing}
       ${expandButton}
     </div>
     ${modes}
@@ -241,9 +246,10 @@ export class PreviewControls extends LitElement {
       pip: controls && config.show_pip_button
         ? mediaAction(hass, overlay, { preview: true, kind: "pip" }) : nothing,
     } as const;
-    const header = expanded || controls || config.show_name || this.activityId || this.ringingUntil
+    const history = capabilities(hass, config).history;
+    const header = history || expanded || controls || config.show_name || this.activityId || this.ringingUntil
       ? cameraHeader({
-          ...toolbar, overlay, history: expanded && capabilities(hass, config).history ? "preview" : undefined, title: expanded || config.show_name ? this.cameraName : undefined,
+          ...toolbar, overlay, history: history ? "preview" : undefined, title: expanded || config.show_name ? this.cameraName : undefined,
           activityId: live ? undefined : this.activityId,
           expand: !expanded && controls ? this.toggleViewer ?? (() => {}) : undefined,
           close: expanded ? this.toggleViewer : undefined,

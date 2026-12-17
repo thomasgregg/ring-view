@@ -20,7 +20,7 @@ Choose a camera from Reolink, UniFi Protect, ONVIF, Frigate, Ring or any other i
 
 | Feature | How to use it |
 | --- | --- |
-| [Recording history](docs/configuration.md#recording-history) | Open the expanded viewer to browse Home Assistant media folders, filter clips and play events. Reolink, UniFi Protect and Frigate get automatic shortcuts. |
+| [Recording history](docs/configuration.md#recording-history) | Open recordings directly from the dashboard or expanded viewer. Choose a separate history camera to combine a Reolink live stream with Frigate clips. |
 | [Automatic camera setup](docs/entities.md) | Choose **Camera** once. Check inferred roles in **Advanced camera settings**. Keep an existing Live and recording pair or override individual sources. |
 | [Dashboard layouts](#dashboard-layouts) | Put the controls on the picture or move them to a toolbar above or below it. |
 | [Picture-in-picture](#picture-in-picture) | On supported browsers, the button now appears on the dashboard’s still image and activates when video is ready. |

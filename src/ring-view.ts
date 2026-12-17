@@ -1,4 +1,4 @@
-import { dashboardConfig } from "./utilities/camera-capabilities";
+import { capabilities, dashboardConfig } from "./utilities/camera-capabilities";
 import { viewerInputsChanged } from "./utilities/viewer-inputs";
 import { mdiBellRingOutline, mdiPictureInPictureBottomRightOutline } from "@mdi/js";
 import { LitElement, html, nothing, type PropertyValues } from "lit";
@@ -7,7 +7,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import { version } from "../package.json";
 import samplePoster from "../demo/camera-preview.webp?inline";
 import "./activity-time";
-import { dashboardToolbarPosition, previewActions } from "./dashboard-controls";
+import { dashboardToolbarPosition, historyAction, previewActions } from "./dashboard-controls";
 import {
   aspectRatioNumber,
   aspectRatioCss,
@@ -529,6 +529,8 @@ export class RingView extends LitElement {
               </div>`
             : nothing}
         </div>
+        ${!safePreview && !minimized && capabilities(this.hass, this.config).history
+          ? historyAction(this.hass, true, this.openArchive) : nothing}
       </ha-card>
       ${editor ? html`<div class="preview-tools">
         <ha-button appearance="plain" @click=${this.simulateRing}>
@@ -667,6 +669,15 @@ export class RingView extends LitElement {
     }
   };
 
+  private openArchive = (): void => {
+    if (!this.config || this.preview || this.isInCardPicker() || minimizedViewer(this.config)) return;
+    const opener = this.renderRoot.querySelector<HTMLElement>(".history") ?? this;
+    showRingViewDialog(opener, {
+      config: this.config, mode: loadMode(this.config), opener, openHistory: true,
+      ringingUntil: this.ringUntil,
+    });
+  };
+
   private openViewer = (): void => {
     if (this.preview || this.isInCardPicker()) return;
     const minimized = this.config && minimizedViewer(this.config);
@@ -706,7 +717,7 @@ export class RingView extends LitElement {
   }
 
   private openExpandedViewer = (
-    event: CustomEvent<{ mode: "last_recording" | "live"; ringingUntil?: number }>,
+    event: CustomEvent<{ mode: "last_recording" | "live"; ringingUntil?: number; openHistory?: boolean }>,
   ): void => {
     if (!this.config) return;
     event.stopPropagation();
@@ -716,6 +727,7 @@ export class RingView extends LitElement {
     showRingViewDialog(viewer, {
       config: this.config,
       mode: event.detail.mode,
+      openHistory: event.detail.openHistory,
       opener: viewer,
       ringingUntil: event.detail.ringingUntil,
     });

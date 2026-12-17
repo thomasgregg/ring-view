@@ -18,6 +18,7 @@ export interface RingViewDialogParams {
   ringingUntil?: number;
   returnUrl?: string;
   restored?: boolean;
+  openHistory?: boolean;
   cardId?: string;
   resumePicture?: boolean;
   notificationCamera?: string;

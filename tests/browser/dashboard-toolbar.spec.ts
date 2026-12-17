@@ -292,3 +292,63 @@ test("browse HA events, play a clip, and restore the camera", async ({ page }) =
   await expect(viewer.locator("ha-camera-stream")).toHaveCount(1);
   await expect(library).toHaveCount(0);
 });
+
+for (const layout of ["overlay", "toolbar", "bottom", "still"]) {
+  test("opens recording history directly from " + layout, async ({ page }) => {
+    const still = layout === "still";
+    await page.goto("/demo/?mode=live&live_platform=reolink&snapshot_button=1&name=1&doorbell=1"
+      + (still ? "&single=still" : "&dashboard=interactive&layout=" + layout));
+    await page.locator("ring-view").evaluate(el => {
+      const hass = (el as HTMLElementTagNameMap["ring-view"]).hass!;
+      const original = hass.callWS.bind(hass);
+      const id = hass.states["camera.live_view"] ? "camera.live_view" : "camera.device_snapshot";
+      hass.entities![id]!.device_id = "gate";
+      hass.callWS = async message => {
+        if (message.type !== "media_source/browse_media") return original(message) as never;
+        const root = "media-source://reolink";
+        return { children: message.media_content_id === root ? [{
+          media_content_id: root + "/CAM|recorder|0", title: "Gate", can_expand: true,
+          thumbnail: "/api/camera_proxy/" + id + "?authSig=demo",
+        }] : [{ media_content_id: root + "/day", title: "Today", can_expand: true }] } as never;
+      };
+    });
+    const shortcut = page.locator("ring-view .history");
+    await expect(shortcut).toBeVisible();
+    if (!still) {
+      await page.evaluate(() => window.demoSetEntityState("binary_sensor.front_door_ding", "on"));
+      const bar = page.locator("ring-view-dialog[inline] header");
+      await expect(bar.locator(".ring-indicator")).toBeVisible();
+      for (const width of [280, 320, 340, 390, 540]) {
+        await page.locator("#card-root").evaluate((root, w) => { root.style.width = w + "px"; }, width);
+        const box = (await shortcut.boundingBox())!;
+        const card = (await page.locator("ring-view").boundingBox())!;
+        expect(box.x).toBeGreaterThanOrEqual(card.x - 1);
+        expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width + 1);
+        const overlaps = await bar.locator("button:not(.history), .ring-indicator").evaluateAll((buttons, b) =>
+          buttons.filter(button => {
+            const r = button.getBoundingClientRect();
+            return r.width && r.height && r.left < b.x + b.width - 1 && r.right > b.x + 1
+              && r.top < b.y + b.height - 1 && r.bottom > b.y + 1;
+          }).map(b => b.className), box);
+        expect(overlaps, "collision at " + width).toEqual([]);
+      }
+    }
+    await shortcut.click();
+    const library = page.locator("ring-view-history");
+    await expect(library.locator(".item")).toHaveText("Today");
+    await expect(page.locator("ha-camera-stream")).toHaveCount(0);
+    await library.locator(".scope ha-button").click();
+    await expect(library.locator(".item")).toHaveText("Gate");
+    await library.locator(".exit").click();
+    await expect(library).toHaveCount(0);
+    await expect(shortcut).toBeVisible();
+  });
+}
+
+test("editor history icon is inert and uses the same tooltip", async ({ page }) => {
+  await page.goto("/demo/?editor=1&dashboard=interactive&layout=toolbar&live_platform=frigate");
+  const history = page.locator("ring-view-preview-controls .history");
+  await expect(history).toHaveAttribute("title", "Recording history");
+  await expect(page.locator("ring-view-preview-controls button.history")).toHaveCount(0);
+  await expect(page.locator("ring-view-history")).toHaveCount(0);
+});

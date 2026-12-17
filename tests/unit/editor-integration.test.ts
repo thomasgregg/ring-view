@@ -60,6 +60,19 @@ const mount = async (hass: HomeAssistant, config: CardInput = base) => {
 afterEach(() => document.querySelectorAll("ring-view-editor").forEach(editor => editor.remove()));
 
 describe("native setup and integration detection", () => {
+  it("can pin a separate history camera and restore automatic selection", async () => {
+    const { hass, add } = household();
+    add("camera.clear", "reolink", "reolink", true);
+    add("camera.objects", "frigate", "frigate");
+    const { section, change, changes } = await mount(hass, { entity: "camera.clear" });
+    expect(section("history_camera")).toBeTruthy();
+    await change({ history_camera: "camera.objects" });
+    expect(changes.at(-1)).toMatchObject({ entity: "camera.clear", history_camera: "camera.objects" });
+    expect(changes.at(-1)).not.toHaveProperty("live_entity");
+    await change({ history_camera: undefined });
+    expect(changes.at(-1)).not.toHaveProperty("history_camera");
+  });
+
   it.each(["toolbar", "bottom"] as const)("preserves %s while controls are hidden and omits the default on save", async position => {
     const { hass, ring } = household();
     ring();

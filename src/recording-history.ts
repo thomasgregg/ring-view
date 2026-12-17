@@ -5,7 +5,7 @@ import { mdiArrowLeft, mdiClose, mdiFolderOutline, mdiPlayCircleOutline } from "
 import { localize, type TranslationKey } from "./localize";
 import { capabilities } from "./utilities/camera-capabilities";
 import type { HomeAssistant, NormalizedConfig } from "./types";
-import { browse, objectImages, pastFrame, protectRing, resolve, type Playback, type Recording } from "./media/history";
+import { browse, cameraFolder, frigateFolders, objectImages, pastFrame, protectRing, resolve, type Playback, type Recording } from "./media/history";
 import { ensureNativeCameraAvailable } from "./media/native-camera-adapter";
 import { buildSnapshotFilename } from "./utilities/snapshot";
 
@@ -28,13 +28,21 @@ export class RecordingHistory extends LitElement {
   @state() private count = PAGE;
   @state() private saving?: TranslationKey;
   private generation = 0;
+  // Keep the automatically selected channel separate from user navigation.
+  // Back from the starting view always returns to the camera.
+  private channel?: Recording;
+  @state() private scoped = false;
+  @state() private all = false;
+  private route() {
+    return this.channel ? [this.channel, ...this.path] : this.path;
+  }
   private timer?: number;
   private scrollPosition = 0;
 
   private t = (key: TranslationKey) => localize(this.hass, key);
   protected firstUpdated() {
     void this.focusBack();
-    void this.load();
+    queueMicrotask(() => { if (this.isConnected) void this.load(); });
   }
 
   public disconnectedCallback() {
@@ -87,13 +95,38 @@ export class RecordingHistory extends LitElement {
         }
         if (generation === this.generation) this.playback = playback;
       } else {
-        const root = capabilities(this.hass, this.config).history;
+        const { history: root, historyId, archive } = capabilities(this.hass, this.config);
         const id = this.path.at(-1)?.id ?? root;
         if (!id) throw new Error("No source");
-        const items = await browse(this.hass, id);
+        let items = await browse(this.hass, id);
         if (generation !== this.generation) return;
+        const home = !this.path.length;
+        if (home) {
+          this.channel = undefined;
+          this.scoped = false;
+        }
+        const automatic = home && !this.all && !this.config.history_source;
+        if (home && root === "media-source://frigate") {
+          const folders = frigateFolders(this.hass, automatic ? historyId : "", items);
+          this.scoped = folders.scoped;
+          items = folders.items;
+        }
         const ring = root === "media-source://unifiprotect"
           ? protectRing(this.hass, this.config, items, this.t("history.ring")) : undefined;
+        const channel = automatic && (archive.platform === "reolink" || archive.platform === "unifiprotect")
+          ? cameraFolder(this.hass, this.config, items) : undefined;
+        if (channel) {
+          try {
+            const children = await browse(this.hass, channel.id);
+            if (generation !== this.generation) return;
+            this.channel = channel;
+            this.scoped = true;
+            items = children;
+          } catch {
+            if (generation !== this.generation) return;
+            // Keep the original folder chooser available for a manual retry.
+          }
+        }
         this.list = ring ? [ring, ...items] : items;
         if (ring) {
           // A thumbnail failure must never prevent access to the event.
@@ -158,7 +191,7 @@ export class RecordingHistory extends LitElement {
       this.saving = "snapshot.frame_failed";
       return;
     }
-    const frame = pastFrame(this.hass, this.selection, this.path, video.currentTime);
+    const frame = pastFrame(this.hass, this.selection, this.route(), video.currentTime);
     if (!frame) { this.saving = "snapshot.frame_failed"; return; }
     const token = this.generation;
     this.saving = "snapshot.saving";
@@ -176,7 +209,7 @@ export class RecordingHistory extends LitElement {
     const error = () => { if (media === this.playback) this.failed = true; };
     const muted = this.config.recording_muted;
     const save = this.config.show_snapshot_button && !this.config.snapshotDisabled && this.hass.callService
-      && this.selection && pastFrame(this.hass, this.selection, this.path, 0);
+      && this.selection && pastFrame(this.hass, this.selection, this.route(), 0);
     return html`<div class="playback">${keyed(media, media.kind === "image"
       ? html`<img src=${media.url} alt=${this.selection?.title || ""} @error=${error}>`
       : media.kind === "hls" && customElements.get("ha-hls-player")
@@ -197,15 +230,30 @@ export class RecordingHistory extends LitElement {
       : new Date(item.date).toLocaleString(this.hass.language)}</time>` : nothing}
   </button>`;
 
+  private switchScope = () => {
+    this.all = !this.all;
+    this.list = [];
+    this.query = "";
+    this.count = PAGE;
+    void this.load();
+    void this.focusBack();
+  };
+
   private library() {
-    const images = this.path.length ? [] : objectImages(this.hass, this.config);
+    const images = this.path.length || this.all ? [] : objectImages(this.hass, this.config);
     const search = this.query.toLowerCase().trim();
     const items = search ? this.list.filter(i => i.title.toLowerCase().includes(search)) : this.list;
+    const camera = this.hass.states[capabilities(this.hass, this.config).historyId];
     return html`<div class="library">
+      ${!this.path.length && (this.scoped || this.all) ? html`<div class="scope">
+        <h3>${this.all ? this.t("history.all") : camera?.attributes.friendly_name || this.t("history.folders")}</h3>
+        <ha-button appearance="plain" @click=${this.switchScope}>
+          ${this.t(this.all ? "history.folders" : "history.all")}</ha-button>
+      </div>` : nothing}
       ${images.length ? html`<h3>${this.t("history.latest")}</h3><div class="grid">${images.map(this.tile)}</div>` : nothing}
       ${this.loading ? html`<div class="message" role="status"><ha-spinner></ha-spinner>${this.t("history.loading")}</div>`
         : this.failed ? this.failure() : html`
-          ${!this.path.length ? html`<h3>${this.t("history.browse")}</h3>` : nothing}
+          ${!this.path.length && !this.scoped && !this.all ? html`<h3>${this.t("history.browse")}</h3>` : nothing}
           ${this.list.length > 8 ? html`<input type="search" aria-label=${this.t("history.search")}
             placeholder=${this.t("history.search")} .value=${this.query} @input=${(e: Event) => {
               this.query = (e.target as HTMLInputElement).value;
@@ -246,6 +294,7 @@ export class RecordingHistory extends LitElement {
       background:var(--ha-dialog-surface-background,var(--card-background-color,#fff)); color:var(--primary-text-color); }
     ha-dialog-header:not(:defined) {display:flex; align-items:center; gap:var(--ha-space-3,12px)}
     [slot=title] { display:block; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .scope {display:flex;align-items:center;justify-content:space-between;gap:var(--ha-space-2,8px);flex-wrap:wrap}
     .library { overflow:auto; overscroll-behavior:contain; padding:var(--ha-space-4,16px); }
     h3 { font:var(--ha-font-body-m,inherit); margin:0 0 var(--ha-space-3,12px); }
     .grid { display:grid; gap:var(--ha-space-3,12px); grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr)); margin-block-end:var(--ha-space-4,16px); }

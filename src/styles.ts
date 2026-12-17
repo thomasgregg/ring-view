@@ -109,7 +109,75 @@ const badgeStyles = css`
   }
 `;
 
+const cameraFaceStyles = css`
+  /* HA frontend 20261125.5: ha-camera-player .control, ha-icon-button
+     and plain neutral ha-button. Keep a single real button for pointer
+     capture, accessible labels and holds. Only the painted face is inset.
+     The shipped HA controls compute to backdrop-filter: none. Keep the
+     camera image sharp behind the fill and its inner hover layer. */
+  .camera-control {
+    --camera-inset: 3px;
+    --camera-radius: var(--ha-border-radius-pill, 999px);
+    --camera-highlight: transparent;
+  }
+  .icon-button.camera-control { --camera-inset: max(0px, 50% - 21px); }
+  .icon-button.camera-control, .icon-only .visitor-action {
+    --camera-radius: var(--ha-border-radius-circle, 50%);
+  }
+  .viewer-header .icon-button svg, .camera-control svg { width: 22px; height: 22px; }
+  .camera-control::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+    inset: var(--camera-inset);
+    border-radius: var(--camera-radius);
+  }
+  @media (forced-colors: none) {
+    .camera-control:where(:not(:disabled, .active, .working, .success, .error, .contact-open)) {
+      color: var(--ha-color-white, #fff);
+    }
+    .camera-control::before {
+      background-color: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      /* HA paints hover immediately inside the rim. */
+      background-image: linear-gradient(var(--camera-highlight), var(--camera-highlight)), none;
+      background-clip: padding-box, border-box;
+    }
+    @media (hover: hover) {
+      .camera-control:hover:not(:disabled, .active, .working, .success, .error, .contact-open, .holding, :active) {
+        --camera-highlight: color-mix(in srgb, currentColor 10%, transparent);
+      }
+    }
+    .camera-control:focus-visible::before {
+      box-shadow: none;
+      outline: var(--wa-focus-ring, 2px solid var(--primary-color, var(--ring-view-focus-color)));
+      outline-offset: -5px;
+    }
+  }
+
+`;
+
 export const cardStyles = css`
+  ${cameraFaceStyles}
+
+  ha-card > .history {
+    position: absolute;
+    top: calc(var(--ha-space-2, 8px) - 1px);
+    inset-inline-end: calc(var(--ha-space-2, 8px) - 1px);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    padding: 0;
+    color: white;
+    background: transparent;
+    cursor: pointer;
+  }
+  ha-card > .history svg { position: relative; fill: currentColor; }
+
   :host {
     --ring-view-focus-color: rgba(255, 255, 255, 0.92);
     display: block;
@@ -1412,6 +1480,9 @@ export const dialogStyles = css`
     );
   }
 
+  :host([inline]) .header.camera-actions-three {
+    --ring-view-header-actions-width: calc(4 * var(--ring-view-control-size) + 3 * var(--camera-gap));
+  }
   :host([inline]) .header-copy {
     position: relative;
     inset: auto;
@@ -1527,6 +1598,26 @@ export const dialogStyles = css`
     position: relative;
   }
 
+  /* The extra history action shares the existing group. Reserve six
+     targets only when both the mode switch and all four actions exist. */
+  @container ring-view-inline (width < 370px) {
+    :host([inline]) .header.camera-actions-three:has(.mode-switch) {
+      --ring-view-control-size: min(44px, calc((100cqw - 44px) / 6));
+      --camera-gap: 2px;
+      --target-inset: 4px;
+      gap: 4px;
+      grid-template-columns: max-content max-content;
+      justify-content: space-between;
+    }
+    :host([inline]) .header.camera-actions-three:has(.mode-switch) .header-copy {
+      position:absolute;
+      width:0;
+      inset: var(--target-inset) auto auto var(--target-inset);
+    }
+    :host([inline]) .header.camera-actions-three .mode-switch { grid-column:1; }
+    :host([inline]) .header.camera-actions-three:has(.mode-switch) .header-actions { grid-column:2; }
+  }
+
   /* Use the free slot below Expand, next to stacked PiP, or before the
      camera controls on wider cards. The face centers are 50px apart. */
   :host([inline]) .header .ring-indicator {
@@ -1539,7 +1630,7 @@ export const dialogStyles = css`
     }
   }
   @container ring-view-inline (width >= 340px) {
-    :host([inline]) .header:not(.camera-actions-one, .camera-actions-two) .ring-indicator {
+    :host([inline]) .header:not(.camera-actions-one, .camera-actions-two, .camera-actions-three) .ring-indicator {
       top: calc(50% - 21px);
       right: calc(50px + var(--face-inset));
     }
@@ -1761,6 +1852,15 @@ export const dialogStyles = css`
     }
   }
 
+  @container dashboard (width < 384px) {
+    .dashboard-toolbar .viewer-header:has(.mode-switch):has(.history):has(.pip-action):has(.snapshot-camera) {
+      --ring-view-control-size: min(44px, calc((100cqw - 62px) / 6));
+      --toolbar-inset: 4px;
+      --camera-gap: 2px;
+      gap: 4px;
+    }
+  }
+
   .viewer-header .ring-indicator {
     right: calc(var(--toolbar-inset) + var(--face-inset) + 2 * (var(--ring-view-control-size) + var(--camera-gap)));
     background: #45494d;
@@ -1919,51 +2019,7 @@ export const dialogStyles = css`
     :host([inline]) .blocking-state .state-detail { display: none; }
   }
 
-  /* HA frontend 20261125.5: ha-camera-player .control, ha-icon-button
-     and plain neutral ha-button. Keep a single real button for pointer
-     capture, accessible labels and holds. Only the painted face is inset.
-     The shipped HA controls compute to backdrop-filter: none. Keep the
-     camera image sharp behind the fill and its inner hover layer. */
-  .camera-control {
-    --camera-inset: 3px;
-    --camera-radius: var(--ha-border-radius-pill, 999px);
-    --camera-highlight: transparent;
-  }
-  .icon-button.camera-control { --camera-inset: max(0px, 50% - 21px); }
-  .icon-button.camera-control, .icon-only .visitor-action {
-    --camera-radius: var(--ha-border-radius-circle, 50%);
-  }
-  .viewer-header .icon-button svg, .camera-control svg { width: 22px; height: 22px; }
-  .camera-control::before {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-    z-index: 0;
-    inset: var(--camera-inset);
-    border-radius: var(--camera-radius);
-  }
-  @media (forced-colors: none) {
-    .camera-control:where(:not(:disabled, .active, .working, .success, .error, .contact-open)) {
-      color: var(--ha-color-white, #fff);
-    }
-    .camera-control::before {
-      background-color: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      /* HA paints hover immediately inside the rim. */
-      background-image: linear-gradient(var(--camera-highlight), var(--camera-highlight)), none;
-      background-clip: padding-box, border-box;
-    }
-    @media (hover: hover) {
-      .camera-control:hover:not(:disabled, .active, .working, .success, .error, .contact-open, .holding, :active) {
-        --camera-highlight: color-mix(in srgb, currentColor 10%, transparent);
-      }
-    }
-    .camera-control:focus-visible::before {
-      box-shadow: none;
-      outline: var(--wa-focus-ring, 2px solid var(--primary-color, var(--ring-view-focus-color)));
-      outline-offset: -5px;
-    }
-  }
+  ${cameraFaceStyles}
 
   .visitor-controls[data-native] {
     bottom: 58px;

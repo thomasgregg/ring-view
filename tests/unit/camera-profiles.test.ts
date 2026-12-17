@@ -2,7 +2,7 @@ import { viewerInputsChanged } from "../../src/utilities/viewer-inputs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { capabilities, dashboardConfig, nativeTalk, profile, TalkProbe } from "../../src/utilities/camera-capabilities";
 import { resolveCard } from "../../src/utilities/camera-resolver";
-import { asRecording, browse, mediaUrl, objectImages, pastFrame, protectRing, resolve } from "../../src/media/history";
+import { asRecording, browse, cameraFolder, frigateFolders, mediaUrl, objectImages, pastFrame, protectRing, resolve } from "../../src/media/history";
 import { RecordingHistory } from "../../src/recording-history";
 import type { HomeAssistant } from "../../src/types";
 
@@ -113,6 +113,62 @@ describe("device-specific camera sources", () => {
 
 describe("Home Assistant recording history", () => {
   afterEach(() => document.body.replaceChildren());
+  it("pairs a Reolink live camera with Frigate history and preserves overrides", () => {
+    const { h, add } = setup();
+    add("camera.objects", "camera", 0, "objects");
+    h.entities!["camera.objects"]!.platform = "frigate";
+    const person = add("image.person", "person", 0, "objects");
+    person.state = "2026-12-17T17:00:00Z";
+    person.attributes.entity_picture = "/api/image_proxy/image.person";
+    h.entities!["image.person"]!.platform = "frigate";
+    const c = resolveCard({ entity: id, history_camera: "camera.objects" }, h);
+    expect(c.live_entity).toBe(id);
+    expect(capabilities(h, c)).toMatchObject({ platform: "reolink", history: media + "frigate" });
+    expect(objectImages(h, c).map(i => i.id)).toEqual(["image.person"]);
+    expect(capabilities(h, { ...c, history_source: false }).history).toBeUndefined();
+    expect(capabilities(h, { ...c, history_source: media + "media_source/local" }).history).toBe(media + "media_source/local");
+    expect(() => resolveCard({ entity: id, history_camera: "lock.front" }, h)).toThrow();
+  });
+
+  it("scopes Frigate folders by recorder and actual camera key, without exposing host names", () => {
+    const { h } = setup("frigate");
+    const camera = h.states[id]!;
+    camera.attributes.client_id = "right";
+    camera.attributes.camera_name = "gate_2";
+    const folders = ["wrong", "right"].flatMap(server =>
+      ["event-search/clips//////", "recordings///", "event-search/snapshots//////"].map(path => ({
+        title: "Clips [private:5000]", id: media + "frigate/" + server + "/" + path, folder: true,
+      })));
+    const scoped = frigateFolders(h, id, folders);
+    expect(scoped.scoped).toBe(true);
+    expect(scoped.items.map(i => i.title)).toEqual(["Clips", "Recordings", "Snapshots"]);
+    expect(scoped.items.map(i => i.id)).toEqual([
+      media + "frigate/right/event-search/clips/.gate_2///gate_2//",
+      media + "frigate/right/recordings/gate_2//",
+      media + "frigate/right/event-search/snapshots/.gate_2///gate_2//",
+    ]);
+    camera.attributes.camera_name = "../bad";
+    const manual = frigateFolders(h, id, folders);
+    expect(manual.scoped).toBe(false);
+    expect(manual.items).toHaveLength(6);
+    expect(manual.items.map(i => i.id)).toEqual(folders.map(i => i.id));
+    expect(manual.items.map(i => i.title).join(" ")).not.toContain("private");
+  });
+
+  it("only enters a unique matching HA camera folder", () => {
+    const { h, add } = setup();
+    add("camera.back", "main", 2, "back");
+    add("camera.sub", "sub", 2);
+    const c = resolveCard({ entity: id }, h);
+    const first = { id: media + "reolink/CAM|a|1", camera: "camera.sub", title: "A", folder: true };
+    const other = { ...first, id: media + "reolink/CAM|a|2", camera: "camera.back" };
+    expect(cameraFolder(h, c, [other, first])).toBe(first);
+    expect(cameraFolder(h, c, [other])).toBeUndefined();
+    expect(cameraFolder(h, c, [first, { ...other, camera: id }])).toBeUndefined();
+    add("camera.lens", "main", 2);
+    expect(cameraFolder(h, c, [first])).toBeUndefined();
+  });
+
   it("allows explicit HA folders on other cameras and rejects external URLs", () => {
     const { h } = setup("generic");
     expect(capabilities(h, resolveCard({ entity: id }, h)).history).toBeUndefined();

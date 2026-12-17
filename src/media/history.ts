@@ -1,4 +1,5 @@
 import type { HomeAssistant, NormalizedConfig } from "../types";
+import { localize } from "../localize";
 import { capabilities } from "../utilities/camera-capabilities";
 import { posterUrl } from "./poster-provider";
 
@@ -69,7 +70,7 @@ export function objectImages(h: HomeAssistant, config: NormalizedConfig): Record
   const c = capabilities(h, config);
   if (config.event_image_entity === false) return [];
   const ids = config.event_image_entity ? [config.event_image_entity]
-    : c.platform === "frigate" && c.latest ? c.images : [];
+    : c.archive.platform === "frigate" && c.archive.latest ? c.archive.images : [];
   return ids.flatMap(id => {
     const state = h.states[id];
     if (!state || ["unavailable", "unknown"].includes(state.state)) return [];
@@ -82,10 +83,12 @@ export function objectImages(h: HomeAssistant, config: NormalizedConfig): Record
 // Only offer a direct event if HA identifies the camera on this Protect
 // console. Do not mix a ring event with another console or a custom folder.
 export function protectRing(h: HomeAssistant, c: NormalizedConfig, items: Recording[], title: string) {
-  const event = c.doorbell_entity && h.states[c.doorbell_entity];
+  const { historyId, archive } = capabilities(h, c);
+  const eventKey = c.history_camera && historyId !== c.live_entity ? archive.doorbell : c.doorbell_entity;
+  const event = eventKey && h.states[eventKey];
   if (!event || event.attributes.event_type !== "ring" || !Number.isFinite(Date.parse(event.state))) return;
   const eventId = event.attributes.event_id;
-  const anchor = h.entities?.[c.live_entity];
+  const anchor = h.entities?.[historyId];
   const entry = h.entities?.[event.entity_id];
   if (entry?.platform !== "unifiprotect" || !anchor?.device_id || entry.device_id !== anchor.device_id
     || typeof eventId !== "string" || !/^[a-zA-Z0-9_-]+$/.test(eventId)) return;
@@ -95,6 +98,46 @@ export function protectRing(h: HomeAssistant, c: NormalizedConfig, items: Record
   const prefix = cameras[0]!.id.split(":browse:")[0]!;
   return { id: prefix + ":event:" + eventId, title, date: event.state,
     thumbnailId: prefix + ":eventthumb:" + eventId };
+}
+
+// Frigate exposes the recorder and exact camera key on its HA entity.
+// Scope only known root folders returned by that recorder. Keep unknown
+// layouts browsable and never guess a camera from its display name.
+export function frigateFolders(h: HomeAssistant, id: string, items: Recording[]) {
+  const { client_id: client, camera_name: name } = h.states[id]?.attributes ?? {};
+  const roots = items.map(item => item.folder && item.id.match(
+    /^media-source:\/\/frigate\/([^/]+)\/(?:event-search\/(clips|snapshots)|(recordings))\/*$/,
+  ) || undefined);
+  const sources = [...new Set(roots.flatMap(m => m ? [m[1]] : []))];
+  const scoped = typeof name === "string" && /^[a-zA-Z0-9_-]+$/.test(name)
+    && typeof client === "string" && sources.includes(client) && roots.every(Boolean);
+  return { scoped, items: items.flatMap((item, index) => {
+    const match = roots[index];
+    if (!match) return [item];
+    const [, server, events] = match;
+    if (scoped && server !== client) return [];
+    const key = events === "clips" ? "history.clips" : events === "snapshots" ? "history.snapshots" : "history.recordings";
+    const suffix = !scoped && sources.length > 1
+      ? " · " + localize(h, "history.recorder") + " " + (sources.indexOf(server) + 1) : "";
+    const title = localize(h, key) + suffix;
+    if (!scoped) return [{ ...item, title }];
+    const base = item.id.replace(/\/+$/, "");
+    const path = events ? "/." + name + "///" + name + "//" : "/" + name + "//";
+    return [{ ...item, title, id: base + path }];
+  }) };
+}
+
+export function cameraFolder(h: HomeAssistant, config: NormalizedConfig, items: Recording[]) {
+  const { historyId, archive } = capabilities(h, config);
+  const reolink = archive.platform === "reolink";
+  if (!reolink && archive.platform !== "unifiprotect") return;
+  const matches = items.filter(item => {
+    if (!item.folder || !item.camera || !archive.related.includes(item.camera)) return false;
+    if (reolink) return /^media-source:\/\/reolink\/CAM\|[^|]+\|\d+$/.test(item.id)
+      && (item.camera === historyId || archive.oneLens);
+    return /^media-source:\/\/unifiprotect\/[\w-]+:browse:(?!all$)[\w-]+$/.test(item.id);
+  });
+  return matches.length === 1 ? matches[0] : undefined;
 }
 
 // Only a FILE reached via the exact Reolink channel advertised by HA has
