@@ -5511,6 +5511,20 @@ const Rr = J`
       inset: calc(100% + var(--camera-gap)) auto auto 0;
     }
   }
+  /* Very short cards need the lower edge for visitor controls. Without
+     History all five targets can fit across even a 256px card. */
+  @container ring-view-inline (height < 190px) and (width < 430px) {
+    :host([inline]) .header.camera-actions-two:has(.mode-switch):not(:has(.history)) {
+      --ring-view-control-size: 44px;
+      --camera-gap: 6px;
+      --target-inset: 4px;
+      gap: 4px;
+      grid-template-columns: minmax(0, 1fr) max-content minmax(max-content, 1fr);
+    }
+    :host([inline]) .header.camera-actions-two:has(.mode-switch):not(:has(.history)) .camera-actions > :last-child {
+      position: static;
+    }
+  }
   @container viewer-title (width < 52px) {
     .header-copy .camera-identity {
       position: absolute;

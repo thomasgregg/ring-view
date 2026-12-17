@@ -439,7 +439,7 @@ test("keeps the switch centered, wrapping only secondary actions on a narrow ove
     expect(layout.history.y).toBeCloseTo(layout.expand.y, 0);
     if (layout.w >= 375) expect(layout.titleWidth).toBeGreaterThanOrEqual(layout.fullWidth);
     if (layout.w < 430) {
-      expect(layout.snapshot.x).toBeCloseTo(layout.history.x, 0);
+      expect(layout.snapshot.x).toBeCloseTo(layout.pip ? layout.history.x : layout.expand.x, 0);
       expect(layout.snapshot.y).toBeGreaterThan(layout.history.y + 40);
     } else {
       expect(layout.snapshot.y).toBeCloseTo(layout.expand.y, 0);

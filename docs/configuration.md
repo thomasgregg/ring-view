@@ -282,7 +282,7 @@ A toolbar takes 64 px of height. Use automatic height to preserve the picture si
 
 To match the example above, replace `camera.front_door` with your camera’s entity ID. This card starts Live automatically when visible, with sound muted. The clock in the centered switcher selects **Last recording** when a recording is available. The filmstrip opens **Recording history**.
 
-In the dashboard overlay, the switcher stays centered. On narrow cards, Snapshot and Picture-in-Picture can move below the top-right controls to keep History and Expand within reach. Long names end in an ellipsis (…). Hover over a shortened name to see it in full.
+In the dashboard overlay, the switcher stays centered whenever space permits. On cards under 190 px tall without History, the switcher can move left to keep the controls on one row above Talk and door access. On narrow cards, Snapshot and Picture-in-Picture can move below the top-right controls to keep History and Expand within reach. Long names end in an ellipsis (…). Hover over a shortened name to see it in full.
 
 ```yaml
 type: custom:ring-view

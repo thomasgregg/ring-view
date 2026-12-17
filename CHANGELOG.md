@@ -6,7 +6,7 @@ See the [release archive](https://github.com/thomasgregg/ring-view/releases) for
 
 ### Dashboard controls
 
-The Live / Last recording switcher stays centered in the overlay. On narrow cards, History and Expand stay at the top right, with Snapshot and Picture-in-Picture underneath as needed. Long camera names end in an ellipsis. Hover over the name to read it in full.
+The Live / Last recording switcher stays centered on standard dashboard overlays. Very short cards without History keep one row to leave room for Talk and door access. On narrow cards, History and Expand stay at the top right, with Snapshot and Picture-in-Picture underneath as needed. Long camera names end in an ellipsis. Hover over the name to read it in full.
 
 The clock selects **Last recording**. The filmstrip opens **Recording history**.
 
