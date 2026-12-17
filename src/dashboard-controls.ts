@@ -1,7 +1,7 @@
 import { bothModes, stillOnly } from "./utilities/camera-resolver";
 import {
   mdiBellRingOutline, mdiCameraOutline, mdiDoorOpen, mdiFullscreen, mdiLockOpenVariantOutline,
-  mdiMicrophoneOff, mdiPictureInPictureBottomRight,
+  mdiMicrophoneOff, mdiPictureInPictureBottomRight, mdiPictureInPictureBottomRightOutline,
 } from "@mdi/js";
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
@@ -17,6 +17,36 @@ type Slot = TemplateResult | typeof nothing;
 
 function icon(path: string) {
   return html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d=${path}></path></svg>`;
+}
+
+type MediaAction =
+  | { preview: true; kind: "snapshot" | "pip" }
+  | { preview?: false; kind: "snapshot"; open: boolean; toggle: () => void; keyDown: (event: KeyboardEvent) => void }
+  | { preview?: false; kind: "pip"; waiting: boolean; active: boolean; busy: boolean;
+      prepare: () => void; toggle: () => void };
+
+// The editor shares the button face and idle tooltip, but its still image
+// must never receive focus, start playback or invoke a device action.
+export function mediaAction(hass: HomeAssistant | undefined, overlay: boolean, action: MediaAction) {
+  const snapshot = action.kind === "snapshot";
+  const pip = !action.preview && action.kind === "pip" ? action : undefined;
+  const classes = `icon-button ${overlay ? "camera-control" : "chrome-action"} ${snapshot ? "more snapshot-camera" : "pip-action"}`;
+  const label = localize(hass, snapshot ? "snapshot.options" : pip?.waiting ? "viewer.pip_waiting"
+    : pip?.active ? "viewer.pip_exit" : "viewer.pip_enter");
+  const glyph = icon(snapshot ? mdiCameraOutline
+    : pip?.active ? mdiPictureInPictureBottomRightOutline : mdiPictureInPictureBottomRight);
+
+  if (action.preview) return html`<span aria-hidden="true" class=${classes} title=${label}>${glyph}</span>`;
+  if (action.kind === "snapshot") return html`<button type="button" class=${classes}
+    title=${label} aria-label=${label} aria-haspopup="menu" aria-expanded=${String(action.open)}
+    aria-controls="viewer-menu" @click=${action.toggle} @keydown=${action.keyDown}>${glyph}</button>`;
+  return html`<button type="button" class=${classes} title=${label} aria-label=${label}
+    aria-pressed=${String(action.active)} ?disabled=${action.waiting}
+    aria-disabled=${String(action.waiting || action.busy)}
+    @pointerdown=${(event: PointerEvent) => {
+      if (event.button === 0 && !action.waiting) action.prepare();
+    }}
+    @click=${action.toggle}>${glyph}</button>`;
 }
 
 export function modeSwitch(
@@ -195,23 +225,20 @@ export class PreviewControls extends LitElement {
     const door = actions.door && (live || !actions.liveDoor);
     const labels = config.show_action_button_labels;
     const open = config.door_action === "open";
-    // Allow hover and tooltips, but keep these illustrations out of the
-    // tab order and never attach device, media or pointer handlers.
-    const action = (name: string, path: string, title: string) => html`<span aria-hidden="true"
-      title=${title} class="icon-button ${expanded || position ? "chrome-action" : "camera-control"} ${name}">${icon(path)}</span>`;
+    const overlay = !expanded && !position;
     const talkLabel = localize(hass, "talkback.talk_short");
     const doorLabel = localize(hass, open ? "door.open_short" : "door.unlock");
     const toolbar = {
       hass, modes: controls && bothModes(config) ? modeSwitch(hass, mode, this.select, this.keyDown) : nothing,
       bell: this.ringingUntil ? ringIndicator(hass, this.ringingUntil) : nothing,
       snapshot: live && actions.snapshot
-        ? action("more snapshot-camera", mdiCameraOutline, localize(hass, "snapshot.options")) : nothing,
+        ? mediaAction(hass, overlay, { preview: true, kind: "snapshot" }) : nothing,
       pip: controls && config.show_pip_button
-        ? action("pip-action", mdiPictureInPictureBottomRight, localize(hass, "editor.show_pip_button")) : nothing,
+        ? mediaAction(hass, overlay, { preview: true, kind: "pip" }) : nothing,
     } as const;
     const header = expanded || controls || config.show_name || this.activityId || this.ringingUntil
       ? cameraHeader({
-          ...toolbar, overlay: !expanded && !position, title: expanded || config.show_name ? this.cameraName : undefined,
+          ...toolbar, overlay, title: expanded || config.show_name ? this.cameraName : undefined,
           activityId: live ? undefined : this.activityId,
           expand: !expanded && controls ? this.toggleViewer ?? (() => {}) : undefined,
           close: expanded ? this.toggleViewer : undefined,

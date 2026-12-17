@@ -2,6 +2,20 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.2] - 2026-12-17
+
+### Matching controls in the editor and player
+
+The editor preview now uses the same Snapshot and Picture-in-Picture controls as the player. Icons, sizes, hover effects and tooltips stay in sync across the overlay, both toolbar positions and the expanded view.
+
+The preview stays safe to explore. Hover over either icon to see its tooltip. Clicking it in the editor leaves the camera and player untouched.
+
+### Testing recording snapshots
+
+Enable **Features → Snapshot** and pause **Last recording** in the saved card. When your browser can read the frame, use the camera button to download a JPEG or save it to Home Assistant media as an administrator. The editor uses a still image, so it only shows the snapshot icon in Live.
+
+No backend patch or configuration change is required to upgrade from beta.1.
+
 ## [0.18.0-beta.1] - 2026-12-17
 
 ### Snapshots from Last recording

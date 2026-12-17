@@ -18,7 +18,6 @@ import {
   mdiLockOpenVariantOutline,
   mdiMicrophone,
   mdiMicrophoneOff,
-  mdiPictureInPictureBottomRight,
   mdiPictureInPictureBottomRightOutline,
   mdiPlay,
 } from "@mdi/js";
@@ -61,7 +60,7 @@ import { hasRingTalkbackFallback, resolveTalkbackProvider, type ActiveTalkback }
 import { TapForPicture } from "./media/mjpeg-picture";
 import { PictureInPicture, supportsPictureInPicture } from "./media/picture-in-picture";
 import { posterUrl } from "./media/poster-provider";
-import { cameraHeader, dashboardToolbarPosition, modeSwitch, openLivePrompt, ringIndicator, type PlaybackStatus } from "./dashboard-controls";
+import { cameraHeader, dashboardToolbarPosition, mediaAction, modeSwitch, openLivePrompt, ringIndicator, type PlaybackStatus } from "./dashboard-controls";
 import { dialogStyles } from "./styles";
 import type {
   CameraMode,
@@ -540,13 +539,9 @@ export class RingViewDialog extends LitElement {
   }
 
   private renderSnapshotTrigger() {
-    const label = localize(this.hass, "snapshot.options");
-    return html`<button class="icon-button more snapshot-camera ${this.overlayControls ? "camera-control" : "chrome-action"}"
-      type="button" aria-haspopup="menu" aria-expanded=${String(this.menuOpen)}
-      aria-controls="viewer-menu" aria-label=${label} title=${label}
-      @click=${this.toggleMenu} @keydown=${this.handleMenuTrigger}>
-      ${this.icon(mdiCameraOutline)}
-    </button>`;
+    return mediaAction(this.hass, this.overlayControls, {
+      kind: "snapshot", open: this.menuOpen, toggle: this.toggleMenu, keyDown: this.handleMenuTrigger,
+    });
   }
 
   private renderSnapshotMenu() {
@@ -643,36 +638,16 @@ export class RingViewDialog extends LitElement {
   };
 
   private renderPictureAction(): TemplateResult {
-    const waiting = this.mediaStatus !== "ready" || !this.pip.visible;
-    const label = localize(this.hass, waiting ? "viewer.pip_waiting"
-      : this.pip.active ? "viewer.pip_exit" : "viewer.pip_enter");
-    return html`
-      <button
-        type="button"
-        class=${classMap({
-          "pip-action": true,
-          "icon-button": true,
-          "camera-control": this.overlayControls,
-          "chrome-action": !this.overlayControls,
-        })}
-        title=${label}
-        aria-label=${label}
-        aria-pressed=${String(this.pip.active)}
-        ?disabled=${waiting}
-        aria-disabled=${String(waiting || this.pip.busy)}
-        @pointerdown=${(event: PointerEvent) => {
-          if (event.button === 0 && !waiting) this.pip.prepareRecording();
-        }}
-        @click=${() => {
-          this.dismissMenu();
-          this.syncPictureSource();
-          void this.pip.toggle(this.inline && this.mode === "live");
-        }}
-      >
-        ${this.icon(this.pip.active
-          ? mdiPictureInPictureBottomRightOutline : mdiPictureInPictureBottomRight)}
-      </button>
-    `;
+    return mediaAction(this.hass, this.overlayControls, {
+      kind: "pip", waiting: this.mediaStatus !== "ready" || !this.pip.visible,
+      active: this.pip.active, busy: this.pip.busy,
+      prepare: () => this.pip.prepareRecording(),
+      toggle: () => {
+        this.dismissMenu();
+        this.syncPictureSource();
+        void this.pip.toggle(this.inline && this.mode === "live");
+      },
+    });
   }
 
   private connectedToHa?: boolean;

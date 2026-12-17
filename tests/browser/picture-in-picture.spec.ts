@@ -570,3 +570,54 @@ test("square dashboard keeps the same anchors with all three camera actions", as
     expect(await geometry()).toEqual(ready);
   }
 });
+
+for (const layout of ["overlay", "toolbar", "bottom", "expanded"]) {
+  test("editor matches both player actions without activating them in " + layout, async ({ page }) => {
+    const expanded = layout === "expanded";
+    const url = base + "&snapshot_button=1&lang=de" + (expanded ? "" : inline + "&layout=" + layout);
+    const measure = async (preview: boolean) => {
+      await page.goto(url + (preview ? "&editor=1" + (expanded ? inline : "") : ""));
+      const card = page.locator(preview ? "ring-view-preview-controls" : "ring-view-dialog");
+      if (expanded) await page.locator(preview ? "ring-view-preview-controls .expand" : "ring-view .preview").click();
+      if (preview) {
+        if (await card.locator(".mode-button.live").getAttribute("aria-selected") !== "true") {
+          await card.locator(".mode-button.live").click();
+        }
+      } else {
+        await installVideo(page);
+        await expect(card.locator(".pip-action")).toBeEnabled();
+      }
+      const result = [];
+      const hover = await page.evaluate(() => matchMedia("(hover: hover)").matches);
+      for (const selector of [".snapshot-camera", ".pip-action"]) {
+        const action = card.locator(selector);
+        await expect(action).toBeVisible();
+        if (hover) await action.hover();
+        result.push(await action.evaluate(async element => {
+          // Wait for CSS hover transitions without assuming a fixed animation duration.
+          await Promise.all(element.getAnimations({ subtree: true })
+            .filter(a => a instanceof CSSTransition).map(a => a.finished.catch(() => {})));
+          const face = getComputedStyle(element, "::before");
+          const target = element.getBoundingClientRect();
+          const svg = element.querySelector("svg")!.getBoundingClientRect();
+          return {
+            title: element.getAttribute("title"), path: element.querySelector("path")!.getAttribute("d"),
+            classes: [...element.classList].sort(), size: [target.width, target.height],
+            icon: [svg.width, svg.height, svg.x - target.x, svg.y - target.y],
+            surface: [face.backgroundColor, face.backgroundImage, face.border, face.top, face.left],
+          };
+        }));
+        if (preview) {
+          await expect(action).toHaveAttribute("aria-hidden", "true");
+          await expect(action).toHaveJSProperty("tabIndex", -1);
+          await action.click();
+          await expect(action).not.toBeFocused();
+          await expect(page.locator("#viewer-menu, video, ha-camera-stream, ring-view-dialog")).toHaveCount(0);
+        }
+      }
+      return result;
+    };
+    const player = await measure(false);
+    expect(await measure(true)).toEqual(player);
+  });
+}
