@@ -75,7 +75,7 @@ Open **Card behavior** for controls, opening view, automatic playback, tap behav
 | `two_way_audio` | Features → Talk | `false` | `true`, `false` | Enables push-to-talk in Live when a supported provider is available. |
 | `talkback_provider` | Features → Audio connection | `auto` | `auto`, `home_assistant`, `ring_view` | The provider picker appears with Talk enabled on an official Ring Live source. Automatic also checks other cameras for native talkback. |
 | `snapshot_entity` | Advanced camera settings → Device snapshot | Automatic | `camera.*` entity ID or `false` | Still for previews and Event Select posters, preferred for manual snapshots. Explicit `false` also disables manual capture. **Newest image** compares a recording camera with a snapshot camera. |
-| `show_snapshot_button` | Features → Snapshot | `false` | `true`, `false` | Shows the camera menu in Live on the interactive dashboard and in the expanded viewer. |
+| `show_snapshot_button` | Features → Snapshot | `false` | `true`, `false` | Shows the camera menu in Live and on readable recording frames in either view. |
 | `snapshot_directory` | Features → Save folder | `/media/ring-view` | Absolute directory path | Appears when **Snapshot** is on. Choose a directory Home Assistant can write to. |
 | `doorbell_entity` | Advanced camera settings → Doorbell | Automatic | `event.*` or `binary_sensor.*` entity ID or `false` | Shows a 12-second alert for a supported doorbell event or binary sensor, including repeated Ring-MQTT presses with a newer Ding timestamp. |
 | `door_entity` | Door access → Door lock | Not set | `lock.*` entity ID | Enables door access for the selected Home Assistant lock. |
@@ -202,11 +202,15 @@ technology receives the fuller label **Last activity, 2 minutes ago**. The edito
 
 ## Saving a manual snapshot
 
-Enable **Features → Snapshot**. If the switch is missing, verify that Live is configured and that `snapshot_entity` is not set to `false`. Select **Live** to open the camera menu in either view. The camera icon is hidden in **Last recording**. If you previously used the expanded download with this setting off, turn it on to restore access. A passive card opens the viewer.
+Enable **Features → Snapshot**. If the switch is missing, check that a video source is configured and `snapshot_entity` is not set to `false`. If you previously used the expanded download with this setting off, turn it on to restore access. A passive card opens the viewer.
 
 **Download snapshot** saves an image on your device. **Save to Home Assistant** writes to the configured destination. The thumbnail identifies the source when you open the menu. The image is captured when you choose the action.
 
-The download uses the authenticated camera proxy. Saving uses `camera.snapshot`. Ring View selects the camera in this order.
+**Last recording** checks the displayed video for a readable frame. Pause first to capture a specific moment. The menu shows a thumbnail and the selected action captures a full-resolution JPEG. Ring View keeps playback paused and never substitutes the poster or Live image. Downloads work without administrator permissions. Saving to Home Assistant requires an administrator account and the local Media Source. Paths under `/media` map to **My media** on the default setup. Check your local media mount if you use custom paths.
+
+When snapshots and playback controls are enabled, Ring View requests anonymous cross-origin access for direct remote recordings. If the initial request fails, it retries ordinary playback. Some servers, including some Ring recording sources, may allow playback without granting access to the pixels. Only readable video shows the camera icon. The editor preview and still images cannot capture a recording.
+
+**Live** uses the authenticated camera proxy for downloads. Saving uses `camera.snapshot`. Ring View selects the camera in this order.
 
 1. Use the detected or manually assigned `snapshot_entity` when that entity exists and is
    available. This is normally the Ring-MQTT snapshot camera.

@@ -13,7 +13,7 @@ Choose a camera from Reolink, UniFi Protect, ONVIF, Frigate, Ring or any other i
   <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/46efec42639dcbeb7d107919bfd47952c000c5bf/docs/images/ring-view-overlay.webp">
     <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/46efec42639dcbeb7d107919bfd47952c000c5bf/docs/images/ring-view-overlay.webp" alt="Gate feature overview with Last recording selected and 3 min ago below the name. Labels identify Live, the doorbell alert, Snapshot, Picture-in-picture, Fullscreen, Talk and Open." width="100%">
   </a>
-  <br><em>This overview combines both modes. Snapshot and Talk require Live.</em>
+  <br><em>This overview combines both modes. Talk requires Live. Recording snapshots depend on browser access.</em>
 </p>
 
 ## What’s new since version 0.15.0
@@ -26,7 +26,7 @@ Choose a camera from Reolink, UniFi Protect, ONVIF, Frigate, Ring or any other i
 | [Zoom and pan](#zoom-and-pan) | Enlarge a detail in native expanded Live, drag to move around and use the overview to reset. |
 | [Playback controls and status](docs/playback-and-troubleshooting.md#reading-the-status-badge) | Check connection status, use native audio and fullscreen controls, and see recording age when available. Native Live hides idle controls and keeps active holds reachable. |
 | [Still preview in the editor](#configure-visually) | Check the selected camera, simulate a ring or preview fullscreen without starting playback. |
-| [Live snapshots](#save-a-snapshot) | **Show snapshot button** now controls both the dashboard and expanded viewer. The snapshot menu is available only in Live. |
+| [Snapshots](#save-a-snapshot) | Save a Live still or capture a readable recording frame on the dashboard or in the expanded viewer. |
 | [Visitor actions](#add-talk-or-door-access) | Use native two-way audio when supported. Live-only door actions require a ready picture and cancel an unfinished hold when video drops. |
 | [Doorbell notifications](#make-your-doorbell-do-more) | Open the matching viewer from a phone, including Live-only and recording-only setups. Choose English, German or French in the blueprint. |
 
@@ -83,7 +83,7 @@ The comparison uses equal card heights. With automatic height, a toolbar adds 64
 ### Camera controls
 
 - Select the **history icon** for **Last recording** or the **red dot** for **Live**. The shaded circle marks the selected mode. The switcher appears when both sources are available.
-- Use the **camera icon** to [save a Live snapshot](#save-a-snapshot), the **inset window** for [picture-in-picture](#picture-in-picture) or the **four corners** to expand the viewer.
+- Use the **camera icon** to [save a snapshot](#save-a-snapshot), the **inset window** for [picture-in-picture](#picture-in-picture) or the **four corners** to expand the viewer.
 - Hold **Talk** to speak. If you configure [door access](#add-talk-or-door-access), the default gesture is to hold **Unlock** or **Open**.
 
 Available controls depend on your camera, browser and card settings. [See the annotated Top toolbar layout](https://raw.githubusercontent.com/thomasgregg/ring-view/8d39894881b637c6a9a942de63a765de0e162891/docs/images/ring-view-controls.webp).
@@ -285,7 +285,7 @@ Enable **Features → Snapshot** and select **Live** on the interactive dashboar
 
 **Download snapshot** saves the image on your device. **Save to Home Assistant** uses the configured folder, normally **Media → My media → ring-view**, using the configured snapshot directory. With a recognized Ring-MQTT snapshot source, both actions request a fresh image before saving.
 
-**Last recording** hides the camera icon because browsers can play recordings while blocking access to individual frames.
+**Last recording** shows the camera icon when the browser can read the video. Pause on the frame you want and choose **Download snapshot** or **Save to Home Assistant**. Saving to local media requires an administrator account, Media Source and a folder under `/media`. If capture is blocked, the icon stays hidden.
 
 [Snapshot source, folder, validation, and privacy details](docs/configuration.md#saving-a-manual-snapshot)
 

@@ -1652,7 +1652,7 @@ test("renders native-style header controls without duplicate media actions", asy
 test("places the optional camera name at the top left in both views", async ({
   page,
 }) => {
-  const cameraName = "Thomas Gregg Front Door Camera With A Long Name";
+  const cameraName = "Garden Patio Front Door Camera With A Long Name";
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(
     `/demo/?name=1&camera_name=${encodeURIComponent(cameraName)}`,
@@ -1694,7 +1694,7 @@ test("places the optional camera name at the top left in both views", async ({
 test("keeps a long inline camera name clear of header controls at every card width", async ({
   page,
 }) => {
-  const cameraName = "Thomas Gregg Front Door Camera With A Long Name";
+  const cameraName = "Garden Patio Front Door Camera With A Long Name";
   await page.goto(
     `/demo/?dashboard=interactive&name=1&camera_name=${encodeURIComponent(cameraName)}`,
   );
@@ -1745,7 +1745,7 @@ test("keeps a long inline camera name clear of header controls at every card wid
 test("shows accessible activity time below the name without overlapping controls", async ({
   page,
 }) => {
-  const cameraName = "Thomas Gregg Front Door Camera With A Long Name";
+  const cameraName = "Garden Patio Front Door Camera With A Long Name";
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(
     `/demo/?name=1&activity=1&activity_age=125&camera_name=${encodeURIComponent(cameraName)}`,
@@ -1859,7 +1859,7 @@ test("uses the top-left activity position when the camera name is hidden", async
 test("keeps the name, modes and two camera actions aligned after Live connects", async ({
   page,
 }) => {
-  const cameraName = "Thomas Gregg Front Door Camera With A Long Name";
+  const cameraName = "Garden Patio Front Door Camera With A Long Name";
   await page.addInitScript(() => Object.defineProperty(document, "pictureInPictureEnabled", { value: false }));
   await page.goto(
     `/demo/?dashboard=interactive&dashboard_start=live&snapshot_button=1&doorbell=1&name=1&activity=1&activity_age=9000&camera_name=${encodeURIComponent(cameraName)}`,
@@ -2390,7 +2390,7 @@ test("recording without a frame blocks both destinations, then Live downloads th
 });
 
 for (const inline of [false, true]) {
-  test("keeps snapshots out of paused recording playback " + (inline ? "inline" : "expanded"), async ({ page }) => {
+  test("downloads a decoded JPEG without resuming paused recording playback " + (inline ? "inline" : "expanded"), async ({ page }) => {
     await page.route("**/pending-recording.mp4", async () => undefined);
     await page.goto("/demo/?snapshot_button=1&recording_video=pending&autoplay=1"
       + (inline ? "&dashboard=interactive&dashboard_start=recording" : ""));
@@ -2410,7 +2410,15 @@ for (const inline of [false, true]) {
       v.pause();
     });
     await expect(video).toHaveJSProperty("paused", true);
-    await expect(card.locator(".snapshot-camera, #viewer-menu")).toHaveCount(0);
+    const trigger = card.getByRole("button", { name: "Snapshot options" });
+    await trigger.click();
+    await expect(card.locator(".snapshot-preview")).toHaveText("Snapshot from recording");
+    await expect(card.locator(".snapshot-preview canvas")).toHaveCount(1);
+    const started = page.waitForEvent("download");
+    await card.getByRole("menuitem", { name: "Download snapshot" }).click();
+    expect((await started).suggestedFilename()).toMatch(/_frame_\d+ms\.jpg$/);
+    await expect(trigger).toBeFocused();
+    await expect(video).toHaveJSProperty("paused", true);
     await card.getByRole("tab", { name: "Live" }).click();
     await card.getByRole("button", { name: "Snapshot options" }).click();
     await expect(card.locator(".snapshot-preview")).toHaveText("Live snapshot");

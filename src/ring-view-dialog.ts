@@ -2,6 +2,7 @@ import { LiveRecoveryController } from "./controllers/live-recovery";
 import { PlaybackController, RECORDING_REFRESH_TIMEOUT_MS } from "./controllers/playback";
 import type { ActionHost } from "./controllers/action-host";
 import { DoorAccessController } from "./controllers/door-access";
+import { needsRecordingCors } from "./media/recording-frame";
 import { SnapshotController } from "./controllers/snapshot";
 import { viewerInputsChanged } from "./utilities/viewer-inputs";
 import { bothModes, primary, stillOnly } from "./utilities/camera-resolver";
@@ -491,6 +492,18 @@ export class RingViewDialog extends LitElement {
     },
   );
 
+  private framePreview?: HTMLCanvasElement;
+  @state() private opaqueClip?: string;
+
+  private syncRecordingFrame(): void {
+    const active = this.open && this.isConnected && this.mode === "last_recording"
+      && this.showControls && this.config?.show_snapshot_button && !this.config.snapshotDisabled
+      && this.mediaStatus === "ready" && this.recordingStarted && !this.suspended;
+    const video = active ? this.renderRoot.querySelector<HTMLVideoElement>(".video-fallback")
+      ?? this.renderRoot.querySelector("ring-view-native-camera-adapter")?.pictureSource?.video : undefined;
+    this.snapshots.frame.bind(video);
+  }
+
   private syncPictureSource = (): void => {
     if (!this.open || !this.isConnected || this.mediaStatus !== "ready") {
       this.pip.reset();
@@ -517,7 +530,9 @@ export class RingViewDialog extends LitElement {
   }
 
   private get showSnapshotMenu(): boolean {
-    return this.showControls && this.mode === "live" && !!this.config?.live_entity && !this.config.snapshotDisabled && this.config.show_snapshot_button;
+    if (!this.showControls || !this.config?.show_snapshot_button || this.config.snapshotDisabled) return false;
+    return this.mode === "live" ? !!this.config.live_entity
+      : this.mediaStatus === "ready" && !!this.snapshots.frame.current();
   }
 
   private get overlayControls(): boolean {
@@ -535,11 +550,13 @@ export class RingViewDialog extends LitElement {
   }
 
   private renderSnapshotMenu() {
-    const entityId = this.snapshots.entityId();
+    const frame = this.mode === "last_recording";
+    const entityId = frame ? undefined : this.snapshots.entityId();
     const connected = this.hass?.connection?.connected !== false;
-    const problem = !connected ? "snapshot.connection_failed" : !entityId ? "snapshot.unavailable" : undefined;
-    const saveProblem = !this.hass?.callService ? "snapshot.connection_failed" : undefined;
-    const downloadBlocked = !this.hass?.fetchWithAuth;
+    const problem = frame ? undefined : !connected ? "snapshot.connection_failed" : !entityId ? "snapshot.unavailable" : undefined;
+    const saveProblem = frame ? this.snapshots.recordingSaveProblem()
+      : !this.hass?.callService ? "snapshot.connection_failed" : undefined;
+    const downloadBlocked = !frame && !this.hass?.fetchWithAuth;
     const hint = problem ?? saveProblem ?? (downloadBlocked ? "snapshot.download_unavailable" : undefined);
     const working = this.snapshots.status === "working";
     const disabled = !!problem || working || !!this.snapshots.download;
@@ -552,20 +569,20 @@ export class RingViewDialog extends LitElement {
       aria-describedby=${hint ? "snapshot-hint" : nothing}
       ?hidden=${!this.menuOpen} @keydown=${this.handleMenuKeys}>
       <div class="snapshot-preview" role="presentation">
-        ${preview ? keyed(preview, html`<img alt="" src=${preview} @error=${(e: Event) => {
+        ${frame ? this.framePreview ?? nothing : preview ? keyed(preview, html`<img alt="" src=${preview} @error=${(e: Event) => {
           (e.currentTarget as HTMLImageElement).hidden = true;
         }}>`) : nothing}
-        <span>${localize(this.hass, "snapshot.live")}</span>
+        <span>${localize(this.hass, frame ? "snapshot.recording" : "snapshot.live")}</span>
       </div>
       <button type="button" role="menuitem" class="download-action"
         ?disabled=${disabled || downloadBlocked}
-        @click=${this.snapshots.downloadImage}>
+        @click=${frame ? this.snapshots.downloadFrame : this.snapshots.downloadImage}>
         ${this.icon(mdiDownload)}
         <span>${localize(this.hass, this.snapshots.download && !working ? "snapshot.downloading" : "snapshot.download")}</span>
       </button>
       <button type="button" role="menuitem" class="snapshot-action"
         aria-label=${saveLabel} aria-busy=${String(working)} ?disabled=${disabled || !!saveProblem}
-        @click=${this.snapshots.capture}>
+        @click=${frame ? this.snapshots.saveFrame : this.snapshots.capture}>
         ${this.icon(working ? mdiLoading : mdiContentSaveOutline)}
         <span>${localize(this.hass, working ? "snapshot.saving" : "snapshot.save_ha")}</span>
       </button>
@@ -574,6 +591,7 @@ export class RingViewDialog extends LitElement {
   }
 
   protected updated(): void {
+    this.syncRecordingFrame();
     // A provider can remove the last action while its menu is open.
     if (this.menuOpen && !this.renderRoot.querySelector("#viewer-menu")) {
       this.dismissMenu(false);
@@ -586,6 +604,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private dismissMenu(restore = true): void {
+    this.framePreview = undefined;
     if (!this.menuOpen) return;
     this.menuOpen = false;
     if (restore) this.renderRoot.querySelector<HTMLButtonElement>(".more")?.focus({ preventScroll: true });
@@ -593,6 +612,10 @@ export class RingViewDialog extends LitElement {
 
   private toggleMenu = (): void => {
     if (this.menuOpen) return this.dismissMenu();
+    if (this.mode === "last_recording") {
+      this.framePreview = this.snapshots.frame.preview();
+      if (!this.framePreview) return;
+    }
     this.door.cancelHold();
     this.cancelTalkPress();
     this.menuOpen = true;
@@ -1289,6 +1312,8 @@ export class RingViewDialog extends LitElement {
       && !this.recordingVideoFailed
       && !this.recordingPreparationActive,
     );
+    const requestCors = useRecordingVideo && this.showControls && this.config!.show_snapshot_button
+      && !this.config!.snapshotDisabled && this.opaqueClip !== clipKey && needsRecordingCors(fallbackUrl);
     const useNativeMedia = renderActiveMedia
       && !useRecordingVideo
       && !recordingSelect
@@ -1399,7 +1424,7 @@ export class RingViewDialog extends LitElement {
                         .passiveSurface=${this.mode === "live"}
                         @native-connection=${this.handleNativeConnection}
                         @native-video-restarting=${this.handleNativeRestart}
-                        @native-video-changed=${this.syncPictureSource}
+                        @native-video-changed=${() => { this.syncPictureSource(); this.syncRecordingFrame(); }}
                         @native-media-ready=${this.handleMediaReady}
                         @native-media-error=${this.handleMediaError}
                         @native-media-capabilities=${this.handleMediaCapabilities}
@@ -1410,13 +1435,14 @@ export class RingViewDialog extends LitElement {
           : nothing}
         ${useRecordingVideo
           ? keyed(
-              `${clipKey}:recording-video`,
+              `${clipKey}:recording-video:${requestCors}`,
               html`
               <video
                 .defaultMuted=${this.recordingMuted}
                 .muted=${this.recordingMuted}
                 .defaultPlaybackRate=${1}
                 .playbackRate=${1}
+                crossorigin=${requestCors ? "anonymous" : nothing}
                 .src=${fallbackUrl}
                 class=${classMap({
                   "video-fallback": true,
@@ -1431,7 +1457,17 @@ export class RingViewDialog extends LitElement {
                 @canplay=${this.handleRecordingCanPlay}
                 @loadedmetadata=${(event: Event) => this.handleRecordingDimensions(event, session)}
                 @resize=${(event: Event) => this.handleRecordingDimensions(event, session)}
-                @error=${this.handleRecordingVideoError}
+                @error=${(event: Event) => {
+                  const video = event.currentTarget as HTMLVideoElement;
+                  if (!this.isCurrentRecording(video, session)) return;
+                  // Retry once with ordinary playback before normal Ring/MQTT
+                  // recovery. Never reload a playing or paused clip for capture.
+                  if (requestCors && !this.playback.started.has(video) && video.error?.code !== 1) {
+                    this.opaqueClip = clipKey;
+                    return;
+                  }
+                  this.handleRecordingVideoError(event);
+                }}
                 @play=${this.handleRecordingPlay}
                 @ratechange=${this.handleRecordingRateChange}
                 @volumechange=${this.handleRecordingVolumeChange}

@@ -196,3 +196,58 @@ for (const layout of ["overlay", "toolbar", "bottom", "expanded"]) {
     await expect.poll(shadow).not.toContain("inset");
   });
 }
+
+// Synthetic 32 × 24 red clip. Use actual browser canvas/CORS enforcement.
+for (const allow of [false, true]) {
+  test("recording toolbar with cross-origin frame export " + (allow ? "allowed" : "denied"), async ({ page }) => {
+    const clip = Buffer.from(
+      "GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAJoEU2bdLpNu4tTq4QVSalmU6yBoU27"
+      + "i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggElTbuMU6uEHFO7a1OsggJS7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAA"
+      + "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      + "AAAVSalmsirXsYMPQkBNgI1MYXZmNjIuMTIuMTAwV0GNTGF2ZjYyLjEyLjEwMESJiECncAAAAAAAFlSua8iuAQAAAAAA"
+      + "AD/XgQFzxYhcyin6MS4ARJyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhDuaygDgkLCBILqBGJqBAlWwhFW5gQESVMNn"
+      + "/HNzoGPAgGfImkWjh0VOQ09ERVJEh41MYXZmNjIuMTIuMTAwc3PWY8CLY8WIXMop+jEuAERnyKFFo4dFTkNPREVSRIeU"
+      + "TGF2YzYyLjI4LjEwMCBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAzLjAwMDAwMDAwMAAfQ7Z1QKbngQCjvoEA"
+      + "AIAQAwCdASogABgAAEcIhYWImYSIAgICdaoD+AP6AghZLpBw/v1u8//kb+PnRv/I4//8Sp7jieP//EaAo7CBA+gA8QEA"
+      + "BRCsABgMUU+Q25RwQ3sA/u1N3/GmPPwPQDvf/1v5L+38l/cB/MPWoACjr4EH0ADRAQAFEKwAGAAqV/QMALXMAP7tTd/x"
+      + "pjz8D0A73/9b+S/t/Jf3AfzD1qAAHFO7a5G7j7OBALeK94EB8YIBpvCBAw==", "base64");
+    const url = "https://media.example.test/clip.webm";
+    const requests: string[] = [];
+    await page.route(url, route => {
+      requests.push(route.request().headers().origin || "ordinary");
+      return route.fulfill({ contentType: "video/webm", body: clip,
+        headers: { "Access-Control-Allow-Origin": allow ? "*" : "https://denied.example.test" } });
+    });
+    await page.goto("/demo/?snapshot_button=1");
+    await page.locator("ring-view").evaluate((el, video_url) => {
+      const card = el as HTMLElementTagNameMap["ring-view"];
+      const hass = card.hass!;
+      const recording = hass.states["camera.latest_recording"]!;
+      recording.attributes.video_url = video_url;
+      card.hass = { ...hass, user: { is_admin: true } };
+      card.setConfig({ entity: recording.entity_id, recording_entity: recording.entity_id, live_entity: false,
+        dashboard_controls: true, dashboard_control_layout: "bottom", dashboard_autoplay: true,
+        show_snapshot_button: true, dashboard_recording_muted: true });
+    }, url);
+    const view = page.locator("ring-view-dialog[inline]");
+    const video = view.locator("video.video-fallback");
+    await expect(video).toHaveJSProperty("videoWidth", 32);
+    await expect.poll(() => video.evaluate(el => (el as HTMLVideoElement).readyState)).toBeGreaterThanOrEqual(2);
+    await video.evaluate(el => (el as HTMLVideoElement).pause());
+    expect(requests.some(r => r.startsWith("http"))).toBe(true);
+    const button = view.locator(".snapshot-camera");
+    if (allow) {
+      await button.click();
+      const pixel = await view.locator(".snapshot-preview canvas").evaluate(el =>
+        [...(el as HTMLCanvasElement).getContext("2d")!.getImageData(1, 1, 1, 1).data]);
+      expect(pixel[0]).toBeGreaterThan(220);
+      expect(pixel[1]).toBeLessThan(30);
+      await page.keyboard.press("Escape");
+    } else {
+      await expect(video).not.toHaveAttribute("crossorigin", "anonymous");
+      await expect(button).toHaveCount(0);
+      expect(requests).toContain("ordinary");
+    }
+    await expect(video).toHaveJSProperty("paused", true);
+  });
+}

@@ -54,7 +54,7 @@ The card supports keyboard activation, Escape to close, focus trapping and resto
   available. Closing PiP in a hidden tab dismisses the expanded viewer.
   Keyboard focus on a header button is indicated by an inset ring.
 - The optional remembered view stores only the selected mode for that entity pair in the local browser.
-- Manual snapshots are available in Live only. Downloads use the authenticated camera proxy. Saves use Home Assistant’s `camera.snapshot` action.
+- Recording snapshots use browser-readable video frames. Downloads stay on your device. Saving sends the JPEG to Home Assistant’s authenticated local media upload endpoint. Live downloads use the authenticated camera proxy. Live saves use Home Assistant’s `camera.snapshot` action.
 - The recommended `/media` location requires Home Assistant authentication. Live images saved under `/config/www` can be publicly accessible and trigger an editor warning.
 
 ## A note on privacy & legality

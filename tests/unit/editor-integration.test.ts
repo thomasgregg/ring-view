@@ -373,7 +373,7 @@ describe("native setup and integration detection", () => {
     expect(section("playback")).toBeUndefined();
     await change({ _camera: "camera.clip" });
     expect(form.data.recording_entity).toBe("camera.clip");
-    expect(section("features")).toBeUndefined();
+    expect(section("features")?.schema?.map(item => item.name)).toEqual(["show_snapshot_button"]);
     expect(resolveCard({ entity: "camera.live" }, hass).live_entity).toBe("camera.live");
     expect(saveInput({ entity: "camera.live", recording_entity: false, show_name: false }))
       .toEqual({ entity: "camera.live", type: "custom:ring-view", recording_entity: false });

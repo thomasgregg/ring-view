@@ -2,6 +2,22 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.1] - 2026-12-17
+
+### Snapshots from Last recording
+
+Pause a recording on the frame you want. If the browser can read it, the camera button opens the familiar snapshot menu on the dashboard and in the expanded viewer.
+
+- **Download snapshot** saves a full-resolution JPEG to your device.
+- **Save to Home Assistant** uploads that frame to local media. This requires an administrator account, Media Source and a folder under `/media` such as the default `/media/ring-view`.
+- **Live** keeps using the existing camera snapshot actions.
+
+Enable **Features → Snapshot**. For in-card playback, enable **Card behavior → Show camera controls** too. No backend patch, blueprint update or new YAML option is needed. Requires Home Assistant Core 2026.12.2 or newer.
+
+Some recording servers allow playback but block frame capture. Ring View tries ordinary playback if the initial cross-origin request fails. The camera button stays hidden when the frame is unreadable. Ring View never substitutes a Live image for a recording.
+
+**Please test** a paused clip, switching back to Live, and playback when the button is absent. If you report a problem, include your browser or Companion app and camera integration. Keep signed recording URLs private.
+
 ## [0.17.0] - 2026-12-17
 
 ## Ring View — A camera card for Home Assistant

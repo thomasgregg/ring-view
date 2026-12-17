@@ -132,15 +132,15 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
       }, true));
     }
   }
-  const features = [toggle("two_way_audio")];
-  if (config.two_way_audio && hass.entities?.[config.live_entity]?.platform === "ring") {
+  const features = hasLive ? [toggle("two_way_audio")] : [];
+  if (hasLive && config.two_way_audio && hass.entities?.[config.live_entity]?.platform === "ring") {
     features.push({ name: "talkback_provider", selector: { select: { mode: "dropdown", options: [
       { value: "auto", label: localize(hass, "editor.talkback_auto") },
       { value: "home_assistant", label: "Home Assistant" },
       { value: "ring_view", label: "Ring View" },
     ] } } });
   }
-  if (!config.snapshotDisabled) {
+  if (!config.snapshotDisabled && (hasLive || hasClip)) {
     features.push(toggle("show_snapshot_button"));
     if (config.show_snapshot_button) features.push({ name: "snapshot_directory", required: true, selector: { text: {} } });
   }
@@ -160,7 +160,7 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
         pick("fit_mode", { contain: "editor.fit_contain", cover: "editor.fit_cover" }),
       ] },
     ]),
-    ...(hasLive ? [group("features", mdiDoorbellVideo, features)] : []),
+    ...(features.length ? [group("features", mdiDoorbellVideo, features)] : []),
     ...(!image ? [
     group("door_access", mdiLockOpenVariantOutline, door),
     group("playback", mdiPlayCircleOutline, [

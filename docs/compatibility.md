@@ -108,10 +108,10 @@ These assumptions live only in `src/media/native-camera-adapter.ts`. The adapter
 | In-card Live | Beside or below Expand with camera controls on | No | With controls and Snapshot on |
 | Expanded Live with Home Assistant’s camera player | In the player at lower right | [Zoom and pan](playback-and-troubleshooting.md#zoom-and-pan) | With Snapshot on |
 | Expanded Live with fallback or Ring View’s Talk player | Header | No | With Snapshot on |
-| Last recording | By Expand in the card with controls on, or in the expanded header | No | No |
+| Last recording | By Expand in the card with controls on, or in the expanded header | No | When Snapshot is on and the browser can read the frame |
 | Still-only camera or editor preview | No | No | No |
 
-PiP needs a compatible video, player and browser. Manual snapshots need a usable still source and take the camera image independently of the zoomed viewport. The browser’s own video fullscreen can hide Ring View actions. Exit video fullscreen to see them again.
+PiP needs a compatible video, player and browser. Live snapshots need a usable still source and take the camera image independently of the zoomed viewport. The browser’s own video fullscreen can hide Ring View actions. Exit video fullscreen to see them again.
 
 ### Expanded Live viewer
 
