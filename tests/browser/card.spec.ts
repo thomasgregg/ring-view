@@ -1349,11 +1349,11 @@ test("keeps the camera and controls visible after orientation changes", async ({
     await expect(closeButton).toBeVisible();
     await expect(mediaFrame).toBeVisible();
     await expect(cameraRenderer).toBeVisible();
-    expect((await liveTab.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-    expect((await closeButton.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-    const liveBox = await liveTab.boundingBox();
-    const closeBox = await closeButton.boundingBox();
-    expect(Math.abs((liveBox?.y ?? 0) - (closeBox?.y ?? 0))).toBeLessThanOrEqual(1);
+    const liveBox = (await liveTab.boundingBox())!;
+    const closeBox = (await closeButton.boundingBox())!;
+    expect(liveBox.height).toBeGreaterThanOrEqual(44);
+    expect(closeBox.height).toBe(48);
+    expect(liveBox.y + liveBox.height / 2).toBeCloseTo(closeBox.y + closeBox.height / 2, 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       viewport.width,
     );
@@ -1687,7 +1687,7 @@ test("places the optional camera name at the top left in both views", async ({
     throw new Error("Viewer header geometry unavailable");
   }
   expect(headingBox.x + headingBox.width).toBeLessThanOrEqual(modeBox.x - 8);
-  expect(closeBox.x + closeBox.width).toBeLessThanOrEqual(headingBox.x - 8);
+  expect(headingBox.x - closeBox.x - closeBox.width).toBeCloseTo(4, 1);
   await expect(heading).toHaveCSS("font-size", "20px");
 });
 
@@ -1805,7 +1805,7 @@ test("shows accessible activity time below the name without overlapping controls
   expect(dialogActivityBox.x + dialogActivityBox.width).toBeLessThanOrEqual(
     modeBox.x - 8,
   );
-  expect(closeBox.x + closeBox.width).toBeLessThanOrEqual(headingBox.x - 8);
+  expect(headingBox.x - closeBox.x - closeBox.width).toBeCloseTo(4, 1);
 });
 
 test("uses the top-left activity position when the camera name is hidden", async ({
