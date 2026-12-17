@@ -58,9 +58,11 @@ export class PictureInPicture {
 
   // Native menu items are not exposed to page scripts. Limit this heuristic
   // to a real, PiP-capable desktop Chromium video with its own controls.
+  // HA can wrap a normal video in its own request method. A parked stream
+  // is different: its visible mirror has native PiP disabled.
   get nativeMenu(): boolean {
     const source = this.source;
-    return !!(this.available && source?.video.controls && !source.mjpeg && !source.request
+    return !!(this.available && source?.video.controls && !source.mjpeg && !source.park
       && /(?:Chrome|Chromium)\//.test(navigator.userAgent) && !/Android|Mobile/.test(navigator.userAgent));
   }
 

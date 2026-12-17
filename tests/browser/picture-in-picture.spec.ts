@@ -103,7 +103,18 @@ for (const [lang, label] of [["en","Enter picture-in-picture"], ["de","Bild-in-B
         root.style.width = w + "px";
         root.style.height = "160px";
       }, width);
-      await checkGeometry(page, true);
+      const bar = page.locator(".header.has-pip");
+      const compact = width < 430;
+      await expect(bar.locator(".overflow")).toHaveCount(compact ? 1 : 0);
+      const frame = (await bar.boundingBox())!;
+      const tabs = (await bar.locator(".mode-switch").boundingBox())!;
+      expect(tabs.x + tabs.width / 2).toBeCloseTo(frame.x + frame.width / 2, 0);
+      if (compact) {
+        const expand = (await bar.locator(".expand").boundingBox())!;
+        const menu = (await bar.locator(".overflow").boundingBox())!;
+        expect(expand.x).toBeGreaterThanOrEqual(tabs.x + tabs.width - 0.1);
+        expect(menu.x).toBeGreaterThanOrEqual(expand.x + expand.width - 0.1);
+      } else await checkGeometry(page, true);
     }
     await page.mouse.move(0, 0);
     // HA uses the outline glyph for active PiP and retains the camera surface.
@@ -130,14 +141,25 @@ for (const snapshot of [true, false]) {
       const header = page.locator(".viewer-header");
       const pip = header.locator(".pip-action");
       const more = header.locator(".more");
-      const compact = width < 340 && snapshot;
+      const compact = width < 320 && snapshot;
       await expect(header.locator("#viewer-menu .pip-action")).toHaveCount(0);
-      await expect(more).toHaveCount(snapshot ? 1 : 0);
+      await expect(header.locator(".overflow")).toHaveCount(compact ? 1 : 0);
+      await expect(more).toHaveCount(snapshot && !compact ? 1 : 0);
       const toolbar = (await header.boundingBox())!;
       const tabs = (await header.locator(".mode-switch").boundingBox())!;
       const close = (await header.locator(".close").boundingBox())!;
-      const utility = (await pip.boundingBox())!;
-      if (!compact) expect(Math.abs(tabs.x + tabs.width / 2 - toolbar.x - toolbar.width / 2)).toBeLessThanOrEqual(1);
+      const utility = (await (compact ? header.locator(".overflow") : pip).boundingBox())!;
+      expect(Math.abs(tabs.x + tabs.width / 2 - toolbar.x - toolbar.width / 2)).toBeLessThanOrEqual(1);
+      expect(close.x - toolbar.x).toBeCloseTo(width >= 450 && height >= 500 ? 8 : 4, 1);
+      expect(close.width).toBe(48);
+      expect(close.y + close.height / 2).toBeCloseTo(tabs.y + tabs.height / 2, 1);
+      if (compact) {
+        await header.locator(".overflow").click();
+        await expect(header.getByRole("menuitem", { name: /picture-in-picture/i })).toBeVisible();
+        await expect(header.getByRole("menuitem", { name: "Download snapshot" })).toBeVisible();
+        await page.keyboard.press("Escape");
+        continue;
+      }
       expect(close.x + close.width).toBeLessThanOrEqual(tabs.x - (compact ? 4 : 8));
       expect(utility.x).toBeGreaterThanOrEqual(tabs.x + tabs.width + (compact ? 4 : 8));
       expect(utility.x + utility.width).toBeLessThanOrEqual(toolbar.x + toolbar.width);
@@ -288,6 +310,35 @@ for (const mode of ["last_recording", "live"]) {
     expect(await geometry()).toEqual(before);
   });
 }
+
+test("Live hides only the duplicate Chrome menu entry when HA wraps a video with native controls", async ({page}) => {
+  await enableBrowserPip(page);
+  await page.goto(base + inline + "&layout=bottom&live_platform=reolink&snapshot_button=1");
+  await page.locator("#card-root").evaluate(el => { el.style.width = "376px"; });
+  const card = page.locator("ring-view-dialog[inline]");
+  await card.locator("ha-camera-stream").evaluate(host => {
+    const video = document.createElement("video");
+    video.controls = true;
+    Object.defineProperties(video, {
+      videoWidth: { value: 640 }, videoHeight: { value: 360 }, readyState: { value: 4 },
+      requestPictureInPicture: { value: async () => ({}) },
+    });
+    Object.defineProperties(host, {
+      videoElement: { configurable: true, get: () => video },
+      requestPictureInPicture: { configurable: true, value: () => video.requestPictureInPicture() },
+    });
+    host.shadowRoot!.append(video);
+    host.dispatchEvent(new CustomEvent("load"));
+  });
+  const status = card.locator(".toolbar-status[data-status=live]");
+  await expect(status).toBeVisible();
+  expect(await status.evaluate(el => getComputedStyle(el, "::before").width)).toBe("8px");
+  await card.locator(".overflow").click();
+  const menu = card.getByRole("menu");
+  await expect(menu.getByRole("menuitem", { name: "Recording history" })).toBeVisible();
+  await expect(menu.getByRole("menuitem", { name: /picture-in-picture/i }))
+    .toHaveCount(test.info().project.name === "desktop" ? 0 : 1);
+});
 
 test("keeps all three buttons in place while connecting", async ({page}) => {
   await enableBrowserPip(page);

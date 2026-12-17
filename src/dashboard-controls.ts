@@ -3,7 +3,7 @@ import { doorVisible, visitorControls } from "./visitor-controls";
 import { capabilities, TalkProbe } from "./utilities/camera-capabilities";
 import { bothModes, stillOnly } from "./utilities/camera-resolver";
 import {
-  mdiBellRingOutline, mdiDotsVertical, mdiPlayBoxMultipleOutline, mdiVideoOutline, mdiCameraOutline, mdiFullscreen,
+  mdiBellRingOutline, mdiClose, mdiDotsVertical, mdiPlayBoxMultipleOutline, mdiVideoOutline, mdiCameraOutline, mdiFullscreen,
   mdiPictureInPictureBottomRight, mdiPictureInPictureBottomRightOutline,
 } from "@mdi/js";
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
@@ -87,7 +87,23 @@ export function toolbarOverflow(width: number, modes: boolean, count: number): O
 
 // Observe the card itself, including editor and grid resizes without window events.
 export class ToolbarSize {
-  width = 0;
+  private width = 0;
+  private height = 0;
+
+  overflow(layout: "toolbar" | "overlay" | "viewer", modes: boolean, history: boolean, snapshot: boolean, pip: boolean): Overflow {
+    const count = Number(history) + Number(snapshot) + Number(pip);
+    if (layout === "toolbar") return toolbarOverflow(this.width, modes, count);
+    if (!modes || !this.width || count < 2) return;
+    if (layout === "overlay") {
+      // Short overlays need the lower row for visitor controls.
+      return !history && this.height < 190 && this.width < 430 ? "all" : undefined;
+    }
+    // Close sits on the left in the viewer, freeing one slot on the right.
+    if (this.width < 320) return "all";
+    if (count === 3 && this.width < 430) return "extras";
+    return;
+  }
+
   private observer?: ResizeObserver;
   private toolbar?: HTMLElement;
 
@@ -96,7 +112,7 @@ export class ToolbarSize {
   }
 
   hostUpdated() {
-    const toolbar = this.host.shadowRoot?.querySelector<HTMLElement>(".dashboard-toolbar") ?? undefined;
+    const toolbar = this.host.shadowRoot?.querySelector<HTMLElement>(".viewer-header, .header")?.parentElement ?? undefined;
     if (this.toolbar === toolbar || typeof ResizeObserver === "undefined") return;
     this.hostDisconnected();
     if (!toolbar) return;
@@ -104,7 +120,9 @@ export class ToolbarSize {
     this.observer = new ResizeObserver(([entry]) => {
       if (!entry || entry.target !== this.toolbar || !entry.contentRect.width) return;
       const width = Math.floor(entry.contentRect.width);
-      if (width === this.width) return;
+      const height = Math.floor(entry.contentRect.height);
+      if (width === this.width && height === this.height) return;
+      this.height = height;
       this.width = width;
       this.host.requestUpdate();
     });
@@ -114,7 +132,7 @@ export class ToolbarSize {
   hostDisconnected() {
     this.observer?.disconnect();
     this.toolbar = undefined;
-    this.width = 0;
+    this.width = this.height = 0;
   }
 }
 
@@ -142,22 +160,29 @@ export function historyAction(hass: HomeAssistant, overlay: boolean, history?: (
 }
 
 export function cameraHeader({
-  hass, title, activityId, recordingTime, status, details, bell, snapshot, pip, modes, expand, close, doorbell, overlay, history, overflow, more,
+  hass, title, activityId, recordingTime, status, details, bell, snapshot, pip, modes, expand, close, doorbell, overlay, history, overflow, more, menu,
 }: {
   hass: HomeAssistant; title?: string; activityId?: string; recordingTime?: number; overlay: boolean;
   status?: PlaybackStatus; details?: () => void;
   bell: Slot; snapshot: Slot; pip: Slot; modes: Slot;
   history?: (() => void) | "preview";
   expand?: () => void; close?: () => void; doorbell?: boolean;
-  overflow?: Overflow;
+  overflow?: Overflow; menu?: Slot;
   more?: { open: boolean; toggle: () => void; keyDown: (event: KeyboardEvent) => void };
 }) {
   const hasAge = !!activityId || recordingTime !== undefined;
   const historyButton = historyAction(hass, overlay, history);
-  const count = Number(snapshot !== nothing) + Number(pip !== nothing) + Number(!!history);
+  const count = overflow ? 1 : Number(snapshot !== nothing) + Number(pip !== nothing) + Number(!!history);
   const label = localize(hass, "viewer.expand_aria");
   const expandButton = expand ? html`<button class="icon-button ${overlay ? "camera-control" : "chrome-action"} expand"
     type="button" aria-label=${label} title=${label} @click=${expand}>${icon(mdiFullscreen)}</button>` : nothing;
+  const moreClass = "icon-button overflow " + (overlay ? "camera-control" : "chrome-action");
+  const moreLabel = localize(hass, "viewer.more_actions");
+  const moreButton = !overflow ? nothing : !more
+    ? html`<span aria-hidden="true" class=${moreClass} title=${moreLabel}>${icon(mdiDotsVertical)}</span>`
+    : html`<button type="button" class=${moreClass} title=${moreLabel}
+        aria-label=${moreLabel} aria-haspopup="menu" aria-expanded=${String(more.open)} aria-controls="viewer-menu"
+        @click=${more.toggle} @keydown=${more.keyDown}>${icon(mdiDotsVertical)}</button>`;
   if (overlay) return html`<header class=${classMap({
     header: true, "without-controls": !expand, "has-pip": pip !== nothing,
     "camera-actions-one": count === 1, "camera-actions-two": count === 2, "camera-actions-three": count === 3,
@@ -169,22 +194,19 @@ export function cameraHeader({
     </div></div>` : nothing}
     <div class="header-actions">
       ${bell}
-      ${count ? html`<div class="camera-actions">${historyButton}${snapshot}${pip}</div>` : nothing}
-      ${expandButton}
+      ${!overflow && count ? html`<div class="camera-actions">${historyButton}${snapshot}${pip}</div>` : nothing}
+      ${expandButton}${moreButton}
     </div>
     ${modes}
   </header>`;
 
-  const moreLabel = localize(hass, "viewer.more_actions");
-  const moreButton = !overflow ? nothing : !more
-    ? html`<span aria-hidden="true" class="icon-button chrome-action overflow" title=${moreLabel}>${icon(mdiDotsVertical)}</span>`
-    : html`<button type="button" class="icon-button chrome-action overflow" title=${moreLabel}
-        aria-label=${moreLabel} aria-haspopup="menu" aria-expanded=${String(more.open)} aria-controls="viewer-menu"
-        @click=${more.toggle} @keydown=${more.keyDown}>${icon(mdiDotsVertical)}</button>`;
   return html`
     <header class="viewer-header" ?data-doorbell=${doorbell}>
       <div class="viewer-heading">
-        ${close ? html`<button type="button" class="icon-button chrome-action close"
+        ${!close ? bell : customElements.get("ha-icon-button")
+          ? html`<ha-icon-button class="chrome-action close" .path=${mdiClose}
+              .label=${localize(hass, "viewer.close_aria")} @click=${close}></ha-icon-button>`
+          : html`<button type="button" class="icon-button chrome-action close"
           aria-label=${localize(hass, "viewer.close_aria")}
           title=${localizeHaOrFallback(hass, "ui.common.close", "common.close")}
           @click=${close}>
@@ -192,19 +214,20 @@ export function cameraHeader({
             <path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor"
               stroke-width="2" stroke-linecap="round"></path>
           </svg>
-        </button>` : bell}
+        </button>`}
         ${title || status || hasAge ? html`<div class="camera-title">
           ${title ? html`<h2 id="ring-view-dialog-title" title=${title}>${title}</h2>` : nothing}
           ${status ? toolbarStatus(hass, status, details)
             : hasAge ? html`<ring-view-activity-time .hass=${hass}
                 .entityId=${activityId} .recordingTime=${recordingTime}></ring-view-activity-time>` : nothing}
         </div>` : nothing}
+        ${close ? bell : nothing}
       </div>
       ${modes}
-      ${close ? bell : nothing}
       <div class="viewer-actions">
         ${overflow ? nothing : historyButton}${overflow === "all" ? nothing : snapshot}${overflow ? nothing : pip}${expandButton}${moreButton}
       </div>
+      ${menu}
     </header>
   `;
 }
@@ -310,8 +333,8 @@ export class PreviewControls extends LitElement {
     const history = capabilities(hass, config).history;
     const header = history || expanded || controls || config.show_name || this.activityId || this.ringingUntil
       ? cameraHeader({
-          overflow: position ? toolbarOverflow(this.toolbarSize.width, toolbar.modes !== nothing,
-            Number(!!history) + Number(toolbar.snapshot !== nothing) + Number(toolbar.pip !== nothing)) : undefined,
+          overflow: this.toolbarSize.overflow(overlay ? "overlay" : expanded ? "viewer" : "toolbar",
+            toolbar.modes !== nothing, !!history, toolbar.snapshot !== nothing, toolbar.pip !== nothing),
           ...toolbar, overlay, history: history ? "preview" : undefined, title: expanded || config.show_name ? this.cameraName : undefined,
           activityId: live ? undefined : this.activityId,
           expand: !expanded && controls ? this.toggleViewer ?? (() => {}) : undefined,

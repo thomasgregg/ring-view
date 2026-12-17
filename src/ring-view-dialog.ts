@@ -62,7 +62,7 @@ import { hasRingTalkbackFallback, resolveTalkbackProvider, type ActiveTalkback }
 import { TapForPicture } from "./media/mjpeg-picture";
 import { PictureInPicture, supportsPictureInPicture } from "./media/picture-in-picture";
 import { posterUrl } from "./media/poster-provider";
-import { cameraHeader, dashboardToolbarPosition, ToolbarSize, toolbarOverflow, type Overflow, mediaAction, modeSwitch, openLivePrompt, ringIndicator, type PlaybackStatus } from "./dashboard-controls";
+import { cameraHeader, dashboardToolbarPosition, ToolbarSize, type Overflow, mediaAction, modeSwitch, openLivePrompt, ringIndicator, type PlaybackStatus } from "./dashboard-controls";
 import { dialogStyles } from "./styles";
 import type {
   CameraMode,
@@ -185,7 +185,7 @@ export class RingViewDialog extends LitElement {
     this.browsing = false;
     this.suspended = document.hidden;
     this.startMedia();
-    void this.updateComplete.then(() => this.renderRoot.querySelector<HTMLElement>(".history")?.focus());
+    void this.updateComplete.then(() => this.renderRoot.querySelector<HTMLElement>(".history, .overflow")?.focus());
   };
   @state() private recordingMuted = false;
   @state() private recordingStarted = true;
@@ -588,6 +588,7 @@ export class RingViewDialog extends LitElement {
 
   private renderOverflow(history: boolean, pip: boolean, snapshots?: TemplateResult) {
     const waiting = this.mediaStatus !== "ready" || !this.pip.visible;
+    const hint = waiting ? localize(this.hass, "viewer.pip_waiting") : nothing;
     return html`
       ${history ? html`<button role="menuitem" type="button" @click=${() => {
         this.dismissMenu();
@@ -595,10 +596,11 @@ export class RingViewDialog extends LitElement {
       }}>${this.icon(mdiPlayBoxMultipleOutline)}<span>${localize(this.hass, "history.title")}</span></button>` : nothing}
       ${snapshots}
       ${pip ? html`<button role="menuitem" type="button" ?disabled=${waiting || this.pip.busy}
+        title=${hint} aria-description=${hint}
         @pointerdown=${(event: PointerEvent) => { if (!waiting && event.button === 0) this.pip.prepareRecording(); }}
         @click=${this.togglePicture}>
         ${this.icon(mdiPictureInPictureBottomRight)}
-        <span>${localize(this.hass, waiting ? "viewer.pip_waiting" : "viewer.pip_enter")}</span>
+        <span>${localize(this.hass, waiting ? "viewer.pip_label" : "viewer.pip_enter")}</span>
       </button>` : nothing}`;
   }
 
@@ -889,10 +891,10 @@ export class RingViewDialog extends LitElement {
     let showPip = this.shouldShowPictureAction();
     const position = this.inline ? dashboardToolbarPosition(this.config) : undefined;
     const history = !this.pip.active && !this.pip.busy && capabilities(this.hass, this.config).history;
-    const overflowFor = (pip: boolean) => position ? toolbarOverflow(this.toolbarSize.width, this.showControls && this.hasModes,
-      Number(!!history) + Number(this.showSnapshotMenu) + Number(pip)) : undefined;
+    const overflowFor = (pip: boolean) => this.toolbarSize.overflow(overlay ? "overlay" : position ? "toolbar" : "viewer",
+      this.showControls && this.hasModes, !!history, this.showSnapshotMenu, pip);
     let overflow = overflowFor(showPip);
-    if (overflow && showPip && this.mode === "last_recording" && this.pip.nativeMenu) {
+    if (overflow && showPip && this.pip.nativeMenu) {
       showPip = false;
       overflow = overflowFor(false);
     }
@@ -905,8 +907,8 @@ export class RingViewDialog extends LitElement {
           details: this.nativeViewer && this.nativeInfoAvailable ? this.showStreamInfo : undefined,
           bell: this.renderRingIndicator(),
           doorbell: !this.inline && (!!this.config.doorbell_entity || this.ringing),
-          snapshot: !this.showSnapshotMenu ? nothing : this.inline ? this.renderSnapshotTrigger()
-            : html`${this.renderSnapshotTrigger()}${this.renderActionMenu()}`,
+          snapshot: this.showSnapshotMenu ? this.renderSnapshotTrigger() : nothing,
+          menu: this.inline ? nothing : this.renderActionMenu(overflow, !!history, showPip),
           pip: showPip ? this.renderPictureAction() : nothing,
           modes: this.showControls ? this.renderModeSwitch() : nothing,
           expand: this.inline && this.showControls ? this.expand : undefined,
@@ -2630,7 +2632,9 @@ export class RingViewDialog extends LitElement {
     const first = focusable[0]!;
     const last = focusable[focusable.length - 1]!;
     let activeElement = this.shadowRoot?.activeElement;
-    while (activeElement?.shadowRoot?.activeElement) activeElement = activeElement.shadowRoot.activeElement;
+    while (activeElement?.shadowRoot?.activeElement && !focusable.includes(activeElement as HTMLElement)) {
+      activeElement = activeElement.shadowRoot.activeElement;
+    }
     if (event.shiftKey && (activeElement === first || activeElement?.classList.contains("dialog"))) {
       event.preventDefault();
       last.focus();
@@ -2653,7 +2657,7 @@ export class RingViewDialog extends LitElement {
   };
 
   private focusableElements(): HTMLElement[] {
-    const selector = 'button:not([disabled]), [href], video[controls], [tabindex]:not([tabindex="-1"])';
+    const selector = 'button:not([disabled]), ha-icon-button:not([disabled]), [href], video[controls], [tabindex]:not([tabindex="-1"])';
     return Array.from(
       this.renderRoot.querySelectorAll<HTMLElement>(
         `${selector}, ring-view-ring-webrtc-player`,

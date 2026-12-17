@@ -126,7 +126,7 @@ only if your lock supports releasing the latch.
 
 ### Recording age
 
-For Reolink archive clips, Ring View reads the clip start time using the Home Assistant time zone. The camera and Home Assistant should use the same time zone. Frigate events use their start timestamp when available. A gray dot marks the age in the toolbar.
+For Reolink archive clips, Ring View reads the clip start time using the Home Assistant time zone. The camera and Home Assistant should use the same time zone. Frigate events use their start timestamp when available. The toolbar shows the age as plain text. A green dot marks Live.
 
 With the official Ring integration, open **Settings → Devices & services → Entities**
 and enable the **Last recording** timestamp sensor for your camera. This sensor

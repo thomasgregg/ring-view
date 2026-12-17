@@ -35,17 +35,6 @@ export class RingViewActivityTime extends LitElement {
       }
     }
 
-    :host(:not([dashboard])) span.recording::before {
-      content: "";
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      margin-inline-end: 4px;
-      border-radius: 50%;
-      background: currentColor;
-      vertical-align: middle;
-    }
-
     span {
       display: block;
       min-width: 0;

@@ -1576,20 +1576,6 @@ export const dialogStyles = css`
       inset: calc(100% + var(--camera-gap)) auto auto 0;
     }
   }
-  /* Very short cards need the lower edge for visitor controls. Without
-     History all five targets can fit across even a 256px card. */
-  @container ring-view-inline (height < 190px) and (width < 430px) {
-    :host([inline]) .header.camera-actions-two:has(.mode-switch):not(:has(.history)) {
-      --ring-view-control-size: 44px;
-      --camera-gap: 6px;
-      --target-inset: 4px;
-      gap: 4px;
-      grid-template-columns: minmax(0, 1fr) max-content minmax(max-content, 1fr);
-    }
-    :host([inline]) .header.camera-actions-two:has(.mode-switch):not(:has(.history)) .camera-actions > :last-child {
-      position: static;
-    }
-  }
   @container viewer-title (width < 52px) {
     .header-copy .camera-identity {
       position: absolute;
@@ -1771,8 +1757,27 @@ export const dialogStyles = css`
   .viewer-header:not([data-doorbell]):not(:has(.mode-switch)) {
     grid-template-columns: minmax(0, 1fr) 0 max-content;
   }
-  .dashboard-toolbar .camera-title {
-    padding-inline-start: var(--ha-space-2, 8px);
+  /* Use the card edge as the reference, independent of the hit target inset. */
+  .dashboard-toolbar .viewer-heading {
+    padding-inline-start: max(0px, var(--ha-space-3, 12px) - var(--toolbar-inset));
+  }
+
+  /* Mirror HA's dialog navigation inset, 48px button and title gap.
+     Adjust only the heading so both tracks stay the same width. */
+  :host(:not([inline])) .viewer-heading {
+    --navigation-inset: var(--ha-space-1, 4px);
+    margin-inline-start: calc(max(var(--navigation-inset), env(safe-area-inset-left), env(safe-area-inset-right)) - var(--toolbar-inset));
+    gap: var(--ha-space-1, 4px);
+  }
+  @media (min-width: 450px) and (min-height: 500px) {
+    :host(:not([inline])) .viewer-heading { --navigation-inset: var(--ha-space-2, 8px); }
+  }
+  .viewer-heading .close {
+    flex: none;
+    width: var(--ha-space-12, 48px);
+    height: var(--ha-space-12, 48px);
+    --ha-icon-button-size: var(--ha-space-12, 48px);
+    --face-inset: 3px;
   }
   .viewer-heading :is(ring-view-activity-time, .toolbar-status) {
     display: block;
@@ -1808,7 +1813,7 @@ export const dialogStyles = css`
     background: var(--ha-color-green-60, #00ac49);
   }
   .toolbar-status[data-status="disconnected"]::before { background: var(--ha-color-red-60, #ff6259); }
-  .dashboard-toolbar .viewer-heading .ring-indicator {
+  .viewer-heading .ring-indicator {
     position: static;
     flex: none;
   }
@@ -1819,7 +1824,6 @@ export const dialogStyles = css`
       gap: 4px;
     }
     .dashboard-toolbar .viewer-heading { gap: 0; }
-    .dashboard-toolbar .camera-title { padding-inline-start: 0; }
     .dashboard-toolbar .viewer-heading .ring-indicator { width: 28px; height: 28px; }
   }
   @container dashboard (width < 320px) {
@@ -1832,7 +1836,6 @@ export const dialogStyles = css`
   }
 
   .viewer-header .ring-indicator {
-    right: calc(var(--toolbar-inset) + var(--face-inset) + 2 * (var(--ring-view-control-size) + var(--camera-gap)));
     background: #45494d;
     background: color-mix(in srgb, var(--toolbar-surface) 24%, #090e13);
   }
@@ -2127,32 +2130,6 @@ export const dialogStyles = css`
     }
   }
 
-  /* Make room for a third action without shrinking touch targets. */
-  @container viewer (width < 454px) {
-    .viewer-header:has(.history):has(.mode-switch) {
-      grid-template-columns: minmax(var(--ring-view-control-size), 1fr) max-content max-content;
-      gap: var(--ha-space-1,4px);
-    }
-  }
-  @container viewer (width < 340px) {
-    .viewer-header:has(.history):has(.mode-switch):has(.snapshot-camera):has(.pip-action) .history {
-      position:absolute;
-      bottom: 4px;
-      left:var(--toolbar-inset);
-    }
-    .viewer-header:has(.history):has(.mode-switch):has(.snapshot-camera):has(.pip-action) .camera-title {
-      inset-inline:60px;
-    }
-  }
-
-  @container viewer (width < 340px) {
-    /* Five separate touch targets can fit without mixing PiP into snapshots. */
-    .viewer-header:has(.pip-action):has(.snapshot-camera) {
-      grid-template-columns: minmax(var(--ring-view-control-size), 1fr) max-content max-content;
-      gap: 4px;
-    }
-  }
-
   @container viewer (width < 340px) {
     .viewer-header:has(h2) {
       height: calc(var(--viewer-header-height) + 44px);
@@ -2183,6 +2160,7 @@ export const dialogStyles = css`
     }
     .viewer-header[data-doorbell] button.toolbar-status { margin-inline: auto; }
     .viewer-header[data-doorbell] .ring-indicator {
+      position: absolute;
       right: calc(var(--toolbar-inset) + var(--face-inset));
       bottom: 4px;
     }

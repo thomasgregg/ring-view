@@ -34,7 +34,11 @@ for (const layout of ["toolbar", "bottom"] as const) {
       await expect(bar.locator(".history, .pip-action, .snapshot-camera")).toHaveCount(0);
       await more.press("ArrowDown");
       await expect(menu.getByRole("menuitem", { name: "Recording history" })).toBeFocused();
-      await expect(menu.getByRole("menuitem", { name: /Picture-in-picture/i })).toBeVisible();
+      const waiting = menu.getByRole("menuitem", { name: "Picture-in-picture", exact: true });
+      await expect(waiting).toBeDisabled();
+      await expect(waiting).toHaveText("Picture-in-picture");
+      await expect(waiting).toHaveAttribute("title", /available when video is ready/);
+      await expect(waiting).toHaveAttribute("aria-description", /available when video is ready/);
       await expect(menu.getByRole("menuitem", { name: "Snapshot options" })).toHaveCount(0);
       await expect(menu.getByRole("menuitem", { name: "Download snapshot" })).toBeVisible();
       await expect(menu.locator(".snapshot-action")).toHaveText("Save snapshot to Home Assistant");
@@ -86,6 +90,11 @@ for (const layout of ["toolbar", "bottom"] as const) {
       await resizeCard(page, 560);
       await expect(card.locator(".body header, .close")).toHaveCount(0);
       await expect(bar.locator(".snapshot-camera")).toBeVisible();
+      for (const width of [280, 320, 374, 460, 560]) {
+        await resizeCard(page, width);
+        const title = (await bar.locator("h2").boundingBox())!;
+        expect(title.x - (await bar.boundingBox())!.x).toBeCloseTo(12, 1);
+      }
       await page.evaluate(() => window.demoSetEntityState("binary_sensor.front_door_ding", "on"));
       await expect(bar.locator(".ring-indicator")).toBeVisible();
       for (const width of [280, 320, 340, 390, 540, 800]) {
@@ -479,6 +488,7 @@ for (const hideHistory of [true, false]) {
     const age = inline.locator("ring-view-activity-time");
     await expect(age).toHaveJSProperty("recordingTime", Date.parse("2026-12-17T11:00:00Z"));
     await expect(age.locator("span.recording")).toHaveAttribute("aria-label", /Recorded/);
+    expect(await age.locator("span.recording").evaluate(el => getComputedStyle(el, "::before").content)).toBe("none");
     await expect(inline.locator(".snapshot-camera")).toBeVisible();
     if (!hideHistory && test.info().project.name === "desktop") {
       await resizeCard(page, 376);
@@ -495,6 +505,7 @@ for (const hideHistory of [true, false]) {
     await expect(expanded.locator("video.video-fallback")).toHaveJSProperty("videoWidth", 32);
     await expect(expanded.locator(".history")).toHaveCount(hideHistory ? 0 : 1);
     await expect(expanded.locator("ring-view-activity-time")).toHaveJSProperty("recordingTime", Date.parse("2026-12-17T11:00:00Z"));
+    expect(await expanded.locator("span.recording").evaluate(el => getComputedStyle(el, "::before").content)).toBe("none");
     await expanded.locator(".mode-button.live").click();
     await expect(expanded.locator("ring-view-activity-time")).toHaveCount(0);
     await expect(expanded.locator("video.video-fallback")).toHaveCount(0);

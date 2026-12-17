@@ -286,13 +286,13 @@ The top and bottom toolbars keep the switcher centered. Expand stays visible. Wi
 | Medium | Snapshot, Expand and ⋮ | Recording history, Picture-in-picture |
 | Wide | Recording history, Snapshot, Picture-in-picture and Expand | Hidden |
 
-The **⋮** menu offers the two snapshot actions directly when the camera button is hidden. In desktop Chromium, Ring View relies on the native video menu for Picture-in-picture during playback of recordings with native video controls. The dedicated snapshot button includes a preview. Both menus align with the right edge of the button that opened them. It shifts when necessary to stay inside the card. The overlay snapshot menu opens below the camera controls. If space is tight it opens beside them and scrolls inside the card. The bottom toolbar opens the menu upward. The expanded viewer always keeps its toolbar at the top. On narrow cards the camera name shortens to leave room for the buttons.
+The **⋮** menu offers the two snapshot actions directly when the camera button is hidden. In desktop Chromium, Ring View relies on the native video menu for Picture-in-picture during Live and recording playback with native video controls. The dedicated snapshot button includes a preview. Both menus align with the right edge of the button that opened them. It shifts when necessary to stay inside the card. The overlay snapshot menu opens below the camera controls. If space is tight it opens beside them and scrolls inside the card. The bottom toolbar opens the menu upward. The expanded viewer always keeps its toolbar at the top. On narrow cards the camera name shortens to leave room for the buttons.
 
 A toolbar takes 64 px of height. Use automatic height to preserve the picture size, or allow an extra row in a fixed-height Sections card.
 
 To match the example above, replace `camera.front_door` with your camera’s entity ID. This card starts Live automatically when visible, with sound muted. The clock in the centered switcher selects **Last recording** when a recording is available. The stacked play icon opens **Recording history**.
 
-In the dashboard overlay, the switcher stays centered whenever space permits. On cards under 190 px tall without History, the switcher can move left to keep the controls on one row above Talk and door access. On narrow cards, Snapshot and Picture-in-Picture can move below the top-right controls to keep History and Expand within reach. Long names end in an ellipsis (…). Hover over a shortened name to see it in full.
+The switcher stays centered. In short overlays and narrow expanded viewers, use **⋮ More actions** when space is tight. Camera names and timestamps share a 12 px inset in both dashboard toolbars. The expanded viewer uses Home Assistant’s close button when available. On narrow cards, Snapshot and Picture-in-Picture can move below the top-right controls to keep History and Expand within reach. Long names end in an ellipsis (…). Hover over a shortened name to see it in full.
 
 ```yaml
 type: custom:ring-view
@@ -377,7 +377,7 @@ show_pip_button: false
 
 On supported browsers the interactive dashboard reserves the PiP button from the first still image. It stays dimmed until a compatible video is ready. The snapshot menu is independent of PiP. With controls and Snapshot enabled in Live, it uses an available still source. Neither control starts playback automatically.
 
-The setting does not change the browser’s own playback controls. To restore the button, turn the switch on or remove the line. On a supported player, start the video, select the PiP button beside **Expand** on the dashboard, or directly below it in narrow layouts. In [native expanded Live](compatibility.md#expanded-live-viewer), use the bottom right. For expanded recordings and fallback Live, use the header even on compact screens. Use **Return to viewer** on the card to bring it back. [Dashboard navigation and troubleshooting](playback-and-troubleshooting.md#picture-in-picture)
+The setting does not change the browser’s own playback controls. To restore the button, turn the switch on or remove the line. On a supported player, start the video, select the PiP button beside **Expand** on the dashboard, or directly below it in narrow layouts. In [native expanded Live](compatibility.md#expanded-live-viewer), use the bottom right. For expanded recordings and fallback Live, use the header or **⋮ More actions**. A disabled **Picture-in-picture** entry means the video is still preparing. Use **Return to viewer** on the card to bring it back. [Dashboard navigation and troubleshooting](playback-and-troubleshooting.md#picture-in-picture)
 
 ### Zoom and pan
 

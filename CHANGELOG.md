@@ -2,6 +2,20 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.11] - 2026-12-18
+
+### Camera headers
+
+Recording age appears as plain text in every layout. The green dot still marks Live. Camera names and timestamps start 12 px from the edge of both dashboard toolbars. The expanded viewer uses Home Assistant’s close button when available and matches its dialog spacing.
+
+### Centered controls
+
+The Live / Last recording switcher stays centered on narrow viewers and short overlays. When the actions would crowd the switcher, open **⋮ More actions**. The editor preview uses the same layout rules.
+
+### Picture-in-picture
+
+During Live and recording playback with native desktop Chrome video controls, use the player’s Picture-in-picture menu. Ring View removes the duplicate entry from **⋮ More actions**. While waiting for video, the disabled row reads **Picture-in-picture** and keeps the explanation in its tooltip and accessible description.
+
 ## [0.18.0-beta.10] - 2026-12-18
 
 ### Recording age for archive clips
