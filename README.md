@@ -7,7 +7,7 @@
 
 Live video, recordings, two-way audio, picture-in-picture, zoom, snapshots and door access. Works with Ring, Ring-MQTT and other Home Assistant cameras.
 
-[Get started](#get-started) · [Recordings](#recordings) · [Dashboard layouts](#dashboard-layouts) · [Talk and door access](#talk-and-door-access) · [Ring and Ring-MQTT](#using-ring-and-ring-mqtt) · [Notifications](#doorbell-notifications) · [Guides](#guides-and-support)
+[Features](#features-at-a-glance) · [Get started](#get-started) · [Dashboard layouts](#dashboard-layouts) · [Recordings](#recordings) · [Talk and door access](#talk-and-door-access) · [Notifications](#doorbell-notifications) · [Ring and Ring-MQTT](#using-ring-and-ring-mqtt) · [Guides](#guides-and-support)
 
 <p align="center">
   <a href="docs/images/ring-view-overlay.webp">
@@ -18,60 +18,31 @@ Live video, recordings, two-way audio, picture-in-picture, zoom, snapshots and d
 
 Use a camera you already have in Home Assistant. Ring View can show a still, play a live stream or open a saved recording. You can also use different sources for the same view of your front door, such as a Reolink camera for Live and Frigate for recordings.
 
-> **Version guide** · This page covers the [0.18 beta](https://github.com/thomasgregg/ring-view/releases/tag/v0.18.0-beta.20), including the Recordings browser. For the stable release, see the [0.17.0 guide](https://github.com/thomasgregg/ring-view/blob/v0.17.0/README.md).
+## Features at a glance
 
-## Recordings
-
-**Last recording** (the clock) plays the latest available clip. **Recording history** (the stacked play icon) opens the **Recordings** dialog so you can choose an earlier clip. Open it from a dashboard still image, during playback or from the expanded viewer. On a narrow toolbar, look under **⋮ More actions**.
-
-<p align="center">
-  <a href="docs/images/recordings.jpg">
-    <picture>
-      <source media="(max-width: 700px)" srcset="docs/images/recordings-mobile.jpg">
-      <img src="docs/images/recordings.jpg" alt="The Gate recording list with Start time and Duration columns and the player showing the first clip." width="100%">
-    </picture>
-  </a>
-</p>
-
-*The first Gate recording started yesterday at 15:32:04 and runs for 42 seconds.*
-
-1. **Find a clip.** Choose a date or folder. When every clip has timing information, **Start time** and **Duration** stay visible as you scroll. A play icon takes the place of a missing thumbnail. You can still select that clip.
-2. **Narrow the list.** Search appears in lists of ten or more entries with names or dates. Lists containing only times and durations skip the search box. Choose **Show more** after the first 24 results.
-3. **Watch and return.** Select a clip to play it in the same dialog. Use the player controls to seek or go fullscreen. **Back** restores your folder, search, resolution and scroll position. **×** closes the viewer and stops playback.
-
-### Where recordings come from
-
-Ring View browses the recordings your account can access in Home Assistant **Media**. Your camera or recorder decides what to save and how long to keep it.
-
-| Source | What you can browse |
+| Feature | What you can do |
 | --- | --- |
-| **Reolink** | Days and clips, newest first. On a matched camera, use **⋮** above the dates to change resolution for this session or browse **All cameras**. |
-| **Frigate** | Clips, recordings and snapshots for the matched camera. Event duration can be shorter than the video because Frigate can include footage before and after the event. |
-| **UniFi Protect** | Camera events. Recognized event titles show the time, duration and event description. |
-| **Other media folders** | Point `history_source` at a Home Assistant media folder, including [Shelly storage](docs/configuration.md#recording-history). Entries without reliable timing keep their original titles. |
-| **Ring and Ring-MQTT** | Use **Last recording** or [Event Select](#if-you-use-ring-mqtt-event-select-for-recordings) for Ring clips. For a browsable archive, supply a separate media folder. The continuous Ring timeline stays in the Ring app. |
+| [Live and Last recording](#camera-controls) | Switch between live video and the latest clip without leaving the card. |
+| [Recording history](#recordings) | Browse by date, play a clip and return to your place in the list. |
+| [Dashboard layouts](#dashboard-layouts) | Place controls over the picture or in a toolbar above or below it. |
+| [Still previews and autoplay](#choose-how-the-dashboard-card-works) | Tap a still to play video or start streaming when the card comes into view. |
+| [Picture-in-picture](#picture-in-picture) | Watch the camera in a floating window while you use another app. |
+| [Zoom and pan](#zoom-and-pan) | Zoom in on a parcel in fullscreen Live and drag to look around. |
+| [Snapshots](#save-a-snapshot) | Save a camera still or a frame from a paused recording to your device or Home Assistant. |
+| [Two-way audio](#enable-native-home-assistant-two-way-audio) | Hold **Talk** to speak to a visitor. Release to mute your microphone. |
+| [Door access](#set-up-door-access) | Check whether the door is open and hold to unlock it while watching Live. |
+| [Doorbell alerts](#doorbell-notifications) | See who rang the doorbell on your dashboard or open Live from a phone alert. |
+| [Automatic setup](docs/entities.md) | Choose one camera and let Ring View find related streams, recordings and sensors. |
+| [Camera sources](#use-one-camera-for-live-and-another-for-recordings) | Pair a live stream from one integration with recordings from another. |
+| [Visual editor](#configure-visually) | Simulate a doorbell press and preview fullscreen without starting a stream. |
 
-**Missing thumbnails or clips?** Open the same camera, date and resolution in Home Assistant **Media** with the same account. Ring View requests thumbnails as you scroll. If Media also lacks the preview, try playing the clip directly.
+[Feature availability](docs/compatibility.md) depends on your camera, integration and browser.
 
-### Use one camera for Live and another for recordings
-
-In **Advanced camera settings → History camera**, choose the camera that supplies the clips. For example, use the Reolink Clear stream for Live and a Frigate camera covering the same gate for history.
-
-```yaml
-type: custom:ring-view
-entity: camera.gate_clear
-history_camera: camera.gate_frigate
-```
-
-A configured **Recording entity** takes priority for **Last recording**. Without one, Ring View can find the latest clip from a matched Reolink, UniFi Protect or Frigate camera. A custom `history_source` folder is for manual browsing.
-
-To hide the stacked play icon, turn off **Features → Recording history**. You can still use **Last recording**. To keep history and disable automatic latest-clip lookup, set `recording_entity: false`.
-
-[How Ring View chooses the latest clip](docs/configuration.md#how-last-recording-is-chosen) · [Media folders, resolution and playback](docs/configuration.md#recording-history) · [Camera compatibility](docs/compatibility.md#recording-history)
+> **Version guide** · This page covers the [0.18 beta](https://github.com/thomasgregg/ring-view/releases/tag/v0.18.0-beta.20), including the Recordings browser. For the stable release, see the [0.17.0 guide](https://github.com/thomasgregg/ring-view/blob/v0.17.0/README.md).
 
 ## Get started
 
-You need **Home Assistant Core 2026.12.2 or later** and a camera already available in Home Assistant. Ring View uses your existing Home Assistant connection. You can start with one `camera.*` entity from Ring, Reolink, UniFi Protect, ONVIF, Frigate or another integration. [Available features](docs/compatibility.md#other-home-assistant-cameras) depend on the camera, integration and browser.
+You need **Home Assistant Core 2026.12.2 or later** and a camera already available in Home Assistant. Ring View uses your existing Home Assistant connection. You can start with one `camera.*` entity from Ring, Reolink, UniFi Protect, ONVIF, Frigate or another integration.
 
 [![Open Ring View in the Home Assistant Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=thomasgregg&repository=ring-view&category=plugin)
 
@@ -90,7 +61,7 @@ entity: camera.front_door_live_view
 
 ### Upgrading from 0.15.0
 
-You can keep your existing Live and recording pair. The [dashboard layouts](#dashboard-layouts) let you move controls off the picture, and [Recording history](#recordings) lets you browse a compatible recorder alongside your existing sources. See the [migration guide](docs/configuration.md#migration-from-older-cards) for older YAML settings.
+Keep your existing Live and recording pair. See the [migration guide](docs/configuration.md#migration-from-older-cards) for older YAML settings and the [changelog](CHANGELOG.md) for what changed in each release.
 
 ### Configure visually
 
@@ -179,6 +150,63 @@ Turn on **Features → Snapshot**. The available actions depend on where you are
 
 [Snapshot settings and privacy](docs/configuration.md#saving-a-manual-snapshot) · [Reolink past frames](docs/configuration.md#camera-options)
 
+## Recordings
+
+**Last recording** (the clock) plays the latest available clip. **Recording history** (the stacked play icon) opens the **Recordings** dialog so you can choose an earlier clip. Open it from a dashboard still image, during playback or from the expanded viewer. On a narrow toolbar, look under **⋮ More actions**.
+
+<p align="center">
+  <a href="docs/images/recordings.jpg">
+    <picture>
+      <source media="(max-width: 700px)" srcset="docs/images/recordings-mobile.jpg">
+      <img src="docs/images/recordings.jpg" alt="The Gate recording list with Start time and Duration columns and the player showing the first clip." width="100%">
+    </picture>
+  </a>
+</p>
+
+*The first Gate recording started yesterday at 15:32:04 and runs for 42 seconds.*
+
+1. **Find a clip.** Choose a date or folder. When every clip has timing information, **Start time** and **Duration** stay visible as you scroll. A play icon takes the place of a missing thumbnail. You can still select that clip.
+2. **Narrow the list.** Search appears in lists of ten or more entries with names or dates. Lists containing only times and durations skip the search box. Choose **Show more** after the first 24 results.
+3. **Watch and return.** Select a clip to play it in the same dialog. Use the player controls to seek or go fullscreen. **Back** restores your folder, search, resolution and scroll position. **×** closes the viewer and stops playback.
+
+### Where recordings come from
+
+Ring View browses the recordings your account can access in Home Assistant **Media**. Your camera or recorder decides what to save and how long to keep it.
+
+| Source | What you can browse |
+| --- | --- |
+| **Reolink** | Days and clips, newest first. On a matched camera, use **⋮** above the dates to change resolution for this session or browse **All cameras**. |
+| **Frigate** | Clips, recordings and snapshots for the matched camera. Event duration can be shorter than the video because Frigate can include footage before and after the event. |
+| **UniFi Protect** | Camera events. Recognized event titles show the time, duration and event description. |
+| **Other media folders** | Point `history_source` at a Home Assistant media folder, including [Shelly storage](docs/configuration.md#recording-history). Entries without reliable timing keep their original titles. |
+| **Ring and Ring-MQTT** | Use **Last recording** or [Event Select](#if-you-use-ring-mqtt-event-select-for-recordings) for Ring clips. For a browsable archive, supply a separate media folder. The continuous Ring timeline stays in the Ring app. |
+
+**Missing thumbnails or clips?** Open the same camera, date and resolution in Home Assistant **Media** with the same account. Ring View requests thumbnails as you scroll. If Media also lacks the preview, try playing the clip directly.
+
+### Use one camera for Live and another for recordings
+
+In **Advanced camera settings → History camera**, choose the camera that supplies the clips. For example, use the Reolink Clear stream for Live and a Frigate camera covering the same gate for history.
+
+```yaml
+type: custom:ring-view
+entity: camera.gate_clear
+history_camera: camera.gate_frigate
+```
+
+A configured **Recording entity** takes priority for **Last recording**. Without one, Ring View can find the latest clip from a matched Reolink, UniFi Protect or Frigate camera. A custom `history_source` folder is for manual browsing.
+
+To hide the stacked play icon, turn off **Features → Recording history**. You can still use **Last recording**. To keep history and disable automatic latest-clip lookup, set `recording_entity: false`.
+
+[How Ring View chooses the latest clip](docs/configuration.md#how-last-recording-is-chosen) · [Media folders, resolution and playback](docs/configuration.md#recording-history) · [Camera compatibility](docs/compatibility.md#recording-history)
+
+### Recording age
+
+**3 min ago** indicates the recording time when known. **Activity · 3 min ago** indicates a doorbell or motion event. An event can arrive before its video is ready.
+
+For official Ring, enable the separate **Last recording** timestamp sensor under **Settings → Devices & services → Entities**. Ring View looks for it on the recording camera’s device. To choose another source, use **Advanced camera settings → Last activity**. This overrides automatic detection.
+
+Reolink uses the recording start time. Keep the camera and Home Assistant in the same time zone. Frigate uses the event start when available. [How timestamps are chosen](docs/configuration.md#last-activity-timestamp)
+
 ## Talk and door access
 
 ### Enable native Home Assistant two-way audio
@@ -199,6 +227,20 @@ By default, hold the button for 1.6 seconds in Live. The action appears in fulls
 
 [Door states, visibility and safety settings](docs/door-access.md) · [Playback and visitor actions](docs/configuration.md#playback-and-visitor-actions)
 
+## Doorbell notifications
+
+An amber bell appears on the card for 12 seconds after a press. If you’re watching a recording, choose **Open live view** to answer when Live is available.
+
+The optional **Ring View doorbell notification** blueprint sends an immediate alert to the Companion app, even with the dashboard closed. Tap the alert to open fullscreen Live when configured. The automation waits up to two minutes for a fresh preview and can add **Watch latest recording** when a matching clip is ready.
+
+[![Import the Ring View doorbell notification blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0/blueprints/automation/ring_view/doorbell_notification.yaml)
+
+Choose the same **Camera** as the saved card, then select your doorbell signal, phone, dashboard view and language. Before overwriting an existing blueprint, save your automation inputs and review the [upgrade steps](docs/notifications.md#upgrading-an-existing-automation).
+
+If iOS shows an attachment error, review the [preview options and privacy implications](docs/notifications.md#public-snapshot-privacy). A file saved under `/config/www` is publicly accessible to anyone who knows its URL.
+
+[Set up notifications](docs/notifications.md#setup) · [Use the signal in other automations](docs/notifications.md#build-on-the-same-doorbell-signal)
+
 ## Using Ring and Ring-MQTT
 
 Start with Home Assistant’s [Ring integration](https://www.home-assistant.io/integrations/ring/). Select **Live view** for Live and Talk. For saved clips, enable the **Last recording** camera in Home Assistant. Both integrations need a Ring plan that includes recording to play saved Ring clips.
@@ -211,14 +253,6 @@ Start with Home Assistant’s [Ring integration](https://www.home-assistant.io/i
 | Recording age | **Last recording** timestamp sensor | Ding or motion time indicates activity. |
 | Doorbell | Ding event | Ding binary sensor |
 | Preview | Last recording or Live still | Snapshot camera, with optional refresh before saving |
-
-### Recording age
-
-**3 min ago** indicates the recording time when known. **Activity · 3 min ago** indicates a doorbell or motion event. An event can arrive before its video is ready.
-
-For official Ring, enable the separate **Last recording** timestamp sensor under **Settings → Devices & services → Entities**. Ring View looks for it on the recording camera’s device. To choose another source, use **Advanced camera settings → Last activity**. This overrides automatic detection.
-
-Reolink uses the recording start time. Keep the camera and Home Assistant in the same time zone. Frigate uses the event start when available. [How timestamps are chosen](docs/configuration.md#last-activity-timestamp)
 
 ### When to add Ring-MQTT
 
@@ -241,20 +275,6 @@ Use **Last recording** for the most recent available event and the Ring app for 
 ### Built-in Ring integration and existing patches
 
 The built-in Ring integration works without the temporary WebRTC backend patch. If you already use the patch, check the Ring library bundled with your Core release before removing it. [Check your installed version and retire the patch](docs/backend-patch.md)
-
-## Doorbell notifications
-
-An amber bell appears on the card for 12 seconds after a press. If you’re watching a recording, choose **Open live view** to answer when Live is available.
-
-The optional **Ring View doorbell notification** blueprint sends an immediate alert to the Companion app, even with the dashboard closed. Tap the alert to open fullscreen Live when configured. The automation waits up to two minutes for a fresh preview and can add **Watch latest recording** when a matching clip is ready.
-
-[![Import the Ring View doorbell notification blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0/blueprints/automation/ring_view/doorbell_notification.yaml)
-
-Choose the same **Camera** as the saved card, then select your doorbell signal, phone, dashboard view and language. Before overwriting an existing blueprint, save your automation inputs and review the [upgrade steps](docs/notifications.md#upgrading-an-existing-automation).
-
-If iOS shows an attachment error, review the [preview options and privacy implications](docs/notifications.md#public-snapshot-privacy). A file saved under `/config/www` is publicly accessible to anyone who knows its URL.
-
-[Set up notifications](docs/notifications.md#setup) · [Use the signal in other automations](docs/notifications.md#build-on-the-same-doorbell-signal)
 
 ## Guides and support
 
