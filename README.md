@@ -10,16 +10,21 @@ Live video, recordings, two-way audio, picture-in-picture, zoom, snapshots and d
 [Features](#features-at-a-glance) · [Get started](#get-started) · [Dashboard layouts](#dashboard-layouts) · [Recordings](#recordings) · [Talk and door access](#talk-and-door-access) · [Notifications](#doorbell-notifications) · [Ring and Ring-MQTT](#using-ring-and-ring-mqtt) · [Guides](#guides-and-support)
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/5bd78b733b530ff71e7c3d81a5b469c1b2cc7ce7/docs/images/ring-view-overlay.webp">
+  <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/d763d4e504512e5f1ac2bb55e06f17fa94153261/docs/images/ring-view-overlay.webp">
     <picture>
-      <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/thomasgregg/ring-view/5bd78b733b530ff71e7c3d81a5b469c1b2cc7ce7/docs/images/ring-view-overlay-mobile-dark.webp">
-      <source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/thomasgregg/ring-view/5bd78b733b530ff71e7c3d81a5b469c1b2cc7ce7/docs/images/ring-view-overlay-mobile.webp">
-      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/thomasgregg/ring-view/5bd78b733b530ff71e7c3d81a5b469c1b2cc7ce7/docs/images/ring-view-overlay-dark.webp">
-      <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/5bd78b733b530ff71e7c3d81a5b469c1b2cc7ce7/docs/images/ring-view-overlay.webp" alt="Gate camera with Talk and Open buttons. From left to right, the icons show Last recording, Live, Doorbell alert, Recording history, Snapshot, Picture-in-picture and Fullscreen." width="100%">
+      <source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/thomasgregg/ring-view/d763d4e504512e5f1ac2bb55e06f17fa94153261/docs/images/ring-view-overlay-mobile.webp">
+      <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/d763d4e504512e5f1ac2bb55e06f17fa94153261/docs/images/ring-view-overlay.webp" alt="Gate camera in overlay mode with the recording age, playback switch, camera controls and Talk and Open buttons." width="100%">
     </picture>
   </a>
-  <br><em>In the 0.18 beta, the stacked play icon between the bell and the camera opens <a href="#recordings">Recording history</a>. Talk is available in Live.</em>
+  <br><em>This 0.18 beta example shows controls from both Live and Last recording.</em>
 </p>
+
+### Icon guide
+
+<picture>
+  <source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/thomasgregg/ring-view/d763d4e504512e5f1ac2bb55e06f17fa94153261/docs/images/icon-guide-mobile.svg">
+  <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/d763d4e504512e5f1ac2bb55e06f17fa94153261/docs/images/icon-guide.svg" alt="Playback — Last recording, Live and Recording history. Camera — Snapshot, Picture-in-picture and Fullscreen. Visitors — Doorbell alert, Hold to talk and Hold to open." width="100%">
+</picture>
 
 Use a camera you already have in Home Assistant. Ring View can show a still, play a live stream or open a saved recording. You can also use different sources for the same view of your front door, such as a Reolink camera for Live and Frigate for recordings.
 
