@@ -321,13 +321,13 @@ describe("Recordings browser", () => {
     } finally { view.remove(); }
   });
 
-  it("passes a relative authenticated path to HA Media when its thumbnail is registered", async () => {
+  it("passes a relative authenticated path to HA Media for fixed image tiles", async () => {
     const { h, ws } = setup();
     if (!customElements.get("ha-media-browser-thumbnail")) customElements.define("ha-media-browser-thumbnail", class extends HTMLElement {});
     const path = "/api/reolink/thumbnail/recorder/0/sub/20261213000005";
     h.fetchWithAuth = vi.fn();
     ws.mockResolvedValue({ children: [{ title: "Clip", media_content_id: media + "reolink/clip",
-      can_play: true, media_class: "video", thumbnail: h.hassUrl(path) }] });
+      can_play: true, media_class: "image", thumbnail: h.hassUrl(path) }] });
     const view = new RecordingHistory();
     view.hass = h;
     view.config = resolveCard({ entity: id }, h);
@@ -338,6 +338,39 @@ describe("Recordings browser", () => {
         expect(thumb?.shadowRoot?.querySelector<HTMLElement & { url: string }>("ha-media-browser-thumbnail")?.url).toBe(path);
       });
       expect(h.fetchWithAuth).not.toHaveBeenCalled();
+    } finally { view.remove(); }
+  });
+
+  it.each([
+    ["de", "Startzeit", "Dauer"], ["fr", "Heure de début", "Durée"], ["nl", "Start time", "Duration"],
+  ])("labels only fully timed lists in %s, including on return from a clip", async (language, start, duration) => {
+    const { h, ws } = setup();
+    h.language = language;
+    const clip = { can_play: true, media_class: "video", title: "Clip",
+      media_content_id: media + "reolink/FILE|a|1|main|x|20261217005728|20261217010000" };
+    ws.mockResolvedValueOnce({ children: [{ media_content_id: media + "reolink/day", can_expand: true }, clip] })
+      .mockResolvedValueOnce({ children: [clip] });
+    const view = new RecordingHistory();
+    view.hass = h;
+    view.config = resolveCard({ entity: id }, h);
+    document.body.append(view);
+    const root = view.shadowRoot!;
+    try {
+      await vi.waitFor(() => expect(root.querySelectorAll(".item")).toHaveLength(2));
+      expect(root.querySelector(".columns")).toBeNull();
+      root.querySelector<HTMLElement>(".item")!.click();
+      await vi.waitFor(() => expect(root.querySelector(".columns")).toBeTruthy());
+      expect(root.querySelector(".columns [slot=headline]")?.textContent).toBe(start);
+      expect(root.querySelector(".columns [slot=end]")?.textContent).toBe(duration);
+      const button = root.querySelector<HTMLElement>(".item")!;
+      expect(button.getAttribute("aria-label")).toBe(start + " 00:57:28, " + duration + " 02:32");
+      button.click();
+      await view.updateComplete;
+      expect(root.querySelector(".columns")).toBeNull();
+      view.back();
+      await view.updateComplete;
+      expect(root.querySelectorAll(".columns")).toHaveLength(1);
+      expect(ws).toHaveBeenCalledTimes(2);
     } finally { view.remove(); }
   });
 

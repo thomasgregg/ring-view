@@ -29,6 +29,8 @@
   "history.exit": "Retour à la caméra",
   "history.ring": "Dernière sonnerie",
   "history.search": "Rechercher",
+  "history.start_time": "Heure de début",
+  "history.duration": "Durée",
   "history.today": "Aujourd’hui",
   "history.yesterday": "Hier",
   "history.no_results": "Aucun résultat",

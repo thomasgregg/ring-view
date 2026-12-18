@@ -714,3 +714,66 @@ test("keeps the snapshot menu inside the overlay and clear of wrapped actions du
   await expect(menu).toBeHidden();
   await expect(trigger).toBeFocused();
 });
+
+for (const previews of ["unavailable", "mixed"]) {
+  test("aligns recording columns with " + previews + " thumbnails", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/demo/?mode=live&live_platform=reolink&dashboard=interactive&layout=overlay");
+    await page.locator("ring-view").evaluate((el, mixed) => {
+      const hass = (el as HTMLElementTagNameMap["ring-view"]).hass!;
+      const original = hass.callWS.bind(hass);
+      const root = "media-source://reolink";
+      const day = root + "/DAY|a|1|sub|2026|12|17";
+      hass.callWS = async msg => {
+        if (msg.type !== "media_source/browse_media") return original(msg) as never;
+        if (msg.media_content_id === root) return { children: [
+          { media_content_id: day, can_expand: true, title: "Day" },
+        ] } as never;
+        return { children: ["57", "54", "49"].map((mm, i) => ({
+          media_content_id: root + "/FILE|a|1|sub|x|2026121700" + mm + "28|20261217010000",
+          can_play: true, media_class: "video", title: mm, thumbnail: "/api/thumbnail/" + i,
+        })) } as never;
+      };
+      hass.fetchWithAuth = async path => {
+        if (path.endsWith("1") && mixed) return fetch("/demo/camera-preview.webp");
+        if (path.endsWith("2")) return new Response("broken", { headers: { "Content-Type": "image/jpeg" } });
+        return new Response(null, { status: 400 });
+      };
+    }, previews === "mixed");
+    await page.locator("ring-view .history").click();
+    const library = page.locator("ring-view-history");
+    await expect(library.locator(".item")).toHaveCount(1);
+    await expect(library.locator(".columns")).toHaveCount(0);
+    await library.locator(".item").click();
+    await expect(library.locator(".columns .name")).toHaveText("Start time");
+    await expect(library.locator(".columns [slot=end]")).toHaveText("Duration");
+    await expect(library.locator(".item")).toHaveCount(3);
+    const loaded = library.locator("ring-view-history-thumbnail[loaded]");
+    if (previews === "mixed") {
+      await expect(loaded).toHaveCount(1);
+      await expect(loaded.locator("img")).toBeVisible();
+      const bounds = (await loaded.boundingBox())!;
+      expect(bounds.width).toBe(56);
+      expect(bounds.height).toBeCloseTo(31.5, 0);
+      await expect(library.locator(".item").nth(1).locator("svg")).toBeHidden();
+    } else {
+      await expect(loaded).toHaveCount(0);
+    }
+    const rows = library.locator(".rows");
+    const geometry = await rows.evaluate(el => {
+      const edges = el.getBoundingClientRect();
+      return Array.from(el.querySelectorAll(".columns, .item"), row => {
+        const rect = (selector: string) => row.querySelector(selector)!.getBoundingClientRect();
+        return [rect(".graphic").left - edges.left, rect(".name").left - edges.left,
+          edges.right - rect("[slot=end]").right, rect(".name").right <= rect("[slot=end]").left];
+      });
+    });
+    for (const row of geometry) expect(row).toEqual([16, previews === "mixed" ? 88 : 56, 16, true]);
+    const first = library.locator(".item").first();
+    await expect(first).toHaveAccessibleName("Start time 00:57:28, Duration 02:32");
+    await expect(first.locator("svg")).toBeVisible();
+    await library.locator(".back").click();
+    await expect(library.locator(".columns, ring-view-history-thumbnail")).toHaveCount(0);
+    await expect(library.locator(".back")).toBeFocused();
+  });
+}

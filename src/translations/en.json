@@ -29,6 +29,8 @@
   "history.exit": "Return to camera",
   "history.ring": "Last doorbell event",
   "history.search": "Search",
+  "history.start_time": "Start time",
+  "history.duration": "Duration",
   "history.today": "Today",
   "history.yesterday": "Yesterday",
   "history.no_results": "No results",

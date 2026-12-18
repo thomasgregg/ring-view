@@ -2,6 +2,16 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.15] - 2026-12-18
+
+### Recording times and thumbnails
+
+**Start time** and **Duration** now label the columns when every clip in the list has timing information. The headings are available in English, German and French.
+
+Recording rows use Home Assistant’s default icon spacing until a preview loads. If only some thumbnails are available, the times stay aligned and the remaining clips keep their play icons.
+
+This update does not fix missing thumbnails in Home Assistant’s own Reolink Media browser.
+
 ## [0.18.0-beta.14] - 2026-12-18
 
 ### A simpler recording player

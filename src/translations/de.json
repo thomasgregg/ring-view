@@ -29,6 +29,8 @@
   "history.exit": "Zurück zur Kamera",
   "history.ring": "Letztes Klingeln",
   "history.search": "Suchen",
+  "history.start_time": "Startzeit",
+  "history.duration": "Dauer",
   "history.today": "Heute",
   "history.yesterday": "Gestern",
   "history.no_results": "Keine Ergebnisse",

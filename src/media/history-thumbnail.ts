@@ -19,6 +19,9 @@ function pump() {
 export class HistoryThumbnail extends LitElement {
   @property({ attribute: false }) hass!: HomeAssistant;
   @property({ attribute: false }) url = "";
+  // HA Media renders a CSS background with no public load/error event. Rows
+  // need a decoded image before allocating a column. Grids have fixed tiles.
+  @property({ attribute: false }) compact = false;
   @state() private source?: string;
   @state() private nativePath?: string;
   private observer?: IntersectionObserver;
@@ -34,8 +37,8 @@ export class HistoryThumbnail extends LitElement {
     super.disconnectedCallback();
   }
 
-  protected updated(changed: PropertyValues<this>) {
-    if (changed.has("url")) this.watch();
+  protected willUpdate(changed: PropertyValues<this>) {
+    if (changed.has("url") || changed.has("compact")) this.watch();
   }
 
   private reset() {
@@ -43,6 +46,7 @@ export class HistoryThumbnail extends LitElement {
     pending.delete(this.start);
     this.request?.abort();
     if (this.source) URL.revokeObjectURL(this.source);
+    this.removeAttribute("loaded");
     this.source = this.nativePath = undefined;
   }
 
@@ -64,7 +68,7 @@ export class HistoryThumbnail extends LitElement {
     const { pathname, search } = new URL(url);
     if (pathname.startsWith("//")) return;
     const path = pathname + search;
-    if (customElements.get("ha-media-browser-thumbnail")) {
+    if (!this.compact && customElements.get("ha-media-browser-thumbnail")) {
       this.nativePath = path;
       return;
     }
@@ -92,7 +96,15 @@ export class HistoryThumbnail extends LitElement {
 
   protected render() {
     if (this.nativePath) return html`<ha-media-browser-thumbnail .url=${this.nativePath}></ha-media-browser-thumbnail>`;
-    return this.source ? html`<img alt="" src=${this.source} @error=${this.reset}>` : nothing;
+    return this.source ? html`<img alt="" src=${this.source}
+      @load=${this.imageLoaded} @error=${this.reset}>` : nothing;
+  }
+
+  private imageLoaded(event: Event) {
+    const img = event.currentTarget as HTMLImageElement;
+    if (this.isConnected && img.currentSrc === this.source && img.naturalWidth) {
+      this.setAttribute("loaded", "");
+    }
   }
 
   static styles = css`
