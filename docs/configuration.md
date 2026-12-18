@@ -17,7 +17,7 @@ For installation through the Home Assistant Marketplace, see [Get started](../RE
 
 ## Configuration reference
 
-For all eight entity fields, device matching, related sensors and sample configurations, see [Camera entities and older YAML](entities.md).
+See [Camera entities and recording sources](entities.md) for all 11 entity fields, automatic matching and examples. [Last recording and Recording history](entities.md#last-recording-and-recording-history) explains how to configure the two controls independently.
 
 Select **Camera** using the Home Assistant entity picker. The only required source for a new card is `entity`. Any Home Assistant `camera.*` can be selected. A recognized Ring-MQTT Event Select can also serve as the primary source.
 
@@ -28,7 +28,7 @@ entity: camera.garden
 
 Ring View uses the selected stream, playable recording or still image. The switcher appears when Live has a direct recording source or a video is found in the selected camera’s history. Still-only cards open an enlarged image. Choose a specific channel on multi-stream devices. The card and editor can check archive metadata during setup. The editor never starts a stream.
 
-**Advanced camera settings** contains native entity pickers for Live, recordings, snapshots, activity and the doorbell. The displayed values include detected sources. Replace one to pin it, clear it to disable that source, or choose **Reset to automatic** to remove source overrides. Choosing another primary camera clears the old name, source overrides, Talk and door access. Switching between unverified streams on one recorder also requires confirmation and clears door access. Always check the chosen channel before enabling door access. Locks and contacts are manual.
+Open **Advanced camera settings** to review detected sources or assign a different entity. Clearing **Live stream**, **Recording entity**, **Device snapshot**, **Last activity** or **Doorbell** disables that source. Clearing **History camera**, **Dashboard stream** or **Object image** restores its default. Choosing another primary camera clears the old name, source overrides, Talk and door access. Switching between unverified streams on one recorder also requires confirmation and clears door access. Always check the chosen channel before enabling door access. Locks and contacts are manual.
 
 ```yaml
 type: custom:ring-view
@@ -43,7 +43,7 @@ With `entity`, each of `live_entity`, `recording_entity`, `snapshot_entity`, `la
 
 Ring View looks for unambiguous Ring matches on the same device or an exact hardware identifier. Ring recordings and Ring Live are preferred, along with a matching MQTT snapshot when available. Choose an alternative directly by its entity ID. Automatic mode cannot identify arbitrary recorder channels from their name or area. When you select an Event Select override, Ring View looks for activity on that selector’s device. With no matching activity source the default is **Selected event**. Explicit activity assignments take precedence.
 
-A source marked **Disabled** stays off across reloads. With no remaining video role, a primary camera can still provide an image if snapshots are allowed. The editor rejects a setup with no source. Explicitly disabling all three media roles in YAML is invalid. Pick an entity to re-enable it, or use **Reset to automatic** to remove all overrides. If a configured source is offline, the reset is hidden until it recovers. A doorbell event waiting for its first press does not block setup.
+A source marked **Disabled** stays off across reloads. With no remaining video role, a primary camera can still provide an image if snapshots are allowed. The editor rejects a setup with no source. Explicitly disabling all three media roles in YAML is invalid. Pick an entity to re-enable it. [Reset to automatic](entities.md#automatic-pinned-or-disabled) clears source assignments and the Event Select choice. It preserves the Recording history toggle or custom `history_source` path. Reset is hidden while any of the five sources above is offline. A doorbell event waiting for its first press does not block setup.
 
 ### Existing YAML
 
@@ -62,8 +62,8 @@ Open **Card behavior** for controls, opening view, automatic playback, tap behav
 | `live_entity` | Advanced camera settings → Live stream | Automatic | `camera.*` or `false` | Camera entity for live video in Home Assistant. |
 | `dashboard_stream` | Advanced camera settings → Dashboard stream | Not set | `camera.*` or `fluent` | Optional camera stream for the dashboard, including another device. Inactive with Talk or door access. |
 | `event_image_entity` | Advanced camera settings → Object image | Not set | `image.*` or `false` | An object image from any integration, separate from camera snapshots. |
-| `history_camera` | Advanced camera settings → History camera | Not set | `camera.*` | Use recordings from another Reolink, UniFi Protect or Frigate camera. Leave empty to follow the primary camera. |
-| `history_source` | Features → Recording history | Not set | `media-source://…` or `false` | Use a Home Assistant media folder, or hide the history button with `false`. Automatic latest-clip lookup stays enabled unless you set `recording_entity: false`. |
+| `history_camera` | Advanced camera settings → History camera | Not set | `camera.*` | Use recordings from another Reolink, UniFi Protect or Frigate camera. Leave empty to follow the Live camera. |
+| `history_source` | Features → Recording history | Not set | `media-source://…` or `false` | Set a folder in YAML for manual browsing only. The editor toggle sets `false` to hide the history button without disabling latest-clip lookup. |
 | `dashboard_controls` | Card behavior → Show camera controls | `false` | `true`, `false` | Show the toolbar, player controls and configured visitor actions in the card. |
 | `dashboard_control_layout` | Card behavior → Control layout | `overlay` | `overlay`, `toolbar`, `bottom` | Enable **Show camera controls** to choose **Overlay**, **Top toolbar** or **Bottom toolbar**. The toolbar places the name, recording age, mode switch and available camera actions above or below the picture. Talk, door actions and playback controls stay on the video. Automatic height preserves the picture size. With fixed rows the toolbar uses part of the card height. |
 | `dashboard_tap_action` | Card behavior → Tap action | `fullscreen` | `fullscreen`, `play` | Open the viewer or start playback in the card. With autoplay and controls, `play` is labeled **Use player controls**. A running player without controls opens fullscreen on tap. |
@@ -640,7 +640,7 @@ recording_selection: selected
 
 If there is no unique match or your account cannot browse the source, use **Recording history** to browse manually. Playback requires a supported browser codec and a URL served through Home Assistant. A custom `history_source` folder is for manual browsing only. Set `recording_entity: false` to disable **Last recording** and its automatic lookup while keeping the history button. To hide both, set `recording_entity: false` and `history_source: false`.
 
-Advanced selectors show compatible entities across devices. Clearing a detected recording entity disables that role. Use **Reset to automatic** to remove source overrides and restore detection. Changing the primary camera resets overrides. Review the selected channel before enabling Talk or door access.
+Advanced selectors show compatible entities across devices. Review the selected channel before enabling Talk or door access. [Clearing a source and resetting automatic detection](entities.md#automatic-pinned-or-disabled)
 
 ## Recording history
 

@@ -40,7 +40,7 @@ Use Ring View **0.17.0 or later** with Home Assistant Core **2026.12.2 or later*
 | `preview_camera` · Notification preview | No | Camera that publishes a new clip or a timestamped image. This can be a different integration for the same door. |
 | `recording_timestamp` · Last recording timestamp | No | Official Ring timestamp sensor belonging to the preview camera. See the [age check](#optional-recording-age-check). |
 
-The phone is a Companion app device. For the card’s own eight entity fields, see [Camera setup](entities.md#all-eight-entity-fields).
+Select the phone as a Companion app device. The blueprint has its own inputs. Changing the card’s [History camera or Dashboard stream](entities.md#entity-fields) leaves the notification target unchanged.
 
 ### Advanced settings
 
