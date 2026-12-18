@@ -10,6 +10,19 @@ Start with `entity: camera.example`. The selected stream uses Home Assistant’s
 
 Native Talk depends on the active WebRTC player and camera capabilities. The Ring View fallback requires official Ring. PiP depends on browser and player support. No compatibility guarantee is implied for a particular model, codec or recorder.
 
+## Recording history
+
+The [Live / Last recording switcher](configuration.md#how-last-recording-is-chosen) can use a camera-specific Reolink file, UniFi Protect event or Frigate clip when there is no direct recording source.
+
+[Recording history](configuration.md#recording-history) opens the Recordings dialog directly from the dashboard or the expanded viewer. It works independently of Last recording and uses the media source exposed by Reolink, UniFi Protect or Frigate, or a Home Assistant media folder you choose. To use different integrations for video and recordings, choose a separate **History camera**. Check that the signed-in user can open the same folder and play the clip in Home Assistant Media. The card accepts same-origin HTTP(S) playback and image URLs. Browser codec support still applies.
+
+| Camera | Automatic matches | Limits |
+| --- | --- | --- |
+| Reolink | Main, sub and snapshot camera roles and the visitor sensor on an unambiguous device | Multiple lenses may need manual sources. Past snapshots require a supported camera, a matching channel folder and a writable path. |
+| UniFi Protect | Doorbell event and available streams on the same device | A direct ring shortcut needs an event ID and a unique camera match in the console folder. Privacy mode or disabled cameras can prevent a match. |
+| Frigate | Object image entities on a device with a single camera | Each image represents the last detection of its class. Recording availability depends on Frigate retention. |
+| Ring and Ring-MQTT | Existing Live and Last recording sources | The card cannot turn one recording URL into a cloud archive. A separate media folder can hold saved clips. |
+
 ## Official Ring and Ring-MQTT sources
 
 Start with the official Ring integration. Select **Live view** for Live and
@@ -108,18 +121,18 @@ These assumptions live only in `src/media/native-camera-adapter.ts`. The adapter
 | In-card Live | Beside or below Expand with camera controls on | No | With controls and Snapshot on |
 | Expanded Live with Home Assistant’s camera player | In the player at lower right | [Zoom and pan](playback-and-troubleshooting.md#zoom-and-pan) | With Snapshot on |
 | Expanded Live with fallback or Ring View’s Talk player | Header | No | With Snapshot on |
-| Last recording | By Expand in the card with controls on, or in the expanded header | No | No |
+| Last recording | By Expand in the card with controls on, or in the expanded header | No | When Snapshot is on and the browser can read the frame |
 | Still-only camera or editor preview | No | No | No |
 
-PiP needs a compatible video, player and browser. Manual snapshots need a usable still source and take the camera image independently of the zoomed viewport. The browser’s own video fullscreen can hide Ring View actions. Exit video fullscreen to see them again.
+PiP needs a compatible video, player and browser. Live snapshots need a usable still source and take the camera image independently of the zoomed viewport. The browser’s own video fullscreen can hide Ring View actions. Exit video fullscreen to see them again.
 
 ### Expanded Live viewer
 
-Ring View can embed the same `ha-camera-player` that HA uses in its camera dialog. This internal element can vary by frontend version. This beta targets the player from frontend 20261125.5. It owns the picture, native status and zoom gestures. Tap or move over the picture to reveal controls. The overview and reset appear at the upper right when zoomed. Audio appears at the lower left when available. PiP and fullscreen appear at the lower right where supported. HA’s video fullscreen contains just its player. Exit fullscreen to use Ring View’s Talk, door and snapshot actions.
+Ring View can embed the same `ha-camera-player` that HA uses in its camera dialog. This internal element can vary by frontend version. Ring View targets the player from frontend 20261125.5. It owns the picture, native status and zoom gestures. Tap or move over the picture to reveal controls. The overview and reset appear at the upper right when zoomed. Audio appears at the lower left when available. PiP and fullscreen appear at the lower right where supported. HA’s video fullscreen contains just its player. Exit fullscreen to use Ring View’s Talk, door and snapshot actions.
 
 Ring View reads the HA player’s idle state to match its controls. HA supplies the timeout and touch gestures. If Ring View cannot identify the player overlay, the visitor actions stay visible. A held or keyboard-focused control stays reachable. The expanded toolbar shows playback status even when HA hides the controls. Select the status to open HA stream information when supported. Ring View hides the duplicate badge only in the recognized embedded player. HA’s video fullscreen keeps its own badge. Talking and longer messages stay clear of the zoom controls. Browsers can play some cross-origin recordings without allowing frame downloads.
 
-This path requires native HA playback, `fit_mode: contain`, `live_muted: false` and `show_pip_button: true` (the defaults). HA handles browser autoplay restrictions. If the component is missing, its stream is inaccessible, playback must start muted (including restored sessions), or the card uses Ring View’s own WebRTC player, the previous controls remain. Fallback Live and expanded recordings use a separate header PiP control, including on compact screens. Both paths lack digital zoom in this beta. External app playback may omit the HA overlay. Dashboard gestures are unchanged.
+This path requires native HA playback, `fit_mode: contain`, `live_muted: false` and `show_pip_button: true` (the defaults). HA handles browser autoplay restrictions. If the component is missing, its stream is inaccessible, playback must start muted (including restored sessions), or the card uses Ring View’s own WebRTC player, the previous controls remain. Fallback Live and expanded recordings use a separate header PiP control, including on compact screens. Digital zoom is unavailable in both cases. External app playback may omit the HA overlay. Dashboard gestures are unchanged.
 
 ### Picture-in-picture
 

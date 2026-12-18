@@ -1,3 +1,4 @@
+import { nativeTalk } from "../utilities/camera-capabilities";
 import type { HomeAssistant, TalkbackProvider } from "../types";
 import { supportsRingTalkback } from "../utilities/entity-validation";
 import { ensureNativeCameraAvailable } from "./native-camera-adapter";
@@ -9,13 +10,7 @@ async function supportsNativeTalkback(hass: HomeAssistant, entityId: string): Pr
   if (!definition && !await ensureNativeCameraAvailable()) return false;
   const stream = customElements.get("ha-camera-stream");
   if (typeof stream?.prototype.toggleMicrophone !== "function") return false;
-  const capabilities = await hass.callWS<{
-    two_way_audio?: boolean;
-    frontend_stream_types?: string[];
-  }>({ type: "camera/capabilities", entity_id: entityId });
-  return capabilities?.two_way_audio === true
-    && Array.isArray(capabilities.frontend_stream_types)
-    && capabilities.frontend_stream_types.includes("web_rtc");
+  return await nativeTalk(hass, entityId) === true;
 }
 
 export function hasRingTalkbackFallback(

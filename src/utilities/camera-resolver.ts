@@ -1,3 +1,4 @@
+import { profile, mediaPlatforms } from "./camera-capabilities";
 import { compactConfig, extraConfig, normalizeConfig } from "../config";
 import type { CameraConfig, CardInput, HomeAssistant, NormalizedConfig, RingViewConfig, SourceKey } from "../types";
 import { sameCamera } from "./camera-setup";
@@ -43,6 +44,10 @@ export function sourcesChanged(before: HomeAssistant, after: HomeAssistant, inpu
     watched.set(registry, cache);
   }
   for (const id of [input.entity, input.recording_entity]) {
+    if (id && mediaPlatforms.has(registry[id]?.platform ?? "")) {
+      if (profile(after, id).related.some(changed)) return true;
+      continue;
+    }
     if (!id || !["ring", "mqtt", "generic"].includes(registry[id]?.platform ?? "")) continue;
     let ids = cache.ids.get(id);
     if (!ids) {
@@ -72,6 +77,12 @@ export function detectSources(h: HomeAssistant | undefined, id: string, previous
     || (same && previous.recording_entity === id && entityIsUnavailable(h.states[id]))) own.recording_entity = id;
   else own.snapshot_entity = id;
 
+  if (mediaPlatforms.has(entry?.platform ?? "")) {
+    const profileInfo = profile(h, id);
+    if (own.live_entity && profileInfo.snapshot) own.snapshot_entity = profileInfo.snapshot;
+    if (profileInfo.doorbell) own.doorbell_entity = profileInfo.doorbell;
+    return own;
+  }
   if (!ring && !select && !["mqtt", "generic"].includes(entry?.platform ?? "")) return own;
   const related = relatedIds(h, id).filter(key => h.states[key]
     || (same && (key === previous.live_entity || key === previous.recording_entity) && key.startsWith("camera.")));
@@ -159,6 +170,7 @@ export function resolveCard(input: CardInput, h?: HomeAssistant, previous?: Norm
   if (raw.recording_entity.startsWith("select.") && !raw.last_activity_entity) raw.recording_selection = "selected";
   const config = normalizeConfig(raw, true, h);
   config.entity = entity;
+  if (input.recording_entity === false) config.recordingDisabled = true;
   config.snapshotDisabled = input.snapshot_entity === false;
   config.activityDisabled = input.last_activity_entity === false;
   if (!bothModes(config)) config.opening_view = config.recording_entity ? "last_recording" : "live";

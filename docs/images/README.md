@@ -5,10 +5,19 @@
 512 px exports for repository and web use. The palette is blue `#1C90CB`,
 charcoal `#3F3F3F`, and white.
 
+## Recordings screenshots
+
+[The Recordings section](../../README.md#recordings) shows the clip list and the same dialog during playback. Both captures show the Ring View 0.18 interface with Home Assistant dialog components, sample Reolink timestamps and the Gate scene from the [overview](ring-view-overlay.webp). The list includes clips with and without thumbnails. No private camera footage appears in either screenshot.
+
+| File | Dimensions | Layout |
+| --- | --- | --- |
+| [recordings.jpg](recordings.jpg) | 1128 × 500 | List and player side by side |
+| [recordings-mobile.jpg](recordings-mobile.jpg) | 624 × 976 | The same views stacked for narrow README pages |
+
 ## Current illustrations
 
-The Gate overview shows the Ring View 0.18 controls. The editor and layout
-examples show Ring View 0.17.0. The mockups use sample scenes and contain no private
+The overview shows the Ring View 0.18 controls. The layout and editor
+illustrations show Ring View 0.17.0. The mockups use sample scenes and contain no private
 camera footage. The editor examples show one possible
 configuration. Fields and actions depend on the selected entities.
 
@@ -21,8 +30,8 @@ configuration. Fields and actions depend on the selected entities.
 | [editor-overview.webp](editor-overview.webp) | Camera selection, configuration sections and preview actions |
 | [editor-card-behavior.webp](editor-card-behavior.webp) | Bottom toolbar selection and the resulting preview |
 
-The README uses absolute image URLs pinned to the artwork commit so the
-images also work outside GitHub. When replacing an image, update its link
+The README pins the 0.17 illustrations to the artwork commit so they also
+work outside GitHub. When replacing an image, update its link
 and source together. The configuration guide uses a relative path.
 
 ## Earlier images

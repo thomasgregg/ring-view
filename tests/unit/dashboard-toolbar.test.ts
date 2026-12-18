@@ -4,6 +4,25 @@ import "../../src/ring-view-dialog";
 import { normalizeConfig } from "../../src/config";
 import type { HomeAssistant, RingViewConfig } from "../../src/types";
 
+import { toolbarOverflow } from "../../src/dashboard-controls";
+
+describe("toolbar overflow", () => {
+  it("only groups actions when it saves space", () => {
+    expect(toolbarOverflow(280, true, 1)).toBeUndefined();
+    expect(toolbarOverflow(429, true, 2)).toBe("all");
+    expect(toolbarOverflow(430, true, 2)).toBeUndefined();
+    expect(toolbarOverflow(430, true, 3)).toBe("extras");
+    expect(toolbarOverflow(529, true, 3)).toBe("extras");
+    expect(toolbarOverflow(530, true, 3)).toBeUndefined();
+  });
+
+  it("uses the extra space when there is no switcher", () => {
+    expect(toolbarOverflow(289, false, 3)).toBe("all");
+    expect(toolbarOverflow(290, false, 3)).toBe("extras");
+    expect(toolbarOverflow(340, false, 3)).toBeUndefined();
+  });
+});
+
 const sources = { live_entity: "camera.live", recording_entity: "camera.clip" };
 const toolbar = { ...sources, dashboard_controls: true, dashboard_control_layout: "toolbar" } as const;
 const hass: HomeAssistant = {

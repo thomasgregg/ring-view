@@ -363,7 +363,7 @@ describe("visual editor", () => {
       expect(section.schema?.some(field => field.type === "expandable")).toBe(false);
     }
     expect(sections[0]?.schema?.find(field => field.name === "recording_entity")?.selector).toEqual({
-      entity: { filter: [{ domain: "camera" }, { domain: "select" }] },
+      entity: { include_entities: ["camera.recording", "select.front_door_events"] },
     });
   });
 
@@ -440,11 +440,9 @@ describe("visual editor", () => {
       }),
     );
     await editor.updateComplete;
-    expect(snapshotFields()).toEqual([
-      "two_way_audio",
-      "show_snapshot_button",
-      "snapshot_directory",
-    ]);
+    expect(snapshotFields()).toEqual(["two_way_audio", "show_snapshot_button"]);
+    expect(form?.schema?.find(field => field.name === "sources")?.schema?.map(field => field.name))
+      .toContain("snapshot_directory");
     expect(form?.computeHelper?.({ name: "snapshot_directory" })).toBeUndefined();
 
     editor.setConfig({
@@ -647,7 +645,7 @@ describe("visual editor", () => {
       "Gegensprechen",
     );
     expect(doorbellFeatures?.schema?.map((field) => field.name)).toEqual([
-      "live_entity", "recording_entity", "snapshot_entity", "last_activity_entity", "doorbell_entity", "_reset",
+      "live_entity", "recording_entity", "dashboard_stream", "snapshot_entity", "last_activity_entity", "doorbell_entity", "_reset",
     ]);
     expect(doorbellFeatures?.schema?.find(field => field.name === "doorbell_entity")?.selector).toEqual({
       entity: {

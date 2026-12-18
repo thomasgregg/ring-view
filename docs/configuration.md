@@ -6,7 +6,7 @@
 
 Check that Home Assistant Core is **2026.12.2 or later** before installing this build.
 
-1. Download `ring-view.js` from [0.17.0](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0).
+1. Download `ring-view.js` from the [latest stable release](https://github.com/thomasgregg/ring-view/releases/latest).
 2. Copy it to `<config>/www/ring-view.js`.
 3. Add `/local/ring-view.js` as a **JavaScript module** under **Settings → Dashboards → Resources**.
 4. Refresh the browser. After upgrades, a hard refresh may be necessary.
@@ -26,9 +26,9 @@ type: custom:ring-view
 entity: camera.garden
 ```
 
-Ring View uses the selected stream, playable recording or still image. It shows a mode switch only when both Live and Last recording are configured. Still-only cards open an enlarged image. Choose a specific channel on multi-stream devices. Ring View does not search an NVR archive, infer a recording from a thumbnail or start a stream during setup.
+Ring View uses the selected stream, playable recording or still image. The switcher appears when Live has a direct recording source or a video is found in the selected camera’s history. Still-only cards open an enlarged image. Choose a specific channel on multi-stream devices. The card and editor can check archive metadata during setup. The editor never starts a stream.
 
-**Advanced camera settings** contains native entity pickers for Live, recordings, snapshots, activity and the doorbell. The displayed values include detected sources. Replace one to pin it, clear it to disable that source, or choose **Reset to automatic** to remove source overrides. Choosing another primary camera clears the old name and door access. Switching between unverified streams on one recorder also requires confirmation and clears door access. Always check the chosen channel before enabling door access. Locks and contacts are manual.
+**Advanced camera settings** contains native entity pickers for Live, recordings, snapshots, activity and the doorbell. The displayed values include detected sources. Replace one to pin it, clear it to disable that source, or choose **Reset to automatic** to remove source overrides. Choosing another primary camera clears the old name, source overrides, Talk and door access. Switching between unverified streams on one recorder also requires confirmation and clears door access. Always check the chosen channel before enabling door access. Locks and contacts are manual.
 
 ```yaml
 type: custom:ring-view
@@ -60,6 +60,10 @@ Open **Card behavior** for controls, opening view, automatic playback, tap behav
 | `recording_entity` | Advanced camera settings → Recording entity | Automatic | `camera.*`, Ring-MQTT Event Select or `false` | A camera with a recording URL, Ring Last recording or Ring-MQTT Event Select. |
 | `recording_selection` | Advanced camera settings → Event | `newest` | `newest`, `selected` | `newest` maps the category from `last_activity_entity` to that category's slot 1 before playback. `selected` preserves the Event Select choice for manual history browsing. Without an activity source, Event Select uses the selected event. The editor omits the default `newest` value. This setting has no effect on camera recording sources. |
 | `live_entity` | Advanced camera settings → Live stream | Automatic | `camera.*` or `false` | Camera entity for live video in Home Assistant. |
+| `dashboard_stream` | Advanced camera settings → Dashboard stream | Not set | `camera.*` or `fluent` | Optional camera stream for the dashboard, including another device. Inactive with Talk or door access. |
+| `event_image_entity` | Advanced camera settings → Object image | Not set | `image.*` or `false` | An object image from any integration, separate from camera snapshots. |
+| `history_camera` | Advanced camera settings → History camera | Not set | `camera.*` | Use recordings from another Reolink, UniFi Protect or Frigate camera. Leave empty to follow the primary camera. |
+| `history_source` | Features → Recording history | Not set | `media-source://…` or `false` | Use a Home Assistant media folder, or hide the history button with `false`. Automatic latest-clip lookup stays enabled unless you set `recording_entity: false`. |
 | `dashboard_controls` | Card behavior → Show camera controls | `false` | `true`, `false` | Show the toolbar, player controls and configured visitor actions in the card. |
 | `dashboard_control_layout` | Card behavior → Control layout | `overlay` | `overlay`, `toolbar`, `bottom` | Enable **Show camera controls** to choose **Overlay**, **Top toolbar** or **Bottom toolbar**. The toolbar places the name, recording age, mode switch and available camera actions above or below the picture. Talk, door actions and playback controls stay on the video. Automatic height preserves the picture size. With fixed rows the toolbar uses part of the card height. |
 | `dashboard_tap_action` | Card behavior → Tap action | `fullscreen` | `fullscreen`, `play` | Open the viewer or start playback in the card. With autoplay and controls, `play` is labeled **Use player controls**. A running player without controls opens fullscreen on tap. |
@@ -67,16 +71,16 @@ Open **Card behavior** for controls, opening view, automatic playback, tap behav
 | `dashboard_autoplay` | Card behavior → Start video automatically | `false` | `true`, `false` | Start the opening view when the card becomes visible. |
 | `dashboard_recording_muted` | Playback & audio → Card → Mute recordings | `true` | `true`, `false` | Starts recordings muted on the dashboard. |
 | `dashboard_live_muted` | Playback & audio → Card → Mute Live | `true` | `true`, `false` | Starts Live muted on the dashboard. |
-| `preview_source` | Card behavior → Preview image | `last_recording` | `last_recording`, `live`, `default`, `snapshot`, `newest` | With automatic start off. Choose the still image. `default` follows the opening view. `newest` compares the snapshot and recording. |
+| `preview_source` | Card behavior → Preview image | `last_recording` | `last_recording`, `live`, `default`, `snapshot`, `newest`, `event` | With automatic start off. Choose the still image. `default` follows the opening view. `newest` compares the snapshot and recording. |
 | `preview_fallback` | YAML only · If capture times cannot be compared | `last_recording` | `last_recording`, `snapshot` | Used with `preview_source: newest`. Select the still to show if Ring View cannot determine which image is newer. |
 | `fullscreen_autoplay_recording` | Playback & audio → Fullscreen → Autoplay recordings | `true` | `true`, `false` | Starts the recording immediately in fullscreen. Turn off to wait for a tap. |
 | `recording_muted` | Playback & audio → Fullscreen → Mute recordings | `false` | `true`, `false` | Starts fullscreen recordings muted. When disabled, a browser that refuses audible autoplay leaves the recording ready for a manual Play instead of changing this preference. |
 | `live_muted` | Playback & audio → Fullscreen → Mute Live | `false` | `true`, `false` | Starts Live muted. Browser autoplay rules can still require muted playback. |
 | `two_way_audio` | Features → Talk | `false` | `true`, `false` | Enables push-to-talk in Live when a supported provider is available. |
-| `talkback_provider` | Features → Audio connection | `auto` | `auto`, `home_assistant`, `ring_view` | The provider picker appears with Talk enabled on an official Ring Live source. Automatic also checks other cameras for native talkback. |
+| `talkback_provider` | Advanced camera settings → Audio connection | `auto` | `auto`, `home_assistant`, `ring_view` | The provider picker appears with Talk enabled on an official Ring Live source. Automatic also checks other cameras for native talkback. |
 | `snapshot_entity` | Advanced camera settings → Device snapshot | Automatic | `camera.*` entity ID or `false` | Still for previews and Event Select posters, preferred for manual snapshots. Explicit `false` also disables manual capture. **Newest image** compares a recording camera with a snapshot camera. |
-| `show_snapshot_button` | Features → Snapshot | `false` | `true`, `false` | Shows the camera menu in Live on the interactive dashboard and in the expanded viewer. |
-| `snapshot_directory` | Features → Save folder | `/media/ring-view` | Absolute directory path | Appears when **Snapshot** is on. Choose a directory Home Assistant can write to. |
+| `show_snapshot_button` | Features → Snapshot | `false` | `true`, `false` | Shows the camera menu in Live and on readable recording frames in either view. |
+| `snapshot_directory` | Advanced camera settings → Save folder | `/media/ring-view` | Absolute directory path | Appears when **Snapshot** is on. Choose a directory Home Assistant can write to. |
 | `doorbell_entity` | Advanced camera settings → Doorbell | Automatic | `event.*` or `binary_sensor.*` entity ID or `false` | Shows a 12-second alert for a supported doorbell event or binary sensor, including repeated Ring-MQTT presses with a newer Ding timestamp. |
 | `door_entity` | Door access → Door lock | Not set | `lock.*` entity ID | Enables door access for the selected Home Assistant lock. |
 | `door_contact_entity` | Door access → Door contact | Not set | `binary_sensor.*` entity ID | Appears after selecting a lock. Optionally makes the icon reflect the physical door state. An open contact replaces and disables the door action until the door closes. |
@@ -165,6 +169,8 @@ remaining time on a recent alert. [Set up phone notifications](notifications.md#
 
 ### Last activity timestamp
 
+When playing an archive clip in **Last recording**, Ring View uses the Reolink file start time or the Frigate event start time if provided. Set Reolink and Home Assistant to the same time zone. Ring View omits ambiguous times during a daylight saving transition. An explicit activity source or `last_activity_entity: false` overrides this behavior.
+
 Ring View automatically uses the enabled official
 Ring **Last recording** timestamp sensor on the selected recording camera's
 device when `last_activity_entity` is unset. Enable that sensor in Home
@@ -202,11 +208,15 @@ technology receives the fuller label **Last activity, 2 minutes ago**. The edito
 
 ## Saving a manual snapshot
 
-Enable **Features → Snapshot**. If the switch is missing, verify that Live is configured and that `snapshot_entity` is not set to `false`. Select **Live** to open the camera menu in either view. The camera icon is hidden in **Last recording**. If you previously used the expanded download with this setting off, turn it on to restore access. A passive card opens the viewer.
+Enable **Features → Snapshot**. If the switch is missing, check that a video source is configured and `snapshot_entity` is not set to `false`. If you previously used the expanded download with this setting off, turn it on to restore access. A passive card opens the viewer.
 
 **Download snapshot** saves an image on your device. **Save to Home Assistant** writes to the configured destination. The thumbnail identifies the source when you open the menu. The image is captured when you choose the action.
 
-The download uses the authenticated camera proxy. Saving uses `camera.snapshot`. Ring View selects the camera in this order.
+**Last recording** checks the displayed video for a readable frame. Pause first to capture a specific moment. The menu shows a thumbnail and the selected action captures a full-resolution JPEG. Ring View keeps playback paused and never substitutes the poster or Live image. Downloads work without administrator permissions. Saving to Home Assistant requires an administrator account and the local Media Source. Paths under `/media` map to **My media** on the default setup. Check your local media mount if you use custom paths.
+
+When snapshots and playback controls are enabled, Ring View requests anonymous cross-origin access for direct remote recordings. If the initial request fails, it retries ordinary playback. Some servers, including some Ring recording sources, may allow playback without granting access to the pixels. Only readable video shows the camera icon. The editor preview and still images cannot capture a recording.
+
+**Live** uses the authenticated camera proxy for downloads. Saving uses `camera.snapshot`. Ring View selects the camera in this order.
 
 1. Use the detected or manually assigned `snapshot_entity` when that entity exists and is
    available. This is normally the Ring-MQTT snapshot camera.
@@ -268,11 +278,21 @@ Open **Card behavior** and turn on **Show camera controls** to reveal **Control 
 
 [![Card behavior example with Show camera controls enabled, Bottom toolbar selected and the controls below the gate preview.](images/editor-card-behavior.webp)](images/editor-card-behavior.webp)
 
-The snapshot menu opens upward from the bottom toolbar. The expanded viewer always keeps its toolbar at the top. On narrow cards the camera name shortens to leave room for the buttons.
+The top and bottom toolbars keep the switcher centered. Expand stays visible. With all three optional actions available, the toolbar adapts to the width of the card. Only supported, enabled actions appear.
+
+| Space available | Toolbar actions | ⋮ More actions |
+| --- | --- | --- |
+| Narrow | Expand and ⋮ | Recording history, Download snapshot, Save snapshot to Home Assistant, Picture-in-picture |
+| Medium | Snapshot, Expand and ⋮ | Recording history, Picture-in-picture |
+| Wide | Recording history, Snapshot, Picture-in-picture and Expand | Hidden |
+
+The **⋮** menu offers the two snapshot actions directly when the camera button is hidden. In desktop Chromium, Ring View relies on the native video menu for Picture-in-picture during Live and recording playback with native video controls. The dedicated snapshot button includes a preview. Both menus align with the right edge of the button that opened them. It shifts when necessary to stay inside the card. The overlay snapshot menu opens below the camera controls. If space is tight it opens beside them and scrolls inside the card. The bottom toolbar opens the menu upward. The expanded viewer always keeps its toolbar at the top. On narrow cards the camera name shortens to leave room for the buttons.
 
 A toolbar takes 64 px of height. Use automatic height to preserve the picture size, or allow an extra row in a fixed-height Sections card.
 
-To match the example above, replace `camera.front_door` with your camera’s entity ID. This card starts Live automatically when visible, with sound muted. The history icon appears if a recording source is available.
+To match the example above, replace `camera.front_door` with your camera’s entity ID. This card starts Live automatically when visible, with sound muted. The clock in the centered switcher selects **Last recording** when a recording is available. The stacked play icon opens **Recording history**.
+
+The switcher stays centered. In short overlays and narrow expanded viewers, use **⋮ More actions** when space is tight. Camera names and timestamps share a 12 px inset in both dashboard toolbars. The expanded viewer uses Home Assistant’s close button when available. On narrow cards, Snapshot and Picture-in-Picture can move below the top-right controls to keep History and Expand within reach. Long names end in an ellipsis (…). Hover over a shortened name to see it in full.
 
 ```yaml
 type: custom:ring-view
@@ -301,6 +321,8 @@ grid_options:
 **Opening view** sets the first tab in both the card and the expanded viewer. With one video source, the viewer uses that source and hides the tab selector. Autoplay still depends on the playback settings. Expanding a running card keeps its current tab. **Last used view** remembers your tab selection in this browser for the recording and live entity pair. It normally starts with Last recording if no selection is available. See [migration](#migration-from-older-cards) for the older Live fallback. If you enable **Start video automatically** after using Live, the camera can reconnect as soon as the card is visible.
 
 With automatic start off, **Preview image** selects the dashboard still. **Follow opening view** uses the selected tab’s image. The default card only loads an image. With controls visible you can select Recording or Live directly.
+
+While the first dashboard image loads, the card shows Home Assistant’s small spinner. When the same camera refreshes, the current still stays in place until the replacement is ready. Changing cameras clears the old image immediately. If an image fails or takes over 10 seconds, the card shows the camera placeholder. You can still start playback if video is available.
 
 When **Play in card** is selected, the first tap starts playback. With controls hidden, tap again to open fullscreen. With controls visible, use the expand button. For automatic playback with controls, choose whether the image opens fullscreen or uses the player controls. Without controls the image always opens fullscreen during playback.
 
@@ -357,7 +379,7 @@ show_pip_button: false
 
 On supported browsers the interactive dashboard reserves the PiP button from the first still image. It stays dimmed until a compatible video is ready. The snapshot menu is independent of PiP. With controls and Snapshot enabled in Live, it uses an available still source. Neither control starts playback automatically.
 
-The setting does not change the browser’s own playback controls. To restore the button, turn the switch on or remove the line. On a supported player, start the video, select the PiP button beside **Expand** on the dashboard, or directly below it in narrow layouts. In [native expanded Live](compatibility.md#expanded-live-viewer), use the bottom right. For expanded recordings and fallback Live, use the header even on compact screens. Use **Return to viewer** on the card to bring it back. [Dashboard navigation and troubleshooting](playback-and-troubleshooting.md#picture-in-picture)
+The setting does not change the browser’s own playback controls. To restore the button, turn the switch on or remove the line. On a supported player, start the video, select the PiP button beside **Expand** on the dashboard, or directly below it in narrow layouts. In [native expanded Live](compatibility.md#expanded-live-viewer), use the bottom right. For expanded recordings and fallback Live, use the header or **⋮ More actions**. A disabled **Picture-in-picture** entry means the video is still preparing. Use **Return to viewer** on the card to bring it back. [Dashboard navigation and troubleshooting](playback-and-troubleshooting.md#picture-in-picture)
 
 ### Zoom and pan
 
@@ -553,7 +575,7 @@ Ring View already starts the stream on demand.
 
 ### Talkback provider
 
-For an official Ring Live camera, turn on **Features → Talk** to reveal **Audio connection**. Other cameras can use compatible native Talk automatically and do not show the provider picker. **Automatic** is the default, including for existing YAML with `two_way_audio: true` and no provider specified. With two-way audio switched off, Live skips provider detection.
+For an official Ring Live camera, turn on **Features → Talk** to reveal **Audio connection** under **Advanced camera settings**. Other cameras can use compatible native Talk automatically and do not show the provider picker. **Automatic** is the default, including for existing YAML with `two_way_audio: true` and no provider specified. With two-way audio switched off, Live skips provider detection.
 
 For official Ring native audio, turn on **Settings → System → Labs → Two-way audio**. Choose the official Ring **Live view** entity as the card’s **Live stream**. Reopen Live after changing Labs so the card checks the camera again. [Open Labs](https://my.home-assistant.io/redirect/labs/) · [Home Assistant’s Ring requirements](https://www.home-assistant.io/integrations/ring/#two-way-audio)
 
@@ -580,3 +602,107 @@ talkback_provider: auto
 ```
 
 [Playback and troubleshooting](playback-and-troubleshooting.md) · [Doorbell notifications](notifications.md)
+
+## Combining camera sources
+
+For a Reolink camera such as **Carport Fluent**, start with just the streaming camera and enable dashboard controls. When Home Assistant Media lists a video for that channel, the card adds **Last recording** next to **Live**. If the switcher is missing, open **Recording history** and check whether your account can play a clip there. A second live stream such as Clear belongs in **Dashboard stream** or **Live stream**. It cannot provide a recorded clip by itself.
+
+Each source can come from a different integration. For example, use the Reolink Clear stream in fullscreen, Fluent on the dashboard, Frigate for the latest clip and history, a specific object image and a doorbell sensor provided by MQTT. Substitute your own Home Assistant entity IDs.
+
+```yaml
+type: custom:ring-view
+entity: camera.gate_clear
+dashboard_controls: true
+dashboard_stream: camera.gate_fluent
+history_camera: camera.gate_frigate
+event_image_entity: image.gate_person
+doorbell_entity: binary_sensor.gate_ding
+```
+
+To use Ring-MQTT for **Last recording** while keeping the Frigate history button, add these lines to the same card. Use the Event Select for the intended camera. The selected event remains under your control.
+
+```yaml
+recording_entity: select.front_door_event_select
+recording_selection: selected
+```
+
+### How Last recording is chosen
+
+1. A direct recording camera or Ring-MQTT Event Select takes priority, including during an outage. Use **Recording entity** for a playable source. Keep a streaming camera in **Live stream**.
+2. With no direct source, the card checks **History camera**, defaulting to the live camera. The dashboard stream alone never changes the archive. Automatic matches use integration identifiers and camera channels. Similar names are insufficient.
+3. The card starts in Live when it relies on history. Visible viewers and the editor share metadata checks about once a minute. Choosing **Last recording** requests playback from Home Assistant. Return to Live and select Last recording again to pick up a newer clip.
+
+| Integration | Automatic lookup |
+| --- | --- |
+| Reolink | Latest valid file from the two newest available recording days. Fluent prefers the substream. A single-resolution camera uses its main stream. |
+| UniFi Protect | First video in the camera’s recent events, up to 30 days. |
+| Frigate | Latest completed event clip for the exact recorder and camera. Object images and continuous recording folders remain separate. |
+
+If there is no unique match or your account cannot browse the source, use **Recording history** to browse manually. Playback requires a supported browser codec and a URL served through Home Assistant. A custom `history_source` folder is for manual browsing only. Set `recording_entity: false` to disable **Last recording** and its automatic lookup while keeping the history button. To hide both, set `recording_entity: false` and `history_source: false`.
+
+Advanced selectors show compatible entities across devices. Clearing a detected recording entity disables that role. Use **Reset to automatic** to remove source overrides and restore detection. Changing the primary camera resets overrides. Review the selected channel before enabling Talk or door access.
+
+## Recording history
+
+Choose the stacked play icon for **Recording history** on the dashboard or in the expanded viewer. The dashboard shortcut opens the [Recordings dialog](../README.md#recordings) directly, including on still-image cards. The editor shows an inactive preview of the same icon.
+
+Ring View uses the live camera’s integration by default. Under **Advanced camera settings → History camera**, choose another camera to supply recordings and object images. For example, use a Reolink stream with Frigate detections.
+
+```yaml
+type: custom:ring-view
+entity: camera.gate_clear
+history_camera: camera.gate
+```
+
+The example assumes that the second entity belongs to Frigate. The two cameras are paired explicitly. This setting leaves Live, Talk, locks and any direct recording source unchanged. Without a direct source, the latest video also comes from this history camera. Clear the selector to restore automatic detection. A custom `history_source` path takes precedence.
+
+For Reolink and UniFi Protect the card opens a uniquely matched camera folder. For Frigate it uses the recorder ID and camera name to scope Clips, Recordings and Snapshots. Open **⋮ → All cameras** in the Recordings header to browse the integration. Use Back to return to your camera. If the camera cannot be identified, choose a recorder or camera manually.
+
+The folder can contain other cameras that your account can access. The Recordings dialog keeps the same size while you browse. Reolink days and clips appear newest first, with localized dates, start times and durations where available. Dates use Home Assistant’s time zone. Unrecognized or mixed folders keep the original ordering. Frigate object images keep a thumbnail grid.
+
+**Start time** and **Duration** stay visible while scrolling when every entry is a timed clip. Durations use minutes and seconds, with hours for longer clips. Dates and event descriptions appear beneath the time when available. You can still search by event or original title.
+
+| Recording source | Timing shown |
+| --- | --- |
+| Reolink | Camera clock and file length from the recording identifier. |
+| Frigate | Completed events use the event start in Home Assistant’s time zone and the elapsed event time. Video playback can include extra footage before or after the event. Hourly folders alone do not establish a clip length. |
+| UniFi Protect | The local date, time and event duration from a recognized Home Assistant event title. The original date order is preserved. |
+| Shelly storage | Local time and duration when the Home Assistant title includes both. Use a custom media folder to browse Shelly storage. |
+| Other media folders | A video can supply `start_time` and either `end_time` or a numeric `duration` in seconds. Use Unix seconds, Unix milliseconds or ISO timestamps with a time zone. These fields are optional extensions to Home Assistant Media. |
+
+Folders and mixed lists omit both headings. If timing is missing or unclear, the entry keeps its original title. Browsing does not load video files to measure their length.
+
+Ring View requests preview images from Home Assistant as rows become visible. The list uses standard Home Assistant icon spacing until a preview loads. If only some clips have previews, the times stay aligned and the remaining clips keep their play icons. Opening a list does not start each video.
+
+If previews are missing, check the same camera, resolution and date in **Media → Reolink**. When previews are missing there too, the card may have no image to display. Playback is a separate request.
+
+**Search** appears in folders with ten or more entries when the list includes names or dates. Lists containing only clip times and durations omit Search. Choose **Show more** to go beyond the first 24 results.
+
+Select a clip to play it in the Recordings dialog. The header shows the selected time or title and the camera when identified. Use the player’s own controls for playback, fullscreen and picture-in-picture where available. If **Snapshot** is enabled, **⋮** shows the available download and save actions. The regular camera viewer keeps its Live switcher, Talk and door controls.
+
+From a clip, **Back** restores the list, filter, resolution and scroll position. **Back** or Escape returns one level at a time. At the top level, Back returns to the dashboard if you opened history there, or to the expanded viewer if you started there. The × button closes the viewer and ends playback.
+
+When Home Assistant lists standard Reolink resolution folders for a matched channel, history opens the dates directly. Fluent uses low resolution and Clear uses high resolution when available. If Home Assistant omits the stream hint, Ring View prefers low resolution. Open **⋮** above the dates to select a different resolution. This only changes your current browsing session.
+
+If **Last recording** fails to start, Ring View makes one automatic retry for an archive clip. For Reolink it checks the other resolution for the same channel, lens and exact recording interval. Without an exact match it retries the original clip. Playback from a manually selected history entry keeps your chosen quality. If playback still fails, use **Retry** or choose another clip from **Recording history**.
+
+With another camera, or to start at a specific folder, set a Home Assistant media source ID in YAML. This example assumes that Home Assistant Media already contains a local folder named Gate.
+
+```yaml
+type: custom:ring-view
+entity: camera.gate
+history_source: media-source://media_source/local/Gate
+```
+
+Turn off **Features → Recording history** or set `history_source: false` to hide the history button on the dashboard and in the expanded viewer. The **Live / Last recording** switcher still appears when a recording is available. The **History camera** selector stays editable because it also supplies the latest clip.
+
+**Upgrading from 0.18.0-beta.7 or earlier** — If you used `history_source: false` to prevent all archive lookups, add `recording_entity: false` to a live-only card. A direct recording entity still takes priority and already prevents automatic lookup.
+
+Remove a custom YAML path to return to automatic detection. The card does not create recordings or change retention.
+
+### Camera options
+
+- Select **Advanced camera settings → Dashboard stream** for inline playback. The expanded viewer keeps the primary stream. Reolink also supports `dashboard_stream: fluent` for a uniquely matched substream. An unavailable stream, configured door access or enabled Talk keeps the primary camera.
+- On supported Reolink recordings, enable **Snapshot** and navigate from the camera folder to the clip. Pause and choose **⋮ → Save snapshot to Home Assistant**. The card calls `reolink.snapshot_past` with the recording start plus whole seconds of playback. This assumes matching HA and camera time zones. Clock changes and keyframe timing can affect the result. The configured snapshot directory must be writable and allowed in Home Assistant.
+- Frigate users can choose **Last detected object** as the preview or set `preview_source: event`. Pin an `image.*` with `event_image_entity`, or set it to `false` to disable automatic object images. Object images can predate the current live view. A manual Live snapshot continues to use the camera.
+- If a folder is unavailable, check the same source under Home Assistant Media and retry. A media library, the Last recording button and the Live camera are independent features.

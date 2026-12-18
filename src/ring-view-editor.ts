@@ -1,3 +1,5 @@
+import { LatestClip } from "./media/latest-recording";
+import { capabilities, mediaPlatforms, TalkProbe } from "./utilities/camera-capabilities";
 import { recordingTimestampSensor } from "./utilities/activity-time";
 import {
   mdiTune,
@@ -22,13 +24,13 @@ import type {
   NormalizedConfig,
   CardInput, CameraConfig, SourceKey,
 } from "./types";
-import { entityIsUnavailable, isRecordingSource, validateEntities } from "./utilities/entity-validation";
+import { entityIsUnavailable, isRecordingSource, supportsStream, validateEntities } from "./utilities/entity-validation";
 import { isRingMqttEventSelect } from "./utilities/recording-source";
 import { snapshotDirectoryWarning } from "./utilities/snapshot";
 import { sameCamera } from "./utilities/camera-setup";
 import { bothModes, detectSources, primary, resolveCard, sourcesChanged, saveInput, selectable, sourceKeys, stillOnly } from "./utilities/camera-resolver";
 
-type EditorData = NormalizedConfig & { _camera?: string };
+type EditorData = NormalizedConfig & { _camera?: string; _history?: boolean };
 type Draft = { input: CardInput; confirm?: boolean; issue?: TranslationKey };
 
 function offline(h: HomeAssistant, id: string): boolean {
@@ -37,9 +39,10 @@ function offline(h: HomeAssistant, id: string): boolean {
   return !(id.startsWith("event.") && state?.state === "unknown") && entityIsUnavailable(state);
 }
 
-function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput, ids: string[], pending?: Draft): ConfigFormSchema[] {
-  const hasLive = !!config.live_entity;
-  const hasClip = !!config.recording_entity;
+function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput, ids: string[], pending?: Draft, native?: boolean, archiveClip = false): ConfigFormSchema[] {
+  const camera = capabilities(hass, config, native);
+  const hasLive = camera.live !== "no";
+  const hasClip = camera.recording !== "no" || archiveClip;
   const both = bothModes(config);
   const image = stillOnly(config);
   const event = isRingMqttEventSelect(hass, config.recording_entity);
@@ -52,7 +55,7 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
       ([value, key]) => ({ value, label: localize(hass, key) }),
     ) } },
   });
-  const toggle = (name: keyof NormalizedConfig): ConfigFormSchema =>
+  const toggle = (name: keyof EditorData): ConfigFormSchema =>
     ({ name, selector: { boolean: {} } });
   const group = (name: string, iconPath: string, schema: ConfigFormSchema[]): ConfigFormSchema =>
     ({ name, iconPath, type: "expandable", flatten: true, schema });
@@ -72,9 +75,10 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
       play: idle ? "editor.tap_play" : "editor.tap_player",
     }, true));
   }
-  if (idle && (both || still) && (!event || (hasLive && still))) {
+  if (idle && (both || still || camera.archive.images.length || config.event_image_entity) && (!event || (hasLive && still))) {
     dashboard.push(pick("preview_source", {
       ...(hasClip && !event ? { last_recording: "editor.preview_recording" as const } : {}),
+      ...(camera.archive.images.length || config.event_image_entity ? { event: "editor.event_preview" as const } : {}),
       ...(hasLive ? { live: "editor.preview_live" as const } : {}),
       ...(both ? { default: "editor.preview_default" as const } : {}),
       ...(still ? { snapshot: "editor.preview_snapshot" as const } : {}),
@@ -82,10 +86,25 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
     }, true));
   }
 
+  // Explicit choices stay editable even if a device goes offline. The
+  // registry narrows automatic matches, never intentional cross-camera pairs.
+  const include = (eligible: string[], selected?: string) =>
+    selected && !eligible.includes(selected) ? [...eligible, selected] : eligible;
+  const streams = ids.filter(id => id.startsWith("camera.") && supportsStream(hass.states[id]));
+  const clips = ids.filter(id => isRecordingSource(hass, id));
   const sources: ConfigFormSchema[] = [
-    { name: "live_entity", selector: { entity: { domain: "camera" } } },
-    { name: "recording_entity", selector: { entity: { filter: [{ domain: "camera" }, { domain: "select" }] } } },
+    { name: "live_entity", selector: { entity: { include_entities: include(streams, config.live_entity) } } },
+    { name: "recording_entity", selector: { entity: { include_entities: include(clips, config.recording_entity) } } },
   ];
+  const alternatives = streams.filter(id => id !== config.live_entity);
+  if (config.dashboard_stream || (hasLive && !config.two_way_audio && !config.door_entity && alternatives.length)) {
+    sources.push({ name: "dashboard_stream", selector: { entity: {
+      include_entities: include(alternatives, config.dashboard_stream),
+    } } });
+  }
+  if (Object.keys(hass.states).some(id => id.startsWith("image.")) || config.event_image_entity) {
+    sources.push({ name: "event_image_entity", selector: { entity: { domain: "image" } } });
+  }
   if (event) {
     sources.push(pick("recording_selection", {
       newest: "editor.recording_selection_newest", selected: "editor.recording_selection_selected",
@@ -102,7 +121,8 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
   );
 
   const available = !sourceKeys.some(k => config[k] && offline(hass, config[k]!));
-  if (!pending && available && (!("entity" in input) || sourceKeys.some(k => input[k] !== undefined))) {
+  if (!pending && available && (!("entity" in input) || sourceKeys.some(k => input[k] !== undefined)
+    || input.dashboard_stream || input.history_camera || input.event_image_entity !== undefined)) {
     sources.push(heading("_reset"));
   }
   const setup: ConfigFormSchema[] = [
@@ -132,17 +152,25 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
       }, true));
     }
   }
-  const features = [toggle("two_way_audio")];
-  if (config.two_way_audio && hass.entities?.[config.live_entity]?.platform === "ring") {
-    features.push({ name: "talkback_provider", selector: { select: { mode: "dropdown", options: [
+  const features = hasLive && (camera.talk !== "no" || config.two_way_audio) ? [toggle("two_way_audio")] : [];
+  if (hasLive && config.two_way_audio && hass.entities?.[config.live_entity]?.platform === "ring") {
+    sources.push({ name: "talkback_provider", selector: { select: { mode: "dropdown", options: [
       { value: "auto", label: localize(hass, "editor.talkback_auto") },
       { value: "home_assistant", label: "Home Assistant" },
       { value: "ring_view", label: "Ring View" },
     ] } } });
   }
-  if (!config.snapshotDisabled) {
+  if (!config.snapshotDisabled && (hasLive || hasClip)) {
     features.push(toggle("show_snapshot_button"));
-    if (config.show_snapshot_button) features.push({ name: "snapshot_directory", required: true, selector: { text: {} } });
+    if (config.show_snapshot_button) sources.push({ name: "snapshot_directory", required: true, selector: { text: {} } });
+  }
+  const archives = ids.filter(id => id.startsWith("camera.") && mediaPlatforms.has(hass.entities?.[id]?.platform ?? ""));
+  if ((archives.length || config.history_camera) && typeof config.history_source !== "string") {
+    sources.push({ name: "history_camera", selector: { entity: { include_entities: include(archives, config.history_camera) } } });
+  }
+  if ((mediaPlatforms.has(camera.platform) || config.history_camera || config.history_source === false)
+    && typeof config.history_source !== "string") {
+    features.push(toggle("_history"));
   }
   const reachable = (mode: "live" | "last_recording") => (mode === "live" ? hasLive : hasClip) &&
     (config.dashboard_controls || config.opening_view === "last_used" || config.opening_view === mode);
@@ -160,7 +188,7 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
         pick("fit_mode", { contain: "editor.fit_contain", cover: "editor.fit_cover" }),
       ] },
     ]),
-    ...(hasLive ? [group("features", mdiDoorbellVideo, features)] : []),
+    ...(features.length ? [group("features", mdiDoorbellVideo, features)] : []),
     ...(!image ? [
     group("door_access", mdiLockOpenVariantOutline, door),
     group("playback", mdiPlayCircleOutline, [
@@ -179,6 +207,10 @@ function configSchema(hass: HomeAssistant, config: EditorData, input: CardInput,
 }
 
 const LABELS: Record<string, TranslationKey> = {
+  dashboard_stream: "editor.dashboard_stream",
+  event_image_entity: "editor.event_image_entity",
+  history_camera: "editor.history_camera",
+  _history: "editor.history_source",
   recording_entity: "editor.recording_entity",
   recording_selection: "editor.recording_selection",
   live_entity: "editor.live_entity",
@@ -226,6 +258,7 @@ const LABELS: Record<string, TranslationKey> = {
 @customElement("ring-view-editor")
 export class RingViewEditor extends LitElement {
   @property({ attribute: false }) public hass?: HomeAssistant;
+  private readonly talkProbe = new TalkProbe();
   @state() private config?: NormalizedConfig;
   @state() private nativeChecked = false;
   @state() private nativeAvailable = false;
@@ -257,8 +290,14 @@ export class RingViewEditor extends LitElement {
     super.disconnectedCallback();
   }
 
+  private readonly latest = new LatestClip(this, () => this.watchLatest());
+  private watchLatest() {
+    this.latest.watch(this.isConnected && !this.draft ? this.hass : undefined, this.config);
+  }
+  protected updated() { this.watchLatest(); }
+
   private readInventory(hass: HomeAssistant): string[] {
-    this.candidateIds = Object.keys(hass.states).filter(id => /^(camera|select)\./.test(id));
+    this.candidateIds = Object.keys(hass.states).filter(id => /^(camera|select|image)\./.test(id));
     return this.candidateIds.filter(id => selectable(hass, id));
   }
 
@@ -279,8 +318,9 @@ export class RingViewEditor extends LitElement {
       this.inventoryTimer = window.setTimeout(() => {
         this.inventoryTimer = undefined;
         if (!this.isConnected || !this.hass) return;
+        const count = this.candidateIds.length;
         const ids = this.readInventory(this.hass);
-        if (ids.length !== this.cameraIds.length || ids.some((id, i) => id !== this.cameraIds[i])) {
+        if (count !== this.candidateIds.length || ids.length !== this.cameraIds.length || ids.some((id, i) => id !== this.cameraIds[i])) {
           this.requestUpdate();
         }
       }, 1000);
@@ -299,6 +339,9 @@ export class RingViewEditor extends LitElement {
     const source = this.draft?.input ?? this.input!;
     const config: EditorData = { ...(this.draft ? resolveCard(source, this.hass, this.config) : this.config!) };
     config._camera = primary(config);
+    config._history = config.history_source !== false;
+    if (config.event_image_entity === false) config.event_image_entity = undefined;
+    if (config.dashboard_stream === "fluent") config.dashboard_stream = capabilities(this.hass!, config).fluent;
     if (config.opening_view === "last_used_or_live") config.opening_view = "last_used";
     if (!bothModes(config) && config.preview_source === "default") {
       config.preview_source = config.live_entity ? "live" : config.recording_entity ? "last_recording" : "snapshot";
@@ -340,7 +383,7 @@ export class RingViewEditor extends LitElement {
       <ha-form
         .hass=${this.hass}
         .data=${data}
-        .schema=${configSchema(this.hass, data, this.input, this.cameraIds, this.draft)}
+        .schema=${configSchema(this.hass, data, this.input, this.cameraIds, this.draft, this.talkProbe.read(this.hass, data, this), !!this.latest.item)}
         .computeLabel=${this.computeLabel}
         .computeHelper=${this.computeHelper}
         @value-changed=${this.valueChanged}
@@ -371,6 +414,24 @@ export class RingViewEditor extends LitElement {
     const input = this.draft?.input ?? this.input;
     if (sourceKeys.some(k => schema.name === k && input?.[k] === false)) {
       return localize(this.hass, "editor.source_disabled");
+    }
+    if (schema.name === "recording_entity") return localize(this.hass, "editor.recording_hint");
+    if (schema.name === "_history") return localize(this.hass, "editor.history_visibility");
+    if (schema.name === "history_camera") return localize(this.hass, "editor.history_hint");
+    if (schema.name === "dashboard_stream") return localize(this.hass, "editor.stream_hint");
+    if (schema.name === "_camera" && this.config && this.hass) {
+      const c = capabilities(this.hass, this.config, this.talkProbe.read(this.hass, this.config, this));
+      if (mediaPlatforms.has(c.platform)) {
+        const labels: TranslationKey[] = [];
+        if (c.live === "yes") labels.push("common.live");
+        if (c.recording === "yes" || this.latest.item) labels.push("common.last_recording");
+        if (c.snapshot === "yes") labels.push("editor.show_snapshot_button");
+        if (c.doorbell === "yes") labels.push("editor.doorbell_entity");
+        if (c.talk === "yes") labels.push("editor.two_way_audio");
+        if (c.image) labels.push("editor.event_preview");
+        if (labels.length) return localize(this.hass, "editor.detected") + " · " +
+          labels.map(key => localize(this.hass, key)).join(" · ");
+      }
     }
     if (schema.name === "live_entity") return localize(this.hass, "editor.source_hint");
     if (schema.name === "opening_view" && this.config?.opening_view === "last_used_or_live") {
@@ -419,6 +480,9 @@ export class RingViewEditor extends LitElement {
     const next: CameraConfig = { ...this.input, entity: primary(data) };
     for (const key of sourceKeys) delete next[key];
     delete next.recording_selection;
+    delete next.event_image_entity;
+    delete next.dashboard_stream;
+    delete next.history_camera;
     this.propose(next);
   };
 
@@ -487,6 +551,9 @@ export class RingViewEditor extends LitElement {
       || (changed("recording_entity") && !sameCamera(h, primary(previous), next.recording_entity))) {
       input = { ...input, door_entity: undefined, door_contact_entity: undefined, name: undefined };
     }
+    if (changed("live_entity") && input.two_way_audio && !trusted(next.live_entity)) {
+      input = { ...input, two_way_audio: false };
+    }
     if (changed("live_entity") && input.talkback_provider === "ring_view"
       && h.entities?.[next.live_entity]?.platform !== "ring") {
       input = { ...input, talkback_provider: undefined };
@@ -506,7 +573,12 @@ export class RingViewEditor extends LitElement {
       delete next.recording_selection;
       delete next.preview_source;
       delete next.name;
+      delete next.event_image_entity;
+      delete next.dashboard_stream;
+      delete next.history_camera;
+      delete next.history_source;
       if (next.talkback_provider === "ring_view") delete next.talkback_provider;
+      delete next.two_way_audio;
       delete next.door_entity;
       delete next.door_contact_entity;
       this.propose(next);
@@ -517,6 +589,8 @@ export class RingViewEditor extends LitElement {
       return !key.startsWith("_") && before[k] !== value[k];
     }).map(key => [key, value[key as keyof EditorData]]));
     const input = this.draft?.input ?? this.input;
+    if (value._history !== before._history) delta.history_source = value._history ? undefined : false;
+    for (const key of ["dashboard_stream", "event_image_entity", "history_camera"]) if (key in delta && !delta[key]) delta[key] = undefined;
     if (sourceKeys.some(k => k in delta)) {
       if (!("entity" in input) && !sourceKeys.some(k => k in delta && !value[k])) {
         this.propose({ ...input, ...delta } as CardInput);

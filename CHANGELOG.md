@@ -2,6 +2,283 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0] - 2026-12-18
+
+### What’s new since 0.17.0
+
+Open **Recording history** from the dashboard or expanded viewer. Choose a day, play a clip, then select **Back** to return to the same spot in the list. Start times and durations stay visible as you scroll when the source provides them.
+
+![Recording history and playback in Ring View](https://raw.githubusercontent.com/thomasgregg/ring-view/v0.18.0/docs/images/recordings.jpg)
+
+- **Find earlier recordings.** Browse Reolink recordings, UniFi Protect events, Frigate clips and folders available in Home Assistant Media. The clock still opens **Last recording**. Ring and Ring-MQTT users can choose a media folder for additional clips.
+- **Combine camera sources.** Use one camera for Live and another for recordings. For example, watch a Reolink stream and browse Frigate clips of the same entrance.
+- **Save a frame.** Pause a recording to download a JPEG or save it to Home Assistant when the browser allows it. Snapshot now recovers if the first frame is blank.
+- **Watch on a phone.** The player keeps the full picture visible when you rotate the screen. Narrow toolbars group extra actions under **⋮ More actions**.
+- **Smoother previews.** The dashboard keeps the current picture visible while the next one loads.
+
+### Upgrading
+
+Ring View requires **Home Assistant Core 2026.12.2 or later**. Existing 0.17.0 cards and notification automations need no migration. Recording history depends on what your integration exposes in Home Assistant Media. Refresh open dashboards after updating.
+
+[Recording history](https://github.com/thomasgregg/ring-view#recordings) · [Camera sources](https://github.com/thomasgregg/ring-view#use-one-camera-for-live-and-another-for-recordings) · [Snapshot settings](https://github.com/thomasgregg/ring-view#save-a-snapshot)
+
+## [0.18.0-beta.21] - 2026-12-18
+
+### Snapshot recovery during recording playback
+
+The Snapshot button can now appear when the browser takes a moment to draw the first video frame. Switching clips or closing the viewer cancels the pending check. Recordings that block frame export still play without a download button.
+
+No configuration changes are required.
+
+## [0.18.0-beta.20] - 2026-12-18
+
+### Full recording playback on narrow screens
+
+Recordings now keeps the entire video visible below the dialog header on phones and narrow windows. The player fits the clip to the available space when you rotate the screen or resize the window.
+
+The [updated guide](https://github.com/thomasgregg/ring-view/blob/v0.18.0-beta.20/README.md#recordings) shows where to find Recording history, how to browse clips and how it differs from Last recording.
+
+No configuration changes are required.
+
+## [0.18.0-beta.19] - 2026-12-18
+
+### Smoother dashboard camera previews
+
+Ring View shows Home Assistant’s small spinner while the first image loads. When the same camera refreshes, the previous image stays visible until the next one is ready. This prevents a black flash when you return to the dashboard or Home Assistant refreshes a camera URL.
+
+Switching cameras or accounts clears the old picture immediately. If a preview fails or takes over 10 seconds, the card shows the camera placeholder. You can still start Live when the stream is available.
+
+No configuration changes are required.
+
+## [0.18.0-beta.18] - 2026-12-18
+
+### Recording times for more cameras
+
+**Start time** and **Duration** now work with completed Frigate events, recognized UniFi Protect and Shelly event titles, and other media sources that supply timing information. Dates and event descriptions appear below the time and remain searchable.
+
+Frigate shows the event duration. Playback can include extra footage before or after the event. When timing is unclear, the recording keeps its original title.
+
+## [0.18.0-beta.17] - 2026-12-18
+
+### Show more in Recordings
+
+The native Home Assistant **Show more** button is centered below the recordings, with room for the full keyboard focus outline. Selecting it moves focus to the first newly displayed recording so you can continue where you left off.
+
+## [0.18.0-beta.16] - 2026-12-18
+
+### Fixed headers in Recordings
+
+**Start time** and **Duration** stay visible as you scroll through recordings or select **Show more**. The headings use Home Assistant’s table typography, and dividers separate the clips.
+
+Select a recording and return with **Back** to pick up where you left off. This update keeps the existing thumbnail behavior.
+
+## [0.18.0-beta.15] - 2026-12-18
+
+### Recording times and thumbnails
+
+**Start time** and **Duration** now label the columns when every clip in the list has timing information. The headings are available in English, German and French.
+
+Recording rows use Home Assistant’s default icon spacing until a preview loads. If only some thumbnails are available, the times stay aligned and the remaining clips keep their play icons.
+
+This update does not fix missing thumbnails in Home Assistant’s own Reolink Media browser.
+
+## [0.18.0-beta.14] - 2026-12-18
+
+### A simpler recording player
+
+Select a clip to play it in the **Recordings** dialog. The header shows the recording time, Back and Close. The player provides its own video controls. When snapshots are enabled and available, open **⋮** for the supported actions.
+
+The list now requests thumbnails through Home Assistant and keeps the play icon when a preview is unavailable. Lists showing only times and durations hide Search. Named recordings and folders remain searchable.
+
+If playback fails, the dialog says “Unable to play this recording.” **Retry** requests the same clip and resolution. This update does not fix Reolink stream errors in Home Assistant.
+
+## [0.18.0-beta.13] - 2026-12-18
+
+### Recordings in the camera viewer
+
+Select a video in **Recordings** to play it in the expanded camera viewer. Switch to **Live** and tap the clock to return to the same clip. **Back** restores your folder, search, resolution and scroll position. **Close** returns to the dashboard.
+
+The **⋮** menu separates **All cameras** from the resolution choices. The current quality uses your theme’s primary color. Home Assistant’s standard spinner is centered while the list loads.
+
+**Retry** keeps the selected recording and resolution. Picture-in-picture and snapshot actions appear when supported by the player and browser.
+
+## [0.18.0-beta.12] - 2026-12-18
+
+### Recordings
+
+Open **Recording history** to see a compact list in a Home Assistant dialog. The window stays the same size while folders load, when you search and when you switch cameras. Selecting a video opens a larger player.
+
+Reolink dates and clips appear newest first, with **Today**, **Yesterday**, local times and clip lengths. Open **⋮** to change resolution or browse **All cameras**. Frigate event images keep their thumbnails.
+
+Back restores the previous list, search and scroll position. Your existing card settings still apply.
+
+## [0.18.0-beta.11] - 2026-12-18
+
+### Camera headers
+
+Recording age appears as plain text in every layout. The green dot still marks Live. Camera names and timestamps start 12 px from the edge of both dashboard toolbars. The expanded viewer uses Home Assistant’s close button when available and matches its dialog spacing.
+
+### Centered controls
+
+The Live / Last recording switcher stays centered on narrow viewers and short overlays. When the actions would crowd the switcher, open **⋮ More actions**. The editor preview uses the same layout rules.
+
+### Picture-in-picture
+
+During Live and recording playback with native desktop Chrome video controls, use the player’s Picture-in-picture menu. Ring View removes the duplicate entry from **⋮ More actions**. While waiting for video, the disabled row reads **Picture-in-picture** and keeps the explanation in its tooltip and accessible description.
+
+## [0.18.0-beta.10] - 2026-12-18
+
+### Recording age for archive clips
+
+Last recording now shows when a Reolink clip or a timestamped Frigate event started. A neutral dot marks the recording age in the toolbar. Hover over the age for the full date and time. An explicit Last activity source still takes priority.
+
+### Snapshot actions in one menu
+
+Choose **Download snapshot** or **Save snapshot to Home Assistant** directly from **⋮ More actions**. The dedicated camera button still opens the snapshot preview when it fits on the toolbar.
+
+### Picture-in-picture
+
+During recording playback with native desktop Chrome controls, use the video player’s Picture-in-picture option. Ring View omits the duplicate entry from **⋮ More actions**. Live controls and players without native controls keep the card action.
+
+## [0.18.0-beta.9] - 2026-12-17
+
+### Centered dashboard controls
+
+The Live / Last recording switcher stays in the middle of both the top and bottom toolbars, even with a long camera name or an incoming doorbell alert. Expand stays visible. On narrow cards, open **⋮ More actions** for Recording history, Snapshot options and Picture-in-picture. Snapshot returns to the toolbar first as space becomes available. The editor preview follows the same layout.
+
+### Snapshot menu placement
+
+The menu lines up with the right edge of the button you pressed, including when Snapshot moves to a second row in the overlay. It opens upward from the bottom toolbar and shifts or scrolls when space is tight. No configuration changes are required.
+
+## [0.18.0-beta.8] - 2026-12-17
+
+### Last recording works with history hidden
+
+Turning off **Features → Recording history** hides the history button while keeping the **Live / Last recording** switcher when a clip is available. You can still choose a different **History camera** for the latest clip. The stacked play icon replaces the filmstrip on the dashboard, in the expanded viewer and in the editor preview.
+
+### Snapshot menu placement
+
+The menu opens below the overlay controls, even when Snapshot moves to a second row. On short cards it opens beside the controls and scrolls inside the card as needed. The button order stays the same.
+
+### Upgrading
+
+If you previously used `history_source: false` to prevent all archive lookups, also set `recording_entity: false` on your live-only card. An explicitly configured recording entity still takes priority over automatic discovery.
+
+## [0.18.0-beta.7] - 2026-12-17
+
+### Dashboard controls
+
+The Live / Last recording switcher stays centered on standard dashboard overlays. Very short cards without History keep one row to leave room for Talk and door access. On narrow cards, History and Expand stay at the top right, with Snapshot and Picture-in-Picture underneath as needed. Long camera names end in an ellipsis. Hover over the name to read it in full.
+
+The clock selects **Last recording**. The filmstrip opens **Recording history**.
+
+### Recording history
+
+Small folders open in a more compact dialog on desktop. Playback gets a larger view. Back moves up one level at a time, then returns to the dashboard or expanded viewer where you started. × closes the viewer.
+
+On a matched Reolink camera, history opens the recording dates directly. You can still change resolution or browse all cameras.
+
+### Playback and recovery
+
+**Recording unavailable** keeps its red dot. **Retry** is a separate button with a refresh icon. The player stays hidden while an archived HLS stream starts, keeping its error banner clear of the camera name and its playback controls out of the loading screen.
+
+If the latest Reolink clip fails to start, Ring View retries once. It switches quality only when the other stream has the same camera channel and exact start and end times. Otherwise it retries the original clip. A camera that rejects both requests can still report the recording as unavailable.
+
+## [0.18.0-beta.6] - 2026-12-17
+
+### Borderless camera controls
+
+Removed the faint white outlines around Ring View’s overlay buttons so they match the **Live / Last recording** switcher, especially on dark video. The editor preview uses the same styling.
+
+The translucent backgrounds, button sizes, hover feedback, keyboard focus rings and high-contrast controls are unchanged. No configuration changes are needed.
+
+## [0.18.0-beta.5] - 2026-12-17
+
+### Last recording from your camera’s history
+
+Switch from **Live** to **Last recording** on the dashboard or in the expanded viewer. Ring View can now find a recent Reolink recording, UniFi Protect event or Frigate clip through Home Assistant Media. The switcher appears once the card finds a video for the selected camera. The clock still opens the full history.
+
+### Combine sources in one card
+
+Keep Reolink for Live, choose Frigate under **Advanced camera settings → History camera** and use an MQTT doorbell sensor. A dedicated recording camera or Ring-MQTT Event Select still takes priority for **Last recording**. You can also choose a separate object image and a dashboard stream from another device. With Talk or door access enabled, the dashboard keeps the main stream.
+
+### What to check in this beta
+
+- The card and editor check available clips while visible. Video playback starts only when requested. A new clip won’t interrupt one you’re watching.
+- Empty or ambiguous archives and custom folders stay accessible through the clock. Playback depends on your Home Assistant permissions and browser codec support.
+- No dashboard migration or additional backend is required. See the [mixed camera examples](https://github.com/thomasgregg/ring-view/blob/v0.18.0-beta.5/docs/configuration.md#combining-camera-sources).
+
+## [0.18.0-beta.4] - 2026-12-17
+
+### Open history directly from the dashboard
+
+Tap the clock on a still image, the overlay or either toolbar to open **Recording history** in the expanded viewer. There is no need to start Live first. The editor shows the same shortcut without opening your media.
+
+### Choose where recordings come from
+
+Under **Advanced camera settings → History camera**, select the camera that provides recordings. For example, use a Reolink Clear stream for Live and a Frigate camera for clips and object images. Leave the field empty to follow the selected camera. This setting leaves Talk, door access and Last recording unchanged.
+
+### Get to the right camera faster
+
+- **Frigate** opens Clips, Recordings and Snapshots for the selected camera when its recorder and camera IDs are available. Friendly labels replace server addresses.
+- **Reolink and UniFi Protect** skip the camera chooser when Home Assistant provides a unique matching folder.
+- **All cameras** returns to the integration’s folders. Ambiguous devices still open the chooser. Explicit `history_source` folders keep their original starting point.
+
+No configuration change is required. Existing `history_source: false` settings still hide the shortcut. Playback depends on the media exposed by Home Assistant. This beta was tested with simulated cameras.
+
+## [0.18.0-beta.3] - 2026-12-17
+
+### Browse recordings without leaving the camera
+
+Open the expanded viewer and choose **Recording history**. Pick a camera or folder, filter the current list and open a clip or event image. Back takes you to the same list. Return to the camera to resume viewing. Ring View releases the live player while you browse.
+
+### What changes for your camera
+
+- **Reolink** can match a visitor sensor and a dedicated snapshot camera. Select a lighter dashboard stream under Advanced camera settings. On supported recordings, save a past snapshot from the current playback position.
+- **UniFi Protect** can match doorbell events, show event thumbnails and link the latest ring when Home Assistant identifies the matching camera on the console.
+- **Frigate** can show the latest detected object as the preview. Open history for individual object images, event clips and recording folders exposed by your integration.
+- **Ring, Ring-MQTT and other cameras** keep their existing playback options. Point `history_source` at a Home Assistant media folder to browse saved clips. Last recording alone gives access to one clip.
+
+### Shared controls and simpler setup
+
+Select one camera and review the detected features in the editor. Talk uses Home Assistant's reported audio capabilities on compatible cameras. Locks always require explicit setup. The preview and player share Talk and door controls, ringing logic and timestamps. Native Home Assistant components handle relative time, stream status and history navigation where available.
+
+### Testing this beta
+
+Try the same camera in Home Assistant Media first. Folder contents, permissions, two-way audio and playback formats depend on your integration, device and browser. The browser tests use simulated cameras. Feedback from real recorders is welcome.
+
+Existing YAML remains supported. No new backend patch is needed. Set `history_source: false` to hide history.
+
+## [0.18.0-beta.2] - 2026-12-17
+
+### Matching controls in the editor and player
+
+The editor preview now uses the same Snapshot and Picture-in-Picture controls as the player. Icons, sizes, hover effects and tooltips stay in sync across the overlay, both toolbar positions and the expanded view.
+
+The preview stays safe to explore. Hover over either icon to see its tooltip. Clicking it in the editor leaves the camera and player untouched.
+
+### Testing recording snapshots
+
+Enable **Features → Snapshot** and pause **Last recording** in the saved card. When your browser can read the frame, use the camera button to download a JPEG or save it to Home Assistant media as an administrator. The editor uses a still image, so it only shows the snapshot icon in Live.
+
+No backend patch or configuration change is required to upgrade from beta.1.
+
+## [0.18.0-beta.1] - 2026-12-17
+
+### Snapshots from Last recording
+
+Pause a recording on the frame you want. If the browser can read it, the camera button opens the familiar snapshot menu on the dashboard and in the expanded viewer.
+
+- **Download snapshot** saves a full-resolution JPEG to your device.
+- **Save to Home Assistant** uploads that frame to local media. This requires an administrator account, Media Source and a folder under `/media` such as the default `/media/ring-view`.
+- **Live** keeps using the existing camera snapshot actions.
+
+Enable **Features → Snapshot**. For in-card playback, enable **Card behavior → Show camera controls** too. No backend patch, blueprint update or new YAML option is needed. Requires Home Assistant Core 2026.12.2 or newer.
+
+Some recording servers allow playback but block frame capture. Ring View tries ordinary playback if the initial cross-origin request fails. The camera button stays hidden when the frame is unreadable. Ring View never substitutes a Live image for a recording.
+
+**Please test** a paused clip, switching back to Live, and playback when the button is absent. If you report a problem, include your browser or Companion app and camera integration. Keep signed recording URLs private.
+
 ## [0.17.0] - 2026-12-17
 
 ## Ring View — A camera card for Home Assistant

@@ -21,7 +21,7 @@ describe("configuration", () => {
         expect(value).toBe("Required for new cards");
         continue;
       }
-      const key = option!.slice(1, -1) as Exclude<keyof typeof defaults, "entity" | "snapshotDisabled" | "activityDisabled">;
+      const key = option!.slice(1, -1) as Exclude<keyof typeof defaults, "entity" | "snapshotDisabled" | "activityDisabled" | "recordingDisabled">;
       const actual = defaults[key];
       const source = sourceKeys.some(name => name === key);
       if (source) expect(accepted, key).toContain("`false`");

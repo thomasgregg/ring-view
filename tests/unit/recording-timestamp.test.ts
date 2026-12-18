@@ -5,7 +5,33 @@ import "../../src/ring-view";
 import "../../src/ring-view-dialog";
 import { normalizeConfig } from "../../src/config";
 import { activityEntityId, recordingTimestampSensor, formatActivityTime } from "../../src/utilities/activity-time";
+import { archiveStart } from "../../src/media/history";
 import type { HomeAssistant } from "../../src/types";
+
+describe("archive recording age", () => {
+  const reolink = (start: string) => ({
+    title: "Gate", id: "media-source://reolink/FILE|a|1|sub|x|" + start + "|20261231235959",
+  });
+  it("uses the HA clock across midnight and summer time", () => {
+    const clip = reolink("20261218000027");
+    expect(archiveStart(clip, "Europe/Berlin")).toBe(Date.parse("2026-12-17T23:00:27Z"));
+    expect(archiveStart(clip, "Asia/Kolkata")).toBe(Date.parse("2026-12-17T18:30:27Z"));
+    expect(archiveStart(reolink("20260703140405"), "Europe/Berlin")).toBe(Date.parse("2026-07-03T12:04:05Z"));
+  });
+  it("does not guess for invalid, skipped, repeated or unknown wall times", () => {
+    for (const start of ["20260230010203", "20260329023000", "20261025023000", "invalid"]) {
+      expect(archiveStart(reolink(start), "Europe/Berlin")).toBeUndefined();
+    }
+    expect(archiveStart(reolink("20261217114300"))).toBeUndefined();
+    expect(archiveStart(reolink("20261217114300"), "unknown")).toBeUndefined();
+  });
+  it("uses explicit Frigate event seconds, never unrelated metadata", () => {
+    const event = { id: "media-source://frigate/a/event/clips/gate/x", title: "Gate", started: 1797505000.25 };
+    expect(archiveStart(event)).toBe(1797505000250);
+    expect(archiveStart({ ...event, started: NaN })).toBeUndefined();
+    expect(archiveStart({ ...event, id: "media-source://other/1" })).toBeUndefined();
+  });
+});
 
 function fixture(): HomeAssistant {
   return {

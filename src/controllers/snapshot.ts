@@ -1,8 +1,11 @@
+import { RecordingFrame, encodeRecordingFrame } from "../media/recording-frame";
 import { localize, type TranslationKey } from "../localize";
 import type { HomeAssistant } from "../types";
 import type { ActionHost } from "./action-host";
 import {
   buildSnapshotFilename,
+  recordingMediaFolder,
+  uploadRecordingFrame,
   findRingMqttSnapshotButton,
   isRingMqttSnapshotSource,
   selectSnapshotEntityId,
@@ -46,6 +49,69 @@ export class SnapshotController {
     private readonly live: () => boolean,
     private readonly dismissMenu: (restore?: boolean) => void,
   ) {}
+
+  public readonly frame = new RecordingFrame(() => {
+    this.dismissMenu(false);
+    this.host.requestUpdate();
+  });
+
+  public recordingSaveProblem(): TranslationKey | undefined {
+    const { hass, config } = this.host;
+    if (!hass?.user?.is_admin) return "snapshot.admin_required";
+    if (!hass.fetchWithAuth || hass.config?.components?.includes("media_source") === false
+      || !config || !recordingMediaFolder(config.snapshot_directory)) return "snapshot.media_required";
+    if (hass.connection?.connected === false) return "snapshot.connection_failed";
+  }
+
+  public readonly downloadFrame = () => this.captureFrame(false);
+  public readonly saveFrame = () => this.captureFrame(true);
+
+  private async captureFrame(save: boolean): Promise<void> {
+    const { config, hass } = this.host;
+    const video = this.frame.current();
+    if (!video || !this.host.open || this.live() || !hass || !config?.show_snapshot_button
+      || config.snapshotDisabled || this.download || this.status === "working"
+      || (save && this.recordingSaveProblem())) return;
+    this.dismissMenu();
+    this.clearSnapshotFeedback();
+    this.host.clearViewerFeedback("download");
+    const request = new AbortController();
+    this.download = request;
+    if (save) this.status = "working";
+    const token = ++this.snapshotActionToken;
+    const source = video.currentSrc;
+    const stream = video.srcObject;
+    const active = () => this.download === request && this.host.open && !this.live()
+      && video === this.frame.current() && source === video.currentSrc && stream === video.srcObject;
+    const timer = window.setTimeout(() => request.abort(), SNAPSHOT_REFRESH_TIMEOUT_MS);
+    try {
+      const ms = Math.round(video.currentTime * 1000);
+      const filename = buildSnapshotFilename(hass, config).split("/").pop()!
+        .replace(/\.jpg$/i, `_frame_${ms}ms.jpg`);
+      // Draw synchronously at selection. Encoding and upload can finish later.
+      const blob = await encodeRecordingFrame(video);
+      if (!active()) return;
+      if (!blob?.size || blob.type !== "image/jpeg" || request.signal.aborted) throw new Error();
+      if (!save) return this.saveImage(blob, filename);
+      const folder = recordingMediaFolder(config.snapshot_directory);
+      if (!folder || this.recordingSaveProblem()) throw new Error("Permission denied");
+      await uploadRecordingFrame(this.host.hass!, folder, blob, filename, request.signal);
+      if (active()) this.finishSnapshot(token);
+    } catch (error) {
+      if (!active()) return;
+      const key = request.signal.aborted ? "snapshot.timeout" : snapshotErrorKey(error);
+      const message = key === "snapshot.failed" ? "snapshot.frame_failed" : key;
+      if (save) this.finishSnapshot(token, message);
+      else this.downloadError(message);
+      if (error instanceof DOMException && error.name === "SecurityError") this.frame.block();
+    } finally {
+      window.clearTimeout(timer);
+      if (this.download === request) {
+        this.download = undefined;
+        if (this.status === "working") this.status = "idle";
+      }
+    }
+  }
 
   private _status: SnapshotActionStatus = "idle";
   public get status() { return this._status; }
@@ -132,6 +198,25 @@ export class SnapshotController {
     return this.host.hass && this.host.config
       ? selectSnapshotEntityId(this.host.hass, this.host.config)
       : undefined;
+  }
+
+  public async savePastFrame(frame?: { timestamp: string; camera: string }) {
+    const { hass, config } = this.host;
+    if (!hass?.callService || !config?.show_snapshot_button || config.snapshotDisabled
+      || !this.host.open || this.live() || this.download || this.status === "working") return;
+    this.dismissMenu();
+    this.clearSnapshotFeedback();
+    this.status = "working";
+    const token = ++this.snapshotActionToken;
+    if (!frame) return this.finishSnapshot(token, "snapshot.frame_failed");
+    try {
+      await hass.callService("reolink", "snapshot_past", {
+        timestamp: frame.timestamp, filename: buildSnapshotFilename(hass, config),
+      }, { entity_id: frame.camera });
+      this.finishSnapshot(token);
+    } catch {
+      this.finishSnapshot(token, "snapshot.frame_failed");
+    }
   }
 
   public readonly capture = async (): Promise<void> => {
@@ -224,6 +309,7 @@ export class SnapshotController {
   }
 
   public reset(): void {
+    this.frame.bind(undefined);
     this.dismissMenu(false);
     this.download?.abort();
     this.download = undefined;

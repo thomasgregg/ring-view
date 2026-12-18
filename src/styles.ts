@@ -28,7 +28,6 @@ const pictureStyles = css`
   .picture-badge {
     inset: var(--ha-space-2, 8px) var(--ha-space-2, 8px) auto auto;
     box-sizing: border-box;
-    border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: var(--ha-border-radius-circle, 50%);
     background-color: rgba(0, 0, 0, 0.45);
     width: 42px;
@@ -109,7 +108,95 @@ const badgeStyles = css`
   }
 `;
 
+const cameraFaceStyles = css`
+  /* HA frontend 20261125.5: ha-camera-player .control, ha-icon-button
+     and plain neutral ha-button. Keep a single real button for pointer
+     capture, accessible labels and holds. Only the painted face is inset.
+     The shipped HA controls compute to backdrop-filter: none. Keep the
+     camera image sharp behind the fill and its inner hover layer. */
+  .camera-control {
+    --camera-inset: 3px;
+    --camera-radius: var(--ha-border-radius-pill, 999px);
+    --camera-highlight: transparent;
+  }
+  .icon-button.camera-control { --camera-inset: max(0px, 50% - 21px); }
+  .icon-button.camera-control, .icon-only .visitor-action {
+    --camera-radius: var(--ha-border-radius-circle, 50%);
+  }
+  .viewer-header .icon-button svg, .camera-control svg { width: 22px; height: 22px; }
+  .camera-control::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+    inset: var(--camera-inset);
+    border-radius: var(--camera-radius);
+  }
+  @media (forced-colors: none) {
+    .camera-control:where(:not(:disabled, .active, .working, .success, .error, .contact-open)) {
+      color: var(--ha-color-white, #fff);
+    }
+    .camera-control::before {
+      background-color: rgba(0, 0, 0, 0.45);
+      background-image: linear-gradient(var(--camera-highlight), var(--camera-highlight));
+    }
+    @media (hover: hover) {
+      .camera-control:hover:not(:disabled, .active, .working, .success, .error, .contact-open, .holding, :active) {
+        --camera-highlight: color-mix(in srgb, currentColor 10%, transparent);
+      }
+    }
+    .camera-control:focus-visible::before {
+      box-shadow: none;
+      outline: var(--wa-focus-ring, 2px solid var(--primary-color, var(--ring-view-focus-color)));
+      outline-offset: -5px;
+    }
+  }
+
+`;
+
+const previewStyles = css`
+  .preview-status {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--ha-card-background, var(--card-background-color, #fff));
+    color: var(--secondary-text-color);
+    pointer-events: none;
+  }
+
+  .preview-status.unavailable {
+    background: var(--ha-color-fill-neutral-normal-resting, var(--secondary-background-color, #eee));
+  }
+`;
+
 export const cardStyles = css`
+  ${previewStyles}
+
+  .preview > img.poster {
+    position: absolute;
+    inset: 0;
+  }
+
+  ${cameraFaceStyles}
+
+  ha-card > .history {
+    position: absolute;
+    top: calc(var(--ha-space-2, 8px) - 1px);
+    inset-inline-end: calc(var(--ha-space-2, 8px) - 1px);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    padding: 0;
+    color: white;
+    background: transparent;
+    cursor: pointer;
+  }
+  ha-card > .history svg { position: relative; fill: currentColor; }
+
   :host {
     --ring-view-focus-color: rgba(255, 255, 255, 0.92);
     display: block;
@@ -156,7 +243,6 @@ export const cardStyles = css`
     min-height: 120px;
     aspect-ratio: var(--ring-view-aspect-ratio, 16 / 9);
     overflow: hidden;
-    background: #000;
   }
 
   :host([layout="grid"]):not([intrinsic-grid-height]) .inline-shell {
@@ -179,7 +265,6 @@ export const cardStyles = css`
     aspect-ratio: var(--ring-view-aspect-ratio, 16 / 9);
     overflow: hidden;
     outline: none;
-    background: #000;
   }
 
   :host([layout="grid"]):not([intrinsic-grid-height]) .preview {
@@ -314,6 +399,7 @@ export const cardStyles = css`
 `;
 
 export const dialogStyles = css`
+  ${previewStyles}
   ${pictureStyles}
 
   :host([inline]) .dialog[inert] {
@@ -686,6 +772,7 @@ export const dialogStyles = css`
   .poster,
   ring-view-native-camera-adapter,
   ring-view-ring-webrtc-player,
+  .archive-hls,
   .video-fallback {
     position: absolute;
     inset: 0;
@@ -974,54 +1061,29 @@ export const dialogStyles = css`
   }
 
   .action-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ha-space-2, 8px);
     min-height: var(--ring-view-control-size);
     padding: 0 16px;
     border: 0;
-    border-radius: calc(var(--ring-view-control-size) / 2);
+    border-radius: var(--ha-border-radius-pill, 9999px);
     color: #fff;
-    background: var(--ring-view-action-surface);
-    font-size: 14px;
-    font-weight: 600;
+    background: transparent;
+    font-size: var(--ha-font-size-m, 14px);
+    font-weight: var(--ha-font-weight-medium, 500);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    position: relative;
+    isolation: isolate;
   }
-
-  .action-button:hover {
-    background-color: rgba(0, 0, 0, 0.64);
-  }
-
-  .action-button:focus-visible {
-    outline: 3px solid var(--ring-view-focus-color);
-    outline-offset: 3px;
-  }
-
-  .play-recording {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .play-recording svg {
-    width: 20px;
-    height: 20px;
-  }
+  .action-button.camera-control::before { z-index: -1; }
+  .action-button svg { flex: none; width: 22px; height: 22px; }
+  .action-button:active::before { background-color: #0009; }
 
   .play-layer {
     background: rgba(0, 0, 0, 0.18);
-  }
-
-  .action-button.primary {
-    background: var(--ring-view-action-surface);
-  }
-
-  .action-button {
-    background-image: linear-gradient(
-      180deg,
-      var(--ring-view-control-lift-top),
-      var(--ring-view-control-lift-bottom)
-    );
-    backdrop-filter: blur(16px) saturate(120%);
-    -webkit-backdrop-filter: blur(16px) saturate(120%);
   }
 
   .sr-only {
@@ -1128,7 +1190,9 @@ export const dialogStyles = css`
       height: 100%;
     }
 
-    .media-frame {
+    /* Only the camera viewer needs centering. The Recordings dialog
+       already sizes its slotted player with flexbox. */
+    .body > .media-frame {
       top: 50%;
       min-height: 180px;
       max-height: none;
@@ -1181,7 +1245,7 @@ export const dialogStyles = css`
       overflow: hidden;
     }
 
-    .media-frame {
+    .body > .media-frame {
       top: 0;
       height: 100%;
       min-height: 0;
@@ -1323,6 +1387,7 @@ export const dialogStyles = css`
   }
 
   :host([inline]) .dialog {
+    background: transparent;
     position: relative;
     inset: auto;
     width: 100%;
@@ -1335,10 +1400,17 @@ export const dialogStyles = css`
   }
 
   :host([inline]) .body {
+    background: transparent;
     width: 100%;
     height: 100%;
     container-name: ring-view-inline;
     container-type: size;
+  }
+
+  /* Let the HA card paint through the rounded corners while loading.
+     Stacked black surfaces leave a fine dark line at fractional heights. */
+  .media-frame:has(> .preview-status) {
+    background: transparent;
   }
 
   :host([inline]) .media-frame {
@@ -1412,6 +1484,9 @@ export const dialogStyles = css`
     );
   }
 
+  :host([inline]) .header.camera-actions-three {
+    --ring-view-header-actions-width: calc(4 * var(--ring-view-control-size) + 3 * var(--camera-gap));
+  }
   :host([inline]) .header-copy {
     position: relative;
     inset: auto;
@@ -1497,34 +1572,49 @@ export const dialogStyles = css`
     inset: auto;
   }
 
-  /* Keep the switch centered on phone-sized square cards. When the third
-     action would displace it, put PiP directly below Expand. */
-  @container ring-view-inline (320px <= width < 430px) and (height >= 190px) {
-    :host([inline]) .header.has-pip.camera-actions-two {
-      --ring-view-header-actions-width: calc(2 * var(--ring-view-control-size) + var(--camera-gap));
+  /* A fixed centre track keeps the switch in place through loading, errors,
+     snapshots becoming available and changes between Live and recordings. */
+  :host([inline]) .header:has(.mode-switch) {
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+  }
+  :host([inline]) .header .camera-actions { position: relative; }
+  @container ring-view-inline (width < 340px) {
+    :host([inline]) .header { --ring-view-control-size: 44px; }
+  }
+  @container ring-view-inline (width < 320px) {
+    :host([inline]) .header:has(.mode-switch) {
+      --ring-view-control-size: min(44px, calc((100cqw - 20px) / 6));
+      --camera-gap: 2px;
+      --target-inset: 4px;
+      gap: 4px;
     }
-    :host([inline]) .header.has-pip.camera-actions-two .camera-actions .pip-action {
+  }
+
+  /* Keep History and Expand anchored. A fourth action wraps first,
+     then a third. Absolute positioning keeps the title on the top row. */
+  @container ring-view-inline (width < 520px) {
+    :host([inline]) .header.camera-actions-three:has(.mode-switch) .pip-action {
       position: absolute;
       inset: calc(100% + var(--camera-gap)) auto auto calc(100% + var(--camera-gap));
     }
   }
-
-  @container ring-view-inline (320px <= width < 340px) and (height >= 190px) {
-    :host([inline]) .header { --ring-view-control-size: 44px; }
+  @container ring-view-inline (width < 430px) {
+    :host([inline]) .header.camera-actions-two:has(.mode-switch) .camera-actions > :last-child {
+      position: absolute;
+      inset: calc(100% + var(--camera-gap)) auto auto calc(100% + var(--camera-gap));
+    }
+    :host([inline]) .header.camera-actions-three:has(.mode-switch) .snapshot-camera {
+      position: absolute;
+      inset: calc(100% + var(--camera-gap)) auto auto 0;
+    }
   }
-
-  /* Width alone chooses the anchor, independent of status and locale. */
   @container viewer-title (width < 52px) {
     .header-copy .camera-identity {
       position: absolute;
       inset: calc(var(--ring-view-control-size) + 4px) auto auto 0;
       width: max-content;
-      max-width: 180px;
+      max-width: 144px;
     }
-  }
-
-  :host .header.has-pip .camera-actions {
-    position: relative;
   }
 
   /* Use the free slot below Expand, next to stacked PiP, or before the
@@ -1539,7 +1629,7 @@ export const dialogStyles = css`
     }
   }
   @container ring-view-inline (width >= 340px) {
-    :host([inline]) .header:not(.camera-actions-one, .camera-actions-two) .ring-indicator {
+    :host([inline]) .header:not(.camera-actions-one, .camera-actions-two, .camera-actions-three) .ring-indicator {
       top: calc(50% - 21px);
       right: calc(50px + var(--face-inset));
     }
@@ -1572,36 +1662,19 @@ export const dialogStyles = css`
     }
   }
 
-  /* Five 48px controls fit at 280px by reclaiming the empty title
-     column and tightening only the gaps. Scale together below that. */
-  @container ring-view-inline (width < 320px) {
-    :host([inline]) .header.has-pip.camera-actions-two {
-      --ring-view-control-size: min(44px, calc((100cqw - 36px) / 5));
-      grid-template-columns: max-content max-content;
-      justify-content: space-between;
-      gap: 4px;
-    }
-
-    :host([inline]) .header.has-pip.camera-actions-two .header-copy {
-      position: absolute;
-      inset: var(--target-inset) auto auto var(--target-inset);
-      width: 0;
-    }
-
-    :host([inline]) .header.has-pip.camera-actions-two .mode-switch {
-      grid-column: 1;
-    }
-
-    :host([inline]) .header.has-pip.camera-actions-two .header-actions {
-      grid-column: 2;
+  @container ring-view-inline (width < 520px) {
+    :host([inline]) .header.camera-actions-three:has(.mode-switch) .ring-indicator {
+      right: calc(50px + var(--face-inset));
     }
   }
-
-  @media (max-width: 600px) {
-    @container ring-view-inline (width < 320px) {
-      :host([inline]) .header.has-pip.camera-actions-two {
-        --ring-view-control-size: min(48px, calc((100cqw - 36px) / 5));
-      }
+  @container ring-view-inline (width < 430px) {
+    :host([inline]) .header.camera-actions-three:has(.mode-switch) .ring-indicator {
+      right: calc(100% + var(--camera-gap) + var(--face-inset));
+    }
+  }
+  @container ring-view-inline (width < 320px) or (height < 190px) {
+    :host([inline]) .header.camera-actions-two:has(.mode-switch) .ring-indicator {
+      right: calc(100% + var(--camera-gap) + var(--face-inset));
     }
   }
 
@@ -1653,6 +1726,36 @@ export const dialogStyles = css`
     max-height: calc(100dvh - 34px - var(--viewer-header-height));
   }
 
+  :host(:not([inline])) ring-view-history > .media-frame {
+    flex: 1;
+    max-height: none;
+    aspect-ratio: auto;
+    --ring-view-fit-mode: contain;
+  }
+  .clip-status {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ha-space-3, 12px);
+    color: var(--primary-text-color);
+    background: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
+  }
+  @media (min-width: 601px) and (min-height: 501px) {
+    :host(:not([inline])) .history-dialog {
+      box-sizing: border-box;
+      width: min(95vw, var(--ha-dialog-width-md, 580px));
+      background: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
+      color: var(--primary-text-color);
+      border-color: var(--divider-color);
+    }
+    :host(:not([inline])) .history-dialog:has(ring-view-history[playing]) {
+      width: min(95vw, var(--ha-dialog-width-lg, 1024px));
+    }
+  }
+
   .viewer-header {
     --ring-view-focus-color: var(--primary-color, #039be5);
     --toolbar-surface: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
@@ -1696,13 +1799,32 @@ export const dialogStyles = css`
     background: transparent;
     --toolbar-surface: var(--ha-card-background, var(--card-background-color, #fff));
     --toolbar-inset: var(--target-inset);
-    grid-template-columns: minmax(0, 1fr) max-content minmax(max-content, 1fr);
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
   }
   .viewer-header:not([data-doorbell]):not(:has(.mode-switch)) {
     grid-template-columns: minmax(0, 1fr) 0 max-content;
   }
-  .dashboard-toolbar .camera-title {
-    padding-inline-start: var(--ha-space-2, 8px);
+  /* Use the card edge as the reference, independent of the hit target inset. */
+  .dashboard-toolbar .viewer-heading {
+    padding-inline-start: max(0px, var(--ha-space-3, 12px) - var(--toolbar-inset));
+  }
+
+  /* Mirror HA's dialog navigation inset, 48px button and title gap.
+     Adjust only the heading so both tracks stay the same width. */
+  :host(:not([inline])) .viewer-heading {
+    --navigation-inset: var(--ha-space-1, 4px);
+    margin-inline-start: calc(max(var(--navigation-inset), env(safe-area-inset-left), env(safe-area-inset-right)) - var(--toolbar-inset));
+    gap: var(--ha-space-1, 4px);
+  }
+  @media (min-width: 450px) and (min-height: 500px) {
+    :host(:not([inline])) .viewer-heading { --navigation-inset: var(--ha-space-2, 8px); }
+  }
+  .viewer-heading .close {
+    flex: none;
+    width: var(--ha-space-12, 48px);
+    height: var(--ha-space-12, 48px);
+    --ha-icon-button-size: var(--ha-space-12, 48px);
+    --face-inset: 3px;
   }
   .viewer-heading :is(ring-view-activity-time, .toolbar-status) {
     display: block;
@@ -1738,31 +1860,29 @@ export const dialogStyles = css`
     background: var(--ha-color-green-60, #00ac49);
   }
   .toolbar-status[data-status="disconnected"]::before { background: var(--ha-color-red-60, #ff6259); }
-  .dashboard-toolbar .viewer-heading .ring-indicator {
+  .viewer-heading .ring-indicator {
     position: static;
     flex: none;
   }
-  /* Keep the same touch targets on phones. Give the actions priority over
-     the name when all five buttons are present. */
+  /* Compact the gaps around the two remaining actions on the smallest cards. */
   @container dashboard (width < 340px) {
     .dashboard-toolbar .viewer-header {
       --ring-view-control-size: 44px;
       gap: 4px;
     }
     .dashboard-toolbar .viewer-heading { gap: 0; }
-    .dashboard-toolbar .camera-title { padding-inline-start: 0; }
     .dashboard-toolbar .viewer-heading .ring-indicator { width: 28px; height: 28px; }
   }
-  @container dashboard (width < 290px) {
+  @container dashboard (width < 320px) {
     .dashboard-toolbar .viewer-header {
-      --ring-view-control-size: min(44px, calc((100cqw - 52px) / 5));
-      --camera-gap: 2px;
+      --ring-view-control-size: min(44px, calc((100cqw - 20px) / 6));
       --toolbar-inset: 4px;
+      --camera-gap: 2px;
+      gap: 4px;
     }
   }
 
   .viewer-header .ring-indicator {
-    right: calc(var(--toolbar-inset) + var(--face-inset) + 2 * (var(--ring-view-control-size) + var(--camera-gap)));
     background: #45494d;
     background: color-mix(in srgb, var(--toolbar-surface) 24%, #090e13);
   }
@@ -1797,7 +1917,7 @@ export const dialogStyles = css`
       background: color-mix(in srgb, currentColor 10%, transparent);
     }
   }
-  .viewer-header .more[aria-expanded="true"]::before {
+  .viewer-header :is(.more, .overflow)[aria-expanded="true"]::before {
     background: color-mix(in srgb, currentColor 9%, transparent);
   }
 
@@ -1902,7 +2022,7 @@ export const dialogStyles = css`
     }
     :host([inline]) .blocking-state .state-card {
       grid-row: 2;
-      gap: 6px;
+      gap: 8px;
     }
   }
   @container ring-view-inline (height < 140px) {
@@ -1919,51 +2039,7 @@ export const dialogStyles = css`
     :host([inline]) .blocking-state .state-detail { display: none; }
   }
 
-  /* HA frontend 20261125.5: ha-camera-player .control, ha-icon-button
-     and plain neutral ha-button. Keep a single real button for pointer
-     capture, accessible labels and holds. Only the painted face is inset.
-     The shipped HA controls compute to backdrop-filter: none. Keep the
-     camera image sharp behind the fill and its inner hover layer. */
-  .camera-control {
-    --camera-inset: 3px;
-    --camera-radius: var(--ha-border-radius-pill, 999px);
-    --camera-highlight: transparent;
-  }
-  .icon-button.camera-control { --camera-inset: max(0px, 50% - 21px); }
-  .icon-button.camera-control, .icon-only .visitor-action {
-    --camera-radius: var(--ha-border-radius-circle, 50%);
-  }
-  .viewer-header .icon-button svg, .camera-control svg { width: 22px; height: 22px; }
-  .camera-control::before {
-    content: "";
-    position: absolute;
-    pointer-events: none;
-    z-index: 0;
-    inset: var(--camera-inset);
-    border-radius: var(--camera-radius);
-  }
-  @media (forced-colors: none) {
-    .camera-control:where(:not(:disabled, .active, .working, .success, .error, .contact-open)) {
-      color: var(--ha-color-white, #fff);
-    }
-    .camera-control::before {
-      background-color: rgba(0, 0, 0, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      /* HA paints hover immediately inside the rim. */
-      background-image: linear-gradient(var(--camera-highlight), var(--camera-highlight)), none;
-      background-clip: padding-box, border-box;
-    }
-    @media (hover: hover) {
-      .camera-control:hover:not(:disabled, .active, .working, .success, .error, .contact-open, .holding, :active) {
-        --camera-highlight: color-mix(in srgb, currentColor 10%, transparent);
-      }
-    }
-    .camera-control:focus-visible::before {
-      box-shadow: none;
-      outline: var(--wa-focus-ring, 2px solid var(--primary-color, var(--ring-view-focus-color)));
-      outline-offset: -5px;
-    }
-  }
+  ${cameraFaceStyles}
 
   .visitor-controls[data-native] {
     bottom: 58px;
@@ -1993,37 +2069,7 @@ export const dialogStyles = css`
     .visitor-controls[data-native] { transition: none; }
   }
 
-  /* Keep the native 42px pill face inside the full 44/48px touch target. */
-  .doorbell-alert-layer .action-button.primary {
-    position: relative;
-    isolation: isolate;
-    border-radius: var(--ha-border-radius-pill, 9999px);
-    padding-inline: 15px;
-    font-weight: var(--ha-font-weight-medium, 500);
-    background: transparent;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .doorbell-alert-layer .action-button::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: max(0px, 50% - 21px) 0;
-    border-radius: inherit;
-    border: 1px solid rgba(255,255,255,.15);
-    background-color: rgba(0,0,0,.45);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-  }
-  @media (hover: hover) {
-    .doorbell-alert-layer .action-button:hover::before {
-      background-image: linear-gradient(#ffffff1a, #ffffff1a);
-    }
-  }
-  .doorbell-alert-layer .action-button:active::before { background-color: #0009; }
-  @media (forced-colors: active) {
-    .doorbell-alert-layer .action-button.primary { color: ButtonText; border: 1px solid ButtonText; }
-  }
+  .action-button.camera-control { --camera-inset: max(0px, 50% - 21px) 0; }
 
   .snapshot-preview, .snapshot-hint {
     margin: 0 10px;
@@ -2039,7 +2085,7 @@ export const dialogStyles = css`
     border-bottom: 1px solid var(--divider-color, #8884);
     font-weight: 500;
   }
-  .snapshot-preview img {
+  .snapshot-preview img, .snapshot-preview canvas {
     width: 36px;
     height: 26px;
     flex: none;
@@ -2056,7 +2102,7 @@ export const dialogStyles = css`
 
   #viewer-menu {
     position: absolute;
-    right: var(--toolbar-inset);
+    right: var(--menu-right, var(--toolbar-inset));
     top: calc(100% - 4px);
     width: max-content;
     min-width: min(224px, 84cqw);
@@ -2072,20 +2118,20 @@ export const dialogStyles = css`
   }
 
   :host([inline]) #viewer-menu {
-    min-width: min(230px, calc(100% - 12px));
+    --menu-right: 6px;
+    --menu-top: 4px;
+    min-width: min(230px, 100% - var(--menu-right) - 6px);
     --toolbar-surface: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
     color: var(--primary-text-color, #212121);
-    top: min(calc(var(--ring-view-control-size) + 14px), max(4px, 100cqh - 208px));
-    max-height: min(calc(100cqh - 8px), max(204px, 100cqh - var(--ring-view-control-size) - 18px));
-    right: 6px;
-    max-width: calc(100% - 12px);
+    top: var(--menu-top);
+    max-height: calc(100% - var(--menu-top) - 4px);
+    right: var(--menu-right);
+    max-width: calc(100% - var(--menu-right) - 6px);
     z-index: 11;
   }
-  :host([inline]) .dashboard-toolbar #viewer-menu {
-    top: 4px;
-    max-height: calc(100cqh - 8px);
-  }
+  :host([inline]) #viewer-menu[data-beside],
   :host([inline]) [data-bottom-toolbar] #viewer-menu {
+    max-height: calc(100% - 8px);
     top: auto;
     bottom: 4px;
   }
@@ -2132,14 +2178,6 @@ export const dialogStyles = css`
   }
 
   @container viewer (width < 340px) {
-    /* Five separate touch targets can fit without mixing PiP into snapshots. */
-    .viewer-header:has(.pip-action):has(.snapshot-camera) {
-      grid-template-columns: minmax(var(--ring-view-control-size), 1fr) max-content max-content;
-      gap: 4px;
-    }
-  }
-
-  @container viewer (width < 340px) {
     .viewer-header:has(h2) {
       height: calc(var(--viewer-header-height) + 44px);
       padding-bottom: 44px;
@@ -2169,22 +2207,9 @@ export const dialogStyles = css`
     }
     .viewer-header[data-doorbell] button.toolbar-status { margin-inline: auto; }
     .viewer-header[data-doorbell] .ring-indicator {
+      position: absolute;
       right: calc(var(--toolbar-inset) + var(--face-inset));
       bottom: 4px;
-    }
-  }
-
-  @container ring-view-inline (width >= 320px) and (height >= 250px) {
-    :host([inline]) .body:has(.ring-indicator) #viewer-menu {
-      right: 56px;
-      max-width: calc(100% - 62px);
-    }
-  }
-  @container ring-view-inline (320px <= width < 430px) and (height >= 250px) {
-    :host([inline]) .body:has(.camera-actions-two .ring-indicator) #viewer-menu {
-      right: 106px;
-      min-width: 0;
-      max-width: calc(100% - 112px);
     }
   }
 

@@ -60,6 +60,24 @@ const mount = async (hass: HomeAssistant, config: CardInput = base) => {
 afterEach(() => document.querySelectorAll("ring-view-editor").forEach(editor => editor.remove()));
 
 describe("native setup and integration detection", () => {
+  it("can pin a separate history camera and restore automatic selection", async () => {
+    const { hass, add } = household();
+    add("camera.clear", "reolink", "reolink", true);
+    add("camera.objects", "frigate", "frigate");
+    const { section, change, changes } = await mount(hass, { entity: "camera.clear" });
+    expect(section("history_camera")).toBeTruthy();
+    await change({ history_camera: "camera.objects" });
+    expect(changes.at(-1)).toMatchObject({ entity: "camera.clear", history_camera: "camera.objects" });
+    expect(changes.at(-1)).not.toHaveProperty("live_entity");
+    await change({ _history: false });
+    expect(changes.at(-1)).toMatchObject({ history_source: false, history_camera: "camera.objects" });
+    expect(section("history_camera")).toBeTruthy();
+    await change({ _history: true });
+    expect(changes.at(-1)).not.toHaveProperty("history_source");
+    await change({ history_camera: undefined });
+    expect(changes.at(-1)).not.toHaveProperty("history_camera");
+  });
+
   it.each(["toolbar", "bottom"] as const)("preserves %s while controls are hidden and omits the default on save", async position => {
     const { hass, ring } = household();
     ring();
@@ -373,7 +391,7 @@ describe("native setup and integration detection", () => {
     expect(section("playback")).toBeUndefined();
     await change({ _camera: "camera.clip" });
     expect(form.data.recording_entity).toBe("camera.clip");
-    expect(section("features")).toBeUndefined();
+    expect(section("features")?.schema?.map(item => item.name)).toEqual(["show_snapshot_button"]);
     expect(resolveCard({ entity: "camera.live" }, hass).live_entity).toBe("camera.live");
     expect(saveInput({ entity: "camera.live", recording_entity: false, show_name: false }))
       .toEqual({ entity: "camera.live", type: "custom:ring-view", recording_entity: false });
@@ -619,4 +637,24 @@ describe("camera role and channel regressions", () => {
       expect(() => resolveCard({ ...base, opening_view: "wrong" } as unknown as CardInput, hass))
         .toThrow(new RegExp(phrase));
     });
+});
+
+it("keeps explicitly mixed images, dashboard streams and history independent", async () => {
+  const { hass, add } = household();
+  add("camera.clear", "reolink", "gate", true);
+  add("camera.stream", "mqtt", "bridge", true);
+  add("camera.events", "frigate", "archive");
+  add("image.person", "frigate", "archive");
+  add("camera.nvr", "unifiprotect", "nvr", true);
+  const { section, change, changes } = await mount(hass, { entity: "camera.clear" });
+  expect(section("event_image_entity")).toBeTruthy();
+  expect(section("dashboard_stream")?.selector).toMatchObject({
+    entity: { include_entities: ["camera.stream", "camera.nvr"] },
+  });
+  await change({ event_image_entity: "image.person", dashboard_stream: "camera.stream" });
+  await change({ history_camera: "camera.events" });
+  await change({ history_camera: "camera.nvr" });
+  expect(changes.at(-1)).toMatchObject({ entity: "camera.clear", dashboard_stream: "camera.stream",
+    history_camera: "camera.nvr", event_image_entity: "image.person" });
+  expect(section("_reset")).toBeTruthy();
 });

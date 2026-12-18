@@ -1,12 +1,14 @@
+import { capabilities, dashboardConfig } from "./utilities/camera-capabilities";
 import { viewerInputsChanged } from "./utilities/viewer-inputs";
 import { mdiBellRingOutline, mdiPictureInPictureBottomRightOutline } from "@mdi/js";
 import { LitElement, html, nothing, type PropertyValues } from "lit";
 import { styleMap } from "lit/directives/style-map.js";
 import { customElement, property, state } from "lit/decorators.js";
+import { DashboardPreview, previewIdentity } from "./media/dashboard-preview";
 import { version } from "../package.json";
 import samplePoster from "../demo/camera-preview.webp?inline";
 import "./activity-time";
-import { dashboardToolbarPosition, previewActions } from "./dashboard-controls";
+import { dashboardToolbarPosition, historyAction, previewActions } from "./dashboard-controls";
 import {
   aspectRatioNumber,
   aspectRatioCss,
@@ -25,7 +27,6 @@ import {
 } from "./dialog-controller";
 import { localize } from "./localize";
 import {
-  cameraProxyTokenIsOnlyUrlChange,
   posterUrl,
   sizedPosterUrl,
   widthSizedPosterUrl,
@@ -43,7 +44,7 @@ import {
   formatActivityTime,
   resolveActivityTimestamp,
 } from "./utilities/activity-time";
-import { doorbellPressedAt, isDoorbellRingTransition } from "./utilities/doorbell";
+import { RingAlert, ringExpiry } from "./utilities/doorbell";
 import {
   aspectRatioFromMedia,
   aspectRatiosMatch,
@@ -98,7 +99,8 @@ export class RingView extends LitElement {
   })
   public intrinsicGridHeight = false;
   @state() private config?: NormalizedConfig;
-  @state() private previewFailed = false;
+  private readonly dashboardPreview = new DashboardPreview(this);
+  @state() private editorPreviewFailed = false;
   @state() private editorMode?: CameraMode;
   @state() private editorExpanded = false;
   @state() private simulatedRingUntil?: number;
@@ -109,7 +111,8 @@ export class RingView extends LitElement {
   @state() private inlineAspectRatio?: number;
   @state() private ringAlertVisible = false;
   private lastFallbackPoster?: string;
-  private activePreviewEntityId?: string;
+  private previewScope?: string;
+  private previewConnection?: HomeAssistant["connection"];
   private lastPreviewSize?: { width: number; height: number };
   private previewIntersecting = false;
   private previewVisible = false;
@@ -118,9 +121,9 @@ export class RingView extends LitElement {
   private previewResizeFrame?: number;
   private previewIntersectionObserver?: IntersectionObserver;
   private previewResizeObserver?: ResizeObserver;
-  private ringAlertTimer?: number;
+  private readonly ringAlert = new RingAlert(() => this.updateRingAlert());
   private restoreViewerTimer?: number;
-  private lastRingAlertAt = 0;
+  private ringUntil?: number;
   private previewMarkersInitialized = false;
   private recordingMarker?: string;
   private recordingTime?: RecordingTime;
@@ -174,6 +177,10 @@ export class RingView extends LitElement {
       this.recordingTime = undefined;
       this.snapshotTimestamp = undefined;
       this.latestObservedPreviewSource = undefined;
+    }
+    if (next.doorbell_entity !== this.config?.doorbell_entity) {
+      this.ringUntil = undefined;
+      this.updateRingAlert();
     }
     this.config = next;
     this.refreshPicture();
@@ -252,7 +259,7 @@ export class RingView extends LitElement {
     document.removeEventListener("ring-view-picture-changed", this.refreshPicture);
     this.teardownPreviewLifecycle();
     this.resetEditorPreview();
-    this.clearRingAlertTimer();
+    this.ringAlert.cancel();
     if (this.restoreViewerTimer !== undefined) {
       window.clearTimeout(this.restoreViewerTimer);
       this.restoreViewerTimer = undefined;
@@ -263,10 +270,12 @@ export class RingView extends LitElement {
   private connectedToHa?: boolean;
 
   protected shouldUpdate(changed: PropertyValues<this>): boolean {
+    if (this.dashboardPreview.needsRender) return true;
     for (const key of changed.keys()) {
       if (key !== "hass") return true;
     }
-    if (!changed.has("hass") || !this.hass || !this.config) return false;
+    if (!changed.has("hass") || !this.config) return false;
+    if (!this.hass) return true;
     const previous = changed.get("hass") as HomeAssistant | undefined;
     if (!previous || this.connectedToHa !== this.hass.connection?.connected) return true;
     if (this.input && "entity" in this.input && sourcesChanged(previous, this.hass, this.input)) return true;
@@ -275,7 +284,12 @@ export class RingView extends LitElement {
 
   protected willUpdate(changed: PropertyValues<this>): void {
     this.connectedToHa = this.hass?.connection?.connected;
-    if (!this.hass || !this.config) return;
+    if (!this.hass || !this.config) {
+      this.previewScope = undefined;
+      this.previewConnection = undefined;
+      this.lastPoster = undefined;
+      return;
+    }
     if (this.input && "entity" in this.input && changed.has("hass")) {
       const prior = changed.get("hass") as HomeAssistant | undefined;
       if (!prior || sourcesChanged(prior, this.hass, this.input)) {
@@ -306,21 +320,23 @@ export class RingView extends LitElement {
     // In the editor only request HA's still endpoint. Never use a stream
     // URL or keep the previous camera visible while the next URL is signed.
     const entity = this.hass.states[entityId];
-    const fallbackPoster = editor
+    const fallbackPoster = entityId.startsWith("image.") ? posterUrl(this.hass, entity, entityId)
+      : editor
       ? (entityId.startsWith("camera.") && !entityIsUnavailable(entity) ? undefined : samplePoster)
       : posterUrl(this.hass, entity, entityId);
-    const entityChanged = entityId !== this.activePreviewEntityId;
+    const scope = previewIdentity(this.hass, entityId);
+    const entityChanged = scope !== this.previewScope || this.previewConnection !== this.hass.connection;
     const posterChanged = fallbackPoster !== this.lastFallbackPoster;
-    const tokenOnlyRefresh = !entityChanged
-      && cameraProxyTokenIsOnlyUrlChange(this.lastFallbackPoster, fallbackPoster);
-    if (entityChanged || posterChanged) {
-      this.activePreviewEntityId = entityId;
+    if (entityChanged || posterChanged || this.connectedToHa === false || (!editor && entityIsUnavailable(entity))) {
+      this.previewScope = scope;
+      this.previewConnection = this.hass.connection;
+      this.editorPreviewFailed = false;
       this.lastFallbackPoster = fallbackPoster;
       this.lastPoster = fallbackPoster;
       this.lastPreviewSize = undefined;
       this.previewRequestId += 1;
-      this.previewFailed = false;
-      if (!tokenOnlyRefresh) this.autoAspectRatio = sameCamera ? previous.ratio : undefined;
+      // Keep the frame geometry until its replacement has decoded.
+      if (entityChanged) this.autoAspectRatio = sameCamera ? previous.ratio : undefined;
     }
     if (editor) editorSessions.set(editor, {
       config: this.config, mode: this.editorMode, ringUntil: this.simulatedRingUntil,
@@ -332,7 +348,8 @@ export class RingView extends LitElement {
     if (!this.isConnected) return;
     const props = changed as unknown as Map<PropertyKey, unknown>;
     const configChanged = props.has("config");
-    if ((configChanged || changed.has("preview")) && !this.isInCardPicker()) {
+    const hassPresenceChanged = changed.has("hass") && !!changed.get("hass") !== !!this.hass;
+    if ((configChanged || changed.has("preview") || hassPresenceChanged) && !this.isInCardPicker()) {
       trackViewerCard(this, this.preview ? undefined : this.config);
       this.teardownPreviewLifecycle();
       this.setupPreviewLifecycle();
@@ -368,9 +385,13 @@ export class RingView extends LitElement {
   }
 
   protected render() {
-    if (!this.hass || !this.config) return nothing;
+    if (!this.hass || !this.config) {
+      this.dashboardPreview.reset();
+      return nothing;
+    }
     // Keep an empty assignment inert while waiting for the registry or a source override.
     if (stillOnly(this.config) && !this.config.snapshot_entity) {
+      this.dashboardPreview.reset();
       return html`<ha-card><ha-alert alert-type="warning" role="status">
         ${localize(this.hass, "config.no_sources")}
       </ha-alert></ha-card>`;
@@ -408,6 +429,7 @@ export class RingView extends LitElement {
     const returnIcon = html`<svg viewBox="0 0 24 24" aria-hidden="true">
       <path d=${mdiPictureInPictureBottomRightOutline}></path>
     </svg>`;
+    if (safePreview || interactive || !previewId) this.dashboardPreview.reset();
     if (interactive && !safePreview) {
       return html`
         <ha-card class="interactive">
@@ -469,8 +491,12 @@ export class RingView extends LitElement {
           @click=${previewInteractive ? this.openViewer : undefined}
           @keydown=${previewInteractive ? this.handleKeyDown : undefined}
         >
-          ${(!!previewId || safePreview) && !unavailable && !this.previewFailed
-            ? html`
+          ${!safePreview && previewId
+            ? this.dashboardPreview.render({
+                hass: this.hass, entityId: previewId, url: unavailable ? "" : this.lastPoster ?? "",
+                feedback: true, onLoad: this.previewLoaded,
+              })
+            : safePreview && !unavailable && !this.editorPreviewFailed ? html`
                 <img
                   data-entity-id=${previewId}
                   src=${pickerPreview ? samplePoster : (this.lastPoster ?? nothing)}
@@ -523,6 +549,8 @@ export class RingView extends LitElement {
               </div>`
             : nothing}
         </div>
+        ${!safePreview && !minimized && capabilities(this.hass, this.config).history
+          ? historyAction(this.hass, true, this.openArchive) : nothing}
       </ha-card>
       ${editor ? html`<div class="preview-tools">
         <ha-button appearance="plain" @click=${this.simulateRing}>
@@ -661,6 +689,15 @@ export class RingView extends LitElement {
     }
   };
 
+  private openArchive = (): void => {
+    if (!this.config || this.preview || this.isInCardPicker() || minimizedViewer(this.config)) return;
+    const opener = this.renderRoot.querySelector<HTMLElement>(".history") ?? this;
+    showRingViewDialog(opener, {
+      config: this.config, mode: loadMode(this.config), opener, openHistory: true,
+      ringingUntil: this.ringUntil,
+    });
+  };
+
   private openViewer = (): void => {
     if (this.preview || this.isInCardPicker()) return;
     const minimized = this.config && minimizedViewer(this.config);
@@ -674,7 +711,7 @@ export class RingView extends LitElement {
       mode: (minimized || this.ringAlertVisible) && this.config?.live_entity ? "live" : loadMode(this.config!),
       opener: trigger,
       ringingUntil: this.ringAlertVisible
-        ? this.lastRingAlertAt + RING_ALERT_DURATION_MS
+        ? this.ringUntil
         : undefined,
     });
   };
@@ -688,19 +725,19 @@ export class RingView extends LitElement {
     viewer.hass = this.hass;
     const mode = start ?? loadMode(this.config);
     viewer.showInline({
-      config: this.config,
+      config: dashboardConfig(this.hass, this.config),
       mode,
       start: start ?? (this.config.dashboard_autoplay ? mode : "on_demand"),
       aspectRatio: this.inlineAspectRatio,
       ringingUntil: this.ringAlertVisible
-        ? this.lastRingAlertAt + RING_ALERT_DURATION_MS
+        ? this.ringUntil
         : undefined,
     });
     viewer.setInlineVisible(this.previewVisible);
   }
 
   private openExpandedViewer = (
-    event: CustomEvent<{ mode: "last_recording" | "live"; ringingUntil?: number }>,
+    event: CustomEvent<{ mode: "last_recording" | "live"; ringingUntil?: number; openHistory?: boolean; archiveClip?: import("./media/history").Recording }>,
   ): void => {
     if (!this.config) return;
     event.stopPropagation();
@@ -710,6 +747,8 @@ export class RingView extends LitElement {
     showRingViewDialog(viewer, {
       config: this.config,
       mode: event.detail.mode,
+      openHistory: event.detail.openHistory,
+      archiveClip: event.detail.archiveClip,
       opener: viewer,
       ringingUntil: event.detail.ringingUntil,
     });
@@ -787,27 +826,15 @@ export class RingView extends LitElement {
     if (!entityId || !this.hass) return;
     const before = previous?.states[entityId];
     const after = this.hass.states[entityId];
-    if (!isDoorbellRingTransition(entityId, before, after)) return;
-
-    this.lastRingAlertAt = doorbellPressedAt(after);
+    const until = ringExpiry(entityId, before, after);
+    if (!until) return;
+    this.ringUntil = until;
     this.updateRingAlert();
   }
 
   private updateRingAlert(): void {
-    this.clearRingAlertTimer();
-    const remaining = this.lastRingAlertAt + RING_ALERT_DURATION_MS - Date.now();
-    this.ringAlertVisible = this.lastRingAlertAt > 0 && remaining > 0;
-    if (this.ringAlertVisible && this.isConnected) {
-      // Preserve the original expiry across detach/reinsert, without starting
-      // a new twelve-second alert on each responsive layout change.
-      this.ringAlertTimer = window.setTimeout(() => this.updateRingAlert(), remaining);
-    }
-  }
-
-  private clearRingAlertTimer(): void {
-    if (this.ringAlertTimer === undefined) return;
-    window.clearTimeout(this.ringAlertTimer);
-    this.ringAlertTimer = undefined;
+    this.ringUntil = this.ringAlert.schedule(this.ringUntil, this.isConnected);
+    this.ringAlertVisible = !!this.ringUntil;
   }
 
   private handleKeyDown = (event: KeyboardEvent): void => {
@@ -825,17 +852,15 @@ export class RingView extends LitElement {
 
   private handlePreviewError = (event: Event): void => {
     if (this.editorDialog() && !this.isInCardPicker()) this.editorPosterError(event);
-    else this.previewFailed = true;
+    else this.editorPreviewFailed = true;
   };
 
   private handlePreviewLoad = (event: Event): void => {
-    if (
-      !(event.currentTarget instanceof HTMLImageElement)
-      || event.currentTarget.dataset.entityId !== this.previewEntityId()
-    ) {
-      return;
-    }
-    this.applyAutoAspectRatio(aspectRatioFromMedia(event.currentTarget));
+    if (event.currentTarget instanceof HTMLImageElement) this.previewLoaded(event.currentTarget);
+  };
+
+  private previewLoaded = (image: HTMLImageElement): void => {
+    if (image.dataset.entityId === this.previewEntityId()) this.applyAutoAspectRatio(aspectRatioFromMedia(image));
   };
 
   private handleInlineAspectRatio = (
@@ -940,6 +965,7 @@ export class RingView extends LitElement {
       return;
     }
     if (visible) {
+      this.dashboardPreview.retry();
       void this.refreshPreview(true);
       this.previewRefreshTimer = window.setInterval(() => {
         void this.refreshPreview(true);
@@ -983,7 +1009,8 @@ export class RingView extends LitElement {
     this.lastPreviewSize = { width, height };
 
     const entityId = this.previewEntityId();
-    if (!entityId.startsWith("camera.")) return;
+    if (!entityId.startsWith("camera.") || this.hass.connection?.connected === false
+      || entityIsUnavailable(this.hass.states[entityId])) return;
     const hass = this.hass;
     const requestId = ++this.previewRequestId;
     let nextPoster: string;
@@ -1005,7 +1032,8 @@ export class RingView extends LitElement {
       this.previewEntityId() !== entityId
     ) return;
     this.lastPoster = nextPoster;
-    this.previewFailed = false;
+    this.editorPreviewFailed = false;
+    this.dashboardPreview.retry();
   }
 
   /**

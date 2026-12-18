@@ -17,7 +17,7 @@ Open **Advanced camera settings** to see which sources Ring View found. Check th
 | --- | --- | --- |
 | `entity` | **Camera** | The primary `camera.*` for a new card. A recognized Ring-MQTT Event Select (`select.*`) can also be the primary recording source. |
 | `live_entity` | **Live stream** | A `camera.*` that Home Assistant can stream. Use the official Ring Live view camera for Ring View’s optional Talk fallback. A Generic Camera can expose a Ring-MQTT RTSP stream. |
-| `recording_entity` | **Recording entity** | An official Ring Last recording `camera.*`, a camera exposing a playable recording URL, or a Ring-MQTT Event Select. A recording subscription alone does not give the card access to an archive. |
+| `recording_entity` | **Recording entity** | An official Ring Last recording `camera.*`, a camera exposing a playable recording URL, or a Ring-MQTT Event Select. Without a direct recording, supported live cameras can use [the latest clip in history](configuration.md#how-last-recording-is-chosen). |
 | `snapshot_entity` | **Device snapshot** | A `camera.*` for still previews, Event Select posters and manual snapshots in Live. A Ring-MQTT Snapshot camera is a common choice. |
 | `last_activity_entity` | **Last activity** | The editor offers `sensor.*`, `event.*`, `input_datetime.*` and `binary_sensor.*`. Use a timestamp for age, or a source with event category and time for automatic Event Select playback. YAML accepts other valid entity IDs if their data can be read as a timestamp. |
 | `doorbell_entity` | **Doorbell** | A doorbell `event.*` or `binary_sensor.*` for the 12-second in-card alert. A motion sensor here would treat motion as a press. Phone alerts are configured separately. |

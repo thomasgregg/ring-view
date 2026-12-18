@@ -1177,8 +1177,8 @@ test("uses the shared centered viewer message for a Ding", async ({ page }) => {
   await expect(openLive).toBeVisible();
   expect(await openLive.evaluate(el => {
     const css = getComputedStyle(el, "::before");
-    return [css.backgroundColor, css.borderTopColor, el.getBoundingClientRect().height - 2 * parseFloat(css.top)];
-  })).toEqual(["rgba(0, 0, 0, 0.45)", "rgba(255, 255, 255, 0.15)", 42]);
+    return [css.backgroundColor, css.borderTopWidth, el.getBoundingClientRect().height - 2 * parseFloat(css.top)];
+  })).toEqual(["rgba(0, 0, 0, 0.45)", "0px", 42]);
   await expect(
     page.locator('ring-view-dialog[inline] .ring-indicator[aria-label="Someone is at the door"]'),
   ).toBeVisible();
@@ -1349,11 +1349,11 @@ test("keeps the camera and controls visible after orientation changes", async ({
     await expect(closeButton).toBeVisible();
     await expect(mediaFrame).toBeVisible();
     await expect(cameraRenderer).toBeVisible();
-    expect((await liveTab.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-    expect((await closeButton.boundingBox())?.height).toBeGreaterThanOrEqual(44);
-    const liveBox = await liveTab.boundingBox();
-    const closeBox = await closeButton.boundingBox();
-    expect(Math.abs((liveBox?.y ?? 0) - (closeBox?.y ?? 0))).toBeLessThanOrEqual(1);
+    const liveBox = (await liveTab.boundingBox())!;
+    const closeBox = (await closeButton.boundingBox())!;
+    expect(liveBox.height).toBeGreaterThanOrEqual(44);
+    expect(closeBox.height).toBe(48);
+    expect(liveBox.y + liveBox.height / 2).toBeCloseTo(closeBox.y + closeBox.height / 2, 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       viewport.width,
     );
@@ -1652,7 +1652,7 @@ test("renders native-style header controls without duplicate media actions", asy
 test("places the optional camera name at the top left in both views", async ({
   page,
 }) => {
-  const cameraName = "Thomas Gregg Front Door Camera With A Long Name";
+  const cameraName = "Garden Patio Front Door Camera With A Long Name";
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(
     `/demo/?name=1&camera_name=${encodeURIComponent(cameraName)}`,
@@ -1687,14 +1687,14 @@ test("places the optional camera name at the top left in both views", async ({
     throw new Error("Viewer header geometry unavailable");
   }
   expect(headingBox.x + headingBox.width).toBeLessThanOrEqual(modeBox.x - 8);
-  expect(closeBox.x + closeBox.width).toBeLessThanOrEqual(headingBox.x - 8);
+  expect(headingBox.x - closeBox.x - closeBox.width).toBeCloseTo(4, 1);
   await expect(heading).toHaveCSS("font-size", "20px");
 });
 
 test("keeps a long inline camera name clear of header controls at every card width", async ({
   page,
 }) => {
-  const cameraName = "Thomas Gregg Front Door Camera With A Long Name";
+  const cameraName = "Garden Patio Front Door Camera With A Long Name";
   await page.goto(
     `/demo/?dashboard=interactive&name=1&camera_name=${encodeURIComponent(cameraName)}`,
   );
@@ -1745,7 +1745,7 @@ test("keeps a long inline camera name clear of header controls at every card wid
 test("shows accessible activity time below the name without overlapping controls", async ({
   page,
 }) => {
-  const cameraName = "Thomas Gregg Front Door Camera With A Long Name";
+  const cameraName = "Garden Patio Front Door Camera With A Long Name";
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(
     `/demo/?name=1&activity=1&activity_age=125&camera_name=${encodeURIComponent(cameraName)}`,
@@ -1805,7 +1805,7 @@ test("shows accessible activity time below the name without overlapping controls
   expect(dialogActivityBox.x + dialogActivityBox.width).toBeLessThanOrEqual(
     modeBox.x - 8,
   );
-  expect(closeBox.x + closeBox.width).toBeLessThanOrEqual(headingBox.x - 8);
+  expect(headingBox.x - closeBox.x - closeBox.width).toBeCloseTo(4, 1);
 });
 
 test("uses the top-left activity position when the camera name is hidden", async ({
@@ -1859,7 +1859,7 @@ test("uses the top-left activity position when the camera name is hidden", async
 test("keeps the name, modes and two camera actions aligned after Live connects", async ({
   page,
 }) => {
-  const cameraName = "Thomas Gregg Front Door Camera With A Long Name";
+  const cameraName = "Garden Patio Front Door Camera With A Long Name";
   await page.addInitScript(() => Object.defineProperty(document, "pictureInPictureEnabled", { value: false }));
   await page.goto(
     `/demo/?dashboard=interactive&dashboard_start=live&snapshot_button=1&doorbell=1&name=1&activity=1&activity_age=9000&camera_name=${encodeURIComponent(cameraName)}`,
@@ -2103,17 +2103,16 @@ test("automatic shape follows real image dimensions and keeps an explicit loadin
   if (!initial) throw new Error("Preview was not visible");
   expect(initial.width / initial.height).toBeCloseTo(16 / 9, 1);
 
-  await page.locator("ring-view .preview > img").evaluate(async (image) => {
-    await new Promise<void>((resolve, reject) => {
-      image.addEventListener("load", () => resolve(), { once: true });
-      image.addEventListener("error", () => reject(new Error("Square image failed")), {
-        once: true,
-      });
-      image.setAttribute(
-        "src",
-        "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='1200'/>",
-      );
-    });
+  // Change the source through HA. The card retains the original element until
+  // the new portrait image is decoded.
+  await card.evaluate((element) => {
+    const view = element as HTMLElement & { hass: HomeAssistant };
+    const id = view.shadowRoot!.querySelector<HTMLImageElement>(".preview > img")!.dataset.entityId!;
+    const camera = view.hass.states[id]!;
+    const portrait = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='1200'/>";
+    view.hass = { ...view.hass, states: { ...view.hass.states,
+      [id]: { ...camera, attributes: { ...camera.attributes, entity_picture: portrait } },
+    } };
   });
 
   await expect.poll(async () => {
@@ -2390,7 +2389,7 @@ test("recording without a frame blocks both destinations, then Live downloads th
 });
 
 for (const inline of [false, true]) {
-  test("keeps snapshots out of paused recording playback " + (inline ? "inline" : "expanded"), async ({ page }) => {
+  test("downloads a decoded JPEG without resuming paused recording playback " + (inline ? "inline" : "expanded"), async ({ page }) => {
     await page.route("**/pending-recording.mp4", async () => undefined);
     await page.goto("/demo/?snapshot_button=1&recording_video=pending&autoplay=1"
       + (inline ? "&dashboard=interactive&dashboard_start=recording" : ""));
@@ -2410,7 +2409,15 @@ for (const inline of [false, true]) {
       v.pause();
     });
     await expect(video).toHaveJSProperty("paused", true);
-    await expect(card.locator(".snapshot-camera, #viewer-menu")).toHaveCount(0);
+    const trigger = card.getByRole("button", { name: "Snapshot options" });
+    await trigger.click();
+    await expect(card.locator(".snapshot-preview")).toHaveText("Snapshot from recording");
+    await expect(card.locator(".snapshot-preview canvas")).toHaveCount(1);
+    const started = page.waitForEvent("download");
+    await card.getByRole("menuitem", { name: "Download snapshot" }).click();
+    expect((await started).suggestedFilename()).toMatch(/_frame_\d+ms\.jpg$/);
+    await expect(trigger).toBeFocused();
+    await expect(video).toHaveJSProperty("paused", true);
     await card.getByRole("tab", { name: "Live" }).click();
     await card.getByRole("button", { name: "Snapshot options" }).click();
     await expect(card.locator(".snapshot-preview")).toHaveText("Live snapshot");

@@ -1,8 +1,9 @@
+import { RING_ALERT_DURATION_MS } from "../dialog-controller";
 import type { HassEntity } from "../types";
 import { parseTimestampValue } from "./activity-time";
 
 const UNAVAILABLE_STATES = new Set(["unknown", "unavailable"]);
-const RECENT_RING_WINDOW_MS = 12_000;
+const RECENT_RING_WINDOW_MS = RING_ALERT_DURATION_MS;
 const FUTURE_CLOCK_TOLERANCE_MS = 5_000;
 
 export function doorbellEventType(type: unknown, deviceClass: unknown): boolean {
@@ -97,4 +98,26 @@ export function doorbellPressedAt(entity?: HassEntity, now = Date.now()): number
   const time = entity.entity_id.startsWith("event.") ? parseTimestampValue(entity.state)
     : ringMqttDingTimestamp(entity) ?? parseTimestampValue(entity.last_updated);
   return Math.min(time ?? now, now);
+}
+
+export function ringExpiry(id: string, before?: HassEntity, after?: HassEntity) {
+  return isDoorbellRingTransition(id, before, after)
+    ? doorbellPressedAt(after) + RING_ALERT_DURATION_MS : undefined;
+}
+
+// Both hosts carry the original absolute expiry through remounts and view changes.
+export class RingAlert {
+  private timer?: number;
+  constructor(private readonly expired: () => void) {}
+  public cancel() {
+    window.clearTimeout(this.timer);
+    this.timer = undefined;
+  }
+  public schedule(until?: number, connected = true) {
+    this.cancel();
+    const remaining = (until ?? 0) - Date.now();
+    if (remaining <= 0) return;
+    if (connected) this.timer = window.setTimeout(this.expired, remaining);
+    return until;
+  }
 }

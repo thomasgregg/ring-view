@@ -5,7 +5,8 @@ import type {
   NormalizedConfig,
   PreviewFallback,
 } from "../types";
-import { activityTimestamp, recordingTimestampSensor } from "./activity-time";
+import { capabilities } from "./camera-capabilities";
+import { parseTimestampValue, activityTimestamp, recordingTimestampSensor } from "./activity-time";
 import { entityIsUnavailable } from "./entity-validation";
 import {
   recordingEventMarker,
@@ -24,18 +25,9 @@ const CAPTURE_TIMESTAMP_ATTRIBUTES = [
 ] as const;
 
 export function parseCaptureTimestamp(value: unknown): number | undefined {
-  if (typeof value === "number") {
-    if (!Number.isFinite(value) || value <= 0) return undefined;
-    return value < 1_000_000_000_000 ? value * 1_000 : value;
-  }
-  if (typeof value !== "string" || value.trim() === "") return undefined;
+  const timestamp = parseTimestampValue(value);
+  return timestamp !== undefined && timestamp > 0 ? timestamp : undefined;
 
-  const numeric = Number(value);
-  if (Number.isFinite(numeric) && numeric > 0) {
-    return numeric < 1_000_000_000_000 ? numeric * 1_000 : numeric;
-  }
-  const parsed = Date.parse(value);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
 
 export function captureTimestamp(entity?: HassEntity): number | undefined {
@@ -148,6 +140,11 @@ export function selectPreviewEntityId(
   recordingTime?: RecordingTime,
 ): string {
   switch (config.preview_source) {
+    case "event": {
+      const id = capabilities(hass, config).image;
+      return id && !entityIsUnavailable(hass.states[id]) && hass.states[id]?.attributes.entity_picture
+        ? id : config.live_entity || config.snapshot_entity || previewRecordingEntityId(hass, config);
+    }
     case "live":
       return config.live_entity;
     case "snapshot":

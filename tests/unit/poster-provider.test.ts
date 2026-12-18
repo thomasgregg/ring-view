@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 import {
-  cameraProxyTokenIsOnlyUrlChange,
   posterUrl,
   sizedPosterUrl,
   widthSizedPosterUrl,
@@ -16,34 +15,19 @@ describe("sized camera poster", () => {
     expect(callWS).toHaveBeenCalledTimes(1);
     await widthSizedPosterUrl({ ...h, connection: { ...connection } }, "camera.front", 200);
     expect(callWS).toHaveBeenCalledTimes(2);
+    await widthSizedPosterUrl({ ...h, user: { id: "another", is_admin: false } }, "camera.front", 200);
+    expect(callWS).toHaveBeenCalledTimes(3);
   });
 
-  it("recognizes only a Home Assistant camera-proxy token rotation", () => {
-    expect(
-      cameraProxyTokenIsOnlyUrlChange(
-        "https://ha.test/api/camera_proxy/camera.recording?token=first",
-        "https://ha.test/api/camera_proxy/camera.recording?token=second",
-      ),
-    ).toBe(true);
-    expect(
-      cameraProxyTokenIsOnlyUrlChange(
-        "https://ha.test/api/camera_proxy/camera.recording?token=first&width=640",
-        "https://ha.test/api/camera_proxy/camera.recording?token=second&width=1280",
-      ),
-    ).toBe(false);
-    expect(
-      cameraProxyTokenIsOnlyUrlChange(
-        "https://ha.test/api/camera_proxy/camera.recording?token=first",
-        "https://ha.test/api/camera_proxy/camera.live?token=second",
-      ),
-    ).toBe(false);
-    expect(
-      cameraProxyTokenIsOnlyUrlChange(
-        "https://cdn.test/poster.jpg?token=first",
-        "https://cdn.test/poster.jpg?token=second",
-      ),
-    ).toBe(false);
-  });
+  it.each(["data:image/svg+xml,<svg/>", "blob:https://ha.test/id"])(
+    "preserves a self-contained picture with a recording revision (%s)", picture => {
+      const hass: HomeAssistant = {
+        states: {}, hassUrl: (path = "") => path, callWS: async () => ({}) as never,
+      };
+      const camera = { entity_id: "camera.front", state: "idle", attributes: { entity_picture: picture } };
+      expect(posterUrl(hass, camera, camera.entity_id, "event-2")).toBe(picture);
+    },
+  );
 
   it("adds an event revision without replacing an existing camera token", () => {
     const hass: HomeAssistant = {
