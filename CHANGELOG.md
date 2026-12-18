@@ -2,6 +2,16 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.14] - 2026-12-18
+
+### A simpler recording player
+
+Select a clip to play it in the **Recordings** dialog. The header shows the recording time, Back and Close. The player provides its own video controls. When snapshots are enabled and available, open **⋮** for the supported actions.
+
+The list now requests thumbnails through Home Assistant and keeps the play icon when a preview is unavailable. Lists showing only times and durations hide Search. Named recordings and folders remain searchable.
+
+If playback fails, the dialog says “Unable to play this recording.” **Retry** requests the same clip and resolution. This update does not fix Reolink stream errors in Home Assistant.
+
 ## [0.18.0-beta.13] - 2026-12-18
 
 ### Recordings in the camera viewer

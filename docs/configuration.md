@@ -658,7 +658,11 @@ For Reolink and UniFi Protect the card opens a uniquely matched camera folder. F
 
 The folder can contain other cameras that your account can access. The Recordings dialog keeps the same size while you browse. Reolink days and clips appear newest first, with localized dates, start times and durations where available. Dates use Home Assistant’s time zone. Unrecognized or mixed folders keep the original ordering. Frigate object images keep a thumbnail grid.
 
-For folders with ten or more entries, **Search** filters the current folder by label or original title. Choose **Show more** to go beyond the first 24 results. Select a clip to play it in the expanded camera viewer. The clock now returns to **Selected recording** if you switch to **Live**. Live always shows the card’s configured camera, even if you selected a clip from another camera. Picture-in-picture and snapshots depend on the player and browser. Zoom is available in the native Live player.
+Ring View requests preview images from Home Assistant as rows become visible. When the source has no thumbnail or the request fails, the play icon stays in place. Opening a list does not start each video.
+
+**Search** appears in folders with ten or more entries when the list includes names or dates. Lists containing only clip times and durations omit Search. Choose **Show more** to go beyond the first 24 results.
+
+Select a clip to play it in the Recordings dialog. The header shows the selected time or title and the camera when identified. Use the player’s own controls for playback, fullscreen and picture-in-picture where available. If **Snapshot** is enabled, **⋮** shows the available download and save actions. The regular camera viewer keeps its Live switcher, Talk and door controls.
 
 From a clip, **Back** restores the list, filter, resolution and scroll position. **Back** or Escape returns one level at a time. At the top level, Back returns to the dashboard if you opened history there, or to the expanded viewer if you started there. The × button closes the viewer and ends playback.
 
@@ -683,6 +687,6 @@ Remove a custom YAML path to return to automatic detection. The card does not cr
 ### Camera options
 
 - Select **Advanced camera settings → Dashboard stream** for inline playback. The expanded viewer keeps the primary stream. Reolink also supports `dashboard_stream: fluent` for a uniquely matched substream. An unavailable stream, configured door access or enabled Talk keeps the primary camera.
-- On supported Reolink recordings, enable **Snapshot** and navigate from the camera folder to the clip. Pause and choose **Save to Home Assistant**. The card calls `reolink.snapshot_past` with the recording start plus whole seconds of playback. This assumes matching HA and camera time zones. Clock changes and keyframe timing can affect the result. The configured snapshot directory must be writable and allowed in Home Assistant.
+- On supported Reolink recordings, enable **Snapshot** and navigate from the camera folder to the clip. Pause and choose **⋮ → Save snapshot to Home Assistant**. The card calls `reolink.snapshot_past` with the recording start plus whole seconds of playback. This assumes matching HA and camera time zones. Clock changes and keyframe timing can affect the result. The configured snapshot directory must be writable and allowed in Home Assistant.
 - Frigate users can choose **Last detected object** as the preview or set `preview_source: event`. Pin an `image.*` with `event_image_entity`, or set it to `false` to disable automatic object images. Object images can predate the current live view. A manual Live snapshot continues to use the camera.
 - If a folder is unavailable, check the same source under Home Assistant Media and retry. A media library, the Last recording button and the Live camera are independent features.

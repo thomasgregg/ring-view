@@ -167,13 +167,13 @@ export class RingViewDialog extends LitElement {
   // A selected recording belongs to this visit only. Keep the original
   // camera mode separate from both the library and the user's saved mode.
   @state() private historyPlayback?: {
-    item: Recording; path: Recording[]; all: boolean;
+    path: Recording[];
     mode: CameraMode; clip?: Recording; started: boolean; liveMuted: boolean;
   };
 
-  private playFromHistory = (event: CustomEvent<{ item: Recording; path: Recording[]; all: boolean }>) => {
+  private playFromHistory = (event: CustomEvent<{ item: Recording; path: Recording[] }>) => {
     if (!this.browsing || !this.open) return;
-    this.historyPlayback = { ...event.detail, mode: this.mode, clip: this.selectedClip,
+    this.historyPlayback = { path: event.detail.path, mode: this.mode, clip: this.selectedClip,
       started: this.recordingStarted, liveMuted: this.liveMuted };
     this.browsing = false;
     this.suspended = document.hidden;
@@ -182,7 +182,6 @@ export class RingViewDialog extends LitElement {
     this.selectedClip = event.detail.item;
     this.resetMediaAttempt();
     this.startMedia();
-    void this.updateComplete.then(() => this.focusInitialControl());
   };
 
   private backToRecordings = () => {
@@ -594,7 +593,7 @@ export class RingViewDialog extends LitElement {
   };
 
   private syncPictureSource = (): void => {
-    if (!this.open || !this.isConnected || this.mediaStatus !== "ready") {
+    if (this.historyPlayback || !this.open || !this.isConnected || this.mediaStatus !== "ready") {
       this.pip.reset();
       return;
     }
@@ -671,8 +670,7 @@ export class RingViewDialog extends LitElement {
     const entityId = frame ? undefined : this.snapshots.entityId();
     const connected = this.hass?.connection?.connected !== false;
     const problem = frame ? undefined : !connected ? "snapshot.connection_failed" : !entityId ? "snapshot.unavailable" : undefined;
-    const past = frame && this.historyFrame();
-    const saveProblem = frame && !past ? this.snapshots.recordingSaveProblem()
+    const saveProblem = frame ? this.snapshots.recordingSaveProblem()
       : !this.hass?.callService ? "snapshot.connection_failed" : undefined;
     const downloadBlocked = !frame && !this.hass?.fetchWithAuth;
     const hint = problem ?? saveProblem ?? (downloadBlocked ? "snapshot.download_unavailable" : undefined);
@@ -698,7 +696,7 @@ export class RingViewDialog extends LitElement {
       </button>`}
       <button type="button" role="menuitem" class="snapshot-action"
         aria-label=${saveLabel} aria-busy=${String(working)} ?disabled=${disabled || !!saveProblem}
-        @click=${past ? this.saveHistoryFrame : frame ? this.snapshots.saveFrame : this.snapshots.capture}>
+        @click=${frame ? this.snapshots.saveFrame : this.snapshots.capture}>
         ${this.icon(working ? mdiLoading : mdiContentSaveOutline)}
         <span>${localize(this.hass, working ? "snapshot.saving" : saveAction)}</span>
       </button>
@@ -717,7 +715,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private get hasModes() {
-    if (this.historyPlayback) return !!this.config?.live_entity;
+    if (this.historyPlayback) return false;
     return bothModes(this.config!) || !!(this.latest.item || this.selectedClip);
   }
 
@@ -796,7 +794,7 @@ export class RingViewDialog extends LitElement {
     if (this.menuKind === kind) return this.dismissMenu();
     if (kind === "snapshot" && this.mode === "last_recording") {
       this.framePreview = this.snapshots.frame.preview();
-      if (!this.framePreview && !this.historyFrame()) return;
+      if (!this.framePreview) return;
     }
     this.door.cancelHold();
     this.cancelTalkPress();
@@ -897,22 +895,31 @@ export class RingViewDialog extends LitElement {
 
   protected render() {
     if (!this.open || !this.hass || !this.config) return nothing;
-    // Retain folder, query, pagination and scroll state without stacking dialogs.
-    return html`${this.browsing || this.historyPlayback ? this.renderLibrary() : nothing}
-      ${this.browsing ? nothing : this.renderViewer()}`;
+    return this.browsing || this.historyPlayback ? this.renderLibrary() : this.renderViewer();
+  }
+
+  private clipSnapshots() {
+    if (!this.historyPlayback || !this.showSnapshotMenu || this.snapshots.status === "working" || this.snapshots.download) return;
+    const frame = this.snapshots.frame.current();
+    return {
+      download: frame ? this.snapshots.downloadFrame : undefined,
+      save: this.historyFrame() ? this.saveHistoryFrame
+        : frame && !this.snapshots.recordingSaveProblem() ? this.snapshots.saveFrame : undefined,
+    };
   }
 
   private renderLibrary() {
     const native = !!customElements.get("ha-dialog");
     const history = html`<ring-view-history .hass=${this.hass} .config=${this.config}
-      .paused=${!this.browsing} ?hidden=${!this.browsing} @history-play=${this.playFromHistory}
+      .snapshots=${this.clipSnapshots()} @history-play=${this.playFromHistory} @history-return=${this.backToRecordings}
       .nativeDialog=${native} .exit=${this.exitHistory} .fromDashboard=${this.historyFromDashboard}
       @keydown=${{ capture: true, handleEvent: this.handleKeyDown }}
-      @history-close=${() => this.close()}></ring-view-history>`;
+      @history-close=${() => this.close()}>
+      ${this.historyPlayback ? this.renderMedia(this.renderFeedback()) : nothing}
+    </ring-view-history>`;
     return native ? history : html`
-      ${this.browsing ? html`<div class="backdrop" @pointerdown=${this.handleBackdrop}></div>` : nothing}
-      <section role="dialog" aria-modal="true" ?hidden=${!this.browsing}
-        class=${this.browsing ? "dialog history-dialog" : ""} tabindex="-1"
+      <div class="backdrop" @pointerdown=${this.handleBackdrop}></div>
+      <section role="dialog" aria-modal="true" class="dialog history-dialog" tabindex="-1"
         aria-label=${localize(this.hass, "history.recordings")}>${history}</section>`;
   }
 
@@ -920,7 +927,7 @@ export class RingViewDialog extends LitElement {
     if (!this.hass || !this.config) return nothing;
     const title = this.dialogTitle();
     const showTitle = !this.inline || this.config.show_name;
-    const activityId = !this.historyPlayback && this.mode === "last_recording" ? activityEntityId(this.hass, this.config) : undefined;
+    const activityId = this.mode === "last_recording" ? activityEntityId(this.hass, this.config) : undefined;
     const overlay = this.overlayControls;
     const badge = !this.selectedClip && stillOnly(this.config) ? undefined : this.playbackStatus();
     // Keep recovery and the doorbell action clear of lower-priority feedback.
@@ -955,9 +962,9 @@ export class RingViewDialog extends LitElement {
     const inlinePicture = this.inline && this.pip.active;
     let showPip = this.shouldShowPictureAction();
     const position = this.inline ? dashboardToolbarPosition(this.config) : undefined;
-    const history = !this.historyPlayback && !this.pip.active && !this.pip.busy && capabilities(this.hass, this.config).history;
+    const history = !this.pip.active && !this.pip.busy && capabilities(this.hass, this.config).history;
     const overflowFor = (pip: boolean) => this.toolbarSize.overflow(overlay ? "overlay" : position ? "toolbar" : "viewer",
-      this.showControls && this.hasModes, !!history, this.showSnapshotMenu, pip, !!this.historyPlayback);
+      this.showControls && this.hasModes, !!history, this.showSnapshotMenu, pip);
     let overflow = overflowFor(showPip);
     if (overflow && showPip && this.pip.nativeMenu) {
       showPip = false;
@@ -977,7 +984,6 @@ export class RingViewDialog extends LitElement {
           pip: showPip ? this.renderPictureAction() : nothing,
           modes: this.showControls ? this.renderModeSwitch() : nothing,
           expand: this.inline && this.showControls ? this.expand : undefined,
-          back: this.historyPlayback && !this.pip.active && !this.pip.busy ? this.backToRecordings : undefined,
           close: this.inline ? undefined : this.close,
           history: history ? this.openHistory : undefined,
         }) : nothing;
@@ -1103,7 +1109,7 @@ export class RingViewDialog extends LitElement {
 
   private renderModeSwitch(): TemplateResult | typeof nothing {
     if (!this.hasModes) return nothing;
-    return modeSwitch(this.hass, this.mode, mode => this.selectMode(mode), this.handleTabKeyDown, !!this.historyPlayback);
+    return modeSwitch(this.hass, this.mode, mode => this.selectMode(mode), this.handleTabKeyDown);
   }
 
   // Reserve the native bottom row while HA loads its optional viewer.
@@ -1407,7 +1413,8 @@ export class RingViewDialog extends LitElement {
       : posterEntityId === this.config!.snapshot_entity
         ? String(this.hass!.states[posterEntityId]?.attributes.timestamp ?? "")
         : this.mode === "last_recording" ? recordingPosterRevision(entity) : undefined;
-    const poster = this.selectedClip ? this.selectedClip.thumbnail || "" : posterUrl(
+    // Media-source artwork may require authentication. The library owns it.
+    const poster = this.selectedClip ? "" : posterUrl(
       this.hass!,
       this.hass!.states[posterEntityId],
       posterEntityId,
@@ -1607,7 +1614,7 @@ export class RingViewDialog extends LitElement {
               ${feedback}
             </div>`
           : nothing}
-        ${this.inline ? nothing : this.renderVisitorActions()}
+        ${this.inline || this.historyPlayback ? nothing : this.renderVisitorActions()}
       </div>
     `;
   }
@@ -1616,6 +1623,18 @@ export class RingViewDialog extends LitElement {
     unavailable: boolean,
     hasRecordingFallback: boolean,
   ): TemplateResult | typeof nothing {
+    if (this.historyPlayback && !this.suspended) {
+      if (this.mediaStatus === "error") return html`<div class="clip-status" role="alert">
+        ${localize(this.hass, "history.playback_failed")}
+        ${customElements.get("ha-button")
+          ? html`<ha-button @click=${this.retry}>${localize(this.hass, "common.retry")}</ha-button>`
+          : html`<button type="button" @click=${this.retry}>${localize(this.hass, "common.retry")}</button>`}
+      </div>`;
+      if (this.mediaStatus === "pending") return html`<div class="clip-status" role="status">
+        ${customElements.get("ha-spinner") ? html`<ha-spinner></ha-spinner>` : localize(this.hass, "history.loading")}
+      </div>`;
+      return nothing;
+    }
     const ringNeedsLiveAction = this.config?.live_entity && this.ringing
       && (this.mode !== "live" || (this.inline && !this.inlineStarted));
     if (ringNeedsLiveAction) {
@@ -1749,7 +1768,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private selectMode(mode: CameraMode): void {
-    if (!this.config || !(mode === "live" ? this.config.live_entity : this.config.recording_entity || this.historyPlayback || this.latest.item || this.selectedClip)) return;
+    if (this.historyPlayback || !this.config || !(mode === "live" ? this.config.live_entity : this.config.recording_entity || this.latest.item || this.selectedClip)) return;
     this.dismissMenu(false);
     if (mode === this.mode) {
       if (this.inline && !this.inlineStarted) {
@@ -1769,15 +1788,14 @@ export class RingViewDialog extends LitElement {
     // Keep the expanded frame fixed through the rest of this opening.
     // A different video shape fits inside it using the configured fit mode.
     this.resetAutoAspectRatio(this.autoAspectRatio ?? (this.inline ? undefined : 16 / 9));
-    this.selectedClip = mode === "last_recording"
-      ? this.historyPlayback?.item ?? (!this.config.recording_entity ? this.latest.item : undefined) : undefined;
+    this.selectedClip = mode === "last_recording" && !this.config.recording_entity ? this.latest.item : undefined;
     this.mode = mode;
-    if (!this.historyPlayback && !this.selectedClip) saveMode(this.config, mode);
+    if (!this.selectedClip) saveMode(this.config, mode);
     this.liveMuted = this.inline
       ? this.config.dashboard_live_muted
       : this.config.live_muted;
     this.inlineStarted = true;
-    this.recordingStarted = this.inline || this.historyPlayback
+    this.recordingStarted = this.inline
       ? true
       : mode === "live" || this.config.fullscreen_autoplay_recording;
     this.resetMediaAttempt();
@@ -1785,7 +1803,7 @@ export class RingViewDialog extends LitElement {
       this.hass,
       mode === "live"
         ? "viewer.mode_selected_live"
-        : this.historyPlayback ? "history.selected" : "viewer.mode_selected_recording",
+        : "viewer.mode_selected_recording",
     );
     this.syncUrl();
     this.startMedia();
@@ -2379,6 +2397,7 @@ export class RingViewDialog extends LitElement {
   };
 
   private enforceNormalRecordingRate(video: HTMLVideoElement): void {
+    if (this.historyPlayback) return;
     if (video.defaultPlaybackRate !== 1) video.defaultPlaybackRate = 1;
     if (video.playbackRate !== 1) video.playbackRate = 1;
   }
@@ -2580,7 +2599,7 @@ export class RingViewDialog extends LitElement {
     this.statusAnnouncement =
       this.mode === "live"
         ? localize(this.hass, "viewer.live_failed")
-        : localize(this.hass, "viewer.recording_unavailable");
+        : localize(this.hass, this.historyPlayback ? "history.playback_failed" : "viewer.recording_unavailable");
   }
 
   private scheduleLiveReconnect(delay: number): void {
@@ -2645,12 +2664,6 @@ export class RingViewDialog extends LitElement {
   }
 
   private dialogTitle(): string {
-    if (this.historyPlayback && this.selectedClip) {
-      const channel = this.historyPlayback.path.find(item => item.camera);
-      if (channel?.camera) return friendlyName(this.hass?.states[channel.camera], channel.title);
-      if (this.historyPlayback.all || this.config?.history_source) return this.selectedClip.title;
-      if (this.config?.history_camera) return friendlyName(this.activeEntity(), this.selectedClip.title);
-    }
     if (this.config?.name?.trim()) return this.config.name.trim();
     return friendlyName(
       this.hass?.states[primary(this.config!)],
@@ -2677,7 +2690,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private handleKeyDown = (event: KeyboardEvent): void => {
-    if (this.browsing) {
+    if (this.browsing || this.historyPlayback) {
       // Capture Escape before ha-dialog consumes it and closes the entire viewer.
       const history = this.renderRoot.querySelector<RecordingHistory>("ring-view-history");
       if (event.defaultPrevented || history?.menuActive(event)) return;
@@ -2700,8 +2713,7 @@ export class RingViewDialog extends LitElement {
       if (document.fullscreenElement) return;
       event.preventDefault();
       event.stopPropagation();
-      if (this.historyPlayback && !this.pip.active && !this.pip.busy) this.backToRecordings();
-      else this.close();
+      this.close();
       return;
     }
     if (event.key !== "Tab") return;

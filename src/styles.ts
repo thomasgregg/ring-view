@@ -1694,6 +1694,23 @@ export const dialogStyles = css`
     max-height: calc(100dvh - 34px - var(--viewer-header-height));
   }
 
+  :host(:not([inline])) ring-view-history > .media-frame {
+    flex: 1;
+    max-height: none;
+    aspect-ratio: auto;
+    --ring-view-fit-mode: contain;
+  }
+  .clip-status {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ha-space-3, 12px);
+    color: var(--primary-text-color);
+    background: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
+  }
   @media (min-width: 601px) and (min-height: 501px) {
     :host(:not([inline])) .history-dialog {
       box-sizing: border-box;
@@ -1770,7 +1787,7 @@ export const dialogStyles = css`
   @media (min-width: 450px) and (min-height: 500px) {
     :host(:not([inline])) .viewer-heading { --navigation-inset: var(--ha-space-2, 8px); }
   }
-  .viewer-heading :is(.close, .back), .viewer-actions .close {
+  .viewer-heading .close {
     flex: none;
     width: var(--ha-space-12, 48px);
     height: var(--ha-space-12, 48px);

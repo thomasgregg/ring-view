@@ -3,7 +3,7 @@ import { doorVisible, visitorControls } from "./visitor-controls";
 import { capabilities, TalkProbe } from "./utilities/camera-capabilities";
 import { bothModes, stillOnly } from "./utilities/camera-resolver";
 import {
-  mdiArrowLeft, mdiBellRingOutline, mdiClose, mdiDotsVertical, mdiPlayBoxMultipleOutline, mdiVideoOutline, mdiCameraOutline, mdiFullscreen,
+  mdiBellRingOutline, mdiClose, mdiDotsVertical, mdiPlayBoxMultipleOutline, mdiVideoOutline, mdiCameraOutline, mdiFullscreen,
   mdiPictureInPictureBottomRight, mdiPictureInPictureBottomRightOutline,
 } from "@mdi/js";
 import { LitElement, css, html, nothing, type TemplateResult } from "lit";
@@ -54,10 +54,9 @@ export function mediaAction(hass: HomeAssistant | undefined, overlay: boolean, a
 export function modeSwitch(
   hass: HomeAssistant | undefined, mode: CameraMode,
   select?: (mode: CameraMode) => void, keyDown?: (event: KeyboardEvent) => void,
-  selectedRecording = false,
 ) {
   const tab = (value: CameraMode, name: string) => {
-    const label = selectedRecording && value === "last_recording" ? localize(hass, "history.selected") : modeLabel(value, hass);
+    const label = modeLabel(value, hass);
     return html`<button id="ring-view-tab-${name}" class="mode-button ${name}"
       type="button" role="tab" aria-label=${label} title=${label}
       aria-selected=${String(mode === value)} tabindex=${select && mode === value ? "0" : "-1"}
@@ -91,9 +90,9 @@ export class ToolbarSize {
   private width = 0;
   private height = 0;
 
-  overflow(layout: "toolbar" | "overlay" | "viewer", modes: boolean, history: boolean, snapshot: boolean, pip: boolean, trailingClose = false): Overflow {
+  overflow(layout: "toolbar" | "overlay" | "viewer", modes: boolean, history: boolean, snapshot: boolean, pip: boolean): Overflow {
     const count = Number(history) + Number(snapshot) + Number(pip);
-    if (layout === "toolbar" || trailingClose) return toolbarOverflow(this.width, modes, count);
+    if (layout === "toolbar") return toolbarOverflow(this.width, modes, count);
     if (!modes || !this.width || count < 2) return;
     if (layout === "overlay") {
       // Short overlays need the lower row for visitor controls.
@@ -161,13 +160,13 @@ export function historyAction(hass: HomeAssistant, overlay: boolean, history?: (
 }
 
 export function cameraHeader({
-  hass, title, activityId, recordingTime, status, details, bell, snapshot, pip, modes, expand, back, close, doorbell, overlay, history, overflow, more, menu,
+  hass, title, activityId, recordingTime, status, details, bell, snapshot, pip, modes, expand, close, doorbell, overlay, history, overflow, more, menu,
 }: {
   hass: HomeAssistant; title?: string; activityId?: string; recordingTime?: number; overlay: boolean;
   status?: PlaybackStatus; details?: () => void;
   bell: Slot; snapshot: Slot; pip: Slot; modes: Slot;
   history?: (() => void) | "preview";
-  expand?: () => void; back?: () => void; close?: () => void; doorbell?: boolean;
+  expand?: () => void; close?: () => void; doorbell?: boolean;
   overflow?: Overflow; menu?: Slot;
   more?: { open: boolean; toggle: () => void; keyDown: (event: KeyboardEvent) => void };
 }) {
@@ -201,19 +200,21 @@ export function cameraHeader({
     ${modes}
   </header>`;
 
-  const navigation = (action: "back" | "close", click: () => void) => {
-    const path = action === "back" ? mdiArrowLeft : mdiClose;
-    const label = localize(hass, action === "back" ? "history.back" : "viewer.close_aria");
-    return customElements.get("ha-icon-button")
-      ? html`<ha-icon-button class="chrome-action ${action}" .path=${path} .label=${label} @click=${click}></ha-icon-button>`
-      : html`<button type="button" class="icon-button chrome-action ${action}" aria-label=${label}
-          title=${action === "back" ? label : localizeHaOrFallback(hass, "ui.common.close", "common.close")}
-          @click=${click}>${icon(path)}</button>`;
-  };
   return html`
     <header class="viewer-header" ?data-doorbell=${doorbell}>
       <div class="viewer-heading">
-        ${back ? navigation("back", back) : close ? navigation("close", close) : bell}
+        ${!close ? bell : customElements.get("ha-icon-button")
+          ? html`<ha-icon-button class="chrome-action close" .path=${mdiClose}
+              .label=${localize(hass, "viewer.close_aria")} @click=${close}></ha-icon-button>`
+          : html`<button type="button" class="icon-button chrome-action close"
+          aria-label=${localize(hass, "viewer.close_aria")}
+          title=${localizeHaOrFallback(hass, "ui.common.close", "common.close")}
+          @click=${close}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5L19 19M19 5L5 19" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </button>`}
         ${title || status || hasAge ? html`<div class="camera-title">
           ${title ? html`<h2 id="ring-view-dialog-title" title=${title}>${title}</h2>` : nothing}
           ${status ? toolbarStatus(hass, status, details)
@@ -225,7 +226,6 @@ export function cameraHeader({
       ${modes}
       <div class="viewer-actions">
         ${overflow ? nothing : historyButton}${overflow === "all" ? nothing : snapshot}${overflow ? nothing : pip}${expandButton}${moreButton}
-        ${back && close ? navigation("close", close) : nothing}
       </div>
       ${menu}
     </header>

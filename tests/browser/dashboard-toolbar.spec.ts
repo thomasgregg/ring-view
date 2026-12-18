@@ -338,6 +338,7 @@ test("browse HA events, play a clip, and restore the camera", async ({ page }) =
       }
       if (message.type === "media_source/resolve_media") {
         el.setAttribute("data-clip", String(message.media_content_id));
+        if (el.hasAttribute("deny-clip")) throw new Error("Cannot start stream");
         return { url: "/history.webm", mime_type: "video/webm" } as never;
       }
       return original(message) as never;
@@ -365,20 +366,21 @@ test("browse HA events, play a clip, and restore the camera", async ({ page }) =
   await library.locator(".library ha-button").click();
   await expect(library.locator(".item")).toHaveCount(28);
   await library.locator("input").fill("clip 26");
+  await page.locator("ring-view").evaluate(el => el.setAttribute("deny-clip", ""));
   await library.locator(".item").click();
+  await expect(library.locator(".clip-status")).toContainText("Diese Aufnahme kann nicht wiedergegeben werden.");
+  await expect(library.locator(".mode-switch, .viewer-actions, .options")).toHaveCount(0);
+  await page.locator("ring-view").evaluate(el => el.removeAttribute("deny-clip"));
+  await library.locator(".clip-status button, .clip-status ha-button").first().click();
   const video = viewer.locator("video.video-fallback");
-  const header = viewer.locator(".viewer-header");
   await expect(video).toHaveJSProperty("videoWidth", 32);
-  await expect(library).toBeHidden();
+  await expect(video).toBeVisible();
   await expect(viewer.getByRole("dialog")).toHaveCount(1);
-  await expect(header.locator(".close")).toBeVisible();
-  await expect(header.locator(".history")).toHaveCount(0);
-  await header.locator(".live").click();
-  await expect(viewer.locator("ha-camera-stream")).toHaveCount(1);
-  await header.locator(".recording").click();
-  await expect(video).toHaveJSProperty("videoWidth", 32);
+  await expect(library.locator("[slot=title]")).toHaveText("Clip 26");
+  await expect(library.locator(".exit")).toBeVisible();
+  await expect(viewer.locator(".viewer-header, .mode-switch, .history, .pip-action, .snapshot-camera, .visitor-controls")).toHaveCount(0);
   await expect(page.locator("ring-view")).toHaveAttribute("data-clip", "media-source://unifiprotect/event/26");
-  await header.locator(".back").press("Escape");
+  await library.locator(".back").press("Escape");
   await expect(library.locator("input")).toHaveValue("clip 26");
   await expect(library.locator(".item")).toHaveCount(1);
   await expect(video).toHaveCount(0);
@@ -663,13 +665,14 @@ test("retries a failed HLS archive once at the matching resolution, then offers 
   await library.locator(".item").click();
   const expanded = page.locator("ring-view-dialog:not([inline])");
   await expect(expanded.locator("ha-hls-player[controls]")).toBeVisible();
-  await expect(expanded.getByRole("tab", { name: "Selected recording" })).toHaveAttribute("aria-selected", "true");
+  await expect(expanded.getByRole("tab")).toHaveCount(0);
+  await expect(library.locator("[slot=title]")).toContainText("12:00:00");
   await expect(card).toHaveAttribute("data-attempts", /,main$/);
-  await expanded.locator(".snapshot-camera, .overflow").click();
-  await expanded.locator(".snapshot-action").click();
+  await library.locator(".options").click();
+  await library.getByText("Save snapshot to Home Assistant", { exact: true }).click();
   await expect(card).toHaveAttribute("data-saved", /2026-12-17T12:00:13/);
   await expect(card).toHaveAttribute("data-saved", /camera.live_view/);
-  await expanded.locator(".viewer-heading .back").click();
+  await library.locator(".back").click();
   await expect(library.locator(".item .name")).toHaveText("12:00:00");
   await library.locator(".back").click();
   await expect(library.locator(".item")).toHaveAttribute("title", "Today main");

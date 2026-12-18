@@ -281,13 +281,63 @@ describe("Recordings browser", () => {
       await vi.waitFor(() => expect(root.querySelector(".item")).toBeTruthy());
       root.querySelector<HTMLElement>(".item")!.click();
       expect(play.mock.calls[0]![0].detail.item.id).toBe(media + "reolink/movie");
-      view.paused = true;
+      const dialog = root.querySelector("ha-dialog");
       await view.updateComplete;
-      expect(root.querySelector("ha-dialog, video, ha-hls-player")).toBeNull();
-      view.paused = false;
+      expect(root.querySelector("ha-dialog")).toBe(dialog);
+      expect(root.querySelector("ha-dialog slot")).toBeTruthy();
+      expect(root.querySelector(".options, .item")).toBeNull();
+      view.back();
       await view.updateComplete;
       expect(root.querySelector(".item")?.textContent).toContain("Video");
       expect(ws).toHaveBeenCalledTimes(1);
+    } finally { view.remove(); }
+  });
+
+  it("hides search on time-only lists and authenticates thumbnail requests without starting playback", async () => {
+    const { h, ws } = setup();
+    const path = "/api/reolink/thumbnail/recorder/0/sub/20261213000005";
+    const fetch = vi.fn(async () => new Response(null, { status: 404 }));
+    h.fetchWithAuth = fetch;
+    ws.mockResolvedValue({ children: Array.from({ length: 14 }, (_, i) => ({
+      title: `00:${10 + i}:00 0:05:00`, media_content_id: media + "reolink/clip" + i,
+      can_play: true, media_class: "video", thumbnail: i === 0 ? path : "https://other.invalid/img",
+    })) });
+    const view = new RecordingHistory();
+    view.hass = h;
+    view.config = resolveCard({ entity: id }, h);
+    document.body.append(view);
+    try {
+      await vi.waitFor(() => expect(view.shadowRoot?.querySelectorAll(".item")).toHaveLength(14));
+      expect(view.shadowRoot!.querySelector("input, ha-input-search")).toBeNull();
+      await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1));
+      expect(fetch).toHaveBeenCalledWith(path, { signal: expect.anything() });
+      expect(view.shadowRoot!.querySelectorAll(".graphic svg")).toHaveLength(14);
+      expect(view.shadowRoot!.querySelector("img")).toBeNull();
+      expect(ws).toHaveBeenCalledTimes(1);
+      const play = vi.fn();
+      view.addEventListener("history-play", play);
+      view.shadowRoot!.querySelector<HTMLElement>(".item")!.click();
+      expect(play).toHaveBeenCalledTimes(1);
+    } finally { view.remove(); }
+  });
+
+  it("passes a relative authenticated path to HA Media when its thumbnail is registered", async () => {
+    const { h, ws } = setup();
+    if (!customElements.get("ha-media-browser-thumbnail")) customElements.define("ha-media-browser-thumbnail", class extends HTMLElement {});
+    const path = "/api/reolink/thumbnail/recorder/0/sub/20261213000005";
+    h.fetchWithAuth = vi.fn();
+    ws.mockResolvedValue({ children: [{ title: "Clip", media_content_id: media + "reolink/clip",
+      can_play: true, media_class: "video", thumbnail: h.hassUrl(path) }] });
+    const view = new RecordingHistory();
+    view.hass = h;
+    view.config = resolveCard({ entity: id }, h);
+    document.body.append(view);
+    try {
+      await vi.waitFor(() => {
+        const thumb = view.shadowRoot!.querySelector("ring-view-history-thumbnail");
+        expect(thumb?.shadowRoot?.querySelector<HTMLElement & { url: string }>("ha-media-browser-thumbnail")?.url).toBe(path);
+      });
+      expect(h.fetchWithAuth).not.toHaveBeenCalled();
     } finally { view.remove(); }
   });
 

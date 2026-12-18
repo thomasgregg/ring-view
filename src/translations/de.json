@@ -18,7 +18,7 @@
   "editor.check_at_playback": "Prüfung bei Wiedergabe",
   "history.invalid": "Ungültige Medienquelle oder Bildentität.",
   "history.title": "Aufnahmeverlauf",
-  "history.selected": "Ausgewählte Aufnahme",
+  "history.playback_failed": "Diese Aufnahme kann nicht wiedergegeben werden.",
   "history.back": "Zurück",
   "history.retry": "Erneut versuchen",
   "history.more": "Mehr anzeigen",
