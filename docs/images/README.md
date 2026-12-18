@@ -7,14 +7,15 @@ charcoal `#3F3F3F`, and white.
 
 ## Current illustrations
 
-The README and configuration guide use high-resolution WebP illustrations of
-Ring View 0.17.0. The mockups use sample scenes and contain no private
+The Gate overview shows the Ring View 0.18 controls. The editor and layout
+examples show Ring View 0.17.0. The mockups use sample scenes and contain no private
 camera footage. The editor examples show one possible
 configuration. Fields and actions depend on the selected entities.
 
 | File | Purpose |
 | --- | --- |
-| [ring-view-overlay.webp](ring-view-overlay.webp) | Gate feature overview combining recording age, the mode switch, doorbell alert, camera controls and visitor actions |
+| [Gate overview](ring-view-overlay.webp) · [Dark](ring-view-overlay-dark.webp) | Camera controls with an icon key below the image |
+| [Narrow overview](ring-view-overlay-mobile.webp) · [Dark](ring-view-overlay-mobile-dark.webp) | The same key in two rows for smaller screens |
 | [dashboard-layouts.webp](dashboard-layouts.webp) | Overlay, Top toolbar and Bottom toolbar with equal outer dimensions and the same gate scene |
 | [ring-view-controls.webp](ring-view-controls.webp) | Annotated Live dashboard with labels outside the picture |
 | [editor-overview.webp](editor-overview.webp) | Camera selection, configuration sections and preview actions |

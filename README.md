@@ -10,8 +10,13 @@ Live video, recordings, two-way audio, picture-in-picture, zoom, snapshots and d
 [Features](#features-at-a-glance) · [Get started](#get-started) · [Dashboard layouts](#dashboard-layouts) · [Recordings](#recordings) · [Talk and door access](#talk-and-door-access) · [Notifications](#doorbell-notifications) · [Ring and Ring-MQTT](#using-ring-and-ring-mqtt) · [Guides](#guides-and-support)
 
 <p align="center">
-  <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/v0.18.0-beta.20/docs/images/ring-view-overlay.webp">
-    <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/v0.18.0-beta.20/docs/images/ring-view-overlay.webp" alt="Annotated gate camera showing the Live and Last recording switcher, doorbell alert, Recording history, snapshot, picture-in-picture, fullscreen, Talk and Open controls." width="100%">
+  <a href="https://raw.githubusercontent.com/thomasgregg/ring-view/5bd78b733b530ff71e7c3d81a5b469c1b2cc7ce7/docs/images/ring-view-overlay.webp">
+    <picture>
+      <source media="(max-width: 700px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/thomasgregg/ring-view/5bd78b733b530ff71e7c3d81a5b469c1b2cc7ce7/docs/images/ring-view-overlay-mobile-dark.webp">
+      <source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/thomasgregg/ring-view/5bd78b733b530ff71e7c3d81a5b469c1b2cc7ce7/docs/images/ring-view-overlay-mobile.webp">
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/thomasgregg/ring-view/5bd78b733b530ff71e7c3d81a5b469c1b2cc7ce7/docs/images/ring-view-overlay-dark.webp">
+      <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/5bd78b733b530ff71e7c3d81a5b469c1b2cc7ce7/docs/images/ring-view-overlay.webp" alt="Gate camera with Talk and Open buttons. From left to right, the icons show Last recording, Live, Doorbell alert, Recording history, Snapshot, Picture-in-picture and Fullscreen." width="100%">
+    </picture>
   </a>
   <br><em>In the 0.18 beta, the stacked play icon between the bell and the camera opens <a href="#recordings">Recording history</a>. Talk is available in Live.</em>
 </p>
