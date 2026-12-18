@@ -240,17 +240,21 @@ export class RecordingHistory extends LitElement {
       : html`<div class="columns row" aria-hidden="true">${labels}</div>`;
   }
 
-  private row = ({ item, label, detail, day }: HistoryRow) => {
+  private row = ({ item, label, detail, day, supporting }: HistoryRow) => {
+    const native = customElements.get("ha-list-item-button");
+    const headline = html`<span slot="headline" class="name">${label}</span>`;
+    const context = supporting ? html`<span slot="supporting-text">${supporting}</span>` : nothing;
     const icon = day ? mdiCalendarBlankOutline : item.folder ? mdiFolderOutline : mdiPlayCircleOutline;
     const content = html`<span slot="start" class="graphic" aria-hidden="true">
         ${customElements.get("ha-svg-icon") ? html`<ha-svg-icon .path=${icon}></ha-svg-icon>` : glyph(icon)}
         ${day ? nothing : this.thumbnail(item, true)}
-      </span><span slot="headline" class="name">${label}</span>${item.folder || detail
+      </span>${native || !supporting ? html`${headline}${context}`
+        : html`<span class="row-text">${headline}${context}</span>`}${item.folder || detail
         ? html`<span slot="end" class="meta">${item.folder ? glyph(mdiChevronRight) : detail}</span>` : nothing}`;
     const description = detail
-      ? `${this.t("history.start_time")} ${label}, ${this.t("history.duration")} ${detail}`
+      ? [`${this.t("history.start_time")} ${label}`, supporting, `${this.t("history.duration")} ${detail}`].filter(Boolean).join(", ")
       : nothing;
-    return customElements.get("ha-list-item-button")
+    return native
       ? html`<ha-list-item-button class="item" aria-label=${description} title=${item.title}
           @click=${() => this.open(item)}>${content}</ha-list-item-button>`
       : html`<button class="item row" type="button" aria-label=${description} title=${item.title}
@@ -373,11 +377,12 @@ export class RecordingHistory extends LitElement {
     const images = this.path.length || this.all ? [] : objectImages(this.hass, this.config);
     const search = this.query.toLowerCase().trim();
     const rows = historyRows(this.hass, this.list);
-    const items = search ? rows.filter(row => (row.label + " " + row.item.title).toLowerCase().includes(search)) : rows;
+    const items = search ? rows.filter(row => [row.label, row.supporting, row.detail, row.item.title]
+      .join(" ").toLowerCase().includes(search)) : rows;
     const grid = this.list.length > 0 && this.list.every(item => !item.folder && !item.video && item.thumbnail);
     const page = items.slice(0, this.count);
-    const searchable = rows.length >= 10 && rows.some(({ item, label, detail }) =>
-      item.folder || !item.video || (!detail && !/^\d{1,2}:\d{2}(?::\d{2})?(?:\s+\d+:\d{2}:\d{2})?$/.test(label.trim())));
+    const searchable = rows.length >= 10 && rows.some(({ item, label, detail, supporting }) =>
+      supporting || item.folder || !item.video || (!detail && !/^\d{1,2}:\d{2}(?::\d{2})?(?:\s+\d+:\d{2}:\d{2})?$/.test(label.trim())));
     const ready = !this.loading && !this.failed;
     const timed = ready && items.length > 0 && rows.every(row => !!row.detail);
     return html`${ready && searchable ? this.search() : nothing}
@@ -426,7 +431,7 @@ export class RecordingHistory extends LitElement {
     const day = this.selection?.video && this.path.at(-1);
     const date = day && historyRows(this.hass, [day])[0];
     const title = row && date && date.day && row.detail ? date.label + " · " + row.label
-      : row?.label ?? this.t("history.recordings");
+      : row?.supporting ? row.item.title : row?.label ?? this.t("history.recordings");
     const camera = this.hass.states[capabilities(this.hass, this.config).historyId];
     const channel = this.path.find(item => item.camera);
     const subtitle = channel?.camera ? this.hass.states[channel.camera]?.attributes.friendly_name || channel.title
@@ -503,7 +508,12 @@ export class RecordingHistory extends LitElement {
     .show-more button {min-height:var(--ha-button-height,40px);padding-inline:var(--ha-space-4,16px);color:var(--primary-color);}
     .columns + .library .meta {color:var(--primary-text-color);}
     button.row:hover, .choices button:hover {background:var(--secondary-background-color);}
-    .row .name { flex:1; min-width:0; }
+    .row .name, .row-text { flex:1; min-width:0; }
+    .row-text { display:flex; flex-direction:column; }
+    .row-text [slot=supporting-text] {
+      color:var(--secondary-text-color); font-size:var(--ha-font-size-s,12px);
+      overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+    }
     .graphic, .meta { display:grid; place-items:center; position:relative; }
     .graphic {width:24px;flex:none;justify-items:start;}
     /* Keep one start column for mixed results. An empty preview costs no space. */

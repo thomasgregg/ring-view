@@ -2,6 +2,14 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.18] - 2026-12-18
+
+### Recording times for more cameras
+
+**Start time** and **Duration** now work with completed Frigate events, recognized UniFi Protect and Shelly event titles, and other media sources that supply timing information. Dates and event descriptions appear below the time and remain searchable.
+
+Frigate shows the event duration. Playback can include extra footage before or after the event. When timing is unclear, the recording keeps its original title.
+
 ## [0.18.0-beta.17] - 2026-12-18
 
 ### Show more in Recordings

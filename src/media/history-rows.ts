@@ -1,11 +1,13 @@
 import type { HomeAssistant } from "../types";
 import { languageCode, localize } from "../localize";
+import { durationLabel } from "./history-timing";
 import { fileTime, reolinkDay, type Recording } from "./history";
 
 export interface HistoryRow {
   item: Recording;
   label: string;
   detail?: string;
+  supporting?: string;
   day?: boolean;
   order?: number;
 }
@@ -17,6 +19,16 @@ export function historyRows(hass: HomeAssistant, items: Recording[], now = Date.
   let today: number | undefined;
   const date = new Intl.DateTimeFormat(language, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
   const time = new Intl.DateTimeFormat(language, { timeZone: "UTC", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+  // Epoch times represent instants, unlike the already-local Reolink and Protect clocks.
+  let local: { date: Intl.DateTimeFormat; time: Intl.DateTimeFormat } | undefined;
+  if (zone && items.some(item => item.timing && "startMs" in item.timing)) {
+    try {
+      local = {
+        date: new Intl.DateTimeFormat(language, { timeZone: zone, dateStyle: "short" }),
+        time: new Intl.DateTimeFormat(language, { timeZone: zone, timeStyle: "medium", hourCycle: "h23" }),
+      };
+    } catch { /* Keep the provider title if the HA time zone is invalid. */ }
+  }
   const rows = items.map((item): HistoryRow => {
     const day = reolinkDay(item);
     if (Number.isFinite(day)) {
@@ -39,14 +51,22 @@ export function historyRows(hass: HomeAssistant, items: Recording[], now = Date.
       const start = fileTime(parts[5] ?? "");
       const end = fileTime(parts[6] ?? "");
       if (parts.length === 7 && end > start) {
-        const seconds = (end - start) / 1000;
-        const pad = (v: number) => String(v).padStart(2, "0");
-        const hours = Math.floor(seconds / 3600);
-        const detail = (hours ? hours + ":" : "") + pad(Math.floor(seconds / 60) % 60) + ":" + pad(seconds % 60);
-        return { item, label: time.format(start), detail, order: start };
+        return { item, label: time.format(start), detail: durationLabel((end - start) / 1000), order: start };
       }
     }
-    return { item, label: item.title, order: item.started };
+    if (item.video && !item.ongoing && item.timing) {
+      const timing = item.timing;
+      const detail = durationLabel(timing.seconds);
+      if ("clock" in timing) {
+        return { item, label: timing.clock, detail, supporting: timing.date + " · " + timing.description };
+      }
+      if (local) {
+        const { startMs, description } = timing;
+        return { item, label: local.time.format(startMs), detail,
+          supporting: [local.date.format(startMs), description].filter(Boolean).join(" · "), order: startMs };
+      }
+    }
+    return { item, label: item.title, order: item.started === undefined ? undefined : item.started * 1000 };
   });
   // Keep the provider's order for mixed folders, pinned events and unknown identifiers.
   return rows.every(row => Number.isFinite(row.order) && row.day === rows[0]?.day)

@@ -658,7 +658,17 @@ For Reolink and UniFi Protect the card opens a uniquely matched camera folder. F
 
 The folder can contain other cameras that your account can access. The Recordings dialog keeps the same size while you browse. Reolink days and clips appear newest first, with localized dates, start times and durations where available. Dates use Home Assistant’s time zone. Unrecognized or mixed folders keep the original ordering. Frigate object images keep a thumbnail grid.
 
-When every clip has timing information, **Start time** shows the recorder’s clock time and **Duration** shows the clip length in minutes and seconds, with hours for longer clips. Both headings stay visible while you scroll through clips. Folders and mixed lists omit these headings.
+**Start time** and **Duration** stay visible while scrolling when every entry is a timed clip. Durations use minutes and seconds, with hours for longer clips. Dates and event descriptions appear beneath the time when available. You can still search by event or original title.
+
+| Recording source | Timing shown |
+| --- | --- |
+| Reolink | Camera clock and file length from the recording identifier. |
+| Frigate | Completed events use the event start in Home Assistant’s time zone and the elapsed event time. Video playback can include extra footage before or after the event. Hourly folders alone do not establish a clip length. |
+| UniFi Protect | The local date, time and event duration from a recognized Home Assistant event title. The original date order is preserved. |
+| Shelly storage | Local time and duration when the Home Assistant title includes both. Use a custom media folder to browse Shelly storage. |
+| Other media folders | A video can supply `start_time` and either `end_time` or a numeric `duration` in seconds. Use Unix seconds, Unix milliseconds or ISO timestamps with a time zone. These fields are optional extensions to Home Assistant Media. |
+
+Folders and mixed lists omit both headings. If timing is missing or unclear, the entry keeps its original title. Browsing does not load video files to measure their length.
 
 Ring View requests preview images from Home Assistant as rows become visible. The list uses standard Home Assistant icon spacing until a preview loads. If only some clips have previews, the times stay aligned and the remaining clips keep their play icons. Opening a list does not start each video.
 

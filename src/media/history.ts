@@ -1,7 +1,10 @@
 import type { HomeAssistant, NormalizedConfig } from "../types";
 import { localize } from "../localize";
 import { capabilities } from "../utilities/camera-capabilities";
+import { fileTime, mediaTiming, type MediaTiming } from "./history-timing";
 import { posterUrl } from "./poster-provider";
+
+export { fileTime };
 
 export interface MediaItem {
   title: string;
@@ -12,6 +15,10 @@ export interface MediaItem {
   can_expand?: boolean;
   thumbnail?: string | null;
   children?: MediaItem[] | null;
+  // Optional media-source extensions. Core's BrowseMedia has no universal timing fields.
+  start_time?: number | string;
+  end_time?: number | string | null;
+  duration?: number;
   frigate?: { event?: { start_time?: number; end_time?: number | null } };
 }
 export interface Recording {
@@ -20,6 +27,7 @@ export interface Recording {
   folder?: boolean;
   video?: boolean;
   started?: number;
+  timing?: MediaTiming;
   ongoing?: boolean;
   thumbnail?: string;
   image?: string;
@@ -46,10 +54,14 @@ export function asRecording(h: HomeAssistant, item: MediaItem, domain: string): 
     || /^(video\/|image\/|application\/(x-mpegurl|vnd.apple.mpegurl))/i.test(item.media_content_type ?? "")))) return [];
   const thumbnail = mediaUrl(h, item.thumbnail);
   const camera = thumbnail && new URL(thumbnail).pathname.match(/^\/api\/camera_proxy\/(camera\.[a-z0-9_]+)$/)?.[1];
-  const event = item.frigate?.event;
+  const event = domain === "frigate" ? item.frigate?.event : undefined;
   const video = !folder && item.media_class !== "image"
     && !/^image\//i.test(item.media_content_type ?? "");
-  return [{ id, ...(video ? { video } : {}), ...(event ? { started: event.start_time, ongoing: event.end_time === null } : {}), title: item.title || "…", folder, thumbnail, camera: camera || undefined }];
+  return [{
+    id, title: item.title || "…", folder, thumbnail, camera: camera || undefined,
+    ...(video ? { video, timing: mediaTiming(item, domain) } : {}),
+    ...(event ? { started: event.start_time, ongoing: event.end_time === null } : {}),
+  }];
 }
 
 export async function browse(h: HomeAssistant, id: string): Promise<Recording[]> {
@@ -153,13 +165,6 @@ export function reolinkDay(item: Recording) {
   const date = item.id.split("|").slice(4);
   if (date.length !== 3 || !/^\d{4}$/.test(date[0]!) || date.slice(1).some(d => !/^\d{1,2}$/.test(d))) return NaN;
   return fileTime(date.map(d => d.padStart(2, "0")).join("") + "000000");
-}
-
-export function fileTime(s: string) {
-  if (!/^\d{14}$/.test(s)) return NaN;
-  const iso = s.replace(/(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)/, "$1-$2-$3T$4:$5:$6");
-  const ms = Date.parse(iso + "Z");
-  return Number.isFinite(ms) && new Date(ms).toISOString().startsWith(iso) ? ms : NaN;
 }
 
 // Reolink identifiers contain the camera's local wall clock, without an
