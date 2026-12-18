@@ -1696,16 +1696,14 @@ export const dialogStyles = css`
 
   @media (min-width: 601px) and (min-height: 501px) {
     :host(:not([inline])) .history-dialog {
-      width: min(calc(100vw - 32px), 900px);
+      box-sizing: border-box;
+      width: min(95vw, var(--ha-dialog-width-md, 580px));
       background: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
       color: var(--primary-text-color);
       border-color: var(--divider-color);
     }
-    :host(:not([inline])) .history-dialog:has(ring-view-history[compact]) {
-      width: min(calc(100vw - 32px), 540px);
-    }
     :host(:not([inline])) .history-dialog:has(ring-view-history[playing]) {
-      width: min(calc(100vw - 32px), 1180px);
+      width: min(95vw, var(--ha-dialog-width-lg, 1024px));
     }
   }
 

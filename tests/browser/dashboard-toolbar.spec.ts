@@ -328,6 +328,8 @@ test("browse HA events, play a clip, and restore the camera", async ({ page }) =
     const root = "media-source://unifiprotect";
     hass.callWS = async message => {
       if (message.type === "media_source/browse_media") {
+        if (message.media_content_id !== root) await new Promise<void>(resolve =>
+          el.addEventListener("load-folder", () => resolve(), { once: true }));
         return { children: message.media_content_id === root
           ? [{ media_content_id: root + "/gate", title: "Gate", can_expand: true }]
           : Array.from({ length: 28 }, (_, i) => ({
@@ -344,8 +346,19 @@ test("browse HA events, play a clip, and restore the camera", async ({ page }) =
   await viewer.locator(".history").click();
   await expect(viewer.locator("ha-camera-stream, .door-action, .talk-action")).toHaveCount(0);
   const library = viewer.locator("ring-view-history");
+  await expect(library.locator(".item")).toBeVisible();
+  const surface = viewer.locator(".history-dialog");
+  const bounds = await surface.boundingBox();
   await library.locator(".item").click();
+  await expect(library.locator("[aria-busy=true]")).toBeVisible();
+  expect(await surface.boundingBox()).toEqual(bounds);
+  await page.locator("ring-view").evaluate(el => el.dispatchEvent(new Event("load-folder")));
   await expect(library.locator(".item")).toHaveCount(24);
+  expect(await surface.boundingBox()).toEqual(bounds);
+  await library.locator("input").fill("no matches");
+  await expect(library.locator(".item")).toHaveCount(0);
+  expect(await surface.boundingBox()).toEqual(bounds);
+  await library.locator("input").fill("");
   await library.locator(".library ha-button").click();
   await expect(library.locator(".item")).toHaveCount(28);
   await library.locator("input").fill("clip 26");
@@ -418,16 +431,18 @@ for (const layout of ["overlay", "toolbar", "bottom", "still"]) {
     }
     await shortcut.click();
     const library = page.locator("ring-view-history");
-    await expect(library.locator(".item")).toHaveText("Today");
+    await expect(library.locator(".item .name")).toHaveText("Today");
     await expect(page.locator("ha-camera-stream")).toHaveCount(0);
-    await library.locator(".scope ha-button").click();
-    await expect(library.locator(".item")).toHaveText("Gate");
+    await expect(library.locator("[slot=title]")).toHaveText("Recordings");
+    await library.locator(".options").click();
+    await library.getByText("All cameras", { exact: true }).click();
+    await expect(library.locator(".item .name")).toHaveText("Gate");
     await library.locator(".back").click();
-    await expect(library.locator(".item")).toHaveText("Today");
+    await expect(library.locator(".item .name")).toHaveText("Today");
     if (test.info().project.name === "desktop") {
       const dialog = (await page.locator(".history-dialog").boundingBox())!;
-      expect(dialog.width).toBeLessThanOrEqual(545);
-      expect(dialog.height).toBeLessThan(430);
+      expect(dialog.width).toBeCloseTo(580, 0);
+      expect(dialog.height).toBeCloseTo(Math.min(page.viewportSize()!.height * 0.72, 560) + 2, 0);
     }
     await library.locator(".back").click();
     await expect(page.locator("ring-view-dialog:not([inline]) .dialog")).toHaveCount(0);
@@ -607,13 +622,16 @@ test("retries a failed HLS archive once at the matching resolution, then offers 
   await expect(card).toHaveAttribute("data-attempts", "sub,main,sub");
   await inline.locator(".history").click();
   const library = page.locator("ring-view-history");
-  await expect(library.locator(".item")).toHaveText("Today sub");
+  await expect(library.locator(".item")).toHaveAttribute("title", "Today sub");
+  await library.locator(".options").click();
+  await expect(library.getByText("Low resolution", { exact: true })).toBeVisible();
   await library.getByText("High resolution", { exact: true }).click();
-  await expect(library.locator(".item")).toHaveText("Today main");
+  await expect(library.locator(".item")).toHaveAttribute("title", "Today main");
   await library.locator(".item").click();
-  await expect(library.locator(".item")).toHaveText("Video");
+  await expect(library.locator(".item .name")).toHaveText("12:00:00");
+  await expect(library.locator(".item .meta")).toHaveText("01:00");
   await library.locator(".back").click();
-  await expect(library.locator(".item")).toHaveText("Today main");
+  await expect(library.locator(".item")).toHaveAttribute("title", "Today main");
   await library.locator(".back").click();
   await expect(library).toHaveCount(0);
   await expect(inline.locator(".history")).toBeVisible();

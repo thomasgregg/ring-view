@@ -1,12 +1,13 @@
 import { LitElement, css, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
-import { mdiArrowLeft, mdiClose, mdiFolderOutline, mdiPlayCircleOutline } from "@mdi/js";
+import { mdiArrowLeft, mdiCalendarBlankOutline, mdiCheck, mdiChevronRight, mdiClose, mdiDotsVertical, mdiFolderOutline, mdiPlayCircleOutline } from "@mdi/js";
 import { localize, type TranslationKey } from "./localize";
 import { capabilities } from "./utilities/camera-capabilities";
 import type { HomeAssistant, NormalizedConfig } from "./types";
 import { browse, cameraFolder, frigateFolders, objectImages, pastFrame, protectRing, resolve, type Playback, type Recording } from "./media/history";
 import { archiveHls, preparePlayback, resolutions } from "./media/latest-recording";
+import { historyRows, type HistoryRow } from "./media/history-rows";
 import { buildSnapshotFilename } from "./utilities/snapshot";
 
 const PAGE = 24;
@@ -19,6 +20,8 @@ export class RecordingHistory extends LitElement {
   @property({ attribute: false }) config!: NormalizedConfig;
   @property({ attribute: false }) exit!: () => void;
   @property({ attribute: false }) fromDashboard = false;
+  @property({ attribute: false }) nativeDialog = false;
+  private readonly parents: { list: Recording[]; query: string; count: number; top: number }[] = [];
   @state() private quality?: Recording;
   @state() private qualities: Recording[] = [];
   @state() private ready = false;
@@ -28,7 +31,7 @@ export class RecordingHistory extends LitElement {
   @state() private list: Recording[] = [];
   @state() private selection?: Recording;
   @state() private playback?: Playback;
-  @state() private loading = false;
+  @state() private loading = true;
   @state() private failed = false;
   @state() private query = "";
   @state() private count = PAGE;
@@ -64,7 +67,7 @@ export class RecordingHistory extends LitElement {
 
   public cycleFocus(event: KeyboardEvent) {
     const controls = Array.from(this.renderRoot.querySelectorAll<HTMLElement>(
-      "button:not([disabled]), ha-icon-button, ha-button:not([disabled]), input, video[controls], ha-hls-player",
+      "button:not([disabled]), ha-icon-button, ha-button:not([disabled]), summary, ha-list-item-button, ha-input-search, input, video[controls], ha-hls-player",
     )).filter(el => el.getClientRects().length);
     const active = this.shadowRoot?.activeElement;
     if (!active || (event.shiftKey ? active === controls[0] : active === controls.at(-1))) {
@@ -182,6 +185,8 @@ export class RecordingHistory extends LitElement {
 
   private open(item: Recording) {
     if (item.folder) {
+      this.parents.push({ list: this.list, query: this.query, count: this.count,
+        top: this.renderRoot.querySelector(".library")?.scrollTop ?? 0 });
       this.path = [...this.path, item];
       this.list = [];
       this.count = PAGE;
@@ -206,10 +211,11 @@ export class RecordingHistory extends LitElement {
       void this.updateComplete.then(() => this.renderRoot.querySelector(".library")?.scrollTo?.(0, this.scrollPosition));
     } else if (this.path.length) {
       this.path = this.path.slice(0, -1);
-      this.list = [];
-      this.query = "";
-      this.count = PAGE;
-      void this.load();
+      const parent = this.parents.pop()!;
+      this.list = parent.list;
+      this.query = parent.query;
+      this.count = parent.count;
+      void this.updateComplete.then(() => this.renderRoot.querySelector(".library")?.scrollTo?.(0, parent.top));
     } else if (this.all) {
       this.switchScope();
       return;
@@ -266,7 +272,7 @@ export class RecordingHistory extends LitElement {
         <span role="status">${this.saving ? this.t(this.saving) : nothing}</span></div>` : nothing}</div>`;
   }
 
-  private tile = (item: Recording) => html`<button class="item" type="button" @click=${() => this.open(item)}>
+  private tile = (item: Recording) => html`<button class="item image" type="button" @click=${() => this.open(item)}>
     <span class="thumb">${glyph(item.folder ? mdiFolderOutline : mdiPlayCircleOutline)}
       ${item.thumbnail ? keyed(item.thumbnail, html`<img loading="lazy" alt="" src=${item.thumbnail}
         @error=${(e: Event) => { (e.currentTarget as HTMLImageElement).hidden = true; }}>`) : nothing}</span>
@@ -276,51 +282,116 @@ export class RecordingHistory extends LitElement {
       : new Date(item.date).toLocaleString(this.hass.language)}</time>` : nothing}
   </button>`;
 
+  private row = ({ item, label, detail, day }: HistoryRow) => {
+    const icon = day ? mdiCalendarBlankOutline : item.folder ? mdiFolderOutline : mdiPlayCircleOutline;
+    const content = html`<span slot="start" class="graphic" aria-hidden="true">${glyph(icon)}
+        ${item.thumbnail && !day ? keyed(item.thumbnail, html`<img loading="lazy" alt="" src=${item.thumbnail}
+          @error=${(e: Event) => { (e.currentTarget as HTMLImageElement).hidden = true; }}>`) : nothing}
+      </span><span slot="headline" class="name">${label}</span>${item.folder || detail
+        ? html`<span slot="end" class="meta">${item.folder ? glyph(mdiChevronRight) : detail}</span>` : nothing}`;
+    return customElements.get("ha-list-item-button")
+      ? html`<ha-list-item-button class="item" title=${item.title}
+          @click=${() => this.open(item)}>${content}</ha-list-item-button>`
+      : html`<button class="item row" type="button" title=${item.title}
+          @click=${() => this.open(item)}>${content}</button>`;
+  };
+
   private switchScope = () => {
     this.all = !this.all;
+    this.reloadRoot();
+  };
+
+  private reloadRoot() {
     this.list = [];
     this.query = "";
     this.count = PAGE;
     void this.load();
     void this.focusBack();
+  }
+
+  private selectOption = (value: string) => {
+    if (value === "scope") return this.switchScope();
+    if (value === this.quality?.id || !this.qualities.some(item => item.id === value)) return;
+    this.requestedQuality = value;
+    this.reloadRoot();
   };
+
+  public menuActive(event: KeyboardEvent) {
+    if (this.renderRoot.querySelector<HTMLElement & { open: boolean }>("ha-dropdown")?.open) return true;
+    const menu = this.renderRoot.querySelector<HTMLDetailsElement>("details[open]");
+    if (menu && event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+      return true;
+    }
+    return false;
+  }
+
+  private options(slot: string) {
+    if (this.selection || this.path.length || !(this.scoped || this.all)) return nothing;
+    const label = this.t("viewer.more_actions");
+    const choices = [{ value: "scope", text: this.t(this.all ? "history.folders" : "history.all"), selected: false }];
+    if (!this.all && this.qualities.length > 1) {
+      choices.push(...this.qualities.map(item => ({ value: item.id, text: item.title, selected: item === this.quality })));
+    }
+    if (customElements.get("ha-dropdown") && customElements.get("ha-dropdown-item")) {
+      return html`<ha-dropdown slot=${slot} placement="bottom-end"
+        @wa-select=${(event: CustomEvent<{ item: { value: string } }>) => this.selectOption(event.detail.item.value)}>
+        <ha-icon-button slot="trigger" class="options" .path=${mdiDotsVertical} .label=${label}></ha-icon-button>
+        ${choices.map(choice => html`<ha-dropdown-item .value=${choice.value} ?selected=${choice.selected}>
+          ${choice.selected ? html`<ha-svg-icon slot="icon" .path=${mdiCheck}></ha-svg-icon>` : nothing}
+          ${choice.text}</ha-dropdown-item>`)}
+      </ha-dropdown>`;
+    }
+    return html`<details slot=${slot} @focusout=${(event: FocusEvent) => {
+      const menu = event.currentTarget as HTMLDetailsElement;
+      if (!menu.contains(event.relatedTarget as Node | null)) menu.open = false;
+    }}><summary class="options" aria-label=${label}>${glyph(mdiDotsVertical)}</summary>
+      <div class="choices">${choices.map(choice => html`<button type="button"
+        @click=${(e: Event) => {
+          (e.currentTarget as HTMLElement).closest("details")!.open = false;
+          this.selectOption(choice.value);
+        }}>${choice.text}${choice.selected ? glyph(mdiCheck) : nothing}</button>`)}</div>
+    </details>`;
+  }
+
+  private filter = (event: Event) => {
+    this.query = (event.currentTarget as HTMLInputElement).value;
+    this.count = PAGE;
+    this.renderRoot.querySelector(".library")?.scrollTo?.(0, 0);
+  };
+
+  private search() {
+    const label = this.t("history.search");
+    return customElements.get("ha-input-search")
+      ? html`<ha-input-search aria-label=${label} .placeholder=${label} .value=${this.query}
+          @input=${this.filter} @wa-clear=${this.filter}></ha-input-search>`
+      : html`<input type="search" aria-label=${label} placeholder=${label} .value=${this.query} @input=${this.filter}>`;
+  }
 
   private library() {
     const images = this.path.length || this.all ? [] : objectImages(this.hass, this.config);
     const search = this.query.toLowerCase().trim();
-    const items = search ? this.list.filter(i => i.title.toLowerCase().includes(search)) : this.list;
-    const camera = this.hass.states[capabilities(this.hass, this.config).historyId];
-    return html`<div class="library">
-      ${!this.path.length && (this.scoped || this.all) ? html`<div class="scope">
-        <h3>${this.all ? this.t("history.all") : camera?.attributes.friendly_name || this.t("history.folders")}</h3>
-        <ha-button appearance="plain" @click=${this.switchScope}>
-          ${this.t(this.all ? "history.folders" : "history.all")}</ha-button>
-      </div>` : nothing}
-      ${!this.path.length && this.quality && this.qualities.length > 1 ? html`<div class="quality">
-        ${this.qualities.map(item => html`<ha-button
-          appearance=${item === this.quality ? "filled" : "plain"} aria-pressed=${String(item === this.quality)}
-          @click=${() => {
-            if (item === this.quality) return;
-            this.requestedQuality = item.id;
-            this.query = "";
-            this.count = PAGE;
-            this.list = [];
-            void this.load();
-          }}>${item.title}</ha-button>`)}
-      </div>` : nothing}
-      ${images.length ? html`<h3>${this.t("history.latest")}</h3><div class="grid">${images.map(this.tile)}</div>` : nothing}
-      ${this.loading ? html`<div class="message" role="status"><ha-spinner></ha-spinner>${this.t("history.loading")}</div>`
-        : this.failed ? this.failure() : html`
-          ${!this.path.length && !this.scoped && !this.all ? html`<h3>${this.t("history.browse")}</h3>` : nothing}
-          ${this.list.length > 8 ? html`<input type="search" aria-label=${this.t("history.search")}
-            placeholder=${this.t("history.search")} .value=${this.query} @input=${(e: Event) => {
-              this.query = (e.target as HTMLInputElement).value;
-              this.count = PAGE;
-            }}>` : nothing}
-          ${items.length ? html`<div class="grid">${items.slice(0, this.count).map(this.tile)}</div>`
-            : html`<p role="status">${this.t("history.empty")}</p>`}
-          ${items.length > this.count ? html`<ha-button @click=${() => { this.count += PAGE; }}>${this.t("history.more")}</ha-button>` : nothing}
+    const rows = historyRows(this.hass, this.list);
+    const items = search ? rows.filter(row => (row.label + " " + row.item.title).toLowerCase().includes(search)) : rows;
+    const grid = this.list.length && this.list.every(item => !item.folder && !item.video && item.thumbnail);
+    const page = items.slice(0, this.count);
+    return html`${!this.loading && !this.failed && this.list.length >= 10 ? this.search() : nothing}
+      <div class="library" aria-busy=${String(this.loading)}>
+        ${images.length ? html`<h3>${this.t("history.latest")}</h3><div class="grid">${images.map(this.tile)}</div>` : nothing}
+        ${this.loading ? this.spinner() : this.failed ? this.failure() : html`
+          ${items.length ? grid ? html`<div class="grid">${page.map(row => this.tile(row.item))}</div>`
+            : page.map(this.row)
+            : html`<p class="message" role="status">${this.t(search ? "history.no_results" : "history.empty")}</p>`}
+          ${items.length > this.count ? html`<ha-button appearance="plain"
+            @click=${() => { this.count += PAGE; }}>${this.t("history.more")}</ha-button>` : nothing}
         `}</div>`;
+  }
+
+  private spinner() {
+    return html`<div class="message" role="status"><ha-spinner></ha-spinner>${this.t("history.loading")}</div>`;
   }
 
   private failure() {
@@ -329,7 +400,8 @@ export class RecordingHistory extends LitElement {
   }
 
   private control(path: string, label: string, click: () => void, back = false) {
-    const slot = back ? "navigationIcon" : "actionItems";
+    const slot = this.nativeDialog ? (back ? "headerNavigationIcon" : "headerActionItems")
+      : (back ? "navigationIcon" : "actionItems");
     const cls = back ? "back" : "exit";
     return customElements.get("ha-icon-button")
       ? html`<ha-icon-button class=${cls} slot=${slot} .path=${path} .label=${label} @click=${click}></ha-icon-button>`
@@ -338,49 +410,82 @@ export class RecordingHistory extends LitElement {
 
   protected updated() {
     this.toggleAttribute("playing", !!this.selection);
-    this.toggleAttribute("compact", !this.selection && this.list.length <= 3
-      && (this.path.length > 0 || this.all || objectImages(this.hass, this.config).length <= 3));
   }
 
+  private close = () => this.dispatchEvent(new Event("history-close"));
+
   protected render() {
-    const title = this.selection?.title || this.path.at(-1)?.title || this.t("history.title");
+    const current = this.selection ?? this.path.at(-1);
+    const title = current ? historyRows(this.hass, [current])[0]!.label : this.t("history.recordings");
+    const camera = this.hass.states[capabilities(this.hass, this.config).historyId];
+    const subtitle = this.all ? this.t("history.all")
+      : this.scoped ? camera?.attributes.friendly_name || this.channel?.title : undefined;
+    const back = this.control(mdiArrowLeft, this.t(current || this.all ? "history.back"
+      : this.fromDashboard ? "history.dashboard" : "history.exit"), this.back, true);
+    const close = this.control(mdiClose, this.t("viewer.close_aria"), this.close);
+    const body = this.selection ? this.failed ? this.failure() : this.playback ? this.player(this.playback)
+      : this.spinner() : this.library();
+    if (this.nativeDialog) {
+      return html`<ha-dialog open flexcontent .headerTitle=${title} .headerSubtitle=${subtitle}
+        width=${this.selection ? "large" : "medium"}
+        @closed=${(event: Event) => { if (event.target === event.currentTarget) this.close(); }}>
+        ${back}${this.options("headerActionItems")}${close}${body}
+      </ha-dialog>`;
+    }
     return html`<ha-dialog-header>
-      ${this.control(mdiArrowLeft, this.t(this.selection || this.path.length || this.all ? "history.back" : this.fromDashboard ? "history.dashboard" : "history.exit"), this.back, true)}
-      <span slot="title" title=${title}>${title}</span>
-      ${this.control(mdiClose, this.t("viewer.close_aria"), () => this.dispatchEvent(new Event("history-close")))}
-    </ha-dialog-header>
-    ${this.selection ? this.failed ? this.failure() : this.playback ? this.player(this.playback)
-      : html`<div class="message" role="status"><ha-spinner></ha-spinner>${this.t("history.loading")}</div>` : this.library()}`;
+      ${back}<span slot="title" title=${title}>${title}</span>
+      ${subtitle ? html`<span slot="subtitle">${subtitle}</span>` : nothing}
+      ${this.options("actionItems")}${close}
+    </ha-dialog-header>${body}`;
   }
 
   static styles = css`
-    :host { display:flex; flex-direction:column; max-height:min(80dvh,800px); min-height:0;
-      background:var(--ha-dialog-surface-background,var(--card-background-color,#fff)); color:var(--primary-text-color); }
-    :host([playing]) { height:min(86dvh,900px); max-height:calc(100dvh - 34px); }
-    @media (max-width:600px), (max-height:500px) and (orientation:landscape) {
-      :host, :host([playing]) { height:100%; max-height:100%; }
+    :host {
+      --library-height:min(72dvh, 560px);
+      display:flex; flex-direction:column; min-height:0; width:100%;
+      color:var(--primary-text-color);
+    }
+    :host([playing]) { --library-height:min(86dvh,900px); }
+    ha-dialog { --dialog-content-padding:0; }
+    @media (min-width:451px) and (min-height:501px) {
+      ha-dialog { --ha-dialog-min-height:var(--library-height); --ha-dialog-max-height:var(--library-height); }
+    }
+    :host { height:var(--library-height); }
+    @media (max-width:600px), (max-height:500px) {
+      :host { height:100%; }
     }
     ha-dialog-header { flex:none; }
-    ha-dialog-header:not(:defined) {display:flex; align-items:center; gap:var(--ha-space-3,12px)}
-    [slot=title] { display:block; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .scope {display:flex;align-items:center;justify-content:space-between;gap:var(--ha-space-2,8px);flex-wrap:wrap}
-    .quality {display:flex;flex-wrap:wrap;gap:var(--ha-space-2,8px);margin-block-end:var(--ha-space-3,12px);}
-    .library { min-height:0; overflow:auto; overscroll-behavior:contain; padding:var(--ha-space-4,16px); }
+    ha-dialog-header:not(:defined) {display:flex; align-items:center; gap:var(--ha-space-3,12px); padding:var(--ha-space-3,12px)}
+    [slot=title], [slot=subtitle] { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    [slot=title] { flex:1; }
+    [slot=subtitle], .meta, .graphic, time { color:var(--secondary-text-color); }
+    .library { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding:0 var(--ha-space-3,12px) var(--ha-space-3,12px); }
     h3 { font:var(--ha-font-body-m,inherit); margin:0 0 var(--ha-space-3,12px); }
     .grid { display:grid; gap:var(--ha-space-3,12px); grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr)); margin-block-end:var(--ha-space-4,16px); }
-    button, input {font:inherit; color:inherit; background:none; border:none; cursor:pointer;}
-    .grid:last-child {margin-block-end:0}
-    input {box-sizing:border-box; width:100%; cursor:text; border-bottom:1px solid var(--divider-color);
-      margin-block-end:var(--ha-space-4,16px); padding:var(--ha-space-2,8px); }
-    .item {text-align:start; display:flex; flex-direction:column; min-width:0; gap:var(--ha-space-1,4px); padding:0;}
+    button, input, summary {font:inherit; color:inherit; background:none; border:none; cursor:pointer;}
+    input, ha-input-search {flex:none; margin:0 var(--ha-space-4,16px) var(--ha-space-3,12px);}
+    input {cursor:text; background:var(--secondary-background-color);padding:var(--ha-space-3,12px);}
+    .row, .choices button {display:flex;align-items:center;text-align:start;width:100%;min-height:48px;
+      gap:var(--ha-space-4,16px);padding:var(--ha-space-2,8px) var(--ha-space-3,12px);}
+    .row:hover, .choices button:hover {background:var(--secondary-background-color);}
+    .row .name { flex:1; min-width:0; }
+    .graphic, .meta { display:grid; place-items:center; position:relative; }
+    .graphic:has(img:not([hidden])) {width:64px;aspect-ratio:16/9;}
+    .image {text-align:start; display:flex; flex-direction:column; min-width:0; gap:var(--ha-space-1,4px); padding:0;}
     .thumb {position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; display:grid; place-items:center;
       border-radius:var(--ha-border-radius-md,var(--ha-card-border-radius)); background:var(--secondary-background-color);}
-    .item:hover .thumb {outline:2px solid var(--primary-color);outline-offset:-2px}
-    .thumb img {position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+    .image:hover .thumb {outline:2px solid var(--primary-color);outline-offset:-2px}
+    img:not(.playback > img) {position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
     .name {overflow-wrap:anywhere}
-    time {color:var(--secondary-text-color);font-size:var(--ha-font-size-s)}
+    time {font-size:var(--ha-font-size-s)}
     svg {width:24px; height:24px;fill:currentColor;}
+    summary {display:grid;place-items:center;min-height:44px;min-width:44px;list-style:none}
+    summary::-webkit-details-marker {display:none}
+    .choices {position:absolute;z-index:2;inset-inline-end:var(--ha-space-3,12px);width:max-content;
+      max-height:60dvh;overflow:auto;background:var(--card-background-color,#fff);box-shadow:var(--ha-card-box-shadow,0 2px 8px #0003);}
     .message,.save {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:var(--ha-space-3,12px);padding:var(--ha-space-3,12px);}
+    .message {box-sizing:border-box;min-height:100%;margin:0}
+
     .waiting {position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:white;pointer-events:none}
     .playback {position:relative;background:black;min-height:0; flex:1; display:flex; flex-direction:column}
     .playback .save {background:var(--card-background-color,#fff);flex:none}

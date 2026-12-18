@@ -846,13 +846,16 @@ export class RingViewDialog extends LitElement {
 
   protected render() {
     if (!this.open || !this.hass || !this.config) return nothing;
-    if (this.browsing) return html`
-      <div class="backdrop" @pointerdown=${this.handleBackdrop}></div>
-      <section role="dialog" aria-modal="true" class="dialog history-dialog" tabindex="-1"
-        aria-label=${localize(this.hass, "history.title")} @keydown=${this.handleKeyDown}>
-        <ring-view-history .hass=${this.hass} .config=${this.config} .exit=${this.exitHistory} .fromDashboard=${this.historyFromDashboard}
-          @history-close=${() => this.close()}></ring-view-history>
-      </section>`;
+    if (this.browsing) {
+      const native = !!customElements.get("ha-dialog");
+      const history = html`<ring-view-history .hass=${this.hass} .config=${this.config}
+        .nativeDialog=${native} .exit=${this.exitHistory} .fromDashboard=${this.historyFromDashboard}
+        @keydown=${this.handleKeyDown} @history-close=${() => this.close()}></ring-view-history>`;
+      return native ? history : html`
+        <div class="backdrop" @pointerdown=${this.handleBackdrop}></div>
+        <section role="dialog" aria-modal="true" class="dialog history-dialog" tabindex="-1"
+          aria-label=${localize(this.hass, "history.recordings")}>${history}</section>`;
+    }
     const title = this.dialogTitle();
     const showTitle = !this.inline || this.config.show_name;
     const activityId = this.mode === "last_recording" ? activityEntityId(this.hass, this.config) : undefined;
@@ -2604,11 +2607,13 @@ export class RingViewDialog extends LitElement {
 
   private handleKeyDown = (event: KeyboardEvent): void => {
     if (this.browsing) {
-      if (event.key === "Tab") this.renderRoot.querySelector<RecordingHistory>("ring-view-history")?.cycleFocus(event);
+      const history = this.renderRoot.querySelector<RecordingHistory>("ring-view-history");
+      if (event.defaultPrevented || history?.menuActive(event)) return;
+      if (event.key === "Tab" && !history?.nativeDialog) history?.cycleFocus(event);
       if (event.key === "Escape" && !document.fullscreenElement) {
         event.preventDefault();
         event.stopPropagation();
-        this.renderRoot.querySelector<RecordingHistory>("ring-view-history")?.back();
+        history?.back();
       }
       return;
     }

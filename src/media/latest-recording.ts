@@ -2,7 +2,7 @@ import { html, type ReactiveControllerHost } from "lit";
 import { ref } from "lit/directives/ref.js";
 import type { HomeAssistant, NormalizedConfig } from "../types";
 import { capabilities } from "../utilities/camera-capabilities";
-import { browse, cameraFolder, fileTime, frigateFolders, resolve, type Recording } from "./history";
+import { browse, cameraFolder, fileTime, reolinkDay, frigateFolders, resolve, type Recording } from "./history";
 import { ensureNativeCameraAvailable } from "./native-camera-adapter";
 
 export async function preparePlayback(h: HomeAssistant, item: Recording) {
@@ -98,9 +98,7 @@ async function reolinkLatest(list: Browse, channel: Recording, tag?: string) {
   const stream = resolution?.id.split("|")[3] ?? "main";
   const days = folders.flatMap(folder => {
     if (!folder.folder || !folder.id.startsWith(matches("DAY") + stream + "|")) return [];
-    const date = folder.id.split("|").slice(4);
-    if (date.length !== 3) return [];
-    const time = fileTime(date.map(d => d.padStart(2, "0")).join("") + "000000");
+    const time = reolinkDay(folder);
     return Number.isFinite(time) ? [{ folder, time }] : [];
   }).sort((a,b) => b.time - a.time);
   // A new day can appear before its first clip finishes.

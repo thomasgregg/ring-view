@@ -2,6 +2,16 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.12] - 2026-12-18
+
+### Recordings
+
+Open **Recording history** to see a compact list in a Home Assistant dialog. The window stays the same size while folders load, when you search and when you switch cameras. Selecting a video opens a larger player.
+
+Reolink dates and clips appear newest first, with **Today**, **Yesterday**, local times and clip lengths. Open **⋮** to change resolution or browse **All cameras**. Frigate event images keep their thumbnails.
+
+Back restores the previous list, search and scroll position. Your existing card settings still apply.
+
 ## [0.18.0-beta.11] - 2026-12-18
 
 ### Camera headers

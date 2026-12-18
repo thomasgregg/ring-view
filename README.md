@@ -20,7 +20,7 @@ Choose a camera from Reolink, UniFi Protect, ONVIF, Frigate, Ring or any other i
 
 | Feature | How to use it |
 | --- | --- |
-| [Recording history](docs/configuration.md#recording-history) | Open recordings directly from the dashboard or expanded viewer. Choose a separate history camera to combine a Reolink live stream with Frigate clips. |
+| [Recording history](docs/configuration.md#recording-history) | Browse dates and clips from the dashboard or expanded viewer. Use ⋮ in Recordings to switch cameras or Reolink resolution. Pair a Reolink live stream with Frigate clips using a separate history camera. |
 | [Automatic camera setup](docs/entities.md) | Choose **Camera** once. Check inferred roles in **Advanced camera settings**. Keep an existing Live and recording pair or override individual sources. |
 | [Dashboard layouts](#dashboard-layouts) | Put the controls on the picture or move them to a toolbar above or below it. |
 | [Picture-in-picture](#picture-in-picture) | On supported browsers, the button now appears on the dashboard’s still image and activates when video is ready. |

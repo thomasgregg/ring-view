@@ -147,6 +147,14 @@ export function cameraFolder(h: HomeAssistant, config: NormalizedConfig, items: 
   return matches.length === 1 ? matches[0] : undefined;
 }
 
+// Archive days are calendar dates in the camera's clock, not UTC instants.
+export function reolinkDay(item: Recording) {
+  if (!item.folder || !item.id.startsWith("media-source://reolink/DAY|")) return NaN;
+  const date = item.id.split("|").slice(4);
+  if (date.length !== 3 || !/^\d{4}$/.test(date[0]!) || date.slice(1).some(d => !/^\d{1,2}$/.test(d))) return NaN;
+  return fileTime(date.map(d => d.padStart(2, "0")).join("") + "000000");
+}
+
 export function fileTime(s: string) {
   if (!/^\d{14}$/.test(s)) return NaN;
   const iso = s.replace(/(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)/, "$1-$2-$3T$4:$5:$6");

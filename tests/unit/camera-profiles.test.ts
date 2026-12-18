@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { capabilities, dashboardConfig, nativeTalk, profile, TalkProbe } from "../../src/utilities/camera-capabilities";
 import { resolveCard } from "../../src/utilities/camera-resolver";
 import { asRecording, browse, cameraFolder, frigateFolders, mediaUrl, objectImages, pastFrame, protectRing, resolve } from "../../src/media/history";
+import { historyRows } from "../../src/media/history-rows";
 import { RecordingHistory } from "../../src/recording-history";
 import type { HomeAssistant } from "../../src/types";
 
@@ -230,6 +231,58 @@ describe("Home Assistant recording history", () => {
     expect(get(".item")).toBeTruthy();
     history.back();
     expect(history.exit).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Recordings browser", () => {
+  const day = (date: string) => ({ folder: true, id: media + "reolink/DAY|nvr|1|sub|" + date, title: date });
+  it("uses the HA calendar around midnight and preserves original identifiers", () => {
+    const { h } = setup();
+    h.config = { time_zone: "Europe/Berlin" };
+    const now = Date.parse("2026-12-17T23:15:00Z");
+    const dates = [day("2026|12|17"), day("2026|12|18"), day("2026|12|9")];
+    const rows = historyRows(h, dates, now);
+    expect(rows.map(r => r.label)).toEqual(["Today", "Yesterday", expect.stringContaining("December")]);
+    expect(rows[0]!.item).toBe(dates[1]);
+    expect(historyRows({ ...h, language: "de" }, dates, now)[1]?.label).toBe("Gestern");
+    expect(historyRows({ ...h, language: "fr" }, dates, now)[0]?.label).toBe("Aujourd’hui");
+  });
+
+  it("preserves mixed lists and invalid dates, and orders timed clips newest first", () => {
+    const { h } = setup();
+    const bad = day("2026|02|30");
+    const items = [bad, day("2026|12|1"), day("2026|12|8")];
+    expect(historyRows(h, items).map(r => r.item)).toEqual(items);
+    expect(historyRows(h, items)[0]?.label).toBe(bad.title);
+    const clip = (start: string) => ({ video: true, title: "Video",
+      id: media + "reolink/FILE|nvr|1|sub|file|20261210" + start + "|20261210130509" });
+    expect(historyRows(h, [clip("120500"), clip("130500")]).map(r => [r.label, r.detail]))
+      .toEqual([["13:05:00", "00:09"], ["12:05:00", "1:00:09"]]);
+  });
+
+  it("uses native HA slots and keeps the dialog mounted during navigation", async () => {
+    const { h, ws } = setup();
+    ws.mockResolvedValue({ children: [{ title: "Camera", media_content_id: media + "reolink/folder", can_expand: true }] });
+    const view = new RecordingHistory();
+    view.nativeDialog = true;
+    view.hass = h;
+    view.config = resolveCard({ entity: id }, h);
+    document.body.append(view);
+    try {
+      await vi.waitFor(() => expect(view.shadowRoot?.querySelector(".item")).toBeTruthy());
+      const dialog = view.shadowRoot!.querySelector<HTMLElement & { headerTitle?: string }>("ha-dialog")!;
+      expect(dialog.headerTitle).toBe("Recordings");
+      expect(dialog.getAttribute("width")).toBe("medium");
+      expect(dialog.querySelector("[slot=headerNavigationIcon]")).toBeTruthy();
+      dialog.querySelector<HTMLElement>(".item")!.click();
+      await view.updateComplete;
+      expect(dialog.headerTitle).toBe("Camera");
+      view.back();
+      await view.updateComplete;
+      expect(view.shadowRoot!.querySelector("ha-dialog")).toBe(dialog);
+      expect(dialog.headerTitle).toBe("Recordings");
+      expect(ws).toHaveBeenCalledTimes(2);
+    } finally { view.remove(); }
   });
 });
 
