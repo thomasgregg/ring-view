@@ -23,7 +23,8 @@ configuration. Fields and actions depend on the selected entities.
 
 | File | Purpose |
 | --- | --- |
-| [ring-view-overlay.webp](ring-view-overlay.webp) | Gate feature overview combining recording age, the mode switch, doorbell alert, Recording history, camera controls and visitor actions |
+| [Gate overview](ring-view-overlay.webp) · [Dark](ring-view-overlay-dark.webp) | Camera controls with an icon key below the image |
+| [Narrow overview](ring-view-overlay-mobile.webp) · [Dark](ring-view-overlay-mobile-dark.webp) | The same key in two rows for smaller screens |
 | [dashboard-layouts.webp](dashboard-layouts.webp) | Overlay, Top toolbar and Bottom toolbar with equal outer dimensions and the same gate scene |
 | [ring-view-controls.webp](ring-view-controls.webp) | Annotated Live dashboard with labels outside the picture |
 | [editor-overview.webp](editor-overview.webp) | Camera selection, configuration sections and preview actions |
