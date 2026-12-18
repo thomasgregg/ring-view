@@ -378,6 +378,19 @@ test("browse HA events, play a clip, and restore the camera", async ({ page }) =
   await expect(video).toBeVisible();
   await expect(viewer.getByRole("dialog")).toHaveCount(1);
   await expect(library.locator("[slot=title]")).toHaveText("Clip 26");
+  // A translated frame can still pass toBeVisible() while the dialog clips half the video.
+  const initialViewport = page.viewportSize()!;
+  for (const [width, height] of [[390, 844], [600, 514], [601, 514], [844, 390], [320, 568]] as const) {
+    await page.setViewportSize({ width, height });
+    const header = (await library.locator("ha-dialog-header").boundingBox())!;
+    const dialog = (await surface.boundingBox())!;
+    const frame = (await video.boundingBox())!;
+    expect(frame.y).toBeCloseTo(header.y + header.height, 0);
+    expect(Math.abs(frame.y + frame.height - dialog.y - dialog.height)).toBeLessThan(2);
+    expect(frame.height).toBeGreaterThan(0);
+    await expect(video).toHaveCSS("object-fit", "contain");
+  }
+  await page.setViewportSize(initialViewport);
   await expect(library.locator(".exit")).toBeVisible();
   await expect(viewer.locator(".viewer-header, .mode-switch, .history, .pip-action, .snapshot-camera, .visitor-controls")).toHaveCount(0);
   await expect(page.locator("ring-view")).toHaveAttribute("data-clip", "media-source://unifiprotect/event/26");

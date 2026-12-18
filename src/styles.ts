@@ -1190,7 +1190,9 @@ export const dialogStyles = css`
       height: 100%;
     }
 
-    .media-frame {
+    /* Only the camera viewer needs centering. The Recordings dialog
+       already sizes its slotted player with flexbox. */
+    .body > .media-frame {
       top: 50%;
       min-height: 180px;
       max-height: none;
@@ -1243,7 +1245,7 @@ export const dialogStyles = css`
       overflow: hidden;
     }
 
-    .media-frame {
+    .body > .media-frame {
       top: 0;
       height: 100%;
       min-height: 0;

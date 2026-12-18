@@ -5,23 +5,32 @@
 512 px exports for repository and web use. The palette is blue `#1C90CB`,
 charcoal `#3F3F3F`, and white.
 
+## Recordings screenshots
+
+[The Recordings section](../../README.md#recordings) shows the clip list and the same dialog during playback. Both captures use the Ring View 0.18 beta with Home Assistant dialog components, sample Reolink timestamps and the Gate scene from the [overview](ring-view-overlay.webp). The list includes clips with and without thumbnails. No private camera footage appears in either screenshot.
+
+| File | Dimensions | Layout |
+| --- | --- | --- |
+| [recordings.jpg](recordings.jpg) | 1128 × 500 | List and player side by side |
+| [recordings-mobile.jpg](recordings-mobile.jpg) | 624 × 976 | The same views stacked for narrow README pages |
+
 ## Current illustrations
 
-The README and configuration guide use high-resolution WebP illustrations of
-Ring View 0.17.0. The mockups use sample scenes and contain no private
+The overview shows the Ring View 0.18 controls. The layout and editor
+illustrations show Ring View 0.17.0. The mockups use sample scenes and contain no private
 camera footage. The editor examples show one possible
 configuration. Fields and actions depend on the selected entities.
 
 | File | Purpose |
 | --- | --- |
-| [ring-view-overlay.webp](ring-view-overlay.webp) | Gate feature overview combining recording age, the mode switch, doorbell alert, camera controls and visitor actions |
+| [ring-view-overlay.webp](ring-view-overlay.webp) | Gate feature overview combining recording age, the mode switch, doorbell alert, Recording history, camera controls and visitor actions |
 | [dashboard-layouts.webp](dashboard-layouts.webp) | Overlay, Top toolbar and Bottom toolbar with equal outer dimensions and the same gate scene |
 | [ring-view-controls.webp](ring-view-controls.webp) | Annotated Live dashboard with labels outside the picture |
 | [editor-overview.webp](editor-overview.webp) | Camera selection, configuration sections and preview actions |
 | [editor-card-behavior.webp](editor-card-behavior.webp) | Bottom toolbar selection and the resulting preview |
 
-The README uses absolute image URLs pinned to the artwork commit so the
-images also work outside GitHub. When replacing an image, update its link
+The README pins the 0.17 illustrations to the artwork commit so they also
+work outside GitHub. When replacing an image, update its link
 and source together. The configuration guide uses a relative path.
 
 ## Earlier images

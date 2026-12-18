@@ -2,6 +2,16 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.20] - 2026-12-18
+
+### Full recording playback on narrow screens
+
+Recordings now keeps the entire video visible below the dialog header on phones and narrow windows. The player fits the clip to the available space when you rotate the screen or resize the window.
+
+The [updated guide](https://github.com/thomasgregg/ring-view/blob/v0.18.0-beta.20/README.md#recordings) shows where to find Recording history, how to browse clips and how it differs from Last recording.
+
+No configuration changes are required.
+
 ## [0.18.0-beta.19] - 2026-12-18
 
 ### Smoother dashboard camera previews

@@ -6,7 +6,7 @@
 
 Check that Home Assistant Core is **2026.12.2 or later** before installing this build.
 
-1. Download `ring-view.js` from [0.17.0](https://github.com/thomasgregg/ring-view/releases/tag/v0.17.0).
+1. Download `ring-view.js` from the [latest stable release](https://github.com/thomasgregg/ring-view/releases/latest) or choose a [prerelease](https://github.com/thomasgregg/ring-view/releases) to try beta features.
 2. Copy it to `<config>/www/ring-view.js`.
 3. Add `/local/ring-view.js` as a **JavaScript module** under **Settings → Dashboards → Resources**.
 4. Refresh the browser. After upgrades, a hard refresh may be necessary.
@@ -644,7 +644,7 @@ Advanced selectors show compatible entities across devices. Clearing a detected 
 
 ## Recording history
 
-Choose the stacked play icon for **Recording history** on the dashboard or in the expanded viewer. The dashboard shortcut opens the library directly, including on still-image cards. The editor shows an inactive preview of the same icon.
+Choose the stacked play icon for **Recording history** on the dashboard or in the expanded viewer. The dashboard shortcut opens the [Recordings dialog](../README.md#recordings) directly, including on still-image cards. The editor shows an inactive preview of the same icon.
 
 Ring View uses the live camera’s integration by default. Under **Advanced camera settings → History camera**, choose another camera to supply recordings and object images. For example, use a Reolink stream with Frigate detections.
 

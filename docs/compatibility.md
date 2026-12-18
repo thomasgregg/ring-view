@@ -14,7 +14,7 @@ Native Talk depends on the active WebRTC player and camera capabilities. The Rin
 
 The [Live / Last recording switcher](configuration.md#how-last-recording-is-chosen) can use a camera-specific Reolink file, UniFi Protect event or Frigate clip when there is no direct recording source.
 
-The dashboard history shortcut opens the expanded viewer. It can [browse media](configuration.md#recording-history) separately from Last recording. It uses the media source exposed by Reolink, UniFi Protect or Frigate, or a Home Assistant media folder you choose. To use different integrations for video and recordings, choose a separate **History camera**. Check that the signed-in user can open the same folder and play the clip in Home Assistant Media. The card accepts same-origin HTTP(S) playback and image URLs. Browser codec support still applies.
+[Recording history](configuration.md#recording-history) opens the Recordings dialog directly from the dashboard or the expanded viewer. It works independently of Last recording and uses the media source exposed by Reolink, UniFi Protect or Frigate, or a Home Assistant media folder you choose. To use different integrations for video and recordings, choose a separate **History camera**. Check that the signed-in user can open the same folder and play the clip in Home Assistant Media. The card accepts same-origin HTTP(S) playback and image URLs. Browser codec support still applies.
 
 | Camera | Automatic matches | Limits |
 | --- | --- | --- |
