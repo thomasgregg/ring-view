@@ -729,14 +729,17 @@ for (const previews of ["unavailable", "mixed"]) {
         if (msg.media_content_id === root) return { children: [
           { media_content_id: day, can_expand: true, title: "Day" },
         ] } as never;
-        return { children: ["57", "54", "49"].map((mm, i) => ({
-          media_content_id: root + "/FILE|a|1|sub|x|2026121700" + mm + "28|20261217010000",
-          can_play: true, media_class: "video", title: mm, thumbnail: "/api/thumbnail/" + i,
-        })) } as never;
+        return { children: Array.from({ length: 28 }, (_, i) => {
+          const mm = String(57 - i).padStart(2, "0");
+          return {
+            media_content_id: root + "/FILE|a|1|sub|x|2026121700" + mm + "28|20261217010000",
+            can_play: true, media_class: "video", title: mm, thumbnail: "/api/thumbnail/" + i,
+          };
+        }) } as never;
       };
       hass.fetchWithAuth = async path => {
-        if (path.endsWith("1") && mixed) return fetch("/demo/camera-preview.webp");
-        if (path.endsWith("2")) return new Response("broken", { headers: { "Content-Type": "image/jpeg" } });
+        if (path.endsWith("/1") && mixed) return fetch("/demo/camera-preview.webp");
+        if (path.endsWith("/2")) return new Response("broken", { headers: { "Content-Type": "image/jpeg" } });
         return new Response(null, { status: 400 });
       };
     }, previews === "mixed");
@@ -747,7 +750,7 @@ for (const previews of ["unavailable", "mixed"]) {
     await library.locator(".item").click();
     await expect(library.locator(".columns .name")).toHaveText("Start time");
     await expect(library.locator(".columns [slot=end]")).toHaveText("Duration");
-    await expect(library.locator(".item")).toHaveCount(3);
+    await expect(library.locator(".item")).toHaveCount(24);
     const loaded = library.locator("ring-view-history-thumbnail[loaded]");
     if (previews === "mixed") {
       await expect(loaded).toHaveCount(1);
@@ -772,6 +775,16 @@ for (const previews of ["unavailable", "mixed"]) {
     const first = library.locator(".item").first();
     await expect(first).toHaveAccessibleName("Start time 00:57:28, Duration 02:32");
     await expect(first.locator("svg")).toBeVisible();
+    const columns = library.locator(".columns");
+    const header = await columns.boundingBox();
+    const scroll = library.locator(".library");
+    await scroll.evaluate(el => { el.scrollTop = el.scrollHeight; });
+    await expect(first).not.toBeInViewport();
+    await expect(columns).toBeInViewport({ ratio: 1 });
+    expect(await columns.boundingBox()).toEqual(header);
+    await library.locator(".library ha-button").click();
+    await expect(library.locator(".item")).toHaveCount(28);
+    expect(await columns.boundingBox()).toEqual(header);
     await library.locator(".back").click();
     await expect(library.locator(".columns, ring-view-history-thumbnail")).toHaveCount(0);
     await expect(library.locator(".back")).toBeFocused();

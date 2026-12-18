@@ -2,6 +2,14 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.16] - 2026-12-18
+
+### Fixed headers in Recordings
+
+**Start time** and **Duration** stay visible as you scroll through recordings or select **Show more**. The headings use Home Assistant’s table typography, and dividers separate the clips.
+
+Select a recording and return with **Back** to pick up where you left off. This update keeps the existing thumbnail behavior.
+
 ## [0.18.0-beta.15] - 2026-12-18
 
 ### Recording times and thumbnails

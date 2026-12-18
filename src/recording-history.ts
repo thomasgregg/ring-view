@@ -242,7 +242,8 @@ export class RecordingHistory extends LitElement {
 
   private row = ({ item, label, detail, day }: HistoryRow) => {
     const icon = day ? mdiCalendarBlankOutline : item.folder ? mdiFolderOutline : mdiPlayCircleOutline;
-    const content = html`<span slot="start" class="graphic" aria-hidden="true">${glyph(icon)}
+    const content = html`<span slot="start" class="graphic" aria-hidden="true">
+        ${customElements.get("ha-svg-icon") ? html`<ha-svg-icon .path=${icon}></ha-svg-icon>` : glyph(icon)}
         ${day ? nothing : this.thumbnail(item, true)}
       </span><span slot="headline" class="name">${label}</span>${item.folder || detail
         ? html`<span slot="end" class="meta">${item.folder ? glyph(mdiChevronRight) : detail}</span>` : nothing}`;
@@ -345,13 +346,10 @@ export class RecordingHistory extends LitElement {
       : html`<input type="search" aria-label=${label} placeholder=${label} .value=${this.query} @input=${this.filter}>`;
   }
 
-  private rows(page: HistoryRow[], timed: boolean) {
+  private rows(page: HistoryRow[]) {
     const buttons = page.map(this.row);
-    return html`<div class="rows">
-      ${timed ? this.columnLabels() : nothing}
-      ${customElements.get("ha-list-base") && customElements.get("ha-list-item-button")
-        ? html`<ha-list-base>${buttons}</ha-list-base>` : buttons}
-    </div>`;
+    return customElements.get("ha-list-base") && customElements.get("ha-list-item-button")
+      ? html`<ha-list-base>${buttons}</ha-list-base>` : buttons;
   }
 
   private library() {
@@ -363,16 +361,22 @@ export class RecordingHistory extends LitElement {
     const page = items.slice(0, this.count);
     const searchable = rows.length >= 10 && rows.some(({ item, label, detail }) =>
       item.folder || !item.video || (!detail && !/^\d{1,2}:\d{2}(?::\d{2})?(?:\s+\d+:\d{2}:\d{2})?$/.test(label.trim())));
-    return html`${!this.loading && !this.failed && searchable ? this.search() : nothing}
-      <div class="library" aria-busy=${String(this.loading)}>
-        ${images.length ? html`<h3>${this.t("history.latest")}</h3><div class="grid">${images.map(this.tile)}</div>` : nothing}
-        ${this.loading ? this.spinner() : this.failed ? this.failure() : html`
-          ${items.length ? grid ? html`<div class="grid">${page.map(row => this.tile(row.item))}</div>`
-            : this.rows(page, rows.every(row => !!row.detail))
-            : html`<p class="message" role="status">${this.t(search ? "history.no_results" : "history.empty")}</p>`}
-          ${items.length > this.count ? html`<ha-button appearance="plain"
-            @click=${() => { this.count += PAGE; }}>${this.t("history.more")}</ha-button>` : nothing}
-        `}</div>`;
+    const ready = !this.loading && !this.failed;
+    const timed = ready && items.length > 0 && rows.every(row => !!row.detail);
+    return html`${ready && searchable ? this.search() : nothing}
+      <div class="rows">
+        ${timed ? this.columnLabels() : nothing}
+        <div class="library" aria-busy=${String(this.loading)}>
+          ${images.length ? html`<h3>${this.t("history.latest")}</h3><div class="grid">${images.map(this.tile)}</div>` : nothing}
+          ${this.loading ? this.spinner() : this.failed ? this.failure() : html`
+            ${items.length ? grid ? html`<div class="grid">${page.map(row => this.tile(row.item))}</div>`
+              : this.rows(page)
+              : html`<p class="message" role="status">${this.t(search ? "history.no_results" : "history.empty")}</p>`}
+            ${items.length > this.count ? html`<ha-button appearance="plain"
+              @click=${() => { this.count += PAGE; }}>${this.t("history.more")}</ha-button>` : nothing}
+          `}
+        </div>
+      </div>`;
   }
 
   private spinner() {
@@ -451,6 +455,7 @@ export class RecordingHistory extends LitElement {
     [slot=title], [slot=subtitle] { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     [slot=title] { flex:1; }
     [slot=subtitle], .meta, .graphic, time { color:var(--secondary-text-color); }
+    .rows {display:flex;flex-direction:column;flex:1;min-height:0;}
     .library { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding-block-end:var(--ha-space-3,12px); }
     h3 { font:var(--ha-font-body-m,inherit); margin:0 0 var(--ha-space-3,12px); }
     .grid { display:grid; gap:var(--ha-space-3,12px); grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr)); margin-block-end:var(--ha-space-4,16px); }
@@ -461,17 +466,28 @@ export class RecordingHistory extends LitElement {
       gap:var(--ha-space-4,16px);padding:var(--ha-space-2,8px) var(--ha-space-3,12px);}
     /* HA rows already include their own horizontal inset. Keep the grid gutter. */
     h3, .grid {margin-inline:var(--ha-space-3,12px);}
-    .row {box-sizing:border-box;padding-inline:var(--ha-space-4,16px);}
-    .columns {--ha-row-item-min-height:0; --ha-row-item-padding-block:var(--ha-space-2,8px);}
-    .columns.row {min-height:0;}
-    .columns span {color:var(--secondary-text-color);font-size:var(--ha-font-size-s,0.875rem);}
+    .row {box-sizing:border-box;min-height:var(--ha-row-item-min-height,48px);padding-inline:var(--ha-space-4,16px);}
+    /* Match ha-data-table's fixed header without nesting a second virtual scroller.
+       The HA list keeps keyboard navigation and the dialog owns scroll restoration. */
+    .columns {
+      flex:none; --ha-row-item-min-height:56px;
+      border-block-end:1px solid var(--divider-color);
+    }
+    .columns span {
+      color:var(--primary-text-color);
+      font-size:var(--ha-font-size-s,0.875rem);
+      font-weight:var(--ha-font-weight-medium,500);
+    }
+    .columns + .library {--ha-row-item-min-height:var(--data-table-row-height,52px);font-variant-numeric:tabular-nums;}
+    .columns + .library .item + .item {border-block-start:var(--data-table-row-border-width,1px) solid var(--divider-color);}
+    .columns + .library .meta {color:var(--primary-text-color);}
     button.row:hover, .choices button:hover {background:var(--secondary-background-color);}
     .row .name { flex:1; min-width:0; }
     .graphic, .meta { display:grid; place-items:center; position:relative; }
     .graphic {width:24px;flex:none;justify-items:start;}
     /* Keep one start column for mixed results. An empty preview costs no space. */
-    .rows:has(ring-view-history-thumbnail[loaded]) .graphic {width:56px;}
-    .graphic:has([loaded]) > svg {visibility:hidden;}
+    .rows:has(.graphic ring-view-history-thumbnail[loaded]) .graphic {width:56px;}
+    .graphic:has([loaded]) > :is(svg,ha-svg-icon) {visibility:hidden;}
     .graphic ring-view-history-thumbnail {visibility:hidden;}
     .graphic ring-view-history-thumbnail[loaded] {visibility:visible;inset-block:auto;aspect-ratio:16/9;width:100%;align-self:center;}
     .image {text-align:start; display:flex; flex-direction:column; min-width:0; gap:var(--ha-space-1,4px); padding:0;}

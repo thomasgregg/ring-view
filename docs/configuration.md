@@ -658,7 +658,7 @@ For Reolink and UniFi Protect the card opens a uniquely matched camera folder. F
 
 The folder can contain other cameras that your account can access. The Recordings dialog keeps the same size while you browse. Reolink days and clips appear newest first, with localized dates, start times and durations where available. Dates use Home Assistant’s time zone. Unrecognized or mixed folders keep the original ordering. Frigate object images keep a thumbnail grid.
 
-When every clip has timing information, **Start time** shows the recorder’s clock time and **Duration** shows the clip length in minutes and seconds, with hours for longer clips. Folders and mixed lists omit these headings.
+When every clip has timing information, **Start time** shows the recorder’s clock time and **Duration** shows the clip length in minutes and seconds, with hours for longer clips. Both headings stay visible while you scroll through clips. Folders and mixed lists omit these headings.
 
 Ring View requests preview images from Home Assistant as rows become visible. The list uses standard Home Assistant icon spacing until a preview loads. If only some clips have previews, the times stay aligned and the remaining clips keep their play icons. Opening a list does not start each video.
 

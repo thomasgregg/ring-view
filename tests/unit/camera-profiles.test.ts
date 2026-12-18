@@ -360,6 +360,7 @@ describe("Recordings browser", () => {
       expect(root.querySelector(".columns")).toBeNull();
       root.querySelector<HTMLElement>(".item")!.click();
       await vi.waitFor(() => expect(root.querySelector(".columns")).toBeTruthy());
+      expect(root.querySelector(".columns")?.nextElementSibling).toBe(root.querySelector(".library"));
       expect(root.querySelector(".columns [slot=headline]")?.textContent).toBe(start);
       expect(root.querySelector(".columns [slot=end]")?.textContent).toBe(duration);
       const button = root.querySelector<HTMLElement>(".item")!;
@@ -370,6 +371,7 @@ describe("Recordings browser", () => {
       view.back();
       await view.updateComplete;
       expect(root.querySelectorAll(".columns")).toHaveLength(1);
+      expect(root.querySelector(".library .columns")).toBeNull();
       expect(ws).toHaveBeenCalledTimes(2);
     } finally { view.remove(); }
   });
