@@ -364,7 +364,10 @@ test("browse HA events, play a clip, and restore the camera", async ({ page }) =
   await library.locator("input").fill("clip 26");
   await library.locator(".item").click();
   await expect(library.locator("video")).toHaveJSProperty("videoWidth", 32);
-  await page.keyboard.press("Escape");
+  // An HA dialog normally consumes Escape before it bubbles out of the viewer.
+  await library.locator(".back").evaluate(button =>
+    button.addEventListener("keydown", event => event.stopPropagation(), { once: true }));
+  await library.locator(".back").press("Escape");
   await expect(library.locator(".item")).toHaveCount(1);
   await library.locator(".back").click();
   await expect(library.locator(".item")).toContainText("Gate");

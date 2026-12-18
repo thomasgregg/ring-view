@@ -6699,7 +6699,7 @@ let P = class extends X {
           ${s.text}</ha-dropdown-item>`)}
       </ha-dropdown>` : v`<details slot=${e} @focusout=${(s) => {
       const r = s.currentTarget;
-      r.contains(s.relatedTarget) || (r.open = !1);
+      s.relatedTarget && !r.contains(s.relatedTarget) && (r.open = !1);
     }}><summary class="options" aria-label=${t}>${Ce(Lt)}</summary>
       <div class="choices">${i.map((s) => v`<button type="button"
         @click=${(r) => {
@@ -6713,7 +6713,7 @@ let P = class extends X {
           @input=${this.filter} @wa-clear=${this.filter}></ha-input-search>` : v`<input type="search" aria-label=${e} placeholder=${e} .value=${this.query} @input=${this.filter}>`;
   }
   library() {
-    const e = this.path.length || this.all ? [] : Wo(this.hass, this.config), t = this.query.toLowerCase().trim(), i = Ls(this.hass, this.list), s = t ? i.filter((o) => (o.label + " " + o.item.title).toLowerCase().includes(t)) : i, r = this.list.length && this.list.every((o) => !o.folder && !o.video && o.thumbnail), n = s.slice(0, this.count);
+    const e = this.path.length || this.all ? [] : Wo(this.hass, this.config), t = this.query.toLowerCase().trim(), i = Ls(this.hass, this.list), s = t ? i.filter((o) => (o.label + " " + o.item.title).toLowerCase().includes(t)) : i, r = this.list.length > 0 && this.list.every((o) => !o.folder && !o.video && o.thumbnail), n = s.slice(0, this.count);
     return v`${!this.loading && !this.failed && this.list.length >= 10 ? this.search() : h}
       <div class="library" aria-busy=${String(this.loading)}>
         ${e.length ? v`<h3>${this.t("history.latest")}</h3><div class="grid">${e.map(this.tile)}</div>` : h}
@@ -6792,7 +6792,7 @@ P.styles = ee`
     .thumb {position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; display:grid; place-items:center;
       border-radius:var(--ha-border-radius-md,var(--ha-card-border-radius)); background:var(--secondary-background-color);}
     .image:hover .thumb {outline:2px solid var(--primary-color);outline-offset:-2px}
-    img:not(.playback > img) {position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+    .thumb img, .graphic img {position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
     .name {overflow-wrap:anywhere}
     time {font-size:var(--ha-font-size-s)}
     svg {width:24px; height:24px;fill:currentColor;}
@@ -6802,6 +6802,7 @@ P.styles = ee`
       max-height:60dvh;overflow:auto;background:var(--card-background-color,#fff);box-shadow:var(--ha-card-box-shadow,0 2px 8px #0003);}
     .message,.save {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:var(--ha-space-3,12px);padding:var(--ha-space-3,12px);}
     .message {box-sizing:border-box;min-height:100%;margin:0}
+    .grid + .message {min-height:0}
 
     .waiting {position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:white;pointer-events:none}
     .playback {position:relative;background:black;min-height:0; flex:1; display:flex; flex-direction:column}
@@ -8691,7 +8692,8 @@ let T = class extends X {
     if (this.browsing) {
       const E = !!customElements.get("ha-dialog"), b = v`<ring-view-history .hass=${this.hass} .config=${this.config}
         .nativeDialog=${E} .exit=${this.exitHistory} .fromDashboard=${this.historyFromDashboard}
-        @keydown=${this.handleKeyDown} @history-close=${() => this.close()}></ring-view-history>`;
+        @keydown=${{ capture: !0, handleEvent: this.handleKeyDown }}
+        @history-close=${() => this.close()}></ring-view-history>`;
       return E ? b : v`
         <div class="backdrop" @pointerdown=${this.handleBackdrop}></div>
         <section role="dialog" aria-modal="true" class="dialog history-dialog" tabindex="-1"

@@ -347,7 +347,7 @@ export class RecordingHistory extends LitElement {
     }
     return html`<details slot=${slot} @focusout=${(event: FocusEvent) => {
       const menu = event.currentTarget as HTMLDetailsElement;
-      if (!menu.contains(event.relatedTarget as Node | null)) menu.open = false;
+      if (event.relatedTarget && !menu.contains(event.relatedTarget as Node)) menu.open = false;
     }}><summary class="options" aria-label=${label}>${glyph(mdiDotsVertical)}</summary>
       <div class="choices">${choices.map(choice => html`<button type="button"
         @click=${(e: Event) => {
@@ -376,7 +376,7 @@ export class RecordingHistory extends LitElement {
     const search = this.query.toLowerCase().trim();
     const rows = historyRows(this.hass, this.list);
     const items = search ? rows.filter(row => (row.label + " " + row.item.title).toLowerCase().includes(search)) : rows;
-    const grid = this.list.length && this.list.every(item => !item.folder && !item.video && item.thumbnail);
+    const grid = this.list.length > 0 && this.list.every(item => !item.folder && !item.video && item.thumbnail);
     const page = items.slice(0, this.count);
     return html`${!this.loading && !this.failed && this.list.length >= 10 ? this.search() : nothing}
       <div class="library" aria-busy=${String(this.loading)}>
@@ -475,7 +475,7 @@ export class RecordingHistory extends LitElement {
     .thumb {position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; display:grid; place-items:center;
       border-radius:var(--ha-border-radius-md,var(--ha-card-border-radius)); background:var(--secondary-background-color);}
     .image:hover .thumb {outline:2px solid var(--primary-color);outline-offset:-2px}
-    img:not(.playback > img) {position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
+    .thumb img, .graphic img {position:absolute; inset:0; width:100%; height:100%; object-fit:cover}
     .name {overflow-wrap:anywhere}
     time {font-size:var(--ha-font-size-s)}
     svg {width:24px; height:24px;fill:currentColor;}
@@ -485,6 +485,7 @@ export class RecordingHistory extends LitElement {
       max-height:60dvh;overflow:auto;background:var(--card-background-color,#fff);box-shadow:var(--ha-card-box-shadow,0 2px 8px #0003);}
     .message,.save {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:var(--ha-space-3,12px);padding:var(--ha-space-3,12px);}
     .message {box-sizing:border-box;min-height:100%;margin:0}
+    .grid + .message {min-height:0}
 
     .waiting {position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:white;pointer-events:none}
     .playback {position:relative;background:black;min-height:0; flex:1; display:flex; flex-direction:column}

@@ -850,7 +850,8 @@ export class RingViewDialog extends LitElement {
       const native = !!customElements.get("ha-dialog");
       const history = html`<ring-view-history .hass=${this.hass} .config=${this.config}
         .nativeDialog=${native} .exit=${this.exitHistory} .fromDashboard=${this.historyFromDashboard}
-        @keydown=${this.handleKeyDown} @history-close=${() => this.close()}></ring-view-history>`;
+        @keydown=${{ capture: true, handleEvent: this.handleKeyDown }}
+        @history-close=${() => this.close()}></ring-view-history>`;
       return native ? history : html`
         <div class="backdrop" @pointerdown=${this.handleBackdrop}></div>
         <section role="dialog" aria-modal="true" class="dialog history-dialog" tabindex="-1"
@@ -2607,6 +2608,7 @@ export class RingViewDialog extends LitElement {
 
   private handleKeyDown = (event: KeyboardEvent): void => {
     if (this.browsing) {
+      // Capture Escape before ha-dialog consumes it and closes the entire viewer.
       const history = this.renderRoot.querySelector<RecordingHistory>("ring-view-history");
       if (event.defaultPrevented || history?.menuActive(event)) return;
       if (event.key === "Tab" && !history?.nativeDialog) history?.cycleFocus(event);
