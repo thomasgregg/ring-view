@@ -363,8 +363,9 @@ test("browse HA events, play a clip, and restore the camera", async ({ page }) =
   await expect(library.locator(".item")).toHaveCount(0);
   expect(await surface.boundingBox()).toEqual(bounds);
   await library.locator("input").fill("");
-  await library.locator(".library ha-button").click();
+  await library.locator(".show-more").getByRole("button", { name: "Mehr anzeigen" }).click();
   await expect(library.locator(".item")).toHaveCount(28);
+  await expect(library.locator(".item").nth(24)).toBeFocused();
   await library.locator("input").fill("clip 26");
   await page.locator("ring-view").evaluate(el => el.setAttribute("deny-clip", ""));
   await library.locator(".item").click();
@@ -782,8 +783,22 @@ for (const previews of ["unavailable", "mixed"]) {
     await expect(first).not.toBeInViewport();
     await expect(columns).toBeInViewport({ ratio: 1 });
     expect(await columns.boundingBox()).toEqual(header);
-    await library.locator(".library ha-button").click();
+    const more = library.locator(".show-more").getByRole("button", { name: "Show more" });
+    await more.focus();
+    await expect(more).toBeFocused();
+    const action = (await more.boundingBox())!;
+    const area = await scroll.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return { x: rect.x + el.clientLeft, y: rect.y + el.clientTop, width: el.clientWidth, height: el.clientHeight };
+    });
+    const last = (await library.locator(".item").last().boundingBox())!;
+    expect(action.x + action.width / 2).toBeCloseTo(area.x + area.width / 2, 0);
+    expect(action.y - last.y - last.height).toBeGreaterThanOrEqual(8);
+    expect(area.y + area.height - action.y - action.height).toBeGreaterThanOrEqual(8);
+    await more.press("Enter");
     await expect(library.locator(".item")).toHaveCount(28);
+    await expect(library.locator(".item").nth(24)).toBeFocused();
+    await expect(library.locator(".show-more")).toHaveCount(0);
     expect(await columns.boundingBox()).toEqual(header);
     await library.locator(".back").click();
     await expect(library.locator(".columns, ring-view-history-thumbnail")).toHaveCount(0);

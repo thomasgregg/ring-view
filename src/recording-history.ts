@@ -352,6 +352,23 @@ export class RecordingHistory extends LitElement {
       ? html`<ha-list-base>${buttons}</ha-list-base>` : buttons;
   }
 
+  private showMore = async () => {
+    // Match HA's Energy suggestions. Include any object tiles above the list.
+    const firstNew = this.renderRoot.querySelectorAll(".library .item").length;
+    this.count += PAGE;
+    await this.updateComplete;
+    this.renderRoot.querySelectorAll<HTMLElement>(".library .item")[firstNew]?.focus();
+  };
+
+  private moreButton() {
+    const label = this.t("history.more");
+    return html`<div class="show-more">
+      ${customElements.get("ha-button")
+        ? html`<ha-button appearance="plain" @click=${this.showMore}>${label}</ha-button>`
+        : html`<button type="button" @click=${this.showMore}>${label}</button>`}
+    </div>`;
+  }
+
   private library() {
     const images = this.path.length || this.all ? [] : objectImages(this.hass, this.config);
     const search = this.query.toLowerCase().trim();
@@ -372,8 +389,7 @@ export class RecordingHistory extends LitElement {
             ${items.length ? grid ? html`<div class="grid">${page.map(row => this.tile(row.item))}</div>`
               : this.rows(page)
               : html`<p class="message" role="status">${this.t(search ? "history.no_results" : "history.empty")}</p>`}
-            ${items.length > this.count ? html`<ha-button appearance="plain"
-              @click=${() => { this.count += PAGE; }}>${this.t("history.more")}</ha-button>` : nothing}
+            ${items.length > this.count ? this.moreButton() : nothing}
           `}
         </div>
       </div>`;
@@ -479,7 +495,12 @@ export class RecordingHistory extends LitElement {
       font-weight:var(--ha-font-weight-medium,500);
     }
     .columns + .library {--ha-row-item-min-height:var(--data-table-row-height,52px);font-variant-numeric:tabular-nums;}
-    .columns + .library .item + .item {border-block-start:var(--data-table-row-border-width,1px) solid var(--divider-color);}
+    .columns + .library :is(.item + .item, .show-more) {border-block-start:var(--data-table-row-border-width,1px) solid var(--divider-color);}
+    /* The scroller supplies the bottom inset. Grids already have an end margin. */
+    .show-more {display:flex;justify-content:center;padding-inline:var(--ha-space-4,16px);}
+    :not(.grid) + .show-more {padding-block-start:var(--ha-space-3,12px);}
+    .show-more > * {scroll-margin-block:var(--ha-space-3,12px);}
+    .show-more button {min-height:var(--ha-button-height,40px);padding-inline:var(--ha-space-4,16px);color:var(--primary-color);}
     .columns + .library .meta {color:var(--primary-text-color);}
     button.row:hover, .choices button:hover {background:var(--secondary-background-color);}
     .row .name { flex:1; min-width:0; }

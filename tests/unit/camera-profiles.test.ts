@@ -376,6 +376,34 @@ describe("Recordings browser", () => {
     } finally { view.remove(); }
   });
 
+  it.each(["video", "image"])("focuses the first new %s after each Show more action", async (kind) => {
+    const { h, ws } = setup();
+    ws.mockResolvedValue({ children: Array.from({ length: 49 }, (_, i) => ({
+      title: "Clip " + i, media_content_id: media + "reolink/clip" + i,
+      can_play: true, media_class: kind, thumbnail: kind === "image" ? "/api/reolink/thumbnail/" + i : undefined,
+    })) });
+    const view = new RecordingHistory();
+    view.hass = h;
+    view.config = resolveCard({ entity: id }, h);
+    document.body.append(view);
+    const root = view.shadowRoot!;
+    const items = () => root.querySelectorAll(kind === "image" ? ".grid .item" : ".library .item");
+    try {
+      await vi.waitFor(() => expect(items()).toHaveLength(24));
+      for (const index of [24, 48]) {
+        const more = root.querySelector<HTMLElement>(".show-more > *")!;
+        expect(more.textContent?.trim()).toBe("Show more");
+        more.focus();
+        more.click();
+        await view.updateComplete;
+        expect(items()).toHaveLength(index === 24 ? 48 : 49);
+        expect(root.activeElement).toBe(items()[index]);
+      }
+      expect(root.querySelector(".show-more")).toBeNull();
+      expect(ws).toHaveBeenCalledTimes(1);
+    } finally { view.remove(); }
+  });
+
   it("uses native HA slots and keeps the dialog mounted during navigation", async () => {
     const { h, ws } = setup();
     ws.mockResolvedValue({ children: [{ title: "Camera", media_content_id: media + "reolink/folder", can_expand: true }] });

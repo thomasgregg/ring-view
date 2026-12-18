@@ -2,6 +2,12 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.17] - 2026-12-18
+
+### Show more in Recordings
+
+The native Home Assistant **Show more** button is centered below the recordings, with room for the full keyboard focus outline. Selecting it moves focus to the first newly displayed recording so you can continue where you left off.
+
 ## [0.18.0-beta.16] - 2026-12-18
 
 ### Fixed headers in Recordings
