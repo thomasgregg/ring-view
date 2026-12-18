@@ -1770,7 +1770,7 @@ export const dialogStyles = css`
   @media (min-width: 450px) and (min-height: 500px) {
     :host(:not([inline])) .viewer-heading { --navigation-inset: var(--ha-space-2, 8px); }
   }
-  .viewer-heading .close {
+  .viewer-heading :is(.close, .back), .viewer-actions .close {
     flex: none;
     width: var(--ha-space-12, 48px);
     height: var(--ha-space-12, 48px);

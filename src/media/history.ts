@@ -47,7 +47,7 @@ export function asRecording(h: HomeAssistant, item: MediaItem, domain: string): 
   const thumbnail = mediaUrl(h, item.thumbnail);
   const camera = thumbnail && new URL(thumbnail).pathname.match(/^\/api\/camera_proxy\/(camera\.[a-z0-9_]+)$/)?.[1];
   const event = item.frigate?.event;
-  const video = !folder && (item.media_class === "video" || /^video\//i.test(item.media_content_type ?? ""))
+  const video = !folder && item.media_class !== "image"
     && !/^image\//i.test(item.media_content_type ?? "");
   return [{ id, ...(video ? { video } : {}), ...(event ? { started: event.start_time, ongoing: event.end_time === null } : {}), title: item.title || "…", folder, thumbnail, camera: camera || undefined }];
 }
@@ -103,7 +103,7 @@ export function protectRing(h: HomeAssistant, c: NormalizedConfig, items: Record
     && /^media-source:\/\/unifiprotect\/[\w-]+:browse:[\w-]+$/.test(item.id));
   if (cameras.length !== 1) return;
   const prefix = cameras[0]!.id.split(":browse:")[0]!;
-  return { id: prefix + ":event:" + eventId, title, date: event.state,
+  return { video: true, id: prefix + ":event:" + eventId, title, date: event.state,
     thumbnailId: prefix + ":eventthumb:" + eventId };
 }
 

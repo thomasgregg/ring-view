@@ -402,6 +402,8 @@ that playback resumes once, the age label refreshes, and PiP survives navigation
 
 ## Recording history
 
+Check the HA spinner is centered in the available content area without a second loading label. Keep the native keyboard focus indicator, one icon per menu row and the current quality in the theme’s primary color. From a filtered list open an older clip, switch to Live, return to that same clip, then use Back or Escape. Check pagination, filter, focus and scroll position. Confirm Retry stays on the selected clip and resolution. Verify Close stops playback and the next opening uses the normal camera mode.
+
 With a slow connection, compare the dialog bounds while loading a single folder, a long date list, an empty search and a failed request. The header should stay in place until playback. Use **⋮** to change quality and switch cameras. Check Reolink dates around midnight in the installation time zone, newest first. Filter by original title and localized date, scroll, open a day and return. Confirm the search and scroll position persist. Check the native dialog and the fallback with no HA elements registered.
 
 Check multiple channels and an offline camera on one recorder. Verify that doorbell events and snapshots stay with their device. Open a recording folder, filter a long list, play a clip, return to the list and then to Live. Repeat with access denied. Compare Protect thumbnails, Frigate object images and Reolink past snapshots with the original event. Check Talk only on devices where HA offers it. Test all three dashboard positions, the expanded viewer and a narrow phone. Automated browser tests use simulated media sources. Confirm hardware, permissions and codecs on a real recorder before promoting to stable.

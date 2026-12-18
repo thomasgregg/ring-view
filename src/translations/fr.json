@@ -18,6 +18,7 @@
   "editor.check_at_playback": "Vérification pendant la lecture",
   "history.invalid": "Source multimédia ou entité image non valide.",
   "history.title": "Historique des enregistrements",
+  "history.selected": "Enregistrement sélectionné",
   "history.back": "Retour",
   "history.retry": "Réessayer",
   "history.more": "Afficher plus",

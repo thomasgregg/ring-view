@@ -200,6 +200,25 @@ export class SnapshotController {
       : undefined;
   }
 
+  public async savePastFrame(frame?: { timestamp: string; camera: string }) {
+    const { hass, config } = this.host;
+    if (!hass?.callService || !config?.show_snapshot_button || config.snapshotDisabled
+      || !this.host.open || this.live() || this.download || this.status === "working") return;
+    this.dismissMenu();
+    this.clearSnapshotFeedback();
+    this.status = "working";
+    const token = ++this.snapshotActionToken;
+    if (!frame) return this.finishSnapshot(token, "snapshot.frame_failed");
+    try {
+      await hass.callService("reolink", "snapshot_past", {
+        timestamp: frame.timestamp, filename: buildSnapshotFilename(hass, config),
+      }, { entity_id: frame.camera });
+      this.finishSnapshot(token);
+    } catch {
+      this.finishSnapshot(token, "snapshot.frame_failed");
+    }
+  }
+
   public readonly capture = async (): Promise<void> => {
     this.dismissMenu();
     const hass = this.host.hass;

@@ -18,6 +18,7 @@
   "editor.check_at_playback": "Checked during playback",
   "history.invalid": "Invalid media source or image entity.",
   "history.title": "Recording history",
+  "history.selected": "Selected recording",
   "history.back": "Back",
   "history.retry": "Retry",
   "history.more": "Show more",

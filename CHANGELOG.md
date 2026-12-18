@@ -2,6 +2,16 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.13] - 2026-12-18
+
+### Recordings in the camera viewer
+
+Select a video in **Recordings** to play it in the expanded camera viewer. Switch to **Live** and tap the clock to return to the same clip. **Back** restores your folder, search, resolution and scroll position. **Close** returns to the dashboard.
+
+The **⋮** menu separates **All cameras** from the resolution choices. The current quality uses your theme’s primary color. Home Assistant’s standard spinner is centered while the list loads.
+
+**Retry** keeps the selected recording and resolution. Picture-in-picture and snapshot actions appear when supported by the player and browser.
+
 ## [0.18.0-beta.12] - 2026-12-18
 
 ### Recordings

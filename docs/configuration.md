@@ -658,7 +658,9 @@ For Reolink and UniFi Protect the card opens a uniquely matched camera folder. F
 
 The folder can contain other cameras that your account can access. The Recordings dialog keeps the same size while you browse. Reolink days and clips appear newest first, with localized dates, start times and durations where available. Dates use Home Assistant’s time zone. Unrecognized or mixed folders keep the original ordering. Frigate object images keep a thumbnail grid.
 
-For folders with ten or more entries, **Search** filters the current folder by label or original title. Choose **Show more** to go beyond the first 24 results. Select a clip for a larger player. Back restores the list, filter and scroll position. **Back** or Escape returns one level at a time. At the top level, Back returns to the dashboard if you opened history there, or to the expanded viewer if you started there. The × button closes the viewer and ends playback.
+For folders with ten or more entries, **Search** filters the current folder by label or original title. Choose **Show more** to go beyond the first 24 results. Select a clip to play it in the expanded camera viewer. The clock now returns to **Selected recording** if you switch to **Live**. Live always shows the card’s configured camera, even if you selected a clip from another camera. Picture-in-picture and snapshots depend on the player and browser. Zoom is available in the native Live player.
+
+From a clip, **Back** restores the list, filter, resolution and scroll position. **Back** or Escape returns one level at a time. At the top level, Back returns to the dashboard if you opened history there, or to the expanded viewer if you started there. The × button closes the viewer and ends playback.
 
 When Home Assistant lists standard Reolink resolution folders for a matched channel, history opens the dates directly. Fluent uses low resolution and Clear uses high resolution when available. If Home Assistant omits the stream hint, Ring View prefers low resolution. Open **⋮** above the dates to select a different resolution. This only changes your current browsing session.
 

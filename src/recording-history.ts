@@ -1,14 +1,13 @@
-import { LitElement, css, html, nothing } from "lit";
+import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { keyed } from "lit/directives/keyed.js";
-import { mdiArrowLeft, mdiCalendarBlankOutline, mdiCheck, mdiChevronRight, mdiClose, mdiDotsVertical, mdiFolderOutline, mdiPlayCircleOutline } from "@mdi/js";
+import { mdiArrowLeft, mdiCalendarBlankOutline, mdiCctv, mdiQualityHigh, mdiQualityLow, mdiChevronRight, mdiClose, mdiDotsVertical, mdiFolderOutline, mdiPlayCircleOutline } from "@mdi/js";
 import { localize, type TranslationKey } from "./localize";
 import { capabilities } from "./utilities/camera-capabilities";
 import type { HomeAssistant, NormalizedConfig } from "./types";
-import { browse, cameraFolder, frigateFolders, objectImages, pastFrame, protectRing, resolve, type Playback, type Recording } from "./media/history";
-import { archiveHls, preparePlayback, resolutions } from "./media/latest-recording";
+import { browse, cameraFolder, frigateFolders, objectImages, protectRing, resolve, type Playback, type Recording } from "./media/history";
+import { resolutions } from "./media/latest-recording";
 import { historyRows, type HistoryRow } from "./media/history-rows";
-import { buildSnapshotFilename } from "./utilities/snapshot";
 
 const PAGE = 24;
 const glyph = (path: string) => html`<svg aria-hidden="true" viewBox="0 0 24 24"><path d=${path}></path></svg>`;
@@ -24,8 +23,7 @@ export class RecordingHistory extends LitElement {
   private readonly parents: { list: Recording[]; query: string; count: number; top: number }[] = [];
   @state() private quality?: Recording;
   @state() private qualities: Recording[] = [];
-  @state() private ready = false;
-  private retried = false;
+  @property({ attribute: false }) paused = false;
   private requestedQuality?: string;
   @state() private path: Recording[] = [];
   @state() private list: Recording[] = [];
@@ -35,7 +33,6 @@ export class RecordingHistory extends LitElement {
   @state() private failed = false;
   @state() private query = "";
   @state() private count = PAGE;
-  @state() private saving?: TranslationKey;
   private generation = 0;
   // Keep the automatically selected channel separate from user navigation.
   // The host knows whether Back should restore the dashboard or the viewer.
@@ -67,7 +64,7 @@ export class RecordingHistory extends LitElement {
 
   public cycleFocus(event: KeyboardEvent) {
     const controls = Array.from(this.renderRoot.querySelectorAll<HTMLElement>(
-      "button:not([disabled]), ha-icon-button, ha-button:not([disabled]), summary, ha-list-item-button, ha-input-search, input, video[controls], ha-hls-player",
+      "button:not([disabled]), ha-icon-button, ha-button:not([disabled]), summary, ha-list-item-button, ha-input-search, input",
     )).filter(el => el.getClientRects().length);
     const active = this.shadowRoot?.activeElement;
     if (!active || (event.shiftKey ? active === controls[0] : active === controls.at(-1))) {
@@ -81,35 +78,20 @@ export class RecordingHistory extends LitElement {
     this.renderRoot.querySelector<HTMLElement>(".back")?.focus({ preventScroll: true });
   }
 
-  private playbackError(generation: number) {
-    if (generation !== this.generation || !this.selection || !this.isConnected) return;
-    this.cancel();
-    this.playback = undefined;
-    if (!this.retried && !this.ready && this.selection.video) {
-      this.retried = true;
-      this.loading = true;
-      this.timer = window.setTimeout(() => void this.load(), 600);
-    } else {
-      this.failed = true;
-    }
-  }
-
   private async load() {
     this.cancel();
     const generation = this.generation;
     this.failed = false;
     this.loading = true;
-    this.saving = undefined;
     this.playback = undefined;
-    this.ready = false;
     this.timer = window.setTimeout(() => {
-      if (this.selection) return this.playbackError(generation);
       this.cancel();
       this.failed = true;
     }, 20000);
     try {
       if (this.selection) {
-        const playback = await preparePlayback(this.hass, this.selection);
+        const playback = await resolve(this.hass, this.selection);
+        if (playback.kind !== "image") throw new Error("Expected image");
         if (generation === this.generation) this.playback = playback;
       } else {
         const { history: root, historyId, archive } = capabilities(this.hass, this.config);
@@ -170,15 +152,11 @@ export class RecordingHistory extends LitElement {
         }
       }
     } catch {
-      if (this.selection) this.playbackError(generation);
-      else if (generation === this.generation) this.failed = true;
+      if (generation === this.generation) this.failed = true;
     } finally {
       if (generation === this.generation) {
         window.clearTimeout(this.timer);
         this.loading = false;
-        if (this.playback?.kind === "hls") {
-          this.timer = window.setTimeout(() => this.playbackError(generation), 20000);
-        }
       }
     }
   }
@@ -193,7 +171,10 @@ export class RecordingHistory extends LitElement {
       this.query = "";
     } else {
       this.scrollPosition = this.renderRoot.querySelector(".library")?.scrollTop ?? 0;
-      this.retried = false;
+      if (item.video) {
+        this.dispatchEvent(new CustomEvent("history-play", { detail: { item, path: this.route(), all: this.all } }));
+        return;
+      }
       this.selection = item;
     }
     void this.load();
@@ -203,7 +184,6 @@ export class RecordingHistory extends LitElement {
   public back = () => {
     this.cancel();
     this.failed = false;
-    this.saving = undefined;
     if (this.selection) {
       this.selection = undefined;
       this.playback = undefined;
@@ -226,50 +206,10 @@ export class RecordingHistory extends LitElement {
     void this.focusBack();
   };
 
-  private save = async () => {
-    const video = this.renderRoot.querySelector<HTMLVideoElement>("video")
-      ?? this.renderRoot.querySelector<HTMLElement & {videoElement?: HTMLVideoElement}>("ha-hls-player")?.videoElement;
-    if (!this.selection || !this.hass.callService || this.saving === "snapshot.saving") return;
-    if (!video || video.readyState < 2 || video.seeking) {
-      this.saving = "snapshot.frame_failed";
-      return;
-    }
-    const frame = pastFrame(this.hass, this.selection, this.route(), video.currentTime);
-    if (!frame) { this.saving = "snapshot.frame_failed"; return; }
-    const token = this.generation;
-    this.saving = "snapshot.saving";
-    try {
-      await this.hass.callService("reolink", "snapshot_past", {
-        timestamp: frame.timestamp, filename: buildSnapshotFilename(this.hass, this.config),
-      }, { entity_id: frame.camera });
-      if (token === this.generation) this.saving = "snapshot.saved";
-    } catch {
-      if (token === this.generation) this.saving = "snapshot.frame_failed";
-    }
-  };
-
-  private player(media: Playback) {
+  private image(media: Playback) {
     const generation = this.generation;
-    const error = () => this.playbackError(generation);
-    const loaded = () => {
-      if (generation !== this.generation) return;
-      this.ready = true;
-      window.clearTimeout(this.timer);
-    };
-    const muted = this.config.recording_muted;
-    const save = this.config.show_snapshot_button && !this.config.snapshotDisabled && this.hass.callService
-      && this.selection && pastFrame(this.hass, this.selection, this.route(), 0);
-    return html`<div class="playback">${keyed(media, media.kind === "image"
-      ? html`<img src=${media.url} alt=${this.selection?.title || ""} @error=${error}>`
-      : media.kind === "hls" && customElements.get("ha-hls-player")
-        ? archiveHls(media.url, muted, this.ready, loaded, error)
-        : html`<video .muted=${muted} ?controls=${this.ready} playsinline autoplay src=${media.url}
-            @loadeddata=${loaded} @error=${error}></video>`)}
-      ${!this.ready && media.kind !== "image" ? html`<div class="waiting" role="status">
-        <ha-spinner></ha-spinner>${this.t("history.loading")}</div>` : nothing}
-      ${save ? html`<div class="save"><ha-button appearance="plain" @click=${this.save}
-        ?disabled=${this.saving === "snapshot.saving"}>${this.t("snapshot.save_ha")}</ha-button>
-        <span role="status">${this.saving ? this.t(this.saving) : nothing}</span></div>` : nothing}</div>`;
+    return html`<div class="playback">${keyed(media, html`<img src=${media.url} alt=${this.selection?.title || ""}
+      @error=${() => { if (generation === this.generation) this.failed = true; }}>`)}</div>`;
   }
 
   private tile = (item: Recording) => html`<button class="item image" type="button" @click=${() => this.open(item)}>
@@ -332,28 +272,31 @@ export class RecordingHistory extends LitElement {
   private options(slot: string) {
     if (this.selection || this.path.length || !(this.scoped || this.all)) return nothing;
     const label = this.t("viewer.more_actions");
-    const choices = [{ value: "scope", text: this.t(this.all ? "history.folders" : "history.all"), selected: false }];
+    const choices = [{ value: "scope", icon: mdiCctv, text: this.t(this.all ? "history.folders" : "history.all"), selected: false }];
     if (!this.all && this.qualities.length > 1) {
-      choices.push(...this.qualities.map(item => ({ value: item.id, text: item.title, selected: item === this.quality })));
+      choices.push(...this.qualities.map(item => ({ value: item.id, text: item.title,
+        icon: item.id.endsWith("|sub") ? mdiQualityLow : mdiQualityHigh, selected: item === this.quality })));
     }
     if (customElements.get("ha-dropdown") && customElements.get("ha-dropdown-item")) {
       return html`<ha-dropdown slot=${slot} placement="bottom-end"
         @wa-select=${(event: CustomEvent<{ item: { value: string } }>) => this.selectOption(event.detail.item.value)}>
         <ha-icon-button slot="trigger" class="options" .path=${mdiDotsVertical} .label=${label}></ha-icon-button>
-        ${choices.map(choice => html`<ha-dropdown-item .value=${choice.value} ?selected=${choice.selected}>
-          ${choice.selected ? html`<ha-svg-icon slot="icon" .path=${mdiCheck}></ha-svg-icon>` : nothing}
-          ${choice.text}</ha-dropdown-item>`)}
+        ${choices.map((choice, index) => html`${index === 1 ? html`<hr>` : nothing}
+          <ha-dropdown-item .value=${choice.value} aria-current=${choice.selected ? "true" : nothing}>
+            <ha-svg-icon slot="icon" .path=${choice.icon}></ha-svg-icon>${choice.text}
+          </ha-dropdown-item>`)}
       </ha-dropdown>`;
     }
     return html`<details slot=${slot} @focusout=${(event: FocusEvent) => {
       const menu = event.currentTarget as HTMLDetailsElement;
       if (event.relatedTarget && !menu.contains(event.relatedTarget as Node)) menu.open = false;
     }}><summary class="options" aria-label=${label}>${glyph(mdiDotsVertical)}</summary>
-      <div class="choices">${choices.map(choice => html`<button type="button"
+      <div class="choices">${choices.map((choice, index) => html`${index === 1 ? html`<hr>` : nothing}
+        <button type="button" aria-current=${choice.selected ? "true" : nothing}
         @click=${(e: Event) => {
           (e.currentTarget as HTMLElement).closest("details")!.open = false;
           this.selectOption(choice.value);
-        }}>${choice.text}${choice.selected ? glyph(mdiCheck) : nothing}</button>`)}</div>
+        }}>${glyph(choice.icon)}${choice.text}</button>`)}</div>
     </details>`;
   }
 
@@ -391,12 +334,13 @@ export class RecordingHistory extends LitElement {
   }
 
   private spinner() {
-    return html`<div class="message" role="status"><ha-spinner></ha-spinner>${this.t("history.loading")}</div>`;
+    return html`<div class="message" role="status">${customElements.get("ha-spinner")
+      ? html`<ha-spinner></ha-spinner>` : this.t("history.loading")}</div>`;
   }
 
   private failure() {
     return html`<div class="message" role="alert">${this.t("history.failed")}
-      <ha-button @click=${() => { this.retried = false; void this.load(); }}>${this.t("history.retry")}</ha-button></div>`;
+      <ha-button @click=${() => { void this.load(); }}>${this.t("history.retry")}</ha-button></div>`;
   }
 
   private control(path: string, label: string, click: () => void, back = false) {
@@ -408,13 +352,21 @@ export class RecordingHistory extends LitElement {
       : html`<button type="button" class=${cls} slot=${slot} aria-label=${label} @click=${click}>${glyph(path)}</button>`;
   }
 
-  protected updated() {
+  protected updated(changed: PropertyValues<this>) {
+    if (changed.get("paused") === true && !this.paused) {
+      requestAnimationFrame(() => {
+        if (!this.isConnected || this.paused) return;
+        this.renderRoot.querySelector(".library")?.scrollTo?.(0, this.scrollPosition);
+        void this.focusBack();
+      });
+    }
     this.toggleAttribute("playing", !!this.selection);
   }
 
   private close = () => this.dispatchEvent(new Event("history-close"));
 
   protected render() {
+    if (this.paused) return nothing;
     const current = this.selection ?? this.path.at(-1);
     const title = current ? historyRows(this.hass, [current])[0]!.label : this.t("history.recordings");
     const camera = this.hass.states[capabilities(this.hass, this.config).historyId];
@@ -423,12 +375,12 @@ export class RecordingHistory extends LitElement {
     const back = this.control(mdiArrowLeft, this.t(current || this.all ? "history.back"
       : this.fromDashboard ? "history.dashboard" : "history.exit"), this.back, true);
     const close = this.control(mdiClose, this.t("viewer.close_aria"), this.close);
-    const body = this.selection ? this.failed ? this.failure() : this.playback ? this.player(this.playback)
+    const body = this.selection ? this.failed ? this.failure() : this.playback ? this.image(this.playback)
       : this.spinner() : this.library();
     if (this.nativeDialog) {
       return html`<ha-dialog open flexcontent .headerTitle=${title} .headerSubtitle=${subtitle}
         width=${this.selection ? "large" : "medium"}
-        @closed=${(event: Event) => { if (event.target === event.currentTarget) this.close(); }}>
+        @closed=${(event: Event) => { if (!this.paused && event.target === event.currentTarget && (event.target as HTMLElement).isConnected) this.close(); }}>
         ${back}${this.options("headerActionItems")}${close}${body}
       </ha-dialog>`;
     }
@@ -445,6 +397,7 @@ export class RecordingHistory extends LitElement {
       display:flex; flex-direction:column; min-height:0; width:100%;
       color:var(--primary-text-color);
     }
+    :host([hidden]) { display:none; }
     :host([playing]) { --library-height:min(86dvh,900px); }
     ha-dialog { --dialog-content-padding:0; }
     @media (min-width:451px) and (min-height:501px) {
@@ -483,13 +436,16 @@ export class RecordingHistory extends LitElement {
     summary::-webkit-details-marker {display:none}
     .choices {position:absolute;z-index:2;inset-inline-end:var(--ha-space-3,12px);width:max-content;
       max-height:60dvh;overflow:auto;background:var(--card-background-color,#fff);box-shadow:var(--ha-card-box-shadow,0 2px 8px #0003);}
-    .message,.save {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:var(--ha-space-3,12px);padding:var(--ha-space-3,12px);}
+    .library[aria-busy=true] {padding-block-end:0;display:flex;flex-direction:column;}
+    .library[aria-busy=true] .message {flex:1;min-height:0;}
+    hr {border:none;border-block-start:1px solid var(--divider-color);}
+    [aria-current=true] {color:var(--primary-color);}
+    [aria-current=true] ha-svg-icon {color:currentColor;}
+    .message {display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:var(--ha-space-3,12px);padding:var(--ha-space-3,12px);}
     .message {box-sizing:border-box;min-height:100%;margin:0}
     .grid + .message {min-height:0}
 
-    .waiting {position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:white;pointer-events:none}
     .playback {position:relative;background:black;min-height:0; flex:1; display:flex; flex-direction:column}
-    .playback .save {background:var(--card-background-color,#fff);flex:none}
-    .playback > :is(img,video,ha-hls-player) {min-height:0;overflow:hidden; width:100%; object-fit:contain; background:black; flex:1;}
+    .playback > img {min-height:0;overflow:hidden; width:100%; object-fit:contain; background:black; flex:1;}
   `;
 }

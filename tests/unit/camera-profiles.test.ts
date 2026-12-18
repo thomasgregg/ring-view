@@ -208,11 +208,11 @@ describe("Home Assistant recording history", () => {
     expect(pastFrame(h, { ...file, id: file.id.replace("1217", "0231") }, [channel], 1)).toBeUndefined();
   });
 
-  it("retries denied folders and ignores expired clip requests after Back", async () => {
+  it("retries denied folders and ignores expired image requests after Back", async () => {
     const { h, ws } = setup();
     let finish!: (data: object) => void;
     ws.mockRejectedValueOnce(new Error("denied")).mockResolvedValueOnce({ children: [
-      { title: "Clip", media_content_id: media + "reolink/clip", can_play: true, media_class: "video" },
+      { title: "Clip", media_content_id: media + "reolink/clip", can_play: true, media_class: "image" },
     ] }).mockReturnValueOnce(new Promise(r => { finish = r; }));
     const history = new RecordingHistory();
     history.hass = h;
@@ -225,9 +225,9 @@ describe("Home Assistant recording history", () => {
     await vi.waitFor(() => expect(get(".item")).toBeTruthy());
     get(".item")!.click();
     history.back();
-    finish({ url: "/late.mp4", mime_type: "video/mp4" });
+    finish({ url: "/late.jpg", mime_type: "image/jpeg" });
     await history.updateComplete;
-    expect(get("video")).toBeNull();
+    expect(get(".playback img")).toBeNull();
     expect(get(".item")).toBeTruthy();
     history.back();
     expect(history.exit).toHaveBeenCalledTimes(1);
@@ -258,6 +258,37 @@ describe("Recordings browser", () => {
       id: media + "reolink/FILE|nvr|1|sub|file|20261210" + start + "|20261210130509" });
     expect(historyRows(h, [clip("120500"), clip("130500")]).map(r => [r.label, r.detail]))
       .toEqual([["13:05:00", "00:09"], ["12:05:00", "1:00:09"]]);
+  });
+
+  it("centers the native spinner without extra text and hands videos off without resolving them twice", async () => {
+    if (!customElements.get("ha-spinner")) customElements.define("ha-spinner", class extends HTMLElement {});
+    const { h, ws } = setup();
+    let finish!: (data: object) => void;
+    ws.mockReturnValueOnce(new Promise(r => { finish = r; }));
+    const view = new RecordingHistory();
+    view.nativeDialog = true;
+    view.hass = h;
+    view.config = resolveCard({ entity: id }, h);
+    const play = vi.fn();
+    view.addEventListener("history-play", play);
+    document.body.append(view);
+    try {
+      await view.updateComplete;
+      const root = view.shadowRoot!;
+      expect(root.querySelector("[role=status] ha-spinner")).toBeTruthy();
+      expect(root.querySelector("[role=status]")?.textContent?.trim()).toBe("");
+      finish({ children: [{ title: "Video", media_content_id: media + "reolink/movie", can_play: true, media_class: "movie" }] });
+      await vi.waitFor(() => expect(root.querySelector(".item")).toBeTruthy());
+      root.querySelector<HTMLElement>(".item")!.click();
+      expect(play.mock.calls[0]![0].detail.item.id).toBe(media + "reolink/movie");
+      view.paused = true;
+      await view.updateComplete;
+      expect(root.querySelector("ha-dialog, video, ha-hls-player")).toBeNull();
+      view.paused = false;
+      await view.updateComplete;
+      expect(root.querySelector(".item")?.textContent).toContain("Video");
+      expect(ws).toHaveBeenCalledTimes(1);
+    } finally { view.remove(); }
   });
 
   it("uses native HA slots and keeps the dialog mounted during navigation", async () => {
