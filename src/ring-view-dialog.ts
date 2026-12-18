@@ -61,6 +61,7 @@ import type {
 import { hasRingTalkbackFallback, resolveTalkbackProvider, type ActiveTalkback } from "./media/talkback-provider";
 import { TapForPicture } from "./media/mjpeg-picture";
 import { PictureInPicture, supportsPictureInPicture } from "./media/picture-in-picture";
+import { DashboardPreview } from "./media/dashboard-preview";
 import { posterUrl } from "./media/poster-provider";
 import { cameraHeader, dashboardToolbarPosition, ToolbarSize, type Overflow, mediaAction, modeSwitch, openLivePrompt, ringIndicator, type PlaybackStatus } from "./dashboard-controls";
 import { dialogStyles } from "./styles";
@@ -146,6 +147,7 @@ export class RingViewDialog extends LitElement {
   @state() private doorRestoreBlocked = false;
 
   @state() private ringing = false;
+  private readonly dashboardPreview = new DashboardPreview(this);
   @state() private loadedPoster?: string;
   @state() private mode: CameraMode = "last_recording";
   @state() private nativeViewer = false;
@@ -416,6 +418,7 @@ export class RingViewDialog extends LitElement {
   }
 
   public setInlineVisible(visible: boolean): void {
+    if (visible && !this.inlineVisible) this.dashboardPreview.retry(true);
     this.inlineVisible = visible;
     this.updateInlineActivity();
   }
@@ -847,7 +850,7 @@ export class RingViewDialog extends LitElement {
     const previous = changed.get("hass") as HomeAssistant | undefined;
     if (!previous || !this.hass || !this.config || changed.size !== 1) return true;
     // A reconnect can mutate the existing HA connection in place.
-    return this.connectedToHa !== this.hass.connection?.connected
+    return this.dashboardPreview.needsRender || this.connectedToHa !== this.hass.connection?.connected
       || this.recovery.waiting || this.liveDisconnected
       || this.door.status === "holding" || viewerInputsChanged(previous, this.hass, this.config);
   }
@@ -894,6 +897,9 @@ export class RingViewDialog extends LitElement {
   }
 
   protected render() {
+    if (!this.inline || this.selectedClip || this.browsing || !this.hass || (!this.open && this.isConnected)) {
+      this.dashboardPreview.reset();
+    }
     if (!this.open || !this.hass || !this.config) return nothing;
     return this.browsing || this.historyPlayback ? this.renderLibrary() : this.renderViewer();
   }
@@ -1395,7 +1401,8 @@ export class RingViewDialog extends LitElement {
     const entityId = this.activeEntityId();
     if (!this.selectedClip && stillOnly(this.config!)) {
       return html`<div class="media-frame" role="group">
-        ${entityIsUnavailable(entity)
+        ${this.inline ? this.renderDashboardPoster(entityId, posterUrl(this.hass!, entity, entityId), true)
+          : entityIsUnavailable(entity)
           ? html`<div class="state-layer" role="status">${localize(this.hass, "viewer.entity_unavailable")}</div>`
           : html`<img class="poster" src=${posterUrl(this.hass!, entity, entityId)} alt=${this.dialogTitle()}>`}
       </div>`;
@@ -1467,7 +1474,9 @@ export class RingViewDialog extends LitElement {
           this.mode === "live" ? "ring-view-tab-live" : "ring-view-tab-recording"
         }
       >
-        <img
+        ${this.inline && !this.selectedClip
+          ? this.renderDashboardPoster(posterEntityId, poster, waitingForInitialStart && !unavailable)
+          : html`<img
           class="poster"
           style=${styleMap({ visibility: !this.minimized && this.loadedPoster === poster ? "visible" : "hidden" })}
           data-entity-id=${posterEntityId}
@@ -1476,7 +1485,7 @@ export class RingViewDialog extends LitElement {
           aria-hidden="true"
           @load=${this.handlePosterLoad}
           @error=${this.handlePosterError}
-        />
+        />`}
         ${expandOnTap
           ? html`<button type="button" class="initial-start-surface expand-surface"
               ?data-transport=${this.showControls && renderActiveMedia}
@@ -1669,6 +1678,8 @@ export class RingViewDialog extends LitElement {
       `;
     }
 
+    if (this.inline && !this.inlineStarted) return nothing;
+
     if (this.suspended) {
       return html`
         <div class="state-layer blocking-state suspended-state" role="status">
@@ -1680,8 +1691,6 @@ export class RingViewDialog extends LitElement {
         </div>
       `;
     }
-
-    if (this.inline && !this.inlineStarted) return nothing;
 
     if (this.mode === "live" && this.mediaStatus === "awaiting-resume") {
       return html`
@@ -2016,6 +2025,19 @@ export class RingViewDialog extends LitElement {
       statusKey: "viewer.preparing_latest_recording",
     });
     return true;
+  }
+
+  private renderDashboardPoster(entityId: string, url: string, feedback: boolean) {
+    const hass = this.hass!;
+    return this.dashboardPreview.render({
+      hass, entityId, url: entityIsUnavailable(hass.states[entityId]) ? "" : url,
+      feedback: feedback && !this.minimized,
+      onLoad: image => {
+        if (this.config && this.activePosterEntityId() === entityId) {
+          this.applyAutoAspectRatio(aspectRatioFromMedia(image), "poster");
+        }
+      },
+    });
   }
 
   private handlePosterLoad = (event: Event): void => {

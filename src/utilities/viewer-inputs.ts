@@ -22,7 +22,7 @@ export function deviceInputs(hass: HomeAssistant, device: string): readonly stri
 }
 
 function environmentChanged(before: HomeAssistant, after: HomeAssistant): boolean {
-  return before.entities !== after.entities || before.devices !== after.devices
+  return before.user?.id !== after.user?.id || before.entities !== after.entities || before.devices !== after.devices
     || before.connection !== after.connection || before.config !== after.config
     || before.language !== after.language || before.locale !== after.locale
     || before.themes !== after.themes || before.states === after.states;

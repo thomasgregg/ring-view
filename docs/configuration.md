@@ -322,6 +322,8 @@ grid_options:
 
 With automatic start off, **Preview image** selects the dashboard still. **Follow opening view** uses the selected tab’s image. The default card only loads an image. With controls visible you can select Recording or Live directly.
 
+While the first dashboard image loads, the card shows Home Assistant’s small spinner. When the same camera refreshes, the current still stays in place until the replacement is ready. Changing cameras clears the old image immediately. If an image fails or takes over 10 seconds, the card shows the camera placeholder. You can still start playback if video is available.
+
 When **Play in card** is selected, the first tap starts playback. With controls hidden, tap again to open fullscreen. With controls visible, use the expand button. For automatic playback with controls, choose whether the image opens fullscreen or uses the player controls. Without controls the image always opens fullscreen during playback.
 
 Automatic media starts only while the card is visible. Dashboard audio starts muted by default. Under **Playback & audio → Fullscreen**, **Autoplay recordings** controls whether a recording starts immediately in fullscreen. It has no effect on dashboard playback. Live can show Snapshot and Talk. Door controls follow their placement and visibility settings.

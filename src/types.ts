@@ -44,7 +44,7 @@ export interface HassEntityRegistryEntry {
 }
 
 export interface HomeAssistant {
-  user?: { is_admin: boolean };
+  user?: { id?: string; is_admin: boolean };
   states: Record<string, HassEntity>;
   entities?: Record<string, HassEntityRegistryEntry>;
   devices?: Record<string, {

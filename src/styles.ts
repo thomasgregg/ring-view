@@ -154,7 +154,30 @@ const cameraFaceStyles = css`
 
 `;
 
+const previewStyles = css`
+  .preview-status {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--ha-card-background, var(--card-background-color, #fff));
+    color: var(--secondary-text-color);
+    pointer-events: none;
+  }
+
+  .preview-status.unavailable {
+    background: var(--ha-color-fill-neutral-normal-resting, var(--secondary-background-color, #eee));
+  }
+`;
+
 export const cardStyles = css`
+  ${previewStyles}
+
+  .preview > img.poster {
+    position: absolute;
+    inset: 0;
+  }
+
   ${cameraFaceStyles}
 
   ha-card > .history {
@@ -220,7 +243,6 @@ export const cardStyles = css`
     min-height: 120px;
     aspect-ratio: var(--ring-view-aspect-ratio, 16 / 9);
     overflow: hidden;
-    background: #000;
   }
 
   :host([layout="grid"]):not([intrinsic-grid-height]) .inline-shell {
@@ -243,7 +265,6 @@ export const cardStyles = css`
     aspect-ratio: var(--ring-view-aspect-ratio, 16 / 9);
     overflow: hidden;
     outline: none;
-    background: #000;
   }
 
   :host([layout="grid"]):not([intrinsic-grid-height]) .preview {
@@ -378,6 +399,7 @@ export const cardStyles = css`
 `;
 
 export const dialogStyles = css`
+  ${previewStyles}
   ${pictureStyles}
 
   :host([inline]) .dialog[inert] {
@@ -1363,6 +1385,7 @@ export const dialogStyles = css`
   }
 
   :host([inline]) .dialog {
+    background: transparent;
     position: relative;
     inset: auto;
     width: 100%;
@@ -1375,10 +1398,17 @@ export const dialogStyles = css`
   }
 
   :host([inline]) .body {
+    background: transparent;
     width: 100%;
     height: 100%;
     container-name: ring-view-inline;
     container-type: size;
+  }
+
+  /* Let the HA card paint through the rounded corners while loading.
+     Stacked black surfaces leave a fine dark line at fractional heights. */
+  .media-frame:has(> .preview-status) {
+    background: transparent;
   }
 
   :host([inline]) .media-frame {

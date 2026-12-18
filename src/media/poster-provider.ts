@@ -1,7 +1,6 @@
 import type { HassEntity, HomeAssistant } from "../types";
 
 const SIGNED_PATH_CACHE_MS = 9_000;
-const URL_COMPARISON_BASE = "http://ring-view.invalid";
 
 interface SignedPathResponse {
   path: string;
@@ -31,40 +30,11 @@ export function posterUrl(
   const url = typeof picture === "string" && picture.length > 0
     ? hass.hassUrl(picture)
     : hass.hassUrl(`/api/camera_proxy/${encodeURIComponent(entityId)}`);
-  if (!revision) return url;
+  // Only network resources take a cache-busting query. A suffix would
+  // corrupt inline image data or invalidate an object URL.
+  if (!revision || /^(data|blob):/i.test(url)) return url;
   const separator = url.includes("?") ? "&" : "?";
   return `${url}${separator}ring_view_media=${encodeURIComponent(revision)}`;
-}
-
-/**
- * Home Assistant changes the access token in camera-proxy entity pictures on a
- * timer. Treat that authentication refresh as the same poster resource while
- * retaining strict URL identity for every other path and query change.
- */
-export function cameraProxyTokenIsOnlyUrlChange(
-  previousUrl: string | undefined,
-  nextUrl: string | undefined,
-): boolean {
-  if (!previousUrl || !nextUrl || previousUrl === nextUrl) return false;
-  const previousResource = cameraProxyResourceWithoutToken(previousUrl);
-  const nextResource = cameraProxyResourceWithoutToken(nextUrl);
-  return previousResource !== undefined && previousResource === nextResource;
-}
-
-function cameraProxyResourceWithoutToken(url: string): string | undefined {
-  try {
-    const parsed = new URL(url, URL_COMPARISON_BASE);
-    if (
-      !parsed.pathname.includes("/api/camera_proxy/")
-      || !parsed.searchParams.has("token")
-    ) {
-      return undefined;
-    }
-    parsed.searchParams.delete("token");
-    return parsed.href;
-  } catch {
-    return undefined;
-  }
 }
 
 /**
@@ -108,7 +78,7 @@ async function signedCameraProxyUrl(
   entityId: string,
 ): Promise<string> {
   const owner = hass.connection ?? hass;
-  const key = hass.hassUrl(`/api/camera_proxy/${encodeURIComponent(entityId)}`);
+  const key = JSON.stringify([hass.user?.id, hass.hassUrl(`/api/camera_proxy/${encodeURIComponent(entityId)}`)]);
   let cache = signedPathCache.get(owner);
   if (!cache) {
     cache = new Map();

@@ -2103,17 +2103,16 @@ test("automatic shape follows real image dimensions and keeps an explicit loadin
   if (!initial) throw new Error("Preview was not visible");
   expect(initial.width / initial.height).toBeCloseTo(16 / 9, 1);
 
-  await page.locator("ring-view .preview > img").evaluate(async (image) => {
-    await new Promise<void>((resolve, reject) => {
-      image.addEventListener("load", () => resolve(), { once: true });
-      image.addEventListener("error", () => reject(new Error("Square image failed")), {
-        once: true,
-      });
-      image.setAttribute(
-        "src",
-        "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='1200'/>",
-      );
-    });
+  // Change the source through HA. The card retains the original element until
+  // the new portrait image is decoded.
+  await card.evaluate((element) => {
+    const view = element as HTMLElement & { hass: HomeAssistant };
+    const id = view.shadowRoot!.querySelector<HTMLImageElement>(".preview > img")!.dataset.entityId!;
+    const camera = view.hass.states[id]!;
+    const portrait = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='1200'/>";
+    view.hass = { ...view.hass, states: { ...view.hass.states,
+      [id]: { ...camera, attributes: { ...camera.attributes, entity_picture: portrait } },
+    } };
   });
 
   await expect.poll(async () => {

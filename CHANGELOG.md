@@ -2,6 +2,16 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.19] - 2026-12-18
+
+### Smoother dashboard camera previews
+
+Ring View shows Home Assistant’s small spinner while the first image loads. When the same camera refreshes, the previous image stays visible until the next one is ready. This prevents a black flash when you return to the dashboard or Home Assistant refreshes a camera URL.
+
+Switching cameras or accounts clears the old picture immediately. If a preview fails or takes over 10 seconds, the card shows the camera placeholder. You can still start Live when the stream is available.
+
+No configuration changes are required.
+
 ## [0.18.0-beta.18] - 2026-12-18
 
 ### Recording times for more cameras
