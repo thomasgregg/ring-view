@@ -15,7 +15,8 @@ function decoded(video: HTMLVideoElement): boolean {
     && video.videoWidth > 0 && video.videoHeight > 0;
 }
 
-function readFrame(video: HTMLVideoElement, width: number): HTMLCanvasElement | undefined {
+// A blank frame can become readable later. A blocked canvas must stay blocked.
+function readFrame(video: HTMLVideoElement, width: number): HTMLCanvasElement | "pending" | undefined {
   if (!decoded(video)) return;
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -26,26 +27,28 @@ function readFrame(video: HTMLVideoElement, width: number): HTMLCanvasElement | 
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     // SecurityError for opaque responses. Transparent pixels also catch
     // decoders that expose dimensions before drawing their first frame.
-    if (!ctx.getImageData(0, 0, 1, 1).data[3]) return;
+    if (!ctx.getImageData(0, 0, 1, 1).data[3]) return "pending";
     return canvas;
   } catch {
     return;
   }
 }
 
-const EVENTS = ["loadeddata", "canplay", "playing", "seeked", "seeking", "emptied", "error", "resize"];
+const EVENTS = ["loadeddata", "canplay", "playing", "pause", "seeked", "seeking", "emptied", "error", "resize"];
 
-// One small read per decoded source, never a timer or a per-frame callback.
+// Cache successful and blocked probes. Only a blank frame needs another look.
 export class RecordingFrame {
   constructor(private readonly changed: () => void) {}
   private video?: HTMLVideoElement;
   private source?: string;
   private stream?: HTMLVideoElement["srcObject"];
-  private readable?: boolean;
+  private readable?: boolean | "pending";
+  private nextFrame?: number;
   private visible = false;
 
   public bind(video?: HTMLVideoElement): void {
     if (video !== this.video) {
+      this.cancelProbe();
       for (const name of EVENTS) this.video?.removeEventListener(name, this.check);
       this.video = video;
       this.readable = undefined;
@@ -54,18 +57,42 @@ export class RecordingFrame {
     this.check();
   }
 
-  private check = (event?: Event): void => {
+  private cancelProbe(): void {
+    if (this.nextFrame === undefined) return;
+    this.video?.cancelVideoFrameCallback?.(this.nextFrame);
+    this.nextFrame = undefined;
+  }
+
+  // Some decoders fire all readiness events before presenting a frame.
+  // Request one retry, never a loop. Pause and seek also work without this API.
+  private retryOnPresentation(video: HTMLVideoElement): void {
+    if (this.nextFrame !== undefined || !video.requestVideoFrameCallback) return;
+    const id = video.requestVideoFrameCallback(() => {
+      if (this.nextFrame !== id || this.video !== video) return;
+      this.nextFrame = undefined;
+      if (this.readable === "pending") this.check(undefined, true);
+    });
+    this.nextFrame = id;
+  }
+
+  private check = (event?: Event, presented = false): void => {
     const video = this.video;
     const replaced = this.source !== video?.currentSrc || this.stream !== video?.srcObject
       || event?.type === "emptied";
     if (replaced) {
+      this.cancelProbe();
       this.source = video?.currentSrc;
       this.stream = video?.srcObject;
       this.readable = undefined;
     }
     const ready = !!video && decoded(video) && event?.type !== "emptied";
-    if (ready && this.readable === undefined) this.readable = !!readFrame(video, 1);
-    const visible = ready && !!this.readable;
+    if (ready && (this.readable === undefined || (this.readable === "pending" && (event || presented)))) {
+      const probe = readFrame(video, 1);
+      this.readable = probe === "pending" ? "pending" : !!probe;
+      if (this.readable === "pending" && !presented) this.retryOnPresentation(video);
+      else this.cancelProbe();
+    }
+    const visible = ready && this.readable === true;
     if (visible !== this.visible || (replaced && visible)) {
       this.visible = visible;
       this.changed();
@@ -80,12 +107,20 @@ export class RecordingFrame {
 
   public preview(): HTMLCanvasElement | undefined {
     const video = this.current();
-    const canvas = video && readFrame(video, 96);
+    if (!video) return;
+    const canvas = readFrame(video, 96);
+    if (canvas === "pending") {
+      this.readable = "pending";
+      this.retryOnPresentation(video);
+      this.check();
+      return;
+    }
     if (!canvas) this.block();
     return canvas;
   }
 
   public block(): void {
+    this.cancelProbe();
     this.readable = false;
     this.check();
   }
@@ -93,6 +128,6 @@ export class RecordingFrame {
 
 export function encodeRecordingFrame(video: HTMLVideoElement): Promise<Blob | null> {
   const canvas = readFrame(video, video.videoWidth);
-  if (!canvas) return Promise.resolve(null);
+  if (!canvas || canvas === "pending") return Promise.resolve(null);
   return new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.95));
 }

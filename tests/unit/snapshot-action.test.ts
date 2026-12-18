@@ -471,6 +471,54 @@ describe("recording frames", () => {
     return { dialog, frame, root, drawImage, video, click, fetchWithAuth, callService, read };
   }
 
+  it("restores Snapshot after an initially transparent frame becomes drawable", async () => {
+    const { dialog, root, video, read } = await recording();
+    read.mockImplementationOnce(() => ({ data: new Uint8ClampedArray(4) }));
+    Object.defineProperty(video, "currentSrc", { configurable: true, value: "/latest.webm" });
+    video.dispatchEvent(new Event("loadeddata"));
+    await dialog.updateComplete;
+    expect(root.querySelector(".snapshot-camera")).toBeNull();
+    for (const event of ["canplay", "playing", "seeked", "pause"]) video.dispatchEvent(new Event(event));
+    await dialog.updateComplete;
+    expect(root.querySelector(".snapshot-camera")).not.toBeNull();
+    expect(read).toHaveBeenCalledTimes(4);
+  });
+
+  it("retries a blank frame once on presentation and cancels stale retries", async () => {
+    const { dialog, root, video, read } = await recording();
+    const callbacks: VideoFrameRequestCallback[] = [];
+    video.requestVideoFrameCallback = vi.fn(callback => callbacks.push(callback));
+    const cancel = vi.fn();
+    video.cancelVideoFrameCallback = cancel;
+    const blank = () => ({ data: new Uint8ClampedArray(4) });
+    const load = (url: string) => {
+      read.mockImplementationOnce(blank);
+      Object.defineProperty(video, "currentSrc", { configurable: true, value: url });
+      video.dispatchEvent(new Event("loadeddata"));
+    };
+    load("/old.webm");
+    load("/new.webm");
+    expect(cancel).toHaveBeenCalledWith(1);
+    callbacks[0]!(0, {} as VideoFrameCallbackMetadata);
+    await dialog.updateComplete;
+    expect(root.querySelector(".snapshot-camera")).toBeNull();
+    callbacks[1]!(0, {} as VideoFrameCallbackMetadata);
+    await dialog.updateComplete;
+    expect(root.querySelector(".snapshot-camera")).not.toBeNull();
+    load("/still-blank.webm");
+    read.mockImplementationOnce(blank);
+    callbacks[2]!(0, {} as VideoFrameCallbackMetadata);
+    await dialog.updateComplete;
+    expect(callbacks).toHaveLength(3);
+    expect(root.querySelector(".snapshot-camera")).toBeNull();
+    video.dispatchEvent(new Event("pause"));
+    await dialog.updateComplete;
+    expect(root.querySelector(".snapshot-camera")).not.toBeNull();
+    load("/leaving.webm");
+    dialog.remove();
+    expect(cancel).toHaveBeenCalledWith(4);
+  });
+
   it("hides the action on a blocked source and rechecks when it changes", async () => {
     const { dialog, root, video, read, click, fetchWithAuth, callService } = await recording();
     read.mockImplementationOnce(() => { throw new DOMException("Tainted canvas", "SecurityError"); });

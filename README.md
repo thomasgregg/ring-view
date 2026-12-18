@@ -40,7 +40,7 @@ Live video, recordings, two-way audio, picture-in-picture, zoom, snapshots and d
 
 [Feature availability](docs/compatibility.md) depends on your camera, integration and browser.
 
-> **Version guide** · This page covers the [0.18 beta](https://github.com/thomasgregg/ring-view/releases/tag/v0.18.0-beta.20), including the Recordings browser. For the stable release, see the [0.17.0 guide](https://github.com/thomasgregg/ring-view/blob/v0.17.0/README.md).
+> **Version guide** · This page covers the [0.18 beta](https://github.com/thomasgregg/ring-view/releases/tag/v0.18.0-beta.21), including the Recordings browser. For the stable release, see the [0.17.0 guide](https://github.com/thomasgregg/ring-view/blob/v0.17.0/README.md).
 
 ## Get started
 

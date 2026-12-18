@@ -276,8 +276,24 @@ const clip = Buffer.from(
   + "AIAQAwCdASogABgAAEcIhYWImYSIAgICdaoD+AP6AghZLpBw/v1u8//kb+PnRv/I4//8Sp7jieP//EaAo7CBA+gA8QEA"
   + "BRCsABgMUU+Q25RwQ3sA/u1N3/GmPPwPQDvf/1v5L+38l/cB/MPWoACjr4EH0ADRAQAFEKwAGAAqV/QMALXMAP7tTd/x"
   + "pjz8D0A73/9b+S/t/Jf3AfzD1qAAHFO7a5G7j7OBALeK94EB8YIBpvCBAw==", "base64");
-for (const allow of [false, true]) {
-  test("recording toolbar with cross-origin frame export " + (allow ? "allowed" : "denied"), async ({ page }) => {
+for (const scenario of ["denied", "allowed", "blank first frame"] as const) {
+  test("recording toolbar with cross-origin frame export " + scenario, async ({ page }) => {
+    const allow = scenario !== "denied";
+    if (scenario === "blank first frame") {
+      // Simulate a decoder that reports dimensions before it presents any pixels.
+      await page.addInitScript(() => {
+        const proto = CanvasRenderingContext2D.prototype;
+        const draw = proto.drawImage;
+        proto.drawImage = function (this: CanvasRenderingContext2D, ...args: Parameters<typeof draw>) {
+          if (this.canvas.width === 1 && args[0] instanceof HTMLVideoElement) {
+            proto.drawImage = draw;
+            document.documentElement.setAttribute("data-blank-frame", "true");
+            return;
+          }
+          Reflect.apply(draw, this, args);
+        } as typeof draw;
+      });
+    }
     const url = "https://media.example.test/clip.webm";
     const requests: string[] = [];
     await page.route(url, route => {
@@ -305,6 +321,9 @@ for (const allow of [false, true]) {
     const button = view.locator(".snapshot-camera");
     if (allow) {
       await button.click();
+      if (scenario === "blank first frame") {
+        await expect(page.locator("html")).toHaveAttribute("data-blank-frame", "true");
+      }
       const pixel = await view.locator(".snapshot-preview canvas").evaluate(el =>
         [...(el as HTMLCanvasElement).getContext("2d")!.getImageData(1, 1, 1, 1).data]);
       expect(pixel[0]).toBeGreaterThan(220);

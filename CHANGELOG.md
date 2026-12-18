@@ -2,6 +2,14 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.0-beta.21] - 2026-12-18
+
+### Snapshot recovery during recording playback
+
+The Snapshot button can now appear when the browser takes a moment to draw the first video frame. Switching clips or closing the viewer cancels the pending check. Recordings that block frame export still play without a download button.
+
+No configuration changes are required.
+
 ## [0.18.0-beta.20] - 2026-12-18
 
 ### Full recording playback on narrow screens
