@@ -19,32 +19,24 @@ Live video, recordings, two-way audio, picture-in-picture, zoom, snapshots and d
   <br><em>This 0.18 beta example shows controls from both Live and Last recording.</em>
 </p>
 
-### Icon guide
-
-<picture>
-  <source media="(max-width: 700px)" srcset="https://raw.githubusercontent.com/thomasgregg/ring-view/d763d4e504512e5f1ac2bb55e06f17fa94153261/docs/images/icon-guide-mobile.svg">
-  <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/d763d4e504512e5f1ac2bb55e06f17fa94153261/docs/images/icon-guide.svg" alt="Playback — Last recording, Live and Recording history. Camera — Snapshot, Picture-in-picture and Fullscreen. Visitors — Doorbell alert, Hold to talk and Hold to open." width="100%">
-</picture>
-
-Use a camera you already have in Home Assistant. Ring View can show a still, play a live stream or open a saved recording. You can also use different sources for the same view of your front door, such as a Reolink camera for Live and Frigate for recordings.
-
 ## Features at a glance
 
 | Feature | What you can do |
 | --- | --- |
-| [Live and Last recording](#camera-controls) | Switch between live video and the latest clip without leaving the card. |
-| [Recording history](#recordings) (beta) | Browse by date, play a clip and return to your place in the list. |
-| [Dashboard layouts](#dashboard-layouts) | Place controls over the picture or in a toolbar above or below it. |
-| [Still previews and autoplay](#choose-how-the-dashboard-card-works) | Tap a still to play video or start streaming when the card comes into view. |
-| [Picture-in-picture](#picture-in-picture) | Watch the camera in a floating window while you use another app. |
-| [Zoom and pan](#zoom-and-pan) | Zoom in on a parcel in fullscreen Live and drag to look around. |
-| [Snapshots](#save-a-snapshot) | Save a Live still to your device or Home Assistant. The beta also supports paused recording frames. |
-| [Two-way audio](#enable-native-home-assistant-two-way-audio) | Hold **Talk** to speak to a visitor. Release to mute your microphone. |
-| [Door access](#set-up-door-access) | Check whether the door is open and hold to unlock it while watching Live. |
-| [Doorbell alerts](#doorbell-notifications) | See who rang the doorbell on your dashboard or open Live from a phone alert. |
-| [Automatic setup](https://github.com/thomasgregg/ring-view/blob/v0.18.0-beta.20/docs/entities.md) | Choose one camera and let Ring View find related streams, recordings and sensors. |
-| [Camera sources](#use-one-camera-for-live-and-another-for-recordings) (beta) | Pair a live stream from one integration with recordings from another. |
-| [Visual editor](#configure-visually) | Simulate a doorbell press and preview fullscreen without starting a stream. |
+| [<img src="https://raw.githubusercontent.com/thomasgregg/ring-view/6fe77630b2d14c1475c373d9de0a693e8fa5b3aa/docs/images/features/history.svg" alt="" width="18" height="18" align="absmiddle"> <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/6fe77630b2d14c1475c373d9de0a693e8fa5b3aa/docs/images/features/live.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;Last recording and Live](#camera-controls) | Switch between the latest clip and the live stream. |
+| [<img src="https://raw.githubusercontent.com/thomasgregg/ring-view/6fe77630b2d14c1475c373d9de0a693e8fa5b3aa/docs/images/features/recordings.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;Recording history](#recordings) (beta) | Browse clips by date, play a recording and return to your place in the list. |
+| [<img src="https://raw.githubusercontent.com/thomasgregg/ring-view/6fe77630b2d14c1475c373d9de0a693e8fa5b3aa/docs/images/features/snapshot.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;Snapshots](#save-a-snapshot) | Save a Live still to your device or Home Assistant. The beta also supports paused recording frames. |
+| [<img src="https://raw.githubusercontent.com/thomasgregg/ring-view/6fe77630b2d14c1475c373d9de0a693e8fa5b3aa/docs/images/features/pip.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;Picture-in-picture](#picture-in-picture) | Keep the video in a floating window while you use another app. |
+| [<img src="https://raw.githubusercontent.com/thomasgregg/ring-view/6fe77630b2d14c1475c373d9de0a693e8fa5b3aa/docs/images/features/fullscreen.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;Fullscreen](#camera-controls) | Expand the viewer for a closer look. |
+| [<img src="https://raw.githubusercontent.com/thomasgregg/ring-view/6fe77630b2d14c1475c373d9de0a693e8fa5b3aa/docs/images/features/zoom.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;Zoom and pan](#zoom-and-pan) | Zoom in on a parcel in fullscreen Live and drag to look around. |
+| [<img src="https://raw.githubusercontent.com/thomasgregg/ring-view/6fe77630b2d14c1475c373d9de0a693e8fa5b3aa/docs/images/features/bell.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;Doorbell alerts](#doorbell-notifications) | See a doorbell alert on your dashboard or open Live from a phone notification. |
+| [<img src="https://raw.githubusercontent.com/thomasgregg/ring-view/6fe77630b2d14c1475c373d9de0a693e8fa5b3aa/docs/images/features/talk.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;Talk (two-way audio)](#enable-native-home-assistant-two-way-audio) | Hold **Talk** to speak to a visitor. Release to mute your microphone. |
+| [<img src="https://raw.githubusercontent.com/thomasgregg/ring-view/6fe77630b2d14c1475c373d9de0a693e8fa5b3aa/docs/images/features/open.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;Open (door access)](#set-up-door-access) | In Live, hold **Open** to release the latch or **Unlock** to unlock the door. A contact sensor can show whether the door is open. |
+| [<img src="https://raw.githubusercontent.com/thomasgregg/ring-view/6fe77630b2d14c1475c373d9de0a693e8fa5b3aa/docs/images/features/layouts.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;Dashboard layouts](#dashboard-layouts) | Place controls over the picture or in a toolbar above or below it. |
+| [<img src="https://raw.githubusercontent.com/thomasgregg/ring-view/6fe77630b2d14c1475c373d9de0a693e8fa5b3aa/docs/images/features/preview.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;Previews and autoplay](#choose-how-the-dashboard-card-works) | Tap a still to play video or start streaming when the card comes into view. |
+| [<img src="https://raw.githubusercontent.com/thomasgregg/ring-view/6fe77630b2d14c1475c373d9de0a693e8fa5b3aa/docs/images/features/setup.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;Automatic setup](https://github.com/thomasgregg/ring-view/blob/v0.18.0-beta.20/docs/entities.md) | Choose a camera and let Ring View find related streams, recordings and sensors. |
+| [<img src="https://raw.githubusercontent.com/thomasgregg/ring-view/6fe77630b2d14c1475c373d9de0a693e8fa5b3aa/docs/images/features/sources.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;Camera sources](#use-one-camera-for-live-and-another-for-recordings) (beta) | Combine sources for the same view, such as Reolink for Live and Frigate for recordings. |
+| [<img src="https://raw.githubusercontent.com/thomasgregg/ring-view/6fe77630b2d14c1475c373d9de0a693e8fa5b3aa/docs/images/features/editor.svg" alt="" width="18" height="18" align="absmiddle">&nbsp;Visual editor](#configure-visually) | Simulate a doorbell press and preview fullscreen without starting a stream. |
 
 [Feature availability](https://github.com/thomasgregg/ring-view/blob/v0.18.0-beta.20/docs/compatibility.md) depends on your camera, integration and browser.
 
