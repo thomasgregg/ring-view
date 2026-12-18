@@ -23,8 +23,8 @@ configuration. Fields and actions depend on the selected entities.
 
 | File | Purpose |
 | --- | --- |
-| [Gate overview](ring-view-overlay.webp) · [Dark](ring-view-overlay-dark.webp) | Camera controls with an icon key below the image |
-| [Narrow overview](ring-view-overlay-mobile.webp) · [Dark](ring-view-overlay-mobile-dark.webp) | The same key in two rows for smaller screens |
+| [Gate overview](ring-view-overlay.webp) · [Narrow](ring-view-overlay-mobile.webp) | Camera card in overlay mode |
+| [Icon guide](icon-guide.svg) · [Narrow](icon-guide-mobile.svg) | A separate key for the nine controls, including Talk and Open. The icons and labels adapt to light and dark themes. |
 | [dashboard-layouts.webp](dashboard-layouts.webp) | Overlay, Top toolbar and Bottom toolbar with equal outer dimensions and the same gate scene |
 | [ring-view-controls.webp](ring-view-controls.webp) | Annotated Live dashboard with labels outside the picture |
 | [editor-overview.webp](editor-overview.webp) | Camera selection, configuration sections and preview actions |
