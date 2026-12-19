@@ -644,7 +644,9 @@ test("dashboard identity and painted icons align with native control faces, and 
       await expect(age).toHaveCount(0);
       await expect(card.locator(".dashboard-status")).toHaveCount(0);
     } else {
-      await expect(age.locator("span")).toHaveText("Activity · 2 min ago");
+      const expectedAge = await page.evaluate(() =>
+        new Intl.RelativeTimeFormat("en", { numeric: "auto", style: "short" }).format(-2, "minute"));
+      await expect(age.locator("span")).toHaveText(`Activity · ${expectedAge}`);
       await expect(age.locator("svg")).toHaveCount(0);
       await expect(age).toHaveCSS("font-size", "12px");
       await expect(age).toHaveCSS("line-height", "16px");

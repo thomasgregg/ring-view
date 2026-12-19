@@ -2,6 +2,14 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.2] - 2026-12-19
+
+### Camera timestamps follow Home Assistant
+
+- The dashboard, expanded viewer and editor previews now use Home Assistant’s short time format for both activity and recording ages.
+- Abbreviations and punctuation follow your language and region, including **2 min. ago** in US English and **2 min ago** in British English.
+- Screen readers still announce the full time, and hovering over the timestamp shows the exact date and time.
+
 ## [0.18.1] - 2026-12-19
 
 ### Consistent playback errors

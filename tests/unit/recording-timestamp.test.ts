@@ -78,8 +78,8 @@ describe("official Ring recording age", () => {
   it("renders recording wording and hides unavailable dates", async () => {
     const hass = fixture();
     const now = Date.parse("2026-10-01T12:08:00Z");
-    expect(formatActivityTime(hass, now - 480000, now, true).relative).toBe("8 min ago");
-    expect(formatActivityTime(hass, now - 480000, now).relative).toBe("8 min ago");
+    expect(formatActivityTime(hass, now - 480000, now, true).relative).toBe("8 min. ago");
+    expect(formatActivityTime(hass, now - 480000, now).relative).toBe("8 min. ago");
     const element = document.createElement("ring-view-activity-time");
     element.hass = hass; element.entityId = "sensor.renamed";
     document.body.append(element); await element.updateComplete;

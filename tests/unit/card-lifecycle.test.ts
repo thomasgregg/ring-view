@@ -1056,7 +1056,7 @@ describe("card stream lifecycle", () => {
     await card.updateComplete;
     let activity = card.shadowRoot?.querySelector("ring-view-activity-time");
     await activity?.updateComplete;
-    expect(activity?.shadowRoot?.textContent).toContain("13 min ago");
+    expect(activity?.shadowRoot?.textContent).toContain("13 min. ago");
 
     card.hass = {
       ...mqttHass,
@@ -1071,7 +1071,7 @@ describe("card stream lifecycle", () => {
     await card.updateComplete;
     activity = card.shadowRoot?.querySelector("ring-view-activity-time");
     await activity?.updateComplete;
-    expect(activity?.shadowRoot?.textContent).toContain("5 min ago");
+    expect(activity?.shadowRoot?.textContent).toContain("5 min. ago");
   });
 
   it("uses the recording friendly name to label the viewer when the card name is hidden", async () => {

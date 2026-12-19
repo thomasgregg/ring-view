@@ -236,7 +236,7 @@ describe("recording player lifecycle", () => {
     expect(root.querySelector(".media-badge, .toolbar-status")).toBeNull();
     const age = root.querySelector("ring-view-activity-time");
     if (inline) expect(age).toBe(duringLoad);
-    expect(age?.shadowRoot?.querySelector("span")?.textContent?.trim()).toBe("Activity · 3 min ago");
+    expect(age?.shadowRoot?.querySelector("span")?.textContent?.trim()).toBe("Activity · 3 min. ago");
     expect(age?.shadowRoot?.querySelector("svg")).toBeNull();
     if (!inline) expect(age?.closest(".viewer-heading")).toBeTruthy();
     dialog.hass = { ...hass, states: { ...hass.states, [sensor.entity_id]: { ...sensor, state: "unavailable" } } };

@@ -201,7 +201,7 @@ To hide the stacked play icon, turn off **Features → Recording history**. You 
 
 ### Recording age
 
-**3 min ago** indicates the recording time when known. **Activity · 3 min ago** indicates a doorbell or motion event. An event can arrive before its video is ready.
+**3 min. ago** indicates the recording time when known. **Activity · 3 min. ago** indicates a doorbell or motion event. An event can arrive before its video is ready.
 
 For official Ring, enable the separate **Last recording** timestamp sensor under **Settings → Devices & services → Entities**. Ring View looks for it on the recording camera’s device. To choose another source, use **Advanced camera settings → Last activity**. This overrides automatic detection.
 

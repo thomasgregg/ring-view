@@ -181,9 +181,12 @@ time for the exact date and time. Screen readers also identify the source. Ring-
 works without this sensor.
 
 Open **Advanced camera settings** and choose **Last activity** to show compact
-relative text below the camera name on the dashboard. A Ring recording
-timestamp shows **2 min ago**. Other activity sources show
-**Activity · 2 min ago**. With the name hidden, the timestamp appears alone.
+relative text below the camera name on the dashboard. Home Assistant’s short
+time format follows your language and region, including punctuation. If the
+native component is unavailable, the card uses the browser’s short relative
+time format for the same locale. In US English, a Ring recording
+timestamp shows **2 min. ago**. Other activity sources show
+**Activity · 2 min. ago**. With the name hidden, the timestamp appears alone.
 Missing or invalid timestamps are omitted. Active Live playback hides the timestamp. A passive preview can still show the last activity.
 Both dashboard toolbar positions and the expanded viewer use the same second line.
 It shows **Loading…** while a recording opens, then the available timestamp.

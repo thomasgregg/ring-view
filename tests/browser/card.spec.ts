@@ -2333,7 +2333,9 @@ test("automatically shows official recording age in the card and fullscreen view
     card.setConfig({ recording_entity: "camera.latest_recording", live_entity: "camera.live_view", autoplay_recording: false });
   });
   const age = page.locator("ring-view > ha-card ring-view-activity-time span");
-  await expect(age).toHaveText("8 min ago");
+  const expectedAge = await page.evaluate(() =>
+    new Intl.RelativeTimeFormat("en", { numeric: "auto", style: "short" }).format(-8, "minute"));
+  await expect(age).toHaveText(expectedAge);
   await expect(age).toHaveAttribute("aria-label", "Recorded 8 minutes ago");
   await expect(age).toHaveAttribute("title", /^Recorded:/);
   await page.locator("ring-view .preview").click();
@@ -2344,7 +2346,7 @@ test("automatically shows official recording age in the card and fullscreen view
     (element as HTMLElement & { hass: HomeAssistant }).hass =
       (document.querySelector("ring-view") as HTMLElement & { hass: HomeAssistant }).hass;
   });
-  await expect(page.locator("ring-view-dialog ring-view-activity-time span")).toHaveText("8 min ago");
+  await expect(page.locator("ring-view-dialog ring-view-activity-time span")).toHaveText(expectedAge);
 });
 
 test("recording without a frame blocks both destinations, then Live downloads the camera still", async ({ page }) => {

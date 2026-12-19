@@ -150,23 +150,34 @@ function relativeValue(deltaSeconds: number, secondsPerUnit: number): number {
   return Object.is(value, -0) ? 0 : value;
 }
 
+// HA formats time with locale.language, including regional punctuation.
+// Card translations use only the base language and cannot supply that detail.
+function timeLocale(hass?: HomeAssistant): string {
+  const language = hass?.locale?.language || hass?.language;
+  if (language) {
+    try {
+      return Intl.getCanonicalLocales(language.trim().replaceAll("_", "-"))[0] ?? languageCode(hass);
+    } catch {
+      // Ignore malformed locale tags from older or third-party hosts.
+    }
+  }
+  return languageCode(hass);
+}
+
 export function formatActivityTime(
   hass: HomeAssistant | undefined,
   timestamp: number,
   now = Date.now(),
   recording = false,
 ): ActivityTimeDisplay {
-  const locale = languageCode(hass);
+  const locale = timeLocale(hass);
   const deltaSeconds = (timestamp - now) / 1_000;
   const { unit, seconds } = relativeUnit(deltaSeconds);
   const value = relativeValue(deltaSeconds, seconds);
-  const formattedRelative = new Intl.RelativeTimeFormat(locale, {
+  const relative = new Intl.RelativeTimeFormat(locale, {
     numeric: "auto",
     style: "short",
   }).format(value, unit);
-  const relative = locale === "en"
-    ? formattedRelative.replace(/\b(sec|min|hr)\./g, "$1")
-    : formattedRelative;
   const spokenRelative = new Intl.RelativeTimeFormat(locale, {
     numeric: "auto",
     style: "long",

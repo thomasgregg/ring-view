@@ -195,6 +195,31 @@ describe("last activity timestamps", () => {
     expect(display.title).toMatch(/^Last activity: /);
   });
 
+  it.each(["en", "en-US", "en-GB", "de-DE", "fr-CA"])(
+    "keeps the HA locale's short punctuation for activity and recording ages in %s",
+    (language) => {
+      const hass = { language: language.split("-")[0], locale: { language } } as HomeAssistant;
+      const now = Date.UTC(2026, 11, 12, 12);
+      const short = new Intl.RelativeTimeFormat(language, { numeric: "auto", style: "short" });
+      for (const [seconds, unit] of [[1, "second"], [60, "minute"], [3600, "hour"]] as const) {
+        for (const recording of [false, true]) {
+          expect(formatActivityTime(hass, now - 2_000 * seconds, now, recording).relative)
+            .toBe(short.format(-2, unit));
+        }
+      }
+    },
+  );
+
+  it("handles underscored and malformed locale tags without breaking the card", () => {
+    const now = Date.UTC(2026, 11, 12, 12);
+    for (const [language, expected] of [["en_GB", "en-GB"], ["en-!", "en"]] as const) {
+      const hass = { language: "en", locale: { language } } as HomeAssistant;
+      expect(formatActivityTime(hass, now - 60_000, now).relative).toBe(
+        new Intl.RelativeTimeFormat(expected, { numeric: "auto", style: "short" }).format(-1, "minute"),
+      );
+    }
+  });
+
   it("localizes relative, accessible, and exact text in German", () => {
     const hass = {
       language: "de-DE",
@@ -244,11 +269,48 @@ describe("last activity timestamps", () => {
     activity.addEventListener("ring-view-activity-tick", tick);
     document.body.append(activity);
     await activity.updateComplete;
-    expect(activity.shadowRoot?.textContent).toContain("2 min ago");
+    expect(activity.shadowRoot?.textContent).toContain("2 min. ago");
 
     await vi.advanceTimersByTimeAsync(30_000);
     await activity.updateComplete;
     expect(tick).toHaveBeenCalledTimes(1);
-    expect(activity.shadowRoot?.textContent).toContain("2 min ago");
+    expect(activity.shadowRoot?.textContent).toContain("2 min. ago");
+  });
+
+  it("uses HA short time for activities and clips when HA registers the component late", async () => {
+    vi.useFakeTimers();
+    const now = Date.UTC(2026, 11, 12, 12);
+    vi.setSystemTime(now);
+    const timestamp = now - 120_000;
+    const age = document.createElement("ring-view-activity-time");
+    age.hass = {
+      language: "en", locale: { language: "en-GB" },
+      states: { "sensor.last_activity": entity(new Date(timestamp).toISOString()) },
+      hassUrl: (path = "") => path, callWS: async () => ({}) as never,
+    };
+    age.entityId = "sensor.last_activity";
+    document.body.append(age);
+    await age.updateComplete;
+    const label = age.shadowRoot!.querySelector("span")!;
+    expect(label.textContent).toBe("Activity · 2 min ago");
+
+    class HaRelativeTime extends HTMLElement {
+      set datetime(value: Date) { this.textContent = String(value.getTime()); }
+    }
+    customElements.define("ha-relative-time", HaRelativeTime);
+    await vi.advanceTimersByTimeAsync(30_000);
+    await age.updateComplete;
+    expect(label.querySelector("ha-relative-time")?.getAttribute("format")).toBe("short");
+    expect(label.textContent).toBe(`Activity · ${timestamp}`);
+    expect(label.getAttribute("aria-label")).toBe("Last activity, 2 minutes ago");
+    expect(label.title).toMatch(/^Last activity: /);
+
+    age.entityId = undefined;
+    age.recordingTime = timestamp - 60_000;
+    await age.updateComplete;
+    expect(label.querySelector("ha-relative-time")?.getAttribute("format")).toBe("short");
+    expect(label.textContent).toBe(String(timestamp - 60_000));
+    expect(label.getAttribute("aria-label")).toBe("Recorded 3 minutes ago");
+    expect(label.title).toMatch(/^Recorded: /);
   });
 });

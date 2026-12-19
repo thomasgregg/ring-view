@@ -71,11 +71,14 @@ export class RingViewActivityTime extends LitElement {
     const recording = this.entityId ? this.hass && isRecordingTimestamp(this.hass, this.entityId)
       : this.recordingTime !== undefined;
     const display = formatActivityTime(this.hass, timestamp, Date.now(), Boolean(recording));
-    const label = recording
-      ? display.relative
-      : localize(this.hass, "activity.relative", { time: display.relative });
-    return html`<span class=${recording ? "recording" : nothing} aria-label=${display.accessible} title=${display.title}>${recording && customElements.get("ha-relative-time")
-      ? html`<ha-relative-time .datetime=${new Date(timestamp)} format="short"></ha-relative-time>` : label}</span>`;
+    // Keep the translated activity label around the native element. The
+    // standalone preview also works before HA registers ha-relative-time.
+    const [before, after] = recording ? [] : localize(this.hass, "activity.relative").split("{time}");
+    const time = customElements.get("ha-relative-time")
+      ? html`<ha-relative-time .datetime=${new Date(timestamp)} format="short"></ha-relative-time>`
+      : display.relative;
+    return html`<span class=${recording ? "recording" : nothing}
+      aria-label=${display.accessible} title=${display.title}>${before}${time}${after}</span>`;
   }
 
   protected updated(): void {
