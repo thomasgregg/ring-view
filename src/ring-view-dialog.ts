@@ -2,6 +2,7 @@ import { LatestClip, archiveHls, latestRecording, preparePlayback, retryRecordin
 import { archiveStart, pastFrame, type Recording, type Playback } from "./media/history";
 import { capabilities } from "./utilities/camera-capabilities";
 import "./recording-history";
+import { playbackError } from "./playback-error";
 import type { RecordingHistory } from "./recording-history";
 import { doorVisible, idleDoorIcon, visitorControls } from "./visitor-controls";
 import { LiveRecoveryController } from "./controllers/live-recovery";
@@ -23,7 +24,7 @@ import {
   mdiLoading,
   mdiMicrophone,
   mdiPictureInPictureBottomRight, mdiPictureInPictureBottomRightOutline, mdiPlayBoxMultipleOutline,
-  mdiPlay, mdiRefresh, mdiVideoOutline, mdiHistory, mdiOpenInNew,
+  mdiPlay, mdiVideoOutline, mdiHistory, mdiOpenInNew,
 } from "@mdi/js";
 import { LitElement, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { classMap } from "lit/directives/class-map.js";
@@ -279,8 +280,7 @@ export class RingViewDialog extends LitElement {
     },
     () => {
       if (this.mediaUnavailable()) {
-        this.mediaStatus = "error";
-        this.statusAnnouncement = localize(this.hass, "viewer.entity_unavailable");
+        this.setPlaybackError();
       } else {
         this.waitForLiveResume();
       }
@@ -890,8 +890,7 @@ export class RingViewDialog extends LitElement {
       this.lifecycle.dispose();
       this.releaseInlineLive();
       this.session = this.lifecycle.current();
-      this.mediaStatus = "error";
-      this.statusAnnouncement = localize(this.hass, "viewer.entity_unavailable");
+      this.setPlaybackError();
     }
     this.recovery.tryResume();
   }
@@ -1031,6 +1030,7 @@ export class RingViewDialog extends LitElement {
         ${position === "bottom" ? header : nothing}
         <div class="sr-only" aria-live="polite" aria-atomic="true">
           ${badge?.announcement ? localize(this.hass, badge.announcement)
+            : this.mediaStatus === "error" || this.mediaUnavailable() ? nothing
             : this.inline && this.talkbackTalking && feedback === nothing
               ? localize(this.hass, "talkback.talking") : this.statusAnnouncement}
         </div>
@@ -1069,15 +1069,11 @@ export class RingViewDialog extends LitElement {
   // Keep the compact visual label independent of detailed audio, recording
   // preparation and recovery announcements in the single polite live region.
   private playbackStatus(): PlaybackStatus | undefined {
-    // The blocking layer owns the error message and its recovery action.
-    if (this.overlayControls && !this.recovery.waitingForCamera && (this.mediaUnavailable()
-      || this.mediaStatus === "error" || this.mediaStatus === "awaiting-resume")) return;
+    // Only the recovery layer announces blocking errors, in every layout.
     if (this.recovery.waitingForCamera) return { state: "reconnecting", label: "viewer.badge_reconnecting" };
-    if (this.mediaUnavailable() && !this.suspended && (!this.inline || this.inlineStarted)) {
-      return { state: "disconnected", label: "viewer.badge_unavailable" };
-    }
     if (this.suspended || (this.inline && !this.inlineStarted)
-      || (this.ringing && this.mode !== "live") || this.mediaUnavailable()) return;
+      || (this.ringing && this.mode !== "live") || this.mediaUnavailable()
+      || this.mediaStatus === "error" || this.mediaStatus === "awaiting-resume") return;
     if (this.mode === "last_recording") {
       if (this.mediaStatus !== "pending") return;
       return {
@@ -1088,8 +1084,7 @@ export class RingViewDialog extends LitElement {
     if (this.mediaStatus === "ready" && this.liveConnection === "unavailable") {
       return { state: "disconnected", label: "viewer.badge_unavailable" };
     }
-    if (this.mediaStatus === "error" || (this.liveConnection === "disconnected"
-      && ["pending", "ready", "awaiting-resume"].includes(this.mediaStatus))) {
+    if (this.liveConnection === "disconnected" && ["pending", "ready"].includes(this.mediaStatus)) {
       return {
         state: "disconnected", label: "viewer.badge_disconnected",
         announcement: this.mediaStatus === "ready" ? "talkback.temporarily_disconnected" : undefined,
@@ -1633,12 +1628,9 @@ export class RingViewDialog extends LitElement {
     hasRecordingFallback: boolean,
   ): TemplateResult | typeof nothing {
     if (this.historyPlayback && !this.suspended) {
-      if (this.mediaStatus === "error") return html`<div class="clip-status" role="alert">
-        ${localize(this.hass, "history.playback_failed")}
-        ${customElements.get("ha-button")
-          ? html`<ha-button @click=${this.retry}>${localize(this.hass, "common.retry")}</ha-button>`
-          : html`<button type="button" @click=${this.retry}>${localize(this.hass, "common.retry")}</button>`}
-      </div>`;
+      if (this.mediaStatus === "error") {
+        return playbackError(this.hass, { kind: "recording", retry: this.retry });
+      }
       if (this.mediaStatus === "pending") return html`<div class="clip-status" role="status">
         ${customElements.get("ha-spinner") ? html`<ha-spinner></ha-spinner>` : localize(this.hass, "history.loading")}
       </div>`;
@@ -1661,21 +1653,10 @@ export class RingViewDialog extends LitElement {
     }
     if (this.recovery.waitingForCamera) return nothing;
     if (unavailable) {
-      return html`
-        <div class="state-layer blocking-state unavailable-state" role="status">
-          <div class="state-card">
-            ${this.overlayControls || (this.inline && !this.inlineStarted)
-              ? html`<div class="state-title" data-status="unavailable">${localize(this.hass, "viewer.badge_unavailable")}</div>`
-              : nothing}
-            <div class="state-actions">
-              <button class="action-button camera-control primary" type="button" @click=${this.retry}>
-                ${this.icon(mdiRefresh)}<span>${localize(this.hass, "common.retry")}</span>
-              </button>
-              ${this.inline ? nothing : this.renderAlternateModeButton()}
-            </div>
-          </div>
-        </div>
-      `;
+      return playbackError(this.hass, {
+        kind: "unavailable", retry: this.retry,
+        alternate: this.inline ? nothing : this.renderAlternateModeButton(),
+      });
     }
 
     if (this.inline && !this.inlineStarted) return nothing;
@@ -1726,37 +1707,14 @@ export class RingViewDialog extends LitElement {
     }
 
     if (this.mediaStatus === "error") {
-      const recordingDetail = this.recordingFailureDetail
-        ?? (this.hass?.entities?.[this.config!.recording_entity]?.platform === "ring"
-          ? localize(this.hass, "viewer.ring_protect") : undefined);
-      const errorTitle = this.mode === "live"
-        ? localize(this.hass, "viewer.live_failed")
-        : localize(
-            this.hass,
-            this.inline
-              ? "viewer.recording_unavailable_short"
-              : "viewer.recording_unavailable",
-          );
-      return html`
-        <div class="state-layer blocking-state error-state" role="alert">
-          <div class="state-card">
-            <div class="state-title" data-status=${this.inline ? "disconnected" : nothing}>
-              ${this.inline && this.mode === "live" ? localize(this.hass, "viewer.badge_disconnected") : errorTitle}
-            </div>
-            ${this.mode === "last_recording" && recordingDetail
-              ? html`<div class="state-detail">
-                  ${recordingDetail}
-                </div>`
-              : nothing}
-            <div class="state-actions">
-              <button class="action-button camera-control primary" type="button" @click=${this.retry}>
-                ${this.icon(mdiRefresh)}<span>${localize(this.hass, "common.retry")}</span>
-              </button>
-              ${this.inline ? nothing : this.renderAlternateModeButton()}
-            </div>
-          </div>
-        </div>
-      `;
+      const live = this.mode === "live";
+      return playbackError(this.hass, {
+        kind: live ? "live" : "recording", retry: this.retry,
+        detail: live ? undefined : this.recordingFailureDetail
+          ?? (this.hass?.entities?.[this.config!.recording_entity]?.platform === "ring"
+            ? localize(this.hass, "viewer.ring_protect") : undefined),
+        alternate: this.inline ? nothing : this.renderAlternateModeButton(),
+      });
     }
 
     return nothing;
@@ -1871,8 +1829,7 @@ export class RingViewDialog extends LitElement {
         this.recovery.tryResume();
         return;
       }
-      this.mediaStatus = "error";
-      this.statusAnnouncement = localize(this.hass, "viewer.entity_unavailable");
+      this.setPlaybackError();
       return;
     }
     const ringMqttRecording = this.mode === "last_recording"
@@ -2209,9 +2166,7 @@ export class RingViewDialog extends LitElement {
     this.recordingPreparationActive = false;
     this.lifecycle.dispose();
     this.session = this.lifecycle.current();
-    this.mediaStatus = "error";
-    this.recordingFailureDetail = localize(this.hass, detailKey);
-    this.statusAnnouncement = this.recordingFailureDetail;
+    this.setPlaybackError(localize(this.hass, detailKey));
   }
 
   private acceptsMediaEvent(event?: Event): boolean {
@@ -2584,6 +2539,14 @@ export class RingViewDialog extends LitElement {
     this.statusAnnouncement = localize(this.hass, "viewer.resume_live");
   };
 
+  private setPlaybackError(detail?: string): void {
+    this.mediaStatus = "error";
+    this.recordingFailureDetail = detail;
+    // The shared pill owns the announcement. Do not replay an old error
+    // through the polite status region when Retry starts a new session.
+    this.statusAnnouncement = "";
+  }
+
   private failMedia(): void {
     if (this.selectedClip && this.mode === "last_recording" && this.mediaStatus === "pending"
       && this.retryCount === 0 && this.open && !this.suspended && !this.browsing) {
@@ -2617,11 +2580,7 @@ export class RingViewDialog extends LitElement {
     this.lifecycle.dispose();
     this.releaseInlineLive();
     this.session = this.lifecycle.current();
-    this.mediaStatus = "error";
-    this.statusAnnouncement =
-      this.mode === "live"
-        ? localize(this.hass, "viewer.live_failed")
-        : localize(this.hass, this.historyPlayback ? "history.playback_failed" : "viewer.recording_unavailable");
+    this.setPlaybackError();
   }
 
   private scheduleLiveReconnect(delay: number): void {

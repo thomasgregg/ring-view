@@ -61,7 +61,7 @@ test("automatically restores moving muted video in both orientations without a t
     await expect(page.getByRole("button", { name: "Resume live view" })).toHaveCount(0);
     expect(await page.evaluate(() => window.recovery.state.offers)).toBe(1);
     expect(await page.evaluate(() => window.recovery.state.active)).toBe(1);
-    await expect(page.getByText("Live view could not be started.")).toHaveCount(0);
+    await expect(page.locator(".playback-error [role=alert]")).toHaveCount(0);
   }
 
   await page.getByRole("button", { name: "Close camera viewer" }).click();

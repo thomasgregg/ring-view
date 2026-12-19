@@ -501,8 +501,8 @@ describe("Ring WebRTC player", () => {
     peer.onconnectionstatechange?.(new Event("connectionstatechange"));
     await vi.advanceTimersByTimeAsync(120_000);
     expect(peer.close).toHaveBeenCalledTimes(1);
-    expect(badge()).toBe("Disconnected");
-    expect(dialog.shadowRoot!.querySelector('[role="alert"]')).not.toBeNull();
+    expect(badge()).toBeUndefined();
+    expect(dialog.shadowRoot!.querySelector('.playback-error [role="alert"]')?.textContent).toBe("Disconnected");
     dialog.shadowRoot!.querySelector<HTMLButtonElement>(".state-actions .primary")!.click();
     await vi.advanceTimersByTimeAsync(0);
     const replacement = dialog.shadowRoot!.querySelector("ring-view-ring-webrtc-player")!;

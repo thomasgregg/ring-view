@@ -56,7 +56,9 @@ If Talk says **Talk requires HTTPS**, open the dashboard through the secure Home
 
 If a restored Live camera is unavailable during startup, the viewer shows **Reconnecting…** for up to 30 seconds. When the camera and connection return, the visible viewer tries once with audio muted. Persistent failures retain Retry and the recording option. A genuine outage during normal operation can still show an immediate error.
 
-**Loading…** appears while a recording starts. **Connecting…** means Live is starting.
+If playback stops, a single red-dot badge and **Retry** appear in the video area. The dashboard, expanded viewer and Recordings player share this control. **Disconnected** refers to Live, **Recording unavailable** to a failed clip and **Unavailable** to an offline camera. Retry in Recordings opens the same clip again. Back returns to the list.
+
+**Loading…** appears while Last recording starts. The Recordings dialog uses Home Assistant’s spinner while a list or clip loads. **Connecting…** means Live is starting.
 **Reconnecting…** indicates an automatic retry or a detected interruption
 of the active native video. The green **Live** badge appears when the player
 reports readiness. The badge does not measure camera latency. A red

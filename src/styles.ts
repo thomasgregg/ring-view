@@ -69,7 +69,9 @@ const badgeStyles = css`
     font-weight: 500;
   }
 
-  .media-badge, .status-note, .ring-alert, :host([inline]) .blocking-state .state-title {
+  .media-badge, .status-note, .ring-alert,
+  :host([inline]) :where(.blocking-state:not(.playback-error)) .state-title,
+  .playback-error .state-title {
     display: inline-flex;
     align-items: center;
     justify-self: start;
@@ -1341,6 +1343,7 @@ export const dialogStyles = css`
 
     .icon-button:focus-visible,
     .mode-button:focus-visible,
+    .action-button:focus-visible,
     .visitor-action:focus-visible {
       outline: 3px solid Highlight;
       outline-offset: -4px;
@@ -1693,7 +1696,7 @@ export const dialogStyles = css`
   }
 
   @container ring-view-inline (max-height: 220px) {
-    :host([inline]) .blocking-state {
+    :host([inline]) .blocking-state:not(.playback-error) {
       place-items: center;
       padding: 54px 8px 0;
     }
@@ -1702,7 +1705,7 @@ export const dialogStyles = css`
       gap: 6px;
     }
 
-    :host([inline]) .blocking-state .action-button {
+    :host([inline]) .blocking-state:not(.playback-error) .action-button {
       min-height: 40px;
       padding-inline: 14px;
     }
@@ -1732,6 +1735,18 @@ export const dialogStyles = css`
     aspect-ratio: auto;
     --ring-view-fit-mode: contain;
   }
+  /* Keep the native dialog surface behind the spinner and failed clips.
+     The player controls need a darker tint over a light dialog than video. */
+  ring-view-history > .media-frame > .playback-error,
+  .clip-status {
+    background: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
+  }
+  @media (forced-colors: none) {
+    ring-view-history .playback-error .state-title,
+    ring-view-history .playback-error .camera-control::before {
+      background-color: rgba(0, 0, 0, 0.65);
+    }
+  }
   .clip-status {
     position: absolute;
     inset: 0;
@@ -1741,7 +1756,6 @@ export const dialogStyles = css`
     justify-content: center;
     gap: var(--ha-space-3, 12px);
     color: var(--primary-text-color);
-    background: var(--ha-dialog-surface-background, var(--card-background-color, #fff));
   }
   @media (min-width: 601px) and (min-height: 501px) {
     :host(:not([inline])) .history-dialog {
@@ -1975,7 +1989,8 @@ export const dialogStyles = css`
   }
 
   .dashboard-status > :is(.media-badge, .status-note),
-  :host([inline]) .blocking-state .state-title {
+  :host([inline]) :where(.blocking-state:not(.playback-error)) .state-title,
+  .playback-error .state-title {
     justify-self: center;
     text-align: center;
     background-color: rgba(0, 0, 0, 0.45);
@@ -1986,8 +2001,15 @@ export const dialogStyles = css`
     border-radius: var(--ha-border-radius-pill, 9999px);
   }
 
+  .playback-error .state-title {
+    font-weight: var(--ha-font-weight-medium, 500);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
   .dashboard-status .status-note::before,
-  :host([inline]) .blocking-state .state-title::before {
+  :host([inline]) :where(.blocking-state:not(.playback-error)) .state-title::before,
+  .playback-error .state-title::before {
     content: "";
     width: 8px;
     height: 8px;
@@ -1996,11 +2018,10 @@ export const dialogStyles = css`
     background-color: rgba(255, 255, 255, 0.8);
   }
   .dashboard-status [data-tone="error"]::before,
-  :host([inline]) .state-title[data-status="disconnected"]::before {
+  .playback-error .state-title::before {
     background-color: var(--ha-color-red-60, #ff6259);
   }
-  .dashboard-status [data-tone="warning"]::before,
-  :host([inline]) .state-title[data-status="unavailable"]::before {
+  .dashboard-status [data-tone="warning"]::before {
     background-color: rgba(255, 255, 255, 0.5);
   }
 
@@ -2014,13 +2035,13 @@ export const dialogStyles = css`
   /* Keep the retry action below the badge. Short cards need the whole
      remaining space below the toolbar for both elements. */
   @container ring-view-inline (height >= 180px) {
-    :host([inline]) .blocking-state {
+    :host([inline]) .blocking-state:not(.playback-error) {
       padding: 0 12px;
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: calc(50% - 14px) auto;
       align-items: start;
     }
-    :host([inline]) .blocking-state .state-card {
+    :host([inline]) .blocking-state:not(.playback-error) .state-card {
       grid-row: 2;
       gap: 8px;
     }
@@ -2037,6 +2058,48 @@ export const dialogStyles = css`
   }
   @container ring-view-inline (height < 280px) {
     :host([inline]) .blocking-state .state-detail { display: none; }
+  }
+
+  /* Retry must never sit under a door control. Reserve the actual rows
+     that share the picture. A toolbar outside it needs no extra space. */
+  .body:has(.playback-error) .visitor-controls {
+    bottom: var(--ha-space-2, 8px);
+  }
+  .body:has(.visitor-controls) .playback-error {
+    --error-footer: calc(var(--ring-view-primary-size) + 2 * var(--ha-space-2, 8px));
+  }
+  .body:has(> .header) .playback-error {
+    --error-header: calc(var(--ring-view-control-size) + var(--ha-space-2, 8px));
+  }
+  .body .playback-error {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    padding: var(--error-header, 0px) var(--ha-space-2, 8px) var(--error-footer, 0px);
+  }
+  .body .playback-error .state-card {
+    max-height: 100%;
+    overflow: auto;
+  }
+  @container ring-view-inline (height < 210px) {
+    .body:has(.visitor-controls) .playback-error .state-card {
+      flex-direction: row;
+      justify-content: center;
+    }
+  }
+  /* A very short overlay only fits one row below the header. Reserve
+     the end of that row for the existing icon-only door control. */
+  @container ring-view-inline (height < 176px) {
+    .body:has(> .header):has(.visitor-controls) .playback-error.blocking-state {
+      padding-bottom: 0;
+      padding-inline-end: var(--error-footer);
+    }
+    .body:has(> .header):has(.playback-error) .visitor-controls {
+      inset-inline-start: auto;
+    }
+    .body:has(> .header):has(.playback-error) .visitor-action {
+      width: var(--ring-view-primary-size);
+      padding-inline: var(--ha-space-2, 8px);
+    }
+    .body:has(> .header):has(.playback-error) .visitor-action > span { display: none; }
   }
 
   ${cameraFaceStyles}

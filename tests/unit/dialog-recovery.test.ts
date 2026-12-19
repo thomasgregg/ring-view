@@ -83,8 +83,8 @@ describe("automatic restored live recovery", () => {
     } } };
     await vi.advanceTimersByTimeAsync(2000);
     expect(root.querySelector(".dashboard-status")).toBeNull();
-    expect(status()).toBe(layout !== "overlay" ? "Unavailable" : undefined);
-    expect(root.querySelector(".unavailable-state .state-title")?.textContent).toBe(layout === "overlay" ? "Unavailable" : undefined);
+    expect(status()).toBeUndefined();
+    expect(root.querySelector(".unavailable-state .state-title")?.textContent).toBe("Unavailable");
     expect(root.querySelector(".unavailable-state button")).not.toBeNull();
     expect(root.querySelector("h2")).toBe(title);
   });
@@ -249,7 +249,8 @@ describe("automatic restored live recovery", () => {
     if (action === "timeout") {
       await vi.advanceTimersByTimeAsync(10_001);
       const error = dialog.shadowRoot!.querySelector(".unavailable-state")!;
-      expect(dialog.shadowRoot!.querySelector(".toolbar-status")?.textContent).toBe("Unavailable");
+      expect(dialog.shadowRoot!.querySelector(".toolbar-status")).toBeNull();
+      expect(error.querySelector(".state-title")?.textContent).toBe("Unavailable");
       expect(error.textContent).not.toContain("camera.live");
       expect(error.querySelectorAll("button")).toHaveLength(2);
     }

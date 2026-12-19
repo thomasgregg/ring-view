@@ -1770,7 +1770,7 @@ describe("card stream lifecycle", () => {
     await flush();
 
     expect(dialog?.open).toBe(true);
-    expect(dialog?.shadowRoot?.textContent).toContain("Camera entity is unavailable.");
+    expect(dialog?.shadowRoot?.querySelector(".playback-error [role=status]")?.textContent).toBe("Unavailable");
     expect(dialog?.shadowRoot?.querySelector(".doorbell-alert-layer")).toBeNull();
     expect(
       dialog?.shadowRoot?.querySelector(".ring-indicator")?.getAttribute("aria-label"),

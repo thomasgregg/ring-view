@@ -2,6 +2,14 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.1] - 2026-12-19
+
+### Consistent playback errors
+
+- Live video, Last recording and Recording history now use the same status pill and **Retry** button on the dashboard and in the expanded viewer.
+- Retrying a recording keeps the selected clip. **Back** returns to the history list.
+- Short dashboard cards keep door controls clear of **Retry**. Toolbar layouts show the error only once.
+
 ## [0.18.0] - 2026-12-18
 
 ### What’s new since 0.17.0

@@ -1321,7 +1321,7 @@ test("shows an immediate unavailable state if the active entity changes", async 
     window.demoSetEntityState("camera.live_view", "unavailable"),
   );
   await expect(
-    page.locator(".toolbar-status[data-status=disconnected]").filter({ hasText: "Unavailable" }),
+    page.locator(".playback-error [data-status=unavailable]").filter({ hasText: "Unavailable" }),
   ).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.demoActiveStreams)).toBe(0);
 });
@@ -1397,7 +1397,7 @@ test("keeps the global viewer open when a responsive layout removes the card", a
     window.demoSetEntityState("camera.live_view", "unavailable"),
   );
   await expect(
-    page.locator(".toolbar-status[data-status=disconnected]").filter({ hasText: "Unavailable" }),
+    page.locator(".playback-error [data-status=unavailable]").filter({ hasText: "Unavailable" }),
   ).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.demoActiveStreams)).toBe(0);
   await page.getByRole("button", { name: "Close camera viewer" }).click();
@@ -1467,7 +1467,7 @@ test("does not overlap the previous Ring session when the card is recreated", as
   // first is still closing and eventually produces the reported error screen.
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.waitForTimeout(6_000);
-  await expect(page.getByText("Live view could not be started.")).toHaveCount(0);
+  await expect(page.locator(".playback-error [role=alert]")).toHaveCount(0);
   expect(await originalPlayer?.evaluate((element) => element.isConnected)).toBe(true);
   await expect(player).toHaveCount(1);
   await expect(page.getByRole("button", { name: "Hold to talk" })).toHaveCount(0);
@@ -1490,7 +1490,7 @@ test("falls back to Resume if a discarded Ring session prevents automatic recove
   await page.reload();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.waitForTimeout(6_000);
-  await expect(page.getByText("Live view could not be started.")).toHaveCount(0);
+  await expect(page.locator(".playback-error [role=alert]")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Resume live view" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Hold to talk" })).toHaveCount(0);
   expect(await page.evaluate(() => window.demoRingSubscriptions ?? 0)).toBe(1);
@@ -1498,7 +1498,7 @@ test("falls back to Resume if a discarded Ring session prevents automatic recove
   await page.getByRole("button", { name: "Resume live view" }).click();
   // This synthetic backend still owns the previous stream. The explicit
   // attempt fails once; it must not enter the old automatic recovery loop.
-  await expect(page.getByRole("alert").getByText("Live view could not be started.")).toBeVisible();
+  await expect(page.locator(".playback-error [role=alert]")).toHaveText("Disconnected");
   await page.waitForTimeout(3_000);
   await expect(page.getByText("Reconnecting live view…", { exact: true })).toHaveCount(0);
   await expect(page.locator("ring-view-ring-webrtc-player")).toHaveCount(0);

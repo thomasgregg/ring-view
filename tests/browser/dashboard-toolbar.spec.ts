@@ -388,10 +388,20 @@ test("browse HA events, play a clip, and restore the camera", async ({ page }) =
   await library.locator("input").fill("clip 26");
   await page.locator("ring-view").evaluate(el => el.setAttribute("deny-clip", ""));
   await library.locator(".item").click();
-  await expect(library.locator(".clip-status")).toContainText("Diese Aufnahme kann nicht wiedergegeben werden.");
+  const failure = library.locator(".playback-error");
+  await expect(failure.getByRole("alert")).toHaveText("Aufnahme nicht verfügbar");
+  await expect(failure.locator(".state-title")).toHaveCSS("min-height", "28px");
+  expect(await failure.locator(".state-title").evaluate(el => getComputedStyle(el, "::before").backgroundColor))
+    .toBe("rgb(255, 98, 89)");
+  await expect(library.locator(".clip-status, ha-spinner")).toHaveCount(0);
+  const playerBounds = await surface.boundingBox();
   await expect(library.locator(".mode-switch, .viewer-actions, .options")).toHaveCount(0);
   await page.locator("ring-view").evaluate(el => el.removeAttribute("deny-clip"));
-  await library.locator(".clip-status button, .clip-status ha-button").first().click();
+  const retry = failure.getByRole("button", { name: "Erneut versuchen" });
+  await expect(retry.locator("svg")).toBeVisible();
+  await retry.press("Enter");
+  await expect(failure).toHaveCount(0);
+  expect(await surface.boundingBox()).toEqual(playerBounds);
   const video = viewer.locator("video.video-fallback");
   await expect(video).toHaveJSProperty("videoWidth", 32);
   await expect(video).toBeVisible();
@@ -835,5 +845,45 @@ for (const previews of ["unavailable", "mixed"]) {
     await library.locator(".back").click();
     await expect(library.locator(".columns, ring-view-history-thumbnail")).toHaveCount(0);
     await expect(library.locator(".back")).toBeFocused();
+  });
+}
+
+for (const layout of ["overlay", "toolbar", "bottom"] as const) {
+  test(`keeps playback Retry separate from door access on short cards (${layout})`, async ({ page }) => {
+    await page.goto("/demo/?dashboard=interactive&dashboard_start=recording&lang=de&delay=60000&layout=" + layout);
+    await resizeCard(page, 320);
+    const card = page.locator("ring-view");
+    await card.evaluate((element, position) => {
+      const view = element as HTMLElementTagNameMap["ring-view"];
+      view.setAttribute("layout", "grid");
+      view.style.height = "184px";
+      view.setConfig({
+        recording_entity: "camera.latest_recording", live_entity: "camera.live_view",
+        opening_view: "last_recording", dashboard_autoplay: true, dashboard_controls: true,
+        dashboard_control_layout: position, grid_options: { rows: 3 },
+        door_entity: "lock.front_door", door_control_visibility: "all_views",
+        door_control_location: "dashboard_and_viewer",
+      });
+    }, layout);
+    const dialog = card.locator("ring-view-dialog[inline]");
+    await dialog.evaluate(el => { Object.assign(el, { mediaStatus: "error" }); });
+    const error = dialog.locator(".playback-error");
+    const retry = error.getByRole("button", { name: "Erneut versuchen" });
+    await expect(error.getByRole("alert")).toHaveText("Aufnahme nicht verfügbar");
+    await expect(dialog.locator(".toolbar-status, .dashboard-status")).toHaveCount(0);
+    await expect(retry.locator("svg")).toHaveCSS("width", "22px");
+    await expect(dialog.locator(".door-action")).toBeVisible();
+    for (const height of layout === "overlay" ? [184, 140, 320] : [184, 320]) {
+      await card.evaluate((el, h) => { (el as HTMLElement).style.height = h + "px"; }, height);
+      const frame = (await dialog.locator(".body").boundingBox())!;
+      const door = (await dialog.locator(".door-action").boundingBox())!;
+      for (const control of [retry, error.getByRole("alert")]) {
+        const rect = (await control.boundingBox())!;
+        expect(rect.y).toBeGreaterThanOrEqual(frame.y);
+        expect(rect.y + rect.height).toBeLessThanOrEqual(frame.y + frame.height + 1);
+        expect(rect.x + rect.width <= door.x || rect.y + rect.height <= door.y).toBeTruthy();
+      }
+      await retry.click({ trial: true });
+    }
   });
 }
