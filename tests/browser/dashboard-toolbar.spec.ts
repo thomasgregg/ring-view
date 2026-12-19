@@ -850,8 +850,8 @@ for (const previews of ["unavailable", "mixed"]) {
 
 for (const layout of ["overlay", "toolbar", "bottom"] as const) {
   test(`keeps playback Retry separate from door access on short cards (${layout})`, async ({ page }) => {
+    await page.clock.install();
     await page.goto("/demo/?dashboard=interactive&dashboard_start=recording&lang=de&delay=60000&layout=" + layout);
-    await resizeCard(page, 320);
     const card = page.locator("ring-view");
     await card.evaluate((element, position) => {
       const view = element as HTMLElementTagNameMap["ring-view"];
@@ -865,8 +865,12 @@ for (const layout of ["overlay", "toolbar", "bottom"] as const) {
         door_control_location: "dashboard_and_viewer",
       });
     }, layout);
+    await resizeCard(page, 320);
     const dialog = card.locator("ring-view-dialog[inline]");
-    await dialog.evaluate(el => { Object.assign(el, { mediaStatus: "error" }); });
+    // Let the configured player mount, then trigger its real 20s timeout
+    // before the delayed demo stream reports ready.
+    await expect(dialog.locator("ring-view-native-camera-adapter.pending")).toBeAttached();
+    await page.clock.fastForward(21_000);
     const error = dialog.locator(".playback-error");
     const retry = error.getByRole("button", { name: "Erneut versuchen" });
     await expect(error.getByRole("alert")).toHaveText("Aufnahme nicht verfügbar");
