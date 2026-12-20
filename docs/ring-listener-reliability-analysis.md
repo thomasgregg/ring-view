@@ -15,7 +15,7 @@ For a missing alert, first check whether the Ding entity in Home Assistant
 updates when the doorbell rings. If it updates, check the [card and blueprint
 settings](notifications.md#setup). If it stays unchanged, investigate the
 event source or try a [Ring-MQTT Ding sensor](../README.md#when-to-add-ring-mqtt).
-The [WebRTC patch](backend-patch.md) addresses Live session cleanup only.
+The [retired WebRTC patch](backend-patch.md) addressed Live session cleanup only.
 
 ## Executive conclusion
 

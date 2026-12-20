@@ -194,7 +194,7 @@ Persistent camera failures keep Retry and alternative playback actions in the ce
 | What you see | What to check |
 | --- | --- |
 | Play/Resume over an otherwise connected stream | Check the browser’s autoplay policy. On iPhone, check Low Power Mode. Tap once to start playback. For recordings, enable the matching **Mute recordings** setting if automatic start matters more than initial sound. |
-| Reconnecting, followed by Retry/error | Check Home Assistant connectivity and Ring Live availability. If you previously installed the [WebRTC backend patch](backend-patch.md), check whether your Core version already includes the upstream fix. |
+| Reconnecting, followed by Retry/error | Check Home Assistant connectivity and Ring Live availability. Core 2026.12.3 includes the Ring WebRTC cleanup fix. If you installed the temporary patch, [remove it after updating Core](backend-patch.md). |
 | Live plays but the Talk button is missing | Check **Features → Talk** and **Advanced camera settings → Live stream**. With Automatic, an unsupported one-way feed has no Talk button. For official Ring, select its **Live view** camera. |
 | Talk is visible but disabled | Wait for Live to connect and check the button’s status. Native audio needs active WebRTC, HTTPS in this card, and microphone permission. Reopen Live after changing settings. |
 | Snapshot button is missing | Enable **Features → Snapshot**. For Last recording, wait for the clip to load. If the browser cannot read the video, playback can still work without the button. Passive cards open the viewer. |
@@ -224,7 +224,7 @@ standard camera dialog as a compatibility fallback.
 ## Reporting an issue
 
 Include Ring View and Home Assistant versions, browser/Companion app and OS,
-whether two-way audio and the backend patch are enabled, and exact steps.
+whether two-way audio is enabled and the exact steps to reproduce the issue.
 For rotation, say whether the HA logo appeared, whether video moved before
 rotation, what appeared afterward, whether Play/Resume worked, and roughly how
 long recovery took. Note Low Power Mode and whether your connection uses HTTPS.

@@ -1,42 +1,29 @@
-# Retiring the temporary Ring backend patch
+# Removing the retired Ring WebRTC Backend Patch
 
 [← Ring View](../README.md)
 
-## Do I need another integration?
-
-No. Ring View's recording, Live, and supported two-way audio features use the
-official Home Assistant Ring integration. The card adds no Ring login of its
-own. You can use it without the patch.
-
-The separate [Ring WebRTC Backend Patch](https://github.com/thomasgregg/ring-webrtc-backend-patch)
-is a temporary workaround for a specific session-cleanup defect in the
-`ring-doorbell` library used by Home Assistant. It runs **alongside** the
-built-in Ring integration; it does not replace it, create new camera entities,
-or take over authentication.
-
-## What problem does it address?
-
-When Ring closes a WebRTC session, the library's reader task can enter cleanup
-and try to await itself. Python rejects that with
-`RuntimeError: Task cannot await on itself`. Cleanup then exits prematurely,
-and a later Live connection may fail or take longer to recover.
-
-This can be exposed by closing/reopening Live, reconnecting, or an iOS
-Companion Web View reload during rotation. Rotation is a trigger in some
-setups—not the underlying library defect.
-
-The patch guards against that self-await. It does not change media negotiation,
-camera credentials, or the dashboard. Patch version **0.1.6** supports
-only **ring-doorbell 0.9.14** and checks the method signature before patching;
-it will not silently patch an unknown library version.
+Home Assistant Core **2026.12.3** includes the fix for Ring Live reconnects. If you never installed the separate patch, there is nothing to remove. Ring View uses Home Assistant’s built-in Ring integration.
 
 ## Check your installation after updating Core
 
-Ring View now requires Core 2026.12.2 or later. A card update cannot update
-Core or remove a separate integration.
+Check your Core version in **Settings → About**. Updating Ring View alone does not update Core.
 
-1. Check the Ring manifest for your exact Core release. [Core 2026.12.2](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/ring/manifest.json) pinned the affected `ring-doorbell==0.9.14`.
-2. The [Core update to 0.11.1](https://github.com/home-assistant/core/pull/198014) includes the [upstream cleanup fix](https://github.com/python-ring-doorbell/python-ring-doorbell/pull/534). If your installed library includes that fix, follow the [patch removal instructions](https://github.com/thomasgregg/ring-webrtc-backend-patch#readme).
-3. Open and close Live several times to confirm that it reconnects. Leave dependency updates to Home Assistant.
+| Home Assistant Core | Ring library | What to do |
+| --- | --- | --- |
+| [2026.12.2](https://github.com/home-assistant/core/blob/2026.12.2/homeassistant/components/ring/manifest.json) | `0.9.14` | Update Core before removing an active patch. |
+| [2026.12.3](https://github.com/home-assistant/core/blob/2026.12.3/homeassistant/components/ring/manifest.json) | `0.11.1` | The fix is included. Remove the patch. |
 
-[iPhone and playback troubleshooting](playback-and-troubleshooting.md)
+## Removal
+
+1. On Core **2026.12.3 or later**, go to **Settings → Devices & services** and remove **Ring WebRTC Backend Patch**. Keep **Ring** and its camera entities.
+2. Remove **Ring WebRTC Backend Patch** from **Marketplace** (formerly HACS) if installed there.
+3. Restart Home Assistant. Leave your Ring View card, camera assignments and automations unchanged.
+4. Open **Live**, close it and reopen it several times. Switch between **Last recording** and **Live** and check that video resumes each time.
+
+## What problem did it address?
+
+When a Ring WebRTC session ended, the stream reader could try to wait for itself. The error `RuntimeError: Task cannot await on itself` interrupted cleanup and could prevent the next Live session from connecting. An iPhone rotating and reloading the viewer could trigger this sequence.
+
+The [upstream fix](https://github.com/python-ring-doorbell/python-ring-doorbell/pull/534) protects both the reader and ping tasks. The [retired patch](https://github.com/thomasgregg/ring-webrtc-backend-patch) only applied to `ring-doorbell==0.9.14`. An `unsupported_version` warning on 0.11.1 means the patch skipped that version. Home Assistant manages the Ring library.
+
+For other connection issues, see [iPhone and playback troubleshooting](playback-and-troubleshooting.md).
