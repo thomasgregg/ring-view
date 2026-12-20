@@ -28,7 +28,7 @@ Restore the dashboard YAML saved before the upgrade. [v0.15.0](https://github.co
 Refresh every client. Check the loaded [bundle version](configuration.md#manual-installation), both video modes, closing the viewer and the camera assignments before restoring door access. For releases before v0.15.0, also remove `show_pip_button`.
 
 Replacing the JavaScript alone leaves your notification automation, saved
-snapshots and optional backend patch in place. Manage those separately. If you also upgraded the notification blueprint, restore its previous version and saved automation inputs before using it with 0.15.0.
+snapshots and installed integrations in place. A card rollback does not require reinstalling the [retired backend patch](backend-patch.md). If you also upgraded the notification blueprint, restore its previous version and saved automation inputs before using it with 0.15.0.
 
 ## Return to native cards
 
