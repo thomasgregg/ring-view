@@ -238,7 +238,7 @@ show_name: true
 name: Entrance test
 ```
 
-Use a supported Home Assistant release (Core 2026.12.2 or later) for these checks.
+Use a supported Home Assistant release (Core 2026.12.3 or later) for these checks.
 
 1. The dashboard preview remains a still and no Ring live session starts.
 2. The viewer opens on **Last recording**. Verify that video advances using the recording URL when available. Test the Home Assistant camera fallback separately with a camera that supplies no playable URL.
@@ -365,7 +365,7 @@ and version, HTTPS or HTTP, Labs state and selected provider.
 
 | Case | Steps | Expected result |
 | --- | --- | --- |
-| Native baseline | On Core 2026.12.2 or later, enable the Labs preview. Check Start talking in the camera’s built-in More info dialog. End that session, open Ring View over HTTPS. | Live opens with incoming sound according to the mute setting. Opening the viewer alone never prompts for or activates the mic. |
+| Native baseline | On Core 2026.12.3 or later, enable the Labs preview. Check Start talking in the camera’s built-in More info dialog. End that session, open Ring View over HTTPS. | Live opens with incoming sound according to the mute setting. Opening the viewer alone never prompts for or activates the mic. |
 | First word and repeated holds | Grant permission. Hold until the button indicates transmission, say “one, two, three”, release and say “four”. Repeat three times with each provider. | Visitor hears one through three and cannot hear four. Note any missing word, time to active and visible picture interruption. A first native reconnect is expected. |
 | Permission interrupted | Reset browser mic permission. Press, release while the prompt is open, then allow. Wait five seconds without touching the button. Press again. | Visitor hears nothing following the delayed grant. Only a fresh hold can transmit. |
 | Denial and unavailable mic | Deny permission, then separately try a missing or busy input. | Video continues. Permission denial is indicated. The card does not try the other provider or prompt twice. After correcting the input/permission, reopen Live. |

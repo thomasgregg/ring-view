@@ -4,6 +4,8 @@ See the [release archive](https://github.com/thomasgregg/ring-view/releases) for
 
 ## [0.18.3] - 2026-12-20
 
+**Requires Home Assistant Core 2026.12.3 or later** for both the card and the bundled notification blueprint. Update Core first. Existing automations do not need a blueprint re-import.
+
 ### Live view recovery
 
 - After you close **Stream connection** in the expanded viewer, reloading Home Assistant now restores **Live** instead of returning to the dashboard. This works with both **Close** and the browser’s **Back** button.

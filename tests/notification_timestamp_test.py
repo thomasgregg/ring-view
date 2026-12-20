@@ -38,8 +38,15 @@ class States:
 class CompatibilityTests(unittest.TestCase):
     def test_minimum_core_version(self):
         manifest = json.loads((Path(__file__).parents[1] / "hacs.json").read_text())
-        self.assertEqual(manifest["homeassistant"], "2026.12.2")
+        self.assertEqual(manifest["homeassistant"], "2026.12.3")
         self.assertEqual(BLUEPRINT["blueprint"]["homeassistant"]["min_version"], manifest["homeassistant"])
+
+    def test_import_links_point_to_bundled_blueprint(self):
+        root = Path(__file__).parents[1]
+        source = BLUEPRINT["blueprint"]["source_url"]
+        self.assertIn("/blob/v0.18.3/blueprints/", source)
+        for guide in ("README.md", "docs/notifications.md"):
+            self.assertIn(f"blueprint_url={source})", (root / guide).read_text())
 
 
 class DingTests(unittest.TestCase):

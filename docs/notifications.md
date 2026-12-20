@@ -19,11 +19,11 @@ closed. The included
 [Ring View doorbell notification blueprint](../blueprints/automation/ring_view/doorbell_notification.yaml)
 runs in Home Assistant instead.
 
-[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.17.0/blueprints/automation/ring_view/doorbell_notification.yaml)
+[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.18.3/blueprints/automation/ring_view/doorbell_notification.yaml)
 
 ### Setup
 
-Use Ring View **0.17.0 or later** with Home Assistant Core **2026.12.2 or later**. Install the card first and refresh the Companion app. The blueprint runs independently of the card. [Upgrading an existing automation](#upgrading-an-existing-automation)
+Ring View **0.18.3** and its bundled blueprint require Home Assistant Core **2026.12.3 or later**. Install the card first and refresh the Companion app. The blueprint runs independently of the card. [Upgrading an existing automation](#upgrading-an-existing-automation)
 
 1. Import the blueprint and create an automation. For **Camera**, select the same entity as **Camera** in the card editor. No card ID or new card YAML is required.
 2. Select the **Doorbell signal** for that entrance. For example, choose an official Ring Ding event or a Ring-MQTT Ding binary sensor.

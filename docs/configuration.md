@@ -4,7 +4,7 @@
 
 ## Manual installation
 
-Check that Home Assistant Core is **2026.12.2 or later** before installing this build.
+Check that Home Assistant Core is **2026.12.3 or later** before installing this build.
 
 1. Download `ring-view.js` from the [latest stable release](https://github.com/thomasgregg/ring-view/releases/latest).
 2. Copy it to `<config>/www/ring-view.js`.
@@ -516,10 +516,8 @@ Ring-MQTT supplies a snapshot `timestamp` in Unix seconds. Ring View compares th
 
 Ring View can also use the official **Last recording** timestamp sensor on
 the recording camera’s device. Enable it to compare times on first load.
-On Core 2026.12.2, the camera and sensor can refer to different events
-when the latest event has no ready clip. If the wrong preview appears, select
-**Last recording** or **Device snapshot** until you update to a Core version
-with the [ready recording fix](../README.md#247-recording-and-event-playback).
+While a newer event is still processing, Home Assistant uses the
+[newest ready recording](../README.md#247-recording-and-event-playback).
 Ring View requires one matching enabled sensor, a
 recording ID and a playback link. A custom **Last activity** still
 controls the timestamp independently. After a match, a sensor update alone
