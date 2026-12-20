@@ -1323,7 +1323,7 @@ describe("card stream lifecycle", () => {
     history.replaceState(null, "", "/");
   });
 
-  it.each(["close", "back", "native", "other dialog", "navigate", "dismiss", "other card"])(
+  it.each(["close", "back", "back before event", "native", "other dialog", "navigate", "dismiss", "other card"])(
     "handles Stream connection closing over Live (%s)", async scenario => {
       history.replaceState(null, "", "/dashboard?section=front");
       const card = await mount();
@@ -1336,10 +1336,10 @@ describe("card stream lifecycle", () => {
       const parent = { dialog: "ring-view-dialog", marker: 1 };
       const next = new URL(url, location.origin);
       if (scenario === "other card") next.searchParams.set("ring-view-card", "another");
-      // HA restores only the parent tag. With Back it does so after the close event.
+      // HA can push the parent tag before or after the child finishes closing.
       history.replaceState(scenario === "back" ? { opensDialog: true }
         : scenario === "native" ? { ...parent, refreshUrl: url } : parent, "",
-        scenario === "back" ? "/dashboard?section=front" : next);
+        scenario.startsWith("back") ? "/dashboard?section=front" : next);
       const replace = vi.spyOn(history, "replaceState");
       document.dispatchEvent(new CustomEvent("dialog-closed", {
         bubbles: true, composed: true,
@@ -1349,7 +1349,7 @@ describe("card stream lifecycle", () => {
       if (scenario === "navigate") history.pushState(parent, "", "/elsewhere");
       if (scenario === "dismiss") dialog.close();
       await flush();
-      if (scenario === "close" || scenario === "back") {
+      if (scenario === "close" || scenario.startsWith("back")) {
         expect(history.state).toEqual({ ...parent, refreshUrl: url });
         expect(location.pathname + location.search).toBe(url);
         expect(TestCameraStream.active).toBe(1);

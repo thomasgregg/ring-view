@@ -8865,7 +8865,7 @@ let S = class extends G {
       });
     }, this.handleStreamInfoClosed = (e) => {
       if (e.detail?.dialog !== "dialog-camera-stream-info") return;
-      const t = this.session, i = history.state?.opensDialog && Ae() === this.returnUrl;
+      const t = this.session, i = Ae() === this.returnUrl;
       window.setTimeout(() => {
         if (t !== this.session || !this.isConnected || !this.open || this.inline || this.minimized || this.browsing || this.pageUnloading || this.mode !== "live" || !this.config || history.state?.dialog !== qe || history.state.refreshUrl !== void 0) return;
         const s = ze(), r = Ae();

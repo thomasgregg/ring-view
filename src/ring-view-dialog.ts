@@ -2766,7 +2766,9 @@ export class RingViewDialog extends LitElement {
   private handleStreamInfoClosed = (event: Event): void => {
     if ((event as CustomEvent<{ dialog?: string }>).detail?.dialog !== "dialog-camera-stream-info") return;
     const session = this.session;
-    const back = history.state?.opensDialog && currentUrl() === this.returnUrl;
+    // Some releases push the parent's tag before the closing animation ends,
+    // others wait for dialog-closed. In both cases Back has restored this URL.
+    const back = currentUrl() === this.returnUrl;
     window.setTimeout(() => {
       if (session !== this.session || !this.isConnected || !this.open || this.inline
         || this.minimized || this.browsing || this.pageUnloading || this.mode !== "live"
