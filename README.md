@@ -1,11 +1,15 @@
-# <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/ring-view-icon.png" alt="" width="48" height="48" align="absmiddle"> Ring View — A camera card for Home Assistant
+# <img src="https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/ring-view-icon.png" alt="" width="48" height="48" align="absmiddle"> Ring View — A universal camera card for Home Assistant
 
 [![Latest release](https://img.shields.io/github/v/release/thomasgregg/ring-view?display_name=tag&sort=semver)](https://github.com/thomasgregg/ring-view/releases/latest)
 [![Validate](https://github.com/thomasgregg/ring-view/actions/workflows/validate.yml/badge.svg)](https://github.com/thomasgregg/ring-view/actions/workflows/validate.yml)
 [![Home Assistant Marketplace](https://img.shields.io/badge/Home%20Assistant-Marketplace-41BDF5.svg)](https://www.home-assistant.io/integrations/marketplace/)
 [![License: MIT](https://raw.githubusercontent.com/thomasgregg/ring-view/main/docs/images/license-mit.svg)](https://github.com/thomasgregg/ring-view/blob/main/LICENSE)
 
-Live video, recordings, two-way audio, picture-in-picture, zoom, snapshots and door access. Works with Ring, Ring-MQTT and other Home Assistant cameras.
+**One card for all your Home Assistant cameras.**
+
+Live video, recording history, two-way audio, picture-in-picture, zoom, snapshots and door access.
+
+Works with Reolink, UniFi Protect, Frigate, ONVIF, Ring, Ring-MQTT and other Home Assistant cameras. Ring View automatically discovers related entities and lets you combine sources across integrations — for example, Reolink for live video and Frigate for recordings.
 
 [Features](#features-at-a-glance) · [Get started](#get-started) · [Dashboard layouts](#dashboard-layouts) · [Recordings](#recordings) · [Talk and door access](#talk-and-door-access) · [Notifications](#doorbell-notifications) · [Ring and Ring-MQTT](#using-ring-and-ring-mqtt) · [Guides](#guides-and-support)
 
