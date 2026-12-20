@@ -272,10 +272,6 @@ If the browser rejects a direct recording, Ring View tries the matching **(Trans
 
 Use **Last recording** for the most recent available event and the Ring app for the continuous timeline. If the clip and timestamp disagree, compare the recording camera and sensor in Home Assistant. A newer event can still be processing. Home Assistant Core 2026.12.3 [selects the newest ready recording](https://github.com/home-assistant/core/pull/195890) while a newer event is still processing.
 
-### Built-in Ring integration and existing patches
-
-Home Assistant Core **2026.12.3** includes the Ring Live reconnect fix. Use the built-in Ring integration. If you installed the retired **Ring WebRTC Backend Patch**, [remove it after updating Core](docs/backend-patch.md). Your card configuration stays the same.
-
 ## Guides and support
 
 The card follows your Home Assistant theme and language. English, German and French are included, with English as the fallback. Ring View uses Home Assistant media sources and includes no telemetry or analytics.

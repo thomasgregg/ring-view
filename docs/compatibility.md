@@ -154,7 +154,7 @@ and fall back to ordinary video PiP where supported.
 Support varies by browser, operating system, Companion app and playback path.
 A browser may offer its own PiP control without exposing the API to a card.
 Interactive dashboards reserve a dimmed PiP button on capable browsers even before playback. With only an image, no video track or an external app player, the dashboard button stays disabled and the expanded viewer can hide it. A browser policy can also hide the button. PiP needs
-no backend patch or Labs setting. Entering PiP reuses the active session.
+no Labs setting. Entering PiP reuses the active session.
 If dashboard navigation removes an inline WebRTC player, a supported floating
 window can reconnect through Home Assistant's native player.
 

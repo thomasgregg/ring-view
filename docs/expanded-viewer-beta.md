@@ -59,7 +59,7 @@ Beta 4 delegates Live zoom and the viewport indicator to HA on supported session
 - Support Live and Last recording in the expanded viewer only. Provide 1× to 5× local magnification, anchored pinch, Ctrl/Cmd wheel and double-click or double-tap to 2× and back. Preserve ordinary page scroll outside the viewer and browser shortcuts outside the focused picture.
 - Enable bounded drag when magnified. Compute from intrinsic dimensions and the actual contain/cover rectangle, excluding letterboxing. Preserve the normalized center across rotation, aspect changes and resize. Clamp each axis independently and avoid empty edges or division by zero before metadata.
 - Show a miniature viewport indicator and an accessible reset at the upper right only when zoomed. Provide focused keyboard controls for plus, minus, zero and arrows. Exclude buttons, the menu, the timeline and safety actions from gesture recognition. Cancel cleanly on pointer loss.
-- Zoom changes only presentation. Keep the same video and connection. Preserve framing across same-source recovery and PiP return, with full-frame PiP and snapshots. Reset on camera change, mode change or closing. No PTZ commands, new configuration, backend patch or stored per-camera preference.
+- Zoom changes only presentation. Keep the same video and connection. Preserve framing across same-source recovery and PiP return, with full-frame PiP and snapshots. Reset on camera change, mode change or closing. No PTZ commands, new configuration or stored per-camera preference.
 
 ## Verification before stable
 

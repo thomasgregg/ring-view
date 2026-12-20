@@ -2,6 +2,13 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.18.3] - 2026-12-20
+
+### Live view recovery
+
+- After you close **Stream connection** in the expanded viewer, reloading Home Assistant now restores **Live** instead of returning to the dashboard. This works with both **Close** and the browser’s **Back** button.
+- Video resumes muted. Your existing card settings and automations stay the same.
+
 ## [0.18.2] - 2026-12-19
 
 ### Camera timestamps follow Home Assistant
@@ -263,7 +270,7 @@ Select one camera and review the detected features in the editor. Talk uses Home
 
 Try the same camera in Home Assistant Media first. Folder contents, permissions, two-way audio and playback formats depend on your integration, device and browser. The browser tests use simulated cameras. Feedback from real recorders is welcome.
 
-Existing YAML remains supported. No new backend patch is needed. Set `history_source: false` to hide history.
+Existing YAML remains supported. Set `history_source: false` to hide history.
 
 ## [0.18.0-beta.2] - 2026-12-17
 
@@ -277,7 +284,7 @@ The preview stays safe to explore. Hover over either icon to see its tooltip. Cl
 
 Enable **Features → Snapshot** and pause **Last recording** in the saved card. When your browser can read the frame, use the camera button to download a JPEG or save it to Home Assistant media as an administrator. The editor uses a still image, so it only shows the snapshot icon in Live.
 
-No backend patch or configuration change is required to upgrade from beta.1.
+You can upgrade from beta.1 without changing your configuration.
 
 ## [0.18.0-beta.1] - 2026-12-17
 
@@ -289,7 +296,7 @@ Pause a recording on the frame you want. If the browser can read it, the camera 
 - **Save to Home Assistant** uploads that frame to local media. This requires an administrator account, Media Source and a folder under `/media` such as the default `/media/ring-view`.
 - **Live** keeps using the existing camera snapshot actions.
 
-Enable **Features → Snapshot**. For in-card playback, enable **Card behavior → Show camera controls** too. No backend patch, blueprint update or new YAML option is needed. Requires Home Assistant Core 2026.12.2 or newer.
+Enable **Features → Snapshot**. For in-card playback, enable **Card behavior → Show camera controls** too. No blueprint update or new YAML option is needed. Requires Home Assistant Core 2026.12.2 or newer.
 
 Some recording servers allow playback but block frame capture. Ring View tries ordinary playback if the initial cross-origin request fails. The camera button stays hidden when the frame is unreadable. Ring View never substitutes a Live image for a recording.
 

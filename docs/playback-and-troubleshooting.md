@@ -194,7 +194,7 @@ Persistent camera failures keep Retry and alternative playback actions in the ce
 | What you see | What to check |
 | --- | --- |
 | Play/Resume over an otherwise connected stream | Check the browser’s autoplay policy. On iPhone, check Low Power Mode. Tap once to start playback. For recordings, enable the matching **Mute recordings** setting if automatic start matters more than initial sound. |
-| Reconnecting, followed by Retry/error | Check Home Assistant connectivity and Ring Live availability. Core 2026.12.3 includes the Ring WebRTC cleanup fix. If you installed the temporary patch, [remove it after updating Core](backend-patch.md). |
+| Reconnecting, followed by Retry/error | Check Home Assistant connectivity and Ring Live availability. Home Assistant Core 2026.12.3 includes a fix for repeated Ring Live connections. |
 | Live plays but the Talk button is missing | Check **Features → Talk** and **Advanced camera settings → Live stream**. With Automatic, an unsupported one-way feed has no Talk button. For official Ring, select its **Live view** camera. |
 | Talk is visible but disabled | Wait for Live to connect and check the button’s status. Native audio needs active WebRTC, HTTPS in this card, and microphone permission. Reopen Live after changing settings. |
 | Snapshot button is missing | Enable **Features → Snapshot**. For Last recording, wait for the clip to load. If the browser cannot read the video, playback can still work without the button. Passive cards open the viewer. |
