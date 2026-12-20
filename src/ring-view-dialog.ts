@@ -2745,6 +2745,7 @@ export class RingViewDialog extends LitElement {
   }
 
   private attachGlobalListeners(): void {
+    if (!this.inline) window.addEventListener("dialog-closed", this.handleStreamInfoClosed);
     document.addEventListener("visibilitychange", this.handleVisibilityChange);
     window.addEventListener("pagehide", this.handlePageHide);
     window.addEventListener("pageshow", this.handlePageShow);
@@ -2752,11 +2753,34 @@ export class RingViewDialog extends LitElement {
   }
 
   private detachGlobalListeners(): void {
+    window.removeEventListener("dialog-closed", this.handleStreamInfoClosed);
     document.removeEventListener("visibilitychange", this.handleVisibilityChange);
     window.removeEventListener("pagehide", this.handlePageHide);
     window.removeEventListener("pageshow", this.handlePageShow);
     window.removeEventListener("blur", this.handleWindowBlur);
   }
+
+  // HA 20261125.7 drops the parent's refreshUrl when Stream connection closes
+  // (home-assistant/frontend#57127). Leave native recovery alone when present.
+  // Back rebuilds the parent entry asynchronously, on the dashboard URL.
+  private handleStreamInfoClosed = (event: Event): void => {
+    if ((event as CustomEvent<{ dialog?: string }>).detail?.dialog !== "dialog-camera-stream-info") return;
+    const session = this.session;
+    const back = history.state?.opensDialog && currentUrl() === this.returnUrl;
+    window.setTimeout(() => {
+      if (session !== this.session || !this.isConnected || !this.open || this.inline
+        || this.minimized || this.browsing || this.pageUnloading || this.mode !== "live"
+        || !this.config || history.state?.dialog !== RING_VIEW_DIALOG_TAG
+        || history.state.refreshUrl !== undefined) return;
+      const state = decodeRingViewUrl();
+      const here = currentUrl();
+      if (!(back && here === this.returnUrl) && (
+        !ringViewUrlMatchesConfig(state, this.config) || state.mode !== this.mode
+        || state.cardId !== this.cardId || removeRingViewUrl(here) !== this.returnUrl
+      )) return;
+      this.syncUrl();
+    }, 0);
+  };
 
   private handleWindowBlur = (): void => {
     this.dismissMenu(false);

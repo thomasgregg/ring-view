@@ -464,6 +464,36 @@ test("toolbar Live stays anchored through zoom and reset, wrapping Talking on cr
   await page.mouse.up();
 });
 
+test("reloading after Stream connection restores Live and Back still closes it", async ({ page }) => {
+  await page.goto("/demo/?delay=0&lang=en&mode=live");
+  await page.locator("ring-view .preview").click();
+  const viewer = page.getByRole("dialog");
+  const live = viewer.getByRole("tab", { name: "Live" });
+  await expect(live).toHaveAttribute("aria-selected", "true");
+  const url = page.url();
+  const destination = await page.evaluate(() => {
+    // Simulate the native dialog manager replacing the shared history entry.
+    const saved = history.state.refreshUrl;
+    const info = document.createElement("dialog-camera-stream-info");
+    document.body.append(info);
+    history.replaceState({ dialog: info.localName }, "");
+    history.replaceState({ dialog: "ring-view-dialog" }, "");
+    info.dispatchEvent(new CustomEvent("dialog-closed", {
+      bubbles: true, composed: true, detail: { dialog: info.localName },
+    }));
+    info.remove();
+    return saved;
+  });
+  expect(destination).toContain("ring-view-mode=live");
+  await expect.poll(() => page.evaluate(() => history.state?.refreshUrl)).toBe(destination);
+  await page.reload();
+  await expect(live).toHaveAttribute("aria-selected", "true");
+  await expect(page).toHaveURL(url);
+  await page.goBack();
+  await expect(viewer).toHaveCount(0);
+  await expect(page).not.toHaveURL(/ring-view-mode/);
+});
+
 test("toolbar retains HA stream details through hover and idle, fullscreen restores the native badge", async ({ page }) => {
   const { button, mic } = await openNativeLive(page, "en", "open", true);
   const player = page.locator("ha-camera-player .player");

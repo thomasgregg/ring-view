@@ -1323,6 +1323,49 @@ describe("card stream lifecycle", () => {
     history.replaceState(null, "", "/");
   });
 
+  it.each(["close", "back", "native", "other dialog", "navigate", "dismiss", "other card"])(
+    "handles Stream connection closing over Live (%s)", async scenario => {
+      history.replaceState(null, "", "/dashboard?section=front");
+      const card = await mount();
+      card.shadowRoot!.querySelector<HTMLElement>(".preview")!.click();
+      await flush();
+      const dialog = getDialog()!;
+      dialog.shadowRoot!.querySelector<HTMLElement>("#ring-view-tab-live")!.click();
+      await flush();
+      const url = history.state.refreshUrl;
+      const parent = { dialog: "ring-view-dialog", marker: 1 };
+      const next = new URL(url, location.origin);
+      if (scenario === "other card") next.searchParams.set("ring-view-card", "another");
+      // HA restores only the parent tag. With Back it does so after the close event.
+      history.replaceState(scenario === "back" ? { opensDialog: true }
+        : scenario === "native" ? { ...parent, refreshUrl: url } : parent, "",
+        scenario === "back" ? "/dashboard?section=front" : next);
+      const replace = vi.spyOn(history, "replaceState");
+      document.dispatchEvent(new CustomEvent("dialog-closed", {
+        bubbles: true, composed: true,
+        detail: { dialog: scenario === "other dialog" ? "dialog-other" : "dialog-camera-stream-info" },
+      }));
+      if (scenario === "back") history.pushState(parent, "");
+      if (scenario === "navigate") history.pushState(parent, "", "/elsewhere");
+      if (scenario === "dismiss") dialog.close();
+      await flush();
+      if (scenario === "close" || scenario === "back") {
+        expect(history.state).toEqual({ ...parent, refreshUrl: url });
+        expect(location.pathname + location.search).toBe(url);
+        expect(TestCameraStream.active).toBe(1);
+      } else if (scenario === "dismiss") {
+        expect(dialog.open).toBe(false);
+        expect(history.state?.refreshUrl).toBeUndefined();
+      } else {
+        expect(replace).not.toHaveBeenCalled();
+      }
+      replace.mockRestore();
+      dialog.close();
+      await flush();
+      history.replaceState(null, "", "/");
+    },
+  );
+
   it("restores the matching viewer after Home Assistant rebuilds the frontend", async () => {
     const card = await mount();
     card.shadowRoot?.querySelector<HTMLElement>(".preview")?.click();
