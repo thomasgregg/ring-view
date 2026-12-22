@@ -2,6 +2,18 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.19.0-beta.1] - 2026-12-22
+
+### Talk in the Companion app
+
+- On local HTTP, **Talk** can now use the same microphone connection as Home Assistant’s camera More info dialog. Your Companion app must support it and the Live camera needs native two-way audio and WebRTC. Keep **Audio connection** on **Automatic** or **Home Assistant**. No new settings.
+- Over HTTPS, Talk continues to use the player microphone. Regular browsers on a local HTTP address and the Ring View audio provider still need HTTPS.
+- On phone-sized expanded views, a single labeled Talk button now sits between the native player controls when space permits. Compact screens and paired door controls keep their extra clearance.
+
+**Beta testing** — Try a short press, a longer hold and switching away from Live on a test camera. Check the phone’s microphone indicator after release. If you release during connection, the app only supplies a session ID once connected. Ring View requests a stop as soon as it receives that ID, so a brief transmission after release is possible. Please test away from private conversations.
+
+Requires Home Assistant Core 2026.12.3 or later. No blueprint update required.
+
 ## [0.18.3] - 2026-12-20
 
 **Requires Home Assistant Core 2026.12.3 or later** for both the card and the bundled notification blueprint. Update Core first. Existing automations do not need a blueprint re-import.

@@ -217,7 +217,7 @@ Reolink uses the recording start time. Keep the camera and Home Assistant in the
 
 1. For native Talk on supported cameras, enable **Two-way audio** under **Settings → System → Labs** while the feature is in preview. [Open Labs](https://my.home-assistant.io/redirect/labs/)
 2. In the card editor, check **Advanced camera settings → Live stream**. Enable **Features → Talk** and leave **Audio connection** on **Automatic**.
-3. Open Live over HTTPS. Hold **Talk** and grant microphone access. If the permission prompt interrupted the hold, press again. Speak when the microphone lights up and release to stop.
+3. Open Live over HTTPS or use a compatible Companion app on local HTTP. Hold **Talk** and grant microphone access. If the permission prompt interrupted the hold, press again. Speak when the microphone lights up and release to stop.
 
 **Automatic** uses native two-way audio when the camera and Home Assistant player support it. On an official Ring Live camera, Ring View can fall back to its own player. To check native audio specifically, select **Home Assistant** as the provider and reopen Live.
 

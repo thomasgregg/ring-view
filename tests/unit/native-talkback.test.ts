@@ -404,40 +404,79 @@ describe("native Hold to talk in the viewer", () => {
     expect(player.microphoneState).toBe("off");
   });
 
-  it.each(["release", "blur", "hidden", "pagehide", "recording", "close", "remove", "disconnect", "hls", "capability lost"])(
-    "cancels a pending microphone and ignores late permission after %s", async action => {
-      let disconnect!: () => void;
-      const hass = makeHass();
-      hass.connection = {
-        subscribeMessage: async () => () => {},
-        addEventListener: (name, handler) => { if (name === "disconnected") disconnect = handler; },
-      };
-      const { player, press, release, dialog, stream } = await openNative(hass);
-      press();
-      const grant = player.completePermission;
-      switch (action) {
-        case "release": release(); break;
-        case "blur": window.dispatchEvent(new Event("blur")); break;
-        case "hidden":
-          vi.spyOn(document, "hidden", "get").mockReturnValue(true);
-          document.dispatchEvent(new Event("visibilitychange"));
-          vi.restoreAllMocks();
-          break;
-        case "pagehide": window.dispatchEvent(new Event("pagehide")); break;
-        case "recording": dialog.shadowRoot!.querySelector<HTMLElement>("#ring-view-tab-recording")!.click(); break;
-        case "close": dialog.close(); break;
-        case "remove": dialog.remove(); break;
-        case "disconnect": disconnect(); break;
-        case "hls": emit(stream, "stream-type-changed", { type: "hls" }); break;
-        case "capability lost": emit(stream, "camera-capabilities-changed", { capabilities: { two_way_audio: false } }); break;
-      }
-      grant();
-      await flush();
-      expect(player.microphoneState).toBe("off");
-      expect(player.starts).toBe(1);
-      expect(player.stops).toBe(1);
-    },
-  );
+  describe.each(["player", "companion"])("%s capture", source => {
+    it.each(["release", "blur", "hidden", "pagehide", "recording", "close", "remove", "disconnect", "hls", "capability lost"])(
+      "cancels a pending microphone and ignores late permission after %s", async action => {
+        let disconnect!: () => void;
+        const hass = makeHass();
+        hass.connection = {
+          subscribeMessage: async () => () => {},
+          addEventListener: (name, handler) => { if (name === "disconnected") disconnect = handler; },
+        };
+        let connect!: (result: { session_id: string }) => void;
+        const stop = vi.fn();
+        if (source === "companion") {
+          vi.stubGlobal("isSecureContext", false);
+          hass.auth = { external: {
+            config: { webrtc: { hasCameraMicrophoneStream: true } },
+            sendMessage: () => new Promise(resolve => { connect = resolve; }),
+            fireMessage: stop,
+          } };
+        }
+        const { player, press, release, dialog, stream } = await openNative(hass);
+        press();
+        const grant = player.completePermission;
+        switch (action) {
+          case "release": release(); break;
+          case "blur": window.dispatchEvent(new Event("blur")); break;
+          case "hidden":
+            vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+            document.dispatchEvent(new Event("visibilitychange"));
+            vi.restoreAllMocks();
+            break;
+          case "pagehide": window.dispatchEvent(new Event("pagehide")); break;
+          case "recording": dialog.shadowRoot!.querySelector<HTMLElement>("#ring-view-tab-recording")!.click(); break;
+          case "close": dialog.close(); break;
+          case "remove": dialog.remove(); break;
+          case "disconnect": disconnect(); break;
+          case "hls": emit(stream, "stream-type-changed", { type: "hls" }); break;
+          case "capability lost": emit(stream, "camera-capabilities-changed", { capabilities: { two_way_audio: false } }); break;
+        }
+        if (source === "companion") {
+          connect({ session_id: "late" });
+          await flush();
+          expect(stop.mock.calls).toEqual([[{ type: "webrtc/stream/stop", payload: { session_id: "late" } }]]);
+          expect(player.starts).toBe(0);
+          return;
+        }
+        grant();
+        await flush();
+        expect(player.microphoneState).toBe("off");
+        expect(player.starts).toBe(1);
+        expect(player.stops).toBe(1);
+      },
+    );
+  });
+
+  it("sends dashboard Talk to the live Reolink camera and releases it on removal", async () => {
+    vi.stubGlobal("isSecureContext", false);
+    const hass = makeHass(native, "reolink");
+    const start = vi.fn(async () => ({ session_id: "inline" }));
+    const stop = vi.fn();
+    hass.auth = { external: {
+      config: { webrtc: { hasCameraMicrophoneStream: true } }, sendMessage: start, fireMessage: stop,
+    } };
+    const { dialog, button, press, player } = await openNative(hass, true);
+    expect(start).not.toHaveBeenCalled();
+    press();
+    await flush();
+    expect(start).toHaveBeenCalledWith({ type: "webrtc/stream/start",
+      payload: { stream_type: "microphone", entity_id: live } });
+    expect(button.getAttribute("aria-pressed")).toBe("true");
+    dialog.remove();
+    expect(stop.mock.calls).toEqual([[{ type: "webrtc/stream/stop", payload: { session_id: "inline" } }]]);
+    expect(player.starts).toBe(0);
+  });
 
   it("stops an unsolicited native retry after release without starting another microphone", async () => {
     const { player, press, release } = await openNative();

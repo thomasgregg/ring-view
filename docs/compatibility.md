@@ -126,6 +126,8 @@ These assumptions live only in `src/media/native-camera-adapter.ts`. The adapter
 
 PiP needs a compatible video, player and browser. Live snapshots need a usable still source and take the camera image independently of the zoomed viewport. The browser’s own video fullscreen can hide Ring View actions. Exit video fullscreen to see them again.
 
+On local HTTP the native adapter uses the same optional microphone bridge as HA’s camera dialog. Only the Companion app can advertise this capability. The app supplies the session ID after connection, so a hold released while connecting can briefly transmit before the stop reaches the app. Regular browsers on a local network and the Ring View provider still require HTTPS.
+
 ### Expanded Live viewer
 
 Ring View can embed the same `ha-camera-player` that HA uses in its camera dialog. This internal element can vary by frontend version. Ring View targets the player from frontend 20261125.5. It owns the picture, native status and zoom gestures. Tap or move over the picture to reveal controls. The overview and reset appear at the upper right when zoomed. Audio appears at the lower left when available. PiP and fullscreen appear at the lower right where supported. HA’s video fullscreen contains just its player. Exit fullscreen to use Ring View’s Talk, door and snapshot actions.

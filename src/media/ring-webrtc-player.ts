@@ -3,7 +3,7 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { classMap } from "lit/directives/class-map.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { customElement, property, state } from "lit/decorators.js";
-import { actionLabels, localize } from "../localize";
+import { actionLabels, localize, type TranslationKey } from "../localize";
 import type { FitMode, HomeAssistant } from "../types";
 import {
   aspectRatioFromMedia,
@@ -21,7 +21,7 @@ type MicrophoneState =
 
 export interface RingTalkbackState {
   disconnected?: boolean;
-  reason?: import("../localize").TranslationKey;
+  reason?: TranslationKey;
   ready: boolean;
   requesting: boolean;
   talking: boolean;

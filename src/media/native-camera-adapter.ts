@@ -524,8 +524,8 @@ export class RingViewNativeCameraAdapter extends LitElement {
     this.releaseGeneration++;
     if (this.appMic) {
       const mic = this.appMic;
-      this.appMic = undefined;
       mic.stop();
+      this.appMic = undefined;
       this.reportTalkback();
     }
     if (this.micInUse()) {

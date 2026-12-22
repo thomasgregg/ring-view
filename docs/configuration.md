@@ -593,9 +593,12 @@ video the first time you speak. Watch the button turn active before speaking.
 Releasing it stops native microphone capture. Ring View’s provider mutes its
 track between holds. If permission is denied or native playback switches to HLS or MJPEG, Talk becomes unavailable for that session. Automatic keeps the current player and does not request the microphone a second time through the fallback provider. After correcting permissions, reopen Live.
 
-Open the dashboard over HTTPS to use the microphone in a browser or the
-Companion app. HA’s built-in camera dialog has a separate Companion microphone
-bridge for local HTTP. Use HTTPS to talk from this card.
+Use HTTPS for browser microphone access and the Ring View audio provider.
+On local HTTP, a compatible Companion app can handle the microphone for
+native **Home Assistant** audio, including when **Automatic** selects it.
+The app reports this capability to HA. No extra setting is needed.
+If you release during connection the app may transmit briefly before
+it returns the session ID and Ring View can stop that session.
 
 ```yaml
 two_way_audio: true

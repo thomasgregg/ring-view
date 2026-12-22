@@ -155,12 +155,12 @@ speech back. Check the status message and the Talk tooltip for details.
 
 ### “Microphone access requires HTTPS”
 
-Open Ring View over HTTPS and check the app or browser microphone permission.
-On home Wi-Fi, the Companion app may switch to a local HTTP address. The
-[built-in camera dialog](https://www.home-assistant.io/integrations/ring/#two-way-audio)
-can use an app microphone bridge on supported versions. Ring View still
-requires a secure connection. Use an HTTPS internal address or Home Assistant
-Cloud to talk from the card.
+Check microphone permission and try **Start talking** in the same camera’s
+More info dialog. Close it before testing Ring View. On local HTTP the
+Companion app must advertise microphone streaming. Choose **Home Assistant**
+or **Automatic** and check that Live is using WebRTC with two-way audio.
+If the warning remains, open a trusted HTTPS address or Home Assistant Cloud.
+Regular browsers on local HTTP and the Ring View audio provider need HTTPS.
 
 ## iPhone rotation and Resume
 
@@ -196,7 +196,7 @@ Persistent camera failures keep Retry and alternative playback actions in the ce
 | Play/Resume over an otherwise connected stream | Check the browser’s autoplay policy. On iPhone, check Low Power Mode. Tap once to start playback. For recordings, enable the matching **Mute recordings** setting if automatic start matters more than initial sound. |
 | Reconnecting, followed by Retry/error | Check Home Assistant connectivity and Ring Live availability. Home Assistant Core 2026.12.3 includes a fix for repeated Ring Live connections. |
 | Live plays but the Talk button is missing | Check **Features → Talk** and **Advanced camera settings → Live stream**. With Automatic, an unsupported one-way feed has no Talk button. For official Ring, select its **Live view** camera. |
-| Talk is visible but disabled | Wait for Live to connect and check the button’s status. Native audio needs active WebRTC, HTTPS in this card, and microphone permission. Reopen Live after changing settings. |
+| Talk is visible but disabled | Wait for Live to connect and check the button’s status. Native audio needs active WebRTC, microphone permission and either HTTPS or a compatible Companion app. Reopen Live after changing settings. |
 | Snapshot button is missing | Enable **Features → Snapshot**. For Last recording, wait for the clip to load. If the browser cannot read the video, playback can still work without the button. Passive cards open the viewer. |
 | Snapshot button is disabled | Confirm that the configured device snapshot camera or Live camera is available and that Home Assistant is connected. |
 | Snapshot cannot be saved | Start with `/media/ring-view`. For Home Assistant Container, mount `/media`. Custom folders may need `allowlist_external_dirs`. The editor can validate the path format, but only Home Assistant can test server write access. |

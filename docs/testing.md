@@ -92,7 +92,7 @@ The numbered viewer checks below trace the earlier 0.16 design work. Use the cur
 ## Viewer beta 4
 
 - Compare normal expanded Live with HA camera More Info. Check one stream, one badge, zoom by double-click and pinch, drag, reset, audio, PiP return and fullscreen exit. Check the first and second microphone hold, including a release during permission prompts. Use a test camera and simulated door services.
-- Test an insecure local origin and a trusted HTTPS origin. Confirm that the HTTPS hint is visible with labels hidden on HTTP and that no microphone request starts there.
+- In a regular browser, test an insecure local origin and a trusted HTTPS origin. Confirm that the HTTPS hint is visible with labels hidden on HTTP and that no microphone request starts there.
 - Simulate an unavailable camera at restore. Verify a bounded wait, one muted recovery, timeout with Retry and alternate mode, and cancellation on close or mode change. Check a normal camera outage separately.
 - Check recording playback, muted startup, hidden PiP, non-contain fit, an unavailable native player and Ring View WebRTC for unchanged fallback behavior.
 
@@ -374,7 +374,8 @@ and version, HTTPS or HTTP, Labs state and selected provider.
 | Offline and rotation | While speaking, disconnect HA, navigate away, and rotate the phone. Reopen or resume the viewer. | A removed or disconnected player releases its mic. A restored session starts with the mic off and needs a fresh hold. |
 | Detection boundaries | Disable Labs and reopen with Automatic on official Ring. Repeat with Home Assistant forced and with one-way Ring-MQTT RTSP. | Automatic retains Ring View talkback on official Ring. Forced native shows unavailability. One-way RTSP keeps video without a working microphone. Enabling Labs is picked up on the next session. |
 | Transport change | Use an HA camera that advertises two-way audio but plays over HLS, or simulate WebRTC → HLS in the automated test. | Native Talk is disabled. Active/pending transmission stops. Incoming audio alone never enables the control. |
-| Clients and isolation | Repeat desktop Chromium and iPhone Companion over HTTPS, in fullscreen and interactive dashboard. Check two cards for different cameras. Repeat Companion using an HTTP internal URL. | The intended camera hears the hold. Exiting a view releases its mic. Over HTTP the card shows the HTTPS requirement even if More info can talk through the app’s separate bridge. |
+| Clients and isolation | Repeat desktop Chromium and iPhone Companion over HTTPS, in fullscreen and interactive dashboard. Check two cards for different cameras. Repeat Companion using an HTTP internal URL. | The intended camera hears the hold. Exiting a view releases its mic. On HTTP, compare with native More info. Test a compatible app and a client without the bridge. Only the latter should require HTTPS with a compatible native camera. |
+| Companion audio | On iOS and Android use a test camera away from private conversations. Release before permission, release during connection, then press again. Switch to a recording, enter PiP, lock the phone and interrupt Wi-Fi. | Verify the actual sound at the camera and the OS microphone indicator. A late start must receive its own stop immediately on connection. Check for brief audio after release. No automatic restart or microphone transfer between cameras. |
 | Regression controls | Turn off two-way audio. Open Recording, Live, dashboard preview and editor. Test door access separately if configured. | No talkback capability probe or microphone prompt from the passive preview, recording, or disabled feature. Existing video, stills and door controls keep working. |
 
 Automated coverage lives in `tests/unit/native-talkback.test.ts` and

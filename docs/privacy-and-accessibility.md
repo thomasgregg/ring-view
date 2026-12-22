@@ -29,7 +29,7 @@ The card supports keyboard activation, Escape to close, focus trapping and resto
   under `/config/www`. Anyone with its URL can view it. Clearing the setting
   leaves the last file in place.
 - Microphone access is requested only after the user presses **Talk**.
-  Releasing stops the native HA microphone track. The Ring View provider mutes its track between holds and releases it on session teardown.
+  Releasing stops the native HA microphone track. On local HTTP a supported Companion app opens a separate microphone session for the Live camera. Ring View requests a stop by session ID on release. During connection that ID is pending, so a short transmission after release is possible. The Ring View provider mutes its track between holds and releases it on session teardown.
 - Door access calls only the standard Home Assistant service for the configured
   `lock.*` entity. Ring View stores no lock credentials, access codes, or vendor
   tokens. Home Assistant remains responsible for service authorization.

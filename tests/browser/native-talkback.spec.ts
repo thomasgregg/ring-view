@@ -913,7 +913,7 @@ test("expanded Talk hides only the native Play flash and preserves a real resume
   await expect(mic).toHaveJSProperty("stops", 2);
 });
 
-const appCalls = (page: Page) => page.evaluate(() => (window as Window & { appCalls: unknown[] }).appCalls);
+const appCalls = (page: Page) => page.evaluate(() => (window as Window & { appCalls?: unknown[] }).appCalls ?? []);
 const connectApp = (page: Page, detail: string) => page.evaluate(id => {
   window.dispatchEvent(new CustomEvent("test-connected", { detail: id }));
 }, detail);
@@ -955,11 +955,13 @@ test("app interruption, stream loss and leaving Live release the correct hold", 
   expect(await appCalls(page)).toHaveLength(1);
   await hold("second");
   const stream = page.locator("ring-view-dialog ha-camera-stream");
-  await stream.dispatchEvent("stream-type-changed", { detail: { type: "hls" } });
+  const changeStream = (type: string) => stream.evaluate((el, value) =>
+    el.dispatchEvent(new CustomEvent("stream-type-changed", { detail: { type: value }, bubbles: true, composed: true })), type);
+  await changeStream("hls");
   await expect(button).toBeDisabled();
   await page.keyboard.up("Space");
   expect((await appCalls(page)).at(-1)).toEqual({ type: "webrtc/stream/stop", payload: { session_id: "second" } });
-  await stream.dispatchEvent("stream-type-changed", { detail: { type: "web_rtc" } });
+  await changeStream("web_rtc");
   await expect(button).toBeEnabled();
   await hold("third");
   await page.getByRole("tab", { name: "Last recording" }).click();
