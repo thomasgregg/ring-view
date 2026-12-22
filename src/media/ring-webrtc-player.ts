@@ -21,6 +21,7 @@ type MicrophoneState =
 
 export interface RingTalkbackState {
   disconnected?: boolean;
+  reason?: import("../localize").TranslationKey;
   ready: boolean;
   requesting: boolean;
   talking: boolean;
@@ -898,8 +899,9 @@ export class RingViewRingWebRtcPlayer extends LitElement {
     const detail: RingTalkbackState = {
       disconnected: this.connectionState === "disconnected"
         || (this.readyDispatched && this.connectionState !== "connected"),
+      reason: window.isSecureContext === false ? "talkback.https_required" : undefined,
       ready:
-        this.connectionState === "connected"
+        window.isSecureContext !== false && this.connectionState === "connected"
         && this.readyDispatched
         && !this.playbackBlocked,
       requesting: this.microphoneState === "requesting",

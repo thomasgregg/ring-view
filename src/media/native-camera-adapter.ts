@@ -11,6 +11,7 @@ import {
 import { applicationRoot, InlineLive } from "./inline-live";
 import type { PictureSource } from "./picture-in-picture";
 import type { TranslationKey } from "../localize";
+import { CompanionMicrophone, type CompanionBridge } from "./companion-microphone";
 import type { RingTalkbackState } from "./ring-webrtc-player";
 
 type MicrophoneState = "off" | "connecting" | "on" | "denied";
@@ -23,9 +24,7 @@ interface NativeMicrophone extends HTMLElement {
   readonly microphoneState: MicrophoneState;
   toggleMicrophone(): Promise<void>;
 }
-export interface NativeTalkbackState extends RingTalkbackState {
-  reason?: TranslationKey;
-}
+export type NativeTalkbackState = RingTalkbackState;
 
 export type NativeConnection = "connected" | "reconnecting" | "disconnected" | "unavailable";
 export type NativeAdapterFailure = "component-unavailable";
@@ -126,6 +125,9 @@ export class RingViewNativeCameraAdapter extends LitElement {
   private watchedConnection?: HomeAssistant["connection"];
   @state() private streamGeneration = 0;
   private streamType?: string;
+  @property({ attribute: false }) public appBridge?: CompanionBridge;
+  private appMic?: CompanionMicrophone;
+  private appDisconnected = false;
   private microphone?: NativeMicrophone;
   private holding = false;
   private nativeCapability = true;
@@ -388,6 +390,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
     }
     const player = this.live.player;
     player.nativeTalkback = this.nativeTalkback;
+    player.appBridge = this.appBridge;
     player.stateObj = this.stateObj;
     player.connection = this.connection;
     if (!player.isConnected) root.append(player);
@@ -401,6 +404,11 @@ export class RingViewNativeCameraAdapter extends LitElement {
     const status = event.detail;
     if (!status) return;
     const lost = Boolean(status.connecting || status.disconnected || status.unavailable);
+    if (this.appBridge && this.nativeTalkback && (lost || status.type) && this.appDisconnected !== lost) {
+      this.appDisconnected = lost;
+      if (lost) this.stopTalking();
+      this.reportTalkback();
+    }
     if (this.ready && (lost || status.type)) {
       const detail: NativeConnection = status.unavailable ? "unavailable" : status.disconnected
         ? "disconnected" : status.connecting ? "reconnecting" : "connected";
@@ -426,7 +434,7 @@ export class RingViewNativeCameraAdapter extends LitElement {
   };
 
   private handleMicrophone = (event: CustomEvent<{ state: MicrophoneState }>): void => {
-    if (!this.nativeTalkback) return;
+    if (!this.nativeTalkback || this.appBridge) return;
     // The originating HA WebRTC player owns the track. Use its current state
     // when stopping: a stale toggle against a replacement player could start it.
     const source = event.composedPath()[0] as NativeMicrophone;
@@ -443,14 +451,15 @@ export class RingViewNativeCameraAdapter extends LitElement {
   }
 
   private talkbackState(): NativeTalkbackState {
-    const state = this.microphone?.microphoneState;
+    const state = this.appBridge ? this.appMic?.state : this.microphone?.microphoneState;
     let reason = this.micError;
-    if (!window.isSecureContext) reason = "talkback.https_required";
+    if (!window.isSecureContext && !this.appBridge) reason = "talkback.https_required";
     else if (!this.nativeCapability) reason = "talkback.native_unavailable";
     else if (state === "denied") reason = "talkback.permission_denied";
     else if (this.streamType && this.streamType !== "web_rtc") reason = "talkback.webrtc_required";
     return {
-      ready: this.ready && this.streamType === "web_rtc" && !reason,
+      ready: this.ready && this.streamType === "web_rtc" && !reason
+        && (!this.appBridge || (!this.appDisconnected && this.connection?.connected !== false)),
       requesting: state === "connecting",
       talking: state === "on" && this.holding,
       reason,
@@ -465,6 +474,26 @@ export class RingViewNativeCameraAdapter extends LitElement {
     if (this.live) return this.live.player.startTalking();
     if (!this.nativeTalkback || !this.isConnected || document.hidden || this.holding
       || this.micInUse() || !this.talkbackState().ready) return;
+    if (this.appBridge) {
+      if (!this.stateObj || this.appMic) return;
+      this.holding = true;
+      const mic = new CompanionMicrophone(this.appBridge, result => {
+        if (mic !== this.appMic) return;
+        if (result !== "on") {
+          this.appMic = undefined;
+          this.holding = false;
+          this.micError = result === "denied" ? "talkback.permission_denied"
+            : result === "failed" ? "talkback.microphone_busy" : undefined;
+        } else if (!this.isConnected || document.hidden || !this.holding) {
+          return this.stopTalking();
+        }
+        this.reportTalkback();
+      });
+      this.appMic = mic;
+      void mic.start(this.stateObj.entity_id);
+      this.reportTalkback();
+      return;
+    }
     const stream = this.renderRoot.querySelector<NativeMicrophone>("ha-camera-player, ha-camera-stream");
     if (!stream?.toggleMicrophone) return;
     this.holding = true;
@@ -493,6 +522,12 @@ export class RingViewNativeCameraAdapter extends LitElement {
     if (this.live) return this.live.player.stopTalking();
     this.holding = false;
     this.releaseGeneration++;
+    if (this.appMic) {
+      const mic = this.appMic;
+      this.appMic = undefined;
+      mic.stop();
+      this.reportTalkback();
+    }
     if (this.micInUse()) {
       const owner = this.microphone!;
       void owner.toggleMicrophone().catch(() => {
@@ -511,8 +546,12 @@ export class RingViewNativeCameraAdapter extends LitElement {
     this.dispatchEvent(new Event("native-live-resume"));
   };
 
-  protected updated(): void {
+  protected updated(changed: Map<PropertyKey, unknown>): void {
     if (!this.isConnected) return;
+    const previous = changed.get("stateObj") as HassEntity | undefined;
+    if (this.appMic && (!this.nativeTalkback || changed.has("appBridge")
+      || (previous && previous.entity_id !== this.stateObj?.entity_id))) this.stopTalking();
+    if (changed.has("appBridge") && this.nativeTalkback && !this.live) this.reportTalkback();
     const root = this.persistentLive && !this.useLocalPlayer && applicationRoot();
     if (root && this.renderRoot.querySelector("video")) {
       this.attachLive(root);

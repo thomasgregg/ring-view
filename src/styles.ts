@@ -2113,6 +2113,15 @@ export const dialogStyles = css`
       bottom: calc(var(--ha-space-2, 8px) - 3px);
     }
   }
+  /* A single Talk button fits between HA's audio and PiP/fullscreen
+     groups on phones. Reserve two 40px controls and the player gaps
+     on each side so large text cannot cover the native hit targets. */
+  @container viewer (width >= 360px) {
+    .visitor-controls[data-native]:has(.talk-only) {
+      bottom: calc(var(--ha-space-2, 8px) - 3px);
+      inset-inline: calc(80px + 3 * var(--ha-space-2, 8px));
+    }
+  }
   @container viewer (width >= 540px) {
     .visitor-controls[data-native] { bottom: calc(var(--ha-space-2, 8px) - 3px); }
   }

@@ -3,8 +3,24 @@ import type { RingView } from "../../src/ring-view";
 
 // The HA player double uses the DOM event contract from frontend 20261125.4.
 // Permission stays pending until the test completes it, including on WebKit.
-async function openNativeLive(page: Page, language = "en", doorAction?: "open" | "unlock", viewer = false) {
+async function openNativeLive(page: Page, language = "en", doorAction?: "open" | "unlock", viewer = false,
+  client?: "app" | "browser" | "secure-app") {
   await page.goto(`/demo/?delay=0&lang=${language}`);
+  if (client) await page.locator("ring-view").evaluate((element, kind) => {
+    Object.defineProperty(window, "isSecureContext", { configurable: true, value: kind === "secure-app" });
+    if (kind === "browser") return;
+    const calls: unknown[] = [];
+    Object.assign(window, { appCalls: calls });
+    Object.assign((element as RingView).hass!, { auth: { external: {
+      config: { webrtc: { hasCameraMicrophoneStream: true } },
+      sendMessage(message: unknown) {
+        calls.push(message);
+        return new Promise(resolve => window.addEventListener("test-connected", event =>
+          resolve({ session_id: (event as CustomEvent).detail }), { once: true }));
+      },
+      fireMessage(message: unknown) { calls.push(message); },
+    } } });
+  }, client);
   await page.locator("ring-view").evaluate((element, action) => {
     const card = element as RingView;
     const hass = card.hass!;
@@ -92,7 +108,8 @@ async function openNativeLive(page: Page, language = "en", doorAction?: "open" |
   await expect(page.locator("ring-view-dialog ha-camera-stream")).toHaveCount(1);
   await page.evaluate(() => document.dispatchEvent(new Event("test-native-ready")));
   const button = page.locator("ring-view-dialog .talk-action");
-  await expect(button).toBeEnabled();
+  if (client === "browser") await expect(button).toBeDisabled();
+  else await expect(button).toBeEnabled();
   return { button, mic: page.locator(".test-microphone") };
 }
 
@@ -894,4 +911,88 @@ test("expanded Talk hides only the native Play flash and preserves a real resume
   await expect(play).toBeVisible({ timeout: 1500 });
   await page.keyboard.up("Space");
   await expect(mic).toHaveJSProperty("stops", 2);
+});
+
+const appCalls = (page: Page) => page.evaluate(() => (window as Window & { appCalls: unknown[] }).appCalls);
+const connectApp = (page: Page, detail: string) => page.evaluate(id => {
+  window.dispatchEvent(new CustomEvent("test-connected", { detail: id }));
+}, detail);
+
+test("Companion over local HTTP stops late and active sessions, never the browser microphone", async ({ page }) => {
+  const { button, mic } = await openNativeLive(page, "en", undefined, true, "app");
+  expect(await appCalls(page)).toEqual([]);
+  await button.focus();
+  await page.keyboard.down("Space");
+  await expect(button).toHaveAccessibleName("Requesting microphone");
+  await page.keyboard.up("Space");
+  await connectApp(page, "late");
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.down("Space");
+  await connectApp(page, "now");
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await page.evaluate(() => window.dispatchEvent(new Event("blur")));
+  await page.keyboard.up("Space");
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  const start = { type: "webrtc/stream/start", payload: { stream_type: "microphone", entity_id: "camera.live_view" } };
+  const stop = (session_id: string) => ({ type: "webrtc/stream/stop", payload: { session_id } });
+  expect(await appCalls(page)).toEqual([start, stop("late"), start, stop("now")]);
+  await expect(mic).toHaveJSProperty("starts", 0);
+});
+
+test("app interruption, stream loss and leaving Live release the correct hold", async ({ page }) => {
+  const { button } = await openNativeLive(page, "en", undefined, false, "app");
+  const hold = async (id: string) => {
+    await button.focus();
+    await page.keyboard.down("Space");
+    await connectApp(page, id);
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+  };
+  await hold("first");
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("webrtc-stream-stopped",
+    { detail: { session_id: "first", code: "interrupted" } })));
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.up("Space");
+  expect(await appCalls(page)).toHaveLength(1);
+  await hold("second");
+  const stream = page.locator("ring-view-dialog ha-camera-stream");
+  await stream.dispatchEvent("stream-type-changed", { detail: { type: "hls" } });
+  await expect(button).toBeDisabled();
+  await page.keyboard.up("Space");
+  expect((await appCalls(page)).at(-1)).toEqual({ type: "webrtc/stream/stop", payload: { session_id: "second" } });
+  await stream.dispatchEvent("stream-type-changed", { detail: { type: "web_rtc" } });
+  await expect(button).toBeEnabled();
+  await hold("third");
+  await page.getByRole("tab", { name: "Last recording" }).click();
+  await page.keyboard.up("Space");
+  expect((await appCalls(page)).at(-1)).toEqual({ type: "webrtc/stream/stop", payload: { session_id: "third" } });
+});
+
+test("ordinary HTTP keeps the HTTPS warning", async ({ page }) => {
+  const { button, mic } = await openNativeLive(page, "en", undefined, false, "browser");
+  await expect(button).toHaveAccessibleName("Microphone access requires HTTPS.");
+  await expect(mic).toHaveJSProperty("starts", 0);
+});
+
+test("HTTPS still uses the HA player even when the Companion bridge is available", async ({ page }) => {
+  const { button, mic } = await openNativeLive(page, "en", undefined, false, "secure-app");
+  await button.press("Space");
+  await expect(mic).toHaveJSProperty("starts", 1);
+  expect(await appCalls(page)).toEqual([]);
+});
+
+test("a single native Talk shares the bottom row when clear of HA's controls", async ({ page }) => {
+  const { button } = await openNativeLive(page, "de-DE", undefined, true);
+  await expect(page.locator(".visitor-controls")).toHaveAttribute("data-native", "");
+  for (const width of [320, 360, 390, 540, 375]) {
+    await page.setViewportSize({ width, height: 844 });
+    const frame = (await page.locator("ring-view-dialog .media-frame").boundingBox())!;
+    const b = (await button.boundingBox())!;
+    const bottom = frame.y + frame.height - b.y - b.height;
+    expect(bottom).toBeCloseTo(frame.width >= 360 ? 5 : 58, 0);
+    if (frame.width >= 360) {
+      expect(b.x - frame.x).toBeGreaterThanOrEqual(103);
+      expect(frame.x + frame.width - b.x - b.width).toBeGreaterThanOrEqual(103);
+    }
+    await expectLabel(button, "Sprechen", "Zum Sprechen halten");
+  }
 });

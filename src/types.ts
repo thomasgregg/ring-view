@@ -44,6 +44,7 @@ export interface HassEntityRegistryEntry {
 }
 
 export interface HomeAssistant {
+  auth?: { external?: import("./media/companion-microphone").CompanionBridge };
   user?: { id?: string; is_admin: boolean };
   states: Record<string, HassEntity>;
   entities?: Record<string, HassEntityRegistryEntry>;

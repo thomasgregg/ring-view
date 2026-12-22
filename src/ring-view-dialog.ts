@@ -59,6 +59,7 @@ import type {
   RingWebRtcStatus,
   RingViewRingWebRtcPlayer,
 } from "./media/ring-webrtc-player";
+import { companionBridge } from "./media/companion-microphone";
 import { hasRingTalkbackFallback, resolveTalkbackProvider, type ActiveTalkback } from "./media/talkback-provider";
 import { TapForPicture } from "./media/mjpeg-picture";
 import { PictureInPicture, supportsPictureInPicture } from "./media/picture-in-picture";
@@ -1288,9 +1289,8 @@ export class RingViewDialog extends LitElement {
     if (this.activeTalkback === "ring_view") {
       this.setLiveConnection(event.detail.disconnected ? "disconnected" : "connected");
     }
-    const insecure = window.isSecureContext === false;
-    this.talkbackReason = insecure ? "talkback.https_required" : event.detail.reason;
-    this.talkbackReady = !insecure && event.detail.ready;
+    this.talkbackReason = event.detail.reason;
+    this.talkbackReady = event.detail.ready;
     this.talkbackRequesting = event.detail.requesting;
     this.talkbackTalking = event.detail.talking;
   };
@@ -1537,6 +1537,7 @@ export class RingViewDialog extends LitElement {
                         class=${this.mediaStatus === "pending" ? "pending" : ""}
                         .stateObj=${entity}
                         .connection=${this.hass?.connection}
+                        .appBridge=${companionBridge(this.hass?.auth?.external)}
                         @native-live-resume=${this.handleLiveResumeRequired}
                         .expandedLive=${!this.inline && this.mode === "live" && this.config!.show_pip_button}
                         @native-info-available=${this.handleNativeInfo}
