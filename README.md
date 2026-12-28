@@ -237,7 +237,7 @@ An amber bell appears on the card for 12 seconds after a press. If you’re watc
 
 The optional **Ring View doorbell notification** blueprint sends an immediate alert to the Companion app, even with the dashboard closed. Tap the alert to open fullscreen Live when configured. The automation waits up to two minutes for a fresh preview and can add **Watch latest recording** when a matching clip is ready.
 
-[![Import the Ring View doorbell notification blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.18.3/blueprints/automation/ring_view/doorbell_notification.yaml)
+[![Import the Ring View doorbell notification blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.19.0/blueprints/automation/ring_view/doorbell_notification.yaml)
 
 Choose the same **Camera** as the saved card, then select your doorbell signal, phone, dashboard view and language. Before overwriting an existing blueprint, save your automation inputs and review the [upgrade steps](docs/notifications.md#upgrading-an-existing-automation).
 

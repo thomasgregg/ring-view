@@ -47,6 +47,28 @@ describe("HA Companion microphone", () => {
     expect(second).toHaveBeenCalledTimes(1);
   });
 
+  it("stops each cancelled hold once when the same camera connects out of order", async () => {
+    const app = bridge(), report = vi.fn();
+    const grants: Array<(result: { session_id: string }) => void> = [];
+    app.sendMessage.mockImplementation(() => new Promise(resolve => grants.push(resolve)));
+    const holds = [0, 1, 2].map(() => new CompanionMicrophone(app, report));
+    const starts = holds.map(mic => {
+      const start = mic.start("camera.front");
+      mic.stop();
+      mic.stop();
+      return start;
+    });
+    for (const index of [2, 0, 1]) {
+      grants[index]!({ session_id: String(index) });
+      await starts[index];
+      expect(app.fireMessage).toHaveBeenLastCalledWith({
+        type: "webrtc/stream/stop", payload: { session_id: String(index) },
+      });
+    }
+    expect(app.fireMessage).toHaveBeenCalledTimes(3);
+    expect(report).not.toHaveBeenCalled();
+  });
+
   it.each([["microphone_denied", "denied"], ["interrupted", "interrupted"], ["timeout", "failed"],
     ["server_unavailable", "failed"], ["signaling_failed", "failed"]])("handles %s without retry", async (code, result) => {
     const app = bridge(), report = vi.fn();

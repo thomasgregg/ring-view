@@ -2,6 +2,21 @@
 
 See the [release archive](https://github.com/thomasgregg/ring-view/releases) for published versions.
 
+## [0.19.0] - 2026-12-28
+
+### Talk in the Companion app
+
+- **Talk over local HTTP** now works in supported Home Assistant Companion apps with native two-way audio and WebRTC. Leave **Audio connection** on **Automatic** or **Home Assistant**. Regular browsers and the Ring View audio provider still need HTTPS.
+- On phones, a single **Talk** button fits between the native player controls when space allows. Paired door controls keep their extra space.
+- **Microphone timing** — If you release Talk while connecting, the app may transmit briefly before it returns the session ID. Ring View requests a stop as soon as it receives that ID.
+
+### Doorbell notifications
+
+- Removed an unused setting that triggered a Spook repair warning. A new press still restarts the preview wait.
+- To clear the warning, [import the updated blueprint](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.19.0/blueprints/automation/ring_view/doorbell_notification.yaml) and choose **Override blueprint**. Updating the card alone leaves the installed blueprint unchanged.
+
+Requires Home Assistant Core 2026.12.3 or later.
+
 ## [0.19.0-beta.1] - 2026-12-22
 
 ### Talk in the Companion app

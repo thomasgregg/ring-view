@@ -19,11 +19,11 @@ closed. The included
 [Ring View doorbell notification blueprint](../blueprints/automation/ring_view/doorbell_notification.yaml)
 runs in Home Assistant instead.
 
-[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.18.3/blueprints/automation/ring_view/doorbell_notification.yaml)
+[![Import the Ring View doorbell notification blueprint.](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https://github.com/thomasgregg/ring-view/blob/v0.19.0/blueprints/automation/ring_view/doorbell_notification.yaml)
 
 ### Setup
 
-Ring View **0.18.3** and its bundled blueprint require Home Assistant Core **2026.12.3 or later**. Install the card first and refresh the Companion app. The blueprint runs independently of the card. [Upgrading an existing automation](#upgrading-an-existing-automation)
+Ring View **0.19.0** and its bundled blueprint require Home Assistant Core **2026.12.3 or later**. Install the card first and refresh the Companion app. The blueprint runs independently of the card. [Upgrading an existing automation](#upgrading-an-existing-automation)
 
 1. Import the blueprint and create an automation. For **Camera**, select the same entity as **Camera** in the card editor. No card ID or new card YAML is required.
 2. Select the **Doorbell signal** for that entrance. For example, choose an official Ring Ding event or a Ring-MQTT Ding binary sensor.
@@ -69,7 +69,9 @@ For example, choose the official Live camera, the Ring-MQTT Ding sensor and the 
 
 ### Upgrading an existing automation
 
-The new blueprint replaces the two viewer inputs with one **Camera**. Updating the card alone does not update an imported blueprint. Save the original automation inputs before replacing the blueprint. After import, edit each automation and save the new selections. Recreate it from the saved inputs if Home Assistant cannot display the old form. Keep only one active automation per phone and entrance.
+**Spook warning about `max_exceeded`** — Import the blueprint from the button above and choose **Override blueprint** for the same path. An older copy can point back to its original release. If your automation already uses one **Camera** input, keep your selections. A new press still restarts the preview wait.
+
+**Upgrading from two viewer inputs** — The new blueprint replaces the two viewer inputs with one **Camera**. Updating the card alone does not update an imported blueprint. Save the original automation inputs before replacing the blueprint. After import, edit each automation and save the new selections. Recreate it from the saved inputs if Home Assistant cannot display the old form. Keep only one active automation per phone and entrance.
 
 | Previous input | New selection |
 | --- | --- |

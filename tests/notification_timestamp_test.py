@@ -44,7 +44,7 @@ class CompatibilityTests(unittest.TestCase):
     def test_import_links_point_to_bundled_blueprint(self):
         root = Path(__file__).parents[1]
         source = BLUEPRINT["blueprint"]["source_url"]
-        self.assertIn("/blob/v0.18.3/blueprints/", source)
+        self.assertIn("/blob/v0.19.0/blueprints/", source)
         for guide in ("README.md", "docs/notifications.md"):
             self.assertIn(f"blueprint_url={source})", (root / guide).read_text())
 
@@ -140,6 +140,11 @@ def ready(ctx,new,age=None):
     return render(WAIT,ctx)
 
 class RecordingFreshnessTests(unittest.TestCase):
+    def test_new_press_restarts_pending_preview_without_run_limits(self):
+        self.assertEqual(BLUEPRINT['mode'], 'restart')
+        self.assertNotIn('max', BLUEPRINT)
+        self.assertNotIn('max_exceeded', BLUEPRINT)
+
     def setUp(self):
         self.old = camera(-120,last_video_id='old',video_url='https://example.test/old')
         self.new = camera(1,last_video_id='new',video_url='https://example.test/new')

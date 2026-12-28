@@ -7,7 +7,7 @@ blueprint:
   domain: automation
   author: Thomas Gregg
   source_url: >-
-    https://github.com/thomasgregg/ring-view/blob/v0.18.3/blueprints/automation/ring_view/doorbell_notification.yaml
+    https://github.com/thomasgregg/ring-view/blob/v0.19.0/blueprints/automation/ring_view/doorbell_notification.yaml
   homeassistant:
     min_version: 2026.12.3
   input:
@@ -408,4 +408,3 @@ actions:
         {{ ([live] if offer_live else []) + ([recording] if recording_ready else []) }}
 
 mode: restart
-max_exceeded: silent
